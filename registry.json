@@ -1708,6 +1708,21 @@
       ]
     },
     {
+      "name": "pool-light",
+      "type": "registry:ui",
+      "title": "Pool Light",
+      "description": "Sunlight on the floor of a swimming pool. Every touch bends the net of light, and a ring drifts out of your way.",
+      "files": [
+        {
+          "path": "registry/kit/pool-light/pool-light.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "portfolio-page",
       "type": "registry:ui",
       "title": "Portfolio Page",

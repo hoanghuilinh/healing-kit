@@ -2066,6 +2066,27 @@
     "tile": 860
   },
   {
+    "slug": "pool-light",
+    "title": "Pool Light",
+    "kind": "water caustics background",
+    "description": "Sunlight on the floor of a swimming pool. Every touch bends the net of light, and a ring drifts out of your way.",
+    "category": "backgrounds",
+    "tags": [
+      "caustics",
+      "water",
+      "swimming pool",
+      "summer",
+      "shader",
+      "hero",
+      "interactive background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 1200
+  },
+  {
     "slug": "portfolio-page",
     "title": "Portfolio Page",
     "kind": "portfolio template",

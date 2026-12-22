@@ -100,6 +100,7 @@ export const demos = {
   "peek-sheet": dynamic(() => import("@/registry/kit/peek-sheet/demo")),
   "pile-up": dynamic(() => import("@/registry/kit/pile-up/demo")),
   "point-here": dynamic(() => import("@/registry/kit/point-here/demo")),
+  "pool-light": dynamic(() => import("@/registry/kit/pool-light/demo")),
   "portfolio-page": dynamic(() => import("@/registry/kit/portfolio-page/demo")),
   "postmarked": dynamic(() => import("@/registry/kit/postmarked/demo")),
   "pricing-fit": dynamic(() => import("@/registry/kit/pricing-fit/demo")),
