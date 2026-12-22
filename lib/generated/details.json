@@ -1790,6 +1790,111 @@
       "id": "original"
     }
   },
+  "dear-you": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [],
+    "spots": {},
+    "groups": [
+      {
+        "name": "DearYouField",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "For screen readers and for messages: \"Your name\"."
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "required": true,
+            "description": "Shown in the gap."
+          },
+          {
+            "name": "type",
+            "type": "\"text\" | \"email\" | \"choice\"",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "options",
+            "type": "string[]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "optional",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "DearYouProps",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "letter",
+            "type": "(string | DearYouField)[]",
+            "required": true,
+            "description": "The letter: sentences with gaps in them."
+          },
+          {
+            "name": "onSend",
+            "type": "(values: Record<string, string>) => void | Promise<void>",
+            "required": false,
+            "description": "Return a promise to wait for it. Throw, and the letter stays as it was."
+          },
+          {
+            "name": "action",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Send the letter\""
+          },
+          {
+            "name": "thanks",
+            "type": "string",
+            "required": false,
+            "description": "After it is sent.",
+            "default": "\"It is on its way. We answer within two days.\""
+          },
+          {
+            "name": "aside",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Next to the button."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRightIcon, ChevronDownIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DearYouField {\n  name: string;\n  /** For screen readers and for messages: \"Your name\". */\n  label: string;\n  /** Shown in the gap. */\n  hint: string;\n  type?: \"text\" | \"email\" | \"choice\";\n  options?: string[];\n  autoComplete?: string;\n  optional?: boolean;\n}\n\nexport interface DearYouProps extends Omit<React.ComponentProps<\"section\">, \"children\" | \"title\"> {\n  title: string;\n  /** The letter: sentences with gaps in them. */\n  letter: (string | DearYouField)[];\n  /** Return a promise to wait for it. Throw, and the letter stays as it was. */\n  onSend?: (values: Record<string, string>) => void | Promise<void>;\n  action?: string;\n  /** After it is sent. */\n  thanks?: string;\n  /** Next to the button. */\n  aside?: React.ReactNode;\n}\n\n/** Contact section written as a letter with gaps. People finish the sentence instead of filling in a form. */\nexport function DearYou({ title, letter, onSend, action = \"Send the letter\", thanks = \"It is on its way. We answer within two days.\", aside, className, ...props }: DearYouProps) {\n  const id = React.useId();\n  const fields = letter.filter((part) => typeof part !== \"string\");\n  const empty = Object.fromEntries(fields.map((field) => [field.name, \"\"]));\n  const [values, setValues] = React.useState<Record<string, string>>(empty);\n  const [asked, setAsked] = React.useState(false);\n  const [state, setState] = React.useState<\"writing\" | \"busy\" | \"sent\" | \"failed\">(\"writing\");\n  const again = React.useRef<HTMLButtonElement>(null);\n  const form = React.useRef<HTMLFormElement>(null);\n\n  const wrong = (field: DearYouField) => {\n    const value = values[field.name].trim();\n    if (!value) return field.optional ? \"\" : `${field.label} is missing.`;\n    if (field.type === \"email\" && !/^\\S+@\\S+\\.\\S+$/.test(value)) return `${field.label} needs an @ and a dot after it.`;\n    return \"\";\n  };\n  const problems = fields.map((field) => ({ field, text: wrong(field) })).filter((one) => one.text);\n\n  const send = async (event: React.FormEvent) => {\n    event.preventDefault();\n    setAsked(true);\n    if (state === \"busy\") return;\n    if (problems.length) {\n      form.current!.querySelector<HTMLElement>(`[name=\"${problems[0].field.name}\"]`)!.focus();\n      return;\n    }\n    setState(\"busy\");\n    try {\n      await onSend?.(values);\n      setState(\"sent\");\n      requestAnimationFrame(() => again.current?.focus({ preventScroll: true }));\n    } catch {\n      setState(\"failed\");\n    }\n  };\n\n  const gap = (field: DearYouField) => {\n    const value = values[field.name];\n    const bad = asked && Boolean(wrong(field));\n    const own = {\n      name: field.name,\n      \"aria-label\": field.label,\n      \"aria-invalid\": bad || undefined,\n      \"aria-describedby\": bad ? `${id}wrong` : undefined,\n      value,\n      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setValues({ ...values, [field.name]: event.target.value }),\n    };\n    const words = \"col-start-1 row-start-1 [font:inherit] tracking-[inherit]\";\n    return (\n      // The gap is as wide as what is in it: a hidden copy of the words holds it open.\n      <span key={field.name} className={cn(\"relative inline-grid max-w-full border-b-2 border-foreground/35 align-baseline transition-colors duration-200 hover:border-foreground focus-within:border-primary focus-within:bg-accent\", bad && \"border-destructive\")}>\n        <span aria-hidden className={cn(words, \"invisible min-w-0 overflow-hidden whitespace-pre\", field.type === \"choice\" && \"pr-[1.1em]\")}>\n          {value || field.hint}\n        </span>\n        {field.type === \"choice\" ? (\n          <>\n            <select {...own} className={cn(words, \"w-0 min-w-full cursor-pointer appearance-none truncate bg-transparent pr-[1.1em] outline-none\", !value && \"text-muted-foreground\")}>\n              <option value=\"\" disabled>\n                {field.hint}\n              </option>\n              {field.options?.map((option) => (\n                <option key={option} className=\"bg-background text-base text-foreground\">\n                  {option}\n                </option>\n              ))}\n            </select>\n            <ChevronDownIcon aria-hidden className=\"pointer-events-none absolute top-1/2 right-0 size-[0.8em] -translate-y-1/2\" />\n          </>\n        ) : (\n          <input {...own} type={field.type ?? \"text\"} autoComplete={field.autoComplete} placeholder={field.hint} className={cn(words, \"w-0 min-w-full bg-transparent outline-none placeholder:text-muted-foreground placeholder:opacity-100\")} />\n        )}\n      </span>\n    );\n  };\n\n  const sent = state === \"sent\";\n  return (\n    <section aria-labelledby={`${id}title`} className={cn(\"relative grid w-full overflow-clip\", className)} {...props}>\n      <form\n        ref={form}\n        noValidate\n        inert={sent}\n        onSubmit={send}\n        className={cn(\"col-start-1 row-start-1 origin-top transition-[translate,rotate,scale,opacity] duration-700 ease-[cubic-bezier(0.6,0,0.3,1)] motion-reduce:transition-none\", sent && \"-translate-y-1/2 scale-40 -rotate-6 opacity-0\")}\n      >\n        <h2 id={`${id}title`} className=\"text-lg text-muted-foreground\">\n          {title}\n        </h2>\n        <p className=\"mt-6 text-3xl leading-[1.65] font-medium tracking-tight text-pretty md:text-[2.75rem] md:leading-[1.6]\">\n          {letter.map((part, i) =>\n            typeof part === \"string\" ? (\n              <React.Fragment key={i}>{i ? part.replace(/^[^\\s\\w]+/, \"\") : part}</React.Fragment>\n            ) : (\n              // A comma or a full stop stays on the line of its gap.\n              <span key={i} className=\"whitespace-nowrap\">\n                {gap(part)}\n                {String(letter[i + 1] ?? \"\").match(/^[^\\s\\w]+/)?.[0]}\n              </span>\n            ),\n          )}\n        </p>\n        <div className=\"mt-10 flex flex-wrap items-center gap-x-6 gap-y-4\">\n          <button type=\"submit\" aria-disabled={state === \"busy\"} className=\"inline-flex h-13 items-center gap-2.5 rounded-full bg-primary px-7 font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-2 aria-disabled:opacity-70\">\n            {state === \"busy\" ? \"Sending\" : action}\n            <ArrowRightIcon size={20} />\n          </button>\n          <p id={`${id}wrong`} role=\"status\" className=\"text-muted-foreground\">\n            {state === \"failed\" ? <span className=\"text-destructive\">That did not go through. Your letter is still here.</span> : asked && problems.length ? <span className=\"text-destructive\">{problems[0].text}</span> : aside}\n          </p>\n        </div>\n      </form>\n      <div inert={!sent} className={cn(\"col-start-1 row-start-1 grid content-center justify-items-start transition-[opacity,translate] motion-reduce:transition-none\", sent ? \"delay-300 duration-500\" : \"translate-y-8 opacity-0\")}>\n        <p role=\"status\" className=\"max-w-[20ch] text-3xl leading-tight font-medium tracking-tight text-balance md:text-5xl\">\n          {sent && thanks}\n        </p>\n        <button\n          ref={again}\n          type=\"button\"\n          onClick={() => {\n            setValues(empty);\n            setAsked(false);\n            setState(\"writing\");\n          }}\n          className=\"mt-8 inline-flex h-12 items-center rounded-full border px-6 font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\"\n        >\n          Write another\n        </button>\n      </div>\n    </section>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { DearYou } from \"@/components/ui/dear-you\";\n\nexport default function DearYouDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center px-6 py-12\">\n      <DearYou\n        title=\"Write to the workshop\"\n        letter={[\n          \"Hello, I am \",\n          { name: \"name\", label: \"Your name\", hint: \"your name\", autoComplete: \"name\" },\n          \" and I would like \",\n          { name: \"wish\", label: \"What you would like\", hint: \"a chair, maybe\", type: \"choice\", options: [\"a chair\", \"a table for eight\", \"something repaired\", \"to learn how\"] },\n          \". There is no hurry, but \",\n          { name: \"when\", label: \"When\", hint: \"spring\", type: \"choice\", options: [\"spring\", \"summer\", \"before the wedding\"], optional: true },\n          \" would be nice. Write back to \",\n          { name: \"email\", label: \"Your email\", hint: \"you@example.com\", type: \"email\", autoComplete: \"email\" },\n          \".\",\n        ]}\n        onSend={() => new Promise((done) => setTimeout(done, 700))}\n        aside=\"Read by Hạnh, who makes the chairs.\"\n        className=\"max-w-3xl\"\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "dither-sky": {
     "dependencies": [],
     "kitUses": [],
@@ -2080,6 +2185,90 @@
         "Có nhãn và chấm trạng thái",
         "Đường cong phóng to giữ khoảng cách đều giữa các mục"
       ]
+    }
+  },
+  "dots-left": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "dot",
+        "type": "range",
+        "min": 6,
+        "max": 28,
+        "step": 1,
+        "default": 14,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "dot": [
+        1737,
+        1739
+      ]
+    },
+    "groups": [
+      {
+        "name": "DotsLeftProps",
+        "props": [
+          {
+            "name": "from",
+            "type": "number | Date",
+            "required": true,
+            "description": "When it starts to count, in milliseconds or as a date."
+          },
+          {
+            "name": "until",
+            "type": "number | Date",
+            "required": true,
+            "description": "What it counts to."
+          },
+          {
+            "name": "unit",
+            "type": "Unit",
+            "required": false,
+            "description": "What one dot stands for. Left out, it takes the largest unit that still makes a field."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "done",
+            "type": "string",
+            "required": false,
+            "description": "Said when the time comes.",
+            "default": "\"It is time\""
+          },
+          {
+            "name": "dot",
+            "type": "number",
+            "required": false,
+            "description": "Size of a dot, in pixels.",
+            "default": "14"
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"#ee6832\""
+          },
+          {
+            "name": "onDone",
+            "type": "() => void",
+            "required": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst UNITS = { week: 604800, day: 86400, hour: 3600, minute: 60, second: 1 } as const;\ntype Unit = keyof typeof UNITS;\n\nexport interface DotsLeftProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** When it starts to count, in milliseconds or as a date. */\n  from: number | Date;\n  /** What it counts to. */\n  until: number | Date;\n  /** What one dot stands for. Left out, it takes the largest unit that still makes a field. */\n  unit?: Unit;\n  label: string;\n  /** Said when the time comes. */\n  done?: string;\n  /** Size of a dot, in pixels. */\n  dot?: number;\n  color?: string;\n  onDone?: () => void;\n}\n\n// One clock for the whole page.\nlet now = 0;\nconst listeners = new Set<() => void>();\nlet timer: ReturnType<typeof setTimeout> | undefined;\nconst beat = () => {\n  now = Date.now();\n  listeners.forEach((run) => run());\n  timer = setTimeout(beat, 1000 - (Date.now() % 1000));\n};\nconst subscribe = (run: () => void) => {\n  listeners.add(run);\n  if (listeners.size === 1) beat();\n  return () => {\n    listeners.delete(run);\n    if (!listeners.size) clearTimeout(timer);\n  };\n};\nconst useCalm = () =>\n  React.useSyncExternalStore(\n    (run) => {\n      const query = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n      query.addEventListener(\"change\", run);\n      return () => query.removeEventListener(\"change\", run);\n    },\n    () => window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches,\n    () => false,\n  );\n\n/** Countdown you can see from across the room. Every dot is an hour, a minute or a second, and they drop away one by one. */\nexport function DotsLeft({ from, until, unit, label, done = \"It is time\", dot = 14, color = \"#ee6832\", onDone, className, style, ...props }: DotsLeftProps) {\n  const time = React.useSyncExternalStore(subscribe, () => now, () => 0);\n  const calm = useCalm();\n  const [start, end] = [Number(from), Number(until)];\n  const whole = Math.max(1, (end - start) / 1000);\n  const each: Unit = unit ?? (Object.keys(UNITS) as Unit[]).find((one) => whole / UNITS[one] >= 40) ?? \"second\";\n  // Up to 400 dots: more than that is a texture, not a number.\n  const count = Math.min(400, Math.ceil(whole / UNITS[each]));\n  const worth = whole / count;\n\n  let left = time && end ? Math.max(0, Math.ceil((end - time) / 1000)) : whole;\n  // People who asked for less motion get a new number once a minute.\n  if (calm && left > 0) left = Math.ceil(left / 60) * 60;\n  const over = Boolean(time && end) && left <= 0;\n  const standing = Math.min(count, Math.ceil(left / worth));\n\n  const finish = React.useEffectEvent(() => onDone?.());\n  React.useEffect(() => {\n    if (over) finish();\n  }, [over]);\n\n  const pad = (value: number) => String(Math.floor(value)).padStart(2, \"0\");\n  const days = Math.floor(left / 86400);\n  const clock = days ? `${days} ${days === 1 ? \"day\" : \"days\"} ${Math.floor((left % 86400) / 3600)} h` : left >= 3600 ? `${Math.floor(left / 3600)}:${pad((left % 3600) / 60)}:${pad(left % 60)}` : `${Math.floor(left / 60)}:${pad(left % 60)}`;\n\n  return (\n    <div className={cn(\"w-full\", className)} style={{ \"--dot\": `${dot}px`, \"--ink\": color, ...style } as React.CSSProperties} {...props}>\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1\">\n        <p className=\"text-muted-foreground\">{label}</p>\n        <p role=\"timer\" className=\"text-4xl font-semibold tracking-tight\">\n          {over ? \"0:00\" : clock}\n        </p>\n      </div>\n      <div className=\"relative mt-5\">\n        <div aria-hidden className=\"grid grid-cols-[repeat(auto-fill,var(--dot))] justify-between gap-[calc(var(--dot)*0.5)]\">\n          {Array.from({ length: count }, (_, i) => (\n            <span key={i} className=\"size-(--dot) rounded-full bg-foreground/10\">\n              <span\n                className={cn(\n                  \"block size-full rounded-full bg-(--ink) transition-[translate,scale,opacity] duration-700 ease-[cubic-bezier(0.5,0,0.9,0.6)] motion-reduce:transition-none\",\n                  // The next one to go gets restless.\n                  i === standing - 1 && !over && \"scale-75 duration-200\",\n                  i >= standing && !over && \"translate-y-[260%] scale-50 opacity-0\",\n                )}\n                // At the end they all come back at once, like a wave from the corner.\n                style={over ? { transitionDelay: `${(i / count) * 500}ms`, transitionTimingFunction: \"cubic-bezier(0.3, 1.5, 0.5, 1)\" } : undefined}\n              />\n            </span>\n          ))}\n        </div>\n        <p role=\"status\" className=\"absolute inset-0 grid place-items-center\">\n          {over && <span className=\"rounded-full bg-background px-6 py-3 text-2xl font-semibold tracking-tight text-foreground shadow-lg transition-[opacity,scale] delay-300 duration-300 motion-reduce:transition-none starting:scale-90 starting:opacity-0\">{done}</span>}\n        </p>\n      </div>\n      <p className=\"mt-4 text-sm text-muted-foreground\">\n        {worth === UNITS[each] ? `One dot is one ${each}.` : `${count} dots in all.`}\n      </p>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { DotsLeft } from \"@/components/ui/dots-left\";\n\n// The demo starts when the page opens. On your site, `until` is a real date.\nlet opened = 0;\nconst never = () => () => {};\n\nexport default function DotsLeftDemo() {\n  const start = React.useSyncExternalStore(\n    never,\n    () => (opened ||= Date.now()),\n    () => 0,\n  );\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <div className=\"w-full max-w-md\">\n        <h2 className=\"mb-6 text-2xl font-semibold tracking-tight\">Seeded rye, second batch</h2>\n        <DotsLeft from={start - 95_000} until={start && start + 145_000} label=\"Out of the oven in\" done=\"Bread is ready\" data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
     }
   },
   "draft-review": {
@@ -3969,6 +4158,219 @@
       "id": "original"
     }
   },
+  "inbox-page": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [],
+    "spots": {},
+    "groups": [
+      {
+        "name": "InboxLetter",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "subject",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "body",
+            "type": "string[]",
+            "required": true,
+            "description": "One entry for each paragraph."
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "required": true,
+            "description": "Written as it should read: \"8:40\", \"Monday\"."
+          },
+          {
+            "name": "unread",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "starred",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "InboxPageProps",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "letters",
+            "type": "InboxLetter[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onArchive",
+            "type": "(id: string) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onReply",
+            "type": "(id: string, text: string) => void | Promise<void>",
+            "required": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArchiveIcon, ArrowLeftIcon, InboxIcon, MagnifierIcon, PaperPlaneIcon, StarIcon } from \"@healing-icons/react\";\nimport { StarIcon as StarFill } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface InboxLetter {\n  id: string;\n  from: string;\n  email: string;\n  subject: string;\n  /** One entry for each paragraph. */\n  body: string[];\n  /** Written as it should read: \"8:40\", \"Monday\". */\n  time: string;\n  unread?: boolean;\n  starred?: boolean;\n}\n\nexport interface InboxPageProps extends Omit<React.ComponentProps<\"main\">, \"children\"> {\n  name: string;\n  letters: InboxLetter[];\n  onArchive?: (id: string) => void;\n  onReply?: (id: string, text: string) => void | Promise<void>;\n}\n\ntype Box = \"inbox\" | \"starred\" | \"archive\";\nconst INKS = [\"#0b7285\", \"#a3470d\", \"#6741a5\", \"#2b7a3e\", \"#a8325e\", \"#3b5bb5\"];\n\n/** Mail page with a list, a letter and a quick reply. The keys J, K, E and S do most of the work, and archiving can be undone. */\nexport function InboxPage({ name, letters, onArchive, onReply, className, ...props }: InboxPageProps) {\n  const [box, setBox] = React.useState<Box>(\"inbox\");\n  const [read, setRead] = React.useState(() => new Set(letters.filter((one) => !one.unread).map((one) => one.id)));\n  const [stars, setStars] = React.useState(() => new Set(letters.filter((one) => one.starred).map((one) => one.id)));\n  const [away, setAway] = React.useState(() => new Set<string>());\n  const [open, setOpen] = React.useState<string | null>(null);\n  const [find, setFind] = React.useState(\"\");\n  const [undo, setUndo] = React.useState<string | null>(null);\n  const [replies, setReplies] = React.useState<Record<string, string[]>>({});\n  const [draft, setDraft] = React.useState<Record<string, string>>({});\n  const list = React.useRef<HTMLUListElement>(null);\n  const paper = React.useRef<HTMLHeadingElement>(null);\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  const id = React.useId();\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const inside = (one: InboxLetter, where: Box) => (where === \"archive\" ? away.has(one.id) : !away.has(one.id) && (where === \"inbox\" || stars.has(one.id)));\n  const words = find.trim().toLowerCase();\n  const shown = letters.filter((one) => inside(one, box) && (!words || `${one.from} ${one.subject} ${one.body.join(\" \")}`.toLowerCase().includes(words)));\n  const letter = letters.find((one) => one.id === open);\n  const waiting = letters.filter((one) => inside(one, \"inbox\") && !read.has(one.id)).length;\n\n  const flip = (set: Set<string>, key: string) => {\n    const next = new Set(set);\n    if (!next.delete(key)) next.add(key);\n    return next;\n  };\n  const show = (key: string | null, focus?: \"row\" | \"paper\") => {\n    setOpen(key);\n    if (key) setRead((was) => new Set(was).add(key));\n    // Now, if the row is there: the letter that has the focus is about to go, and keys pressed in between would be lost.\n    const row = () => list.current?.querySelector<HTMLElement>(`[data-row=\"${key}\"]`);\n    if (focus === \"row\") row()?.focus();\n    requestAnimationFrame(() => {\n      if (focus === \"row\") row()?.focus();\n      if (focus === \"paper\") paper.current?.focus({ preventScroll: true });\n    });\n  };\n  const archive = (key: string) => {\n    const at = shown.findIndex((one) => one.id === key);\n    const next = shown[at + 1] ?? shown[at - 1];\n    setAway((was) => flip(was, key));\n    if (!away.has(key)) {\n      setUndo(key);\n      clearTimeout(timer.current);\n      timer.current = setTimeout(() => setUndo(null), 6000);\n      onArchive?.(key);\n    }\n    show(open === key ? (next?.id ?? null) : open, \"row\");\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    if (event.metaKey || event.ctrlKey || event.altKey || (event.target as Element).closest(\"input, textarea\")) return;\n    const at = shown.findIndex((one) => one.id === open);\n    const act: Record<string, () => void> = {\n      j: () => shown.length && show(shown[Math.min(shown.length - 1, at + 1)].id, \"row\"),\n      k: () => shown.length && show(shown[Math.max(0, at - 1)].id, \"row\"),\n      e: () => open && archive(open),\n      s: () => open && setStars(flip(stars, open)),\n      Escape: () => open && show(null),\n    };\n    if (!act[event.key]) return;\n    event.preventDefault();\n    act[event.key]();\n  };\n  const face = (one: InboxLetter, size = \"size-10\") => (\n    <span aria-hidden className={cn(\"grid shrink-0 place-items-center rounded-full text-sm font-medium text-white\", size)} style={{ background: INKS[letters.indexOf(one) % INKS.length] }}>\n      {one.from\n        .split(\" \")\n        .map((part) => part[0])\n        .slice(0, 2)\n        .join(\"\")}\n    </span>\n  );\n  const button = \"grid size-11 shrink-0 place-items-center rounded-lg outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\";\n  const boxes = [\n    { key: \"inbox\", label: \"Inbox\", icon: <InboxIcon size={18} />, count: waiting },\n    { key: \"starred\", label: \"Starred\", icon: <StarIcon size={18} />, count: 0 },\n    { key: \"archive\", label: \"Archive\", icon: <ArchiveIcon size={18} />, count: 0 },\n  ] as const;\n\n  return (\n    <main onKeyDown={keys} className={cn(\"relative grid h-svh min-h-[32rem] grid-cols-[minmax(0,1fr)] bg-background text-foreground md:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]\", className)} {...props}>\n      <section aria-labelledby={`${id}name`} className={cn(\"flex min-h-0 flex-col md:border-r\", letter && \"max-md:hidden\")}>\n        <div className=\"px-5 pt-5\">\n          <h1 id={`${id}name`} className=\"text-2xl font-semibold tracking-tight\">\n            {name}\n          </h1>\n          <label className=\"mt-4 flex h-11 items-center gap-2.5 rounded-xl bg-secondary px-3.5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50\">\n            <MagnifierIcon size={18} className=\"shrink-0 text-muted-foreground\" />\n            <input type=\"search\" aria-label=\"Search letters\" placeholder=\"Search\" value={find} onChange={(event) => setFind(event.target.value)} className=\"min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm\" />\n          </label>\n          <div role=\"group\" aria-label=\"Boxes\" className=\"mt-3 -ml-2 flex gap-1\">\n            {boxes.map((one) => (\n              <button\n                key={one.key}\n                type=\"button\"\n                aria-pressed={box === one.key}\n                onClick={() => {\n                  setBox(one.key);\n                  setOpen(null);\n                }}\n                className=\"flex h-10 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-secondary aria-pressed:text-foreground\"\n              >\n                {one.icon}\n                {one.label}\n                {one.count > 0 && (\n                  <span className=\"font-normal\">\n                    {one.count}\n                    <span className=\"sr-only\"> unread</span>\n                  </span>\n                )}\n              </button>\n            ))}\n          </div>\n        </div>\n        <ul ref={list} aria-label={boxes.find((one) => one.key === box)!.label} className=\"mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-20\">\n          {shown.map((one) => (\n            <li key={one.id}>\n              <button\n                type=\"button\"\n                data-row={one.id}\n                aria-current={open === one.id || undefined}\n                onClick={() => show(one.id, \"paper\")}\n                className=\"flex w-full gap-3 rounded-xl px-3 py-3 text-left outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset aria-[current]:bg-accent\"\n              >\n                {face(one)}\n                <span className=\"min-w-0 flex-1\">\n                  <span className=\"flex items-baseline gap-2\">\n                    <span className={cn(\"min-w-0 flex-1 truncate\", !read.has(one.id) && \"font-semibold\")}>{one.from}</span>\n                    {stars.has(one.id) && <StarFill size={14} className=\"shrink-0 self-center text-[#c77700] dark:text-[#ffb52e]\" />}\n                    <span className=\"shrink-0 text-xs text-muted-foreground\">{one.time}</span>\n                  </span>\n                  <span className={cn(\"block truncate text-sm\", !read.has(one.id) && \"font-medium\")}>{one.subject}</span>\n                  <span className=\"mt-0.5 flex items-center gap-2 text-sm text-muted-foreground\">\n                    <span className=\"min-w-0 flex-1 truncate\">{one.body[0]}</span>\n                    {!read.has(one.id) && (\n                      <span className=\"size-2 shrink-0 rounded-full bg-[#1d6fe0] dark:bg-[#6ea8ff]\">\n                        <span className=\"sr-only\">Unread</span>\n                      </span>\n                    )}\n                  </span>\n                </span>\n              </button>\n            </li>\n          ))}\n          {!shown.length && <li className=\"px-3 py-10 text-center text-sm text-muted-foreground\">{words ? \"Nothing with those words.\" : \"Nothing here. Go outside.\"}</li>}\n        </ul>\n      </section>\n\n      <section aria-label=\"Letter\" className={cn(\"flex min-h-0 min-w-0 flex-col\", !letter && \"max-md:hidden\")}>\n        {letter ? (\n          <>\n            <div className=\"flex h-16 shrink-0 items-center gap-1 border-b px-3 md:px-5\">\n              <button type=\"button\" aria-label=\"Back to the list\" onClick={() => show(null)} className={cn(button, \"md:hidden\")}>\n                <ArrowLeftIcon size={20} />\n              </button>\n              <button type=\"button\" aria-label={away.has(letter.id) ? \"Move back to the inbox\" : \"Archive\"} aria-keyshortcuts=\"e\" onClick={() => archive(letter.id)} className={button}>\n                {away.has(letter.id) ? <InboxIcon size={20} /> : <ArchiveIcon size={20} />}\n              </button>\n              <button type=\"button\" aria-label=\"Star\" aria-keyshortcuts=\"s\" aria-pressed={stars.has(letter.id)} onClick={() => setStars(flip(stars, letter.id))} className={button}>\n                {stars.has(letter.id) ? <StarFill size={20} className=\"text-[#c77700] dark:text-[#ffb52e]\" /> : <StarIcon size={20} />}\n              </button>\n              <p className=\"ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground lg:flex\">\n                {[\"J\", \"K\"].map((key) => (\n                  <kbd key={key} className=\"grid h-6 min-w-6 place-items-center rounded-md border px-1.5 font-sans\">\n                    {key}\n                  </kbd>\n                ))}\n                next and back\n              </p>\n            </div>\n            <div key={letter.id} className=\"min-h-0 flex-1 overflow-y-auto px-5 py-8 transition-opacity duration-200 motion-reduce:transition-none md:px-12 md:py-10 starting:opacity-0\" tabIndex={0} role=\"region\" aria-label=\"Text of the letter\">\n              <div className=\"mx-auto max-w-2xl\">\n                <h2 ref={paper} tabIndex={-1} className=\"text-2xl font-semibold tracking-tight text-balance outline-none md:text-3xl\">\n                  {letter.subject}\n                </h2>\n                <div className=\"mt-6 flex items-center gap-3\">\n                  {face(letter)}\n                  <p className=\"min-w-0 flex-1 text-sm\">\n                    <span className=\"block truncate font-medium\">{letter.from}</span>\n                    <span className=\"block truncate text-muted-foreground\">{letter.email}</span>\n                  </p>\n                  <span className=\"shrink-0 text-sm text-muted-foreground\">{letter.time}</span>\n                </div>\n                <div className=\"mt-8 space-y-4 leading-relaxed text-pretty\">\n                  {letter.body.map((line) => (\n                    <p key={line}>{line}</p>\n                  ))}\n                </div>\n                {replies[letter.id]?.map((text, i) => (\n                  <div key={i} className=\"mt-8 rounded-2xl bg-secondary p-5 whitespace-pre-line transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:translate-y-4 starting:opacity-0\">\n                    <p className=\"mb-1 text-sm text-muted-foreground\">You, just now</p>\n                    {text}\n                  </div>\n                ))}\n              </div>\n            </div>\n            <form\n              onSubmit={(event) => {\n                event.preventDefault();\n                const text = draft[letter.id]?.trim();\n                if (!text) return;\n                setReplies({ ...replies, [letter.id]: [...(replies[letter.id] ?? []), text] });\n                setDraft({ ...draft, [letter.id]: \"\" });\n                void onReply?.(letter.id, text);\n              }}\n              className=\"shrink-0 px-3 pb-3 md:px-12 md:pb-6\"\n            >\n              <div className=\"mx-auto flex max-w-2xl items-end gap-2 rounded-2xl border bg-background p-2 pl-4 shadow-sm has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-ring/50\">\n                <textarea\n                  rows={1}\n                  aria-label={`Reply to ${letter.from}`}\n                  placeholder={`Reply to ${letter.from.split(\" \")[0]}`}\n                  value={draft[letter.id] ?? \"\"}\n                  onChange={(event) => setDraft({ ...draft, [letter.id]: event.target.value })}\n                  onKeyDown={(event) => {\n                    if (event.key === \"Enter\" && (event.metaKey || event.ctrlKey)) event.currentTarget.form!.requestSubmit();\n                  }}\n                  className=\"field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground\"\n                />\n                <button type=\"submit\" aria-label=\"Send the reply\" disabled={!draft[letter.id]?.trim()} className=\"grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40\">\n                  <PaperPlaneIcon size={18} />\n                </button>\n              </div>\n            </form>\n          </>\n        ) : (\n          <div className=\"grid flex-1 place-items-center p-10 text-center\">\n            <p className=\"max-w-[26ch] text-2xl font-medium tracking-tight text-balance text-muted-foreground\">{waiting ? `${waiting} ${waiting === 1 ? \"letter is\" : \"letters are\"} waiting for you` : \"All read. Well done.\"}</p>\n          </div>\n        )}\n      </section>\n\n      <div role=\"status\" className=\"pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center md:justify-start md:px-5\">\n        {undo && (\n          <p className=\"pointer-events-auto flex h-12 items-center gap-1 rounded-full bg-foreground pr-1.5 pl-5 text-sm text-background shadow-xl transition-[opacity,translate] duration-200 motion-reduce:transition-none starting:translate-y-3 starting:opacity-0\">\n            Archived\n            <button\n              type=\"button\"\n              onClick={() => {\n                setAway(flip(away, undo));\n                show(undo, \"row\");\n                setUndo(null);\n              }}\n              className=\"h-9 rounded-full px-3.5 font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring\"\n            >\n              Undo\n            </button>\n          </p>\n        )}\n      </div>\n    </main>\n  );\n}\n",
+    "usage": "import { InboxPage } from \"@/components/ui/inbox-page\";\n\nconst letters = [\n  { id: \"keys\", from: \"Hạnh Lê\", email: \"hanh@example.com\", subject: \"The keys are under the blue pot\", time: \"8:40\", unread: true, body: [\"We left early to miss the traffic, so you will not see us. The keys are under the blue pot, not the green one. The green one is a trap for my brother.\", \"There is bread, and the good butter is behind the bad butter. Feed the cat once. She will say it was zero times.\", \"The heating makes a noise like a small ship at about three in the morning. That is normal.\"] },\n  { id: \"print\", from: \"Print Room\", email: \"hello@print.example\", subject: \"Your proofs are ready to look at\", time: \"8:12\", unread: true, body: [\"The first proofs came off the press this morning. The blue is a little deeper than on your screen, and we like it that way.\", \"Come by before Thursday, or tell us to go ahead and we will.\"] },\n  { id: \"chairs\", from: \"Tomas Berg\", email: \"tomas@example.com\", subject: \"Six chairs, one table\", time: \"Yesterday\", starred: true, body: [\"I measured again. Six chairs fit if two of them are friends.\", \"If you want eight, we could make the table round. Nobody loses a corner that way.\"] },\n  { id: \"choir\", from: \"Tuesday Choir\", email: \"choir@example.com\", subject: \"New room, same songs\", time: \"Yesterday\", body: [\"The old room has a leak, so we are in the library until March. They asked us to be quiet, which is funny.\", \"Bring your own cup.\"] },\n  { id: \"seeds\", from: \"Ada Moreau\", email: \"ada@example.com\", subject: \"What to plant in a cold spring\", time: \"Monday\", body: [\"Peas do not mind. Neither do radishes. Everything else should wait for you to stop wearing a coat.\", \"I put some seeds in the post. The envelope says beans, but it is not beans.\"] },\n  { id: \"bike\", from: \"Corner Cycles\", email: \"shop@example.com\", subject: \"Your bicycle feels better\", time: \"Monday\", body: [\"New chain, new brakes, and we found your glove. You can pick it up until six.\"] },\n];\n\nexport default function InboxPageDemo() {\n  return <InboxPage name=\"Letters\" letters={letters} data-kit-props />;\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "lamp-lit": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "color",
+        "type": "select",
+        "default": "#ff8a3d",
+        "options": [
+          "#ff8a3d",
+          "#14a89d",
+          "#7c6cff",
+          "#e2557b"
+        ]
+      },
+      {
+        "prop": "reach",
+        "type": "range",
+        "min": 120,
+        "max": 700,
+        "step": 20,
+        "default": 320,
+        "unit": "px"
+      },
+      {
+        "prop": "spill",
+        "type": "range",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.02,
+        "default": 0.16
+      }
+    ],
+    "spots": {
+      "color": [
+        651,
+        660
+      ],
+      "reach": [
+        670,
+        673
+      ],
+      "spill": [
+        683,
+        687
+      ]
+    },
+    "groups": [
+      {
+        "name": "LampCard",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LampLitProps",
+        "props": [
+          {
+            "name": "cards",
+            "type": "LampCard[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "description": "Color of the light.",
+            "default": "\"#ff8a3d\""
+          },
+          {
+            "name": "reach",
+            "type": "number",
+            "required": false,
+            "description": "How far it reaches, in pixels.",
+            "default": "320"
+          },
+          {
+            "name": "spill",
+            "type": "number",
+            "required": false,
+            "description": "How much of the light falls inside the cards, from 0 to 1.",
+            "default": "0.16"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LampCard {\n  title: string;\n  text: string;\n  icon?: React.ReactNode;\n  href?: string;\n}\n\nexport interface LampLitProps extends Omit<React.ComponentProps<\"ul\">, \"children\"> {\n  cards: LampCard[];\n  /** Color of the light. */\n  color?: string;\n  /** How far it reaches, in pixels. */\n  reach?: number;\n  /** How much of the light falls inside the cards, from 0 to 1. */\n  spill?: number;\n}\n\n/** Cards that share one lamp. It follows the pointer and lights every edge it comes near, across the gaps too. */\nexport function LampLit({ ref, cards, color = \"#ff8a3d\", reach = 320, spill = 0.16, className, style, ...props }: LampLitProps) {\n  const root = React.useRef<HTMLUListElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n\n  React.useEffect(() => {\n    const host = root.current!;\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    // With nobody near, the lamp hangs over the top edge.\n    const home = () => ({ x: host.clientWidth * 0.3, y: 0 });\n    let at = home();\n    let goal: { x: number; y: number } | null = null;\n    let frame = 0;\n    let last = 0;\n    const paint = () => {\n      const lights = Array.from(host.children, (card) => [card, at.x - (card as HTMLElement).offsetLeft, at.y - (card as HTMLElement).offsetTop] as const);\n      for (const [card, x, y] of lights) {\n        (card as HTMLElement).style.setProperty(\"--x\", `${x.toFixed(1)}px`);\n        (card as HTMLElement).style.setProperty(\"--y\", `${y.toFixed(1)}px`);\n      }\n    };\n    const step = (now: number) => {\n      const to = goal ?? home();\n      const by = calm.matches ? 1 : 1 - Math.exp(-Math.min(1000, now - last) / (goal ? 70 : 320));\n      last = now;\n      at = { x: at.x + (to.x - at.x) * by, y: at.y + (to.y - at.y) * by };\n      paint();\n      frame = Math.hypot(to.x - at.x, to.y - at.y) > 0.5 ? requestAnimationFrame(step) : 0;\n    };\n    const go = (next: typeof goal) => {\n      goal = next;\n      if (frame) return;\n      last = performance.now() - 16;\n      frame = requestAnimationFrame(step);\n    };\n    const move = (event: PointerEvent) => {\n      const box = host.getBoundingClientRect();\n      go({ x: event.clientX - box.left, y: event.clientY - box.top });\n    };\n    const leave = () => go(null);\n    const focus = (event: FocusEvent) => {\n      const card = (event.target as Element).closest(\"li\");\n      if (card && (event.target as Element).matches(\":focus-visible\")) go({ x: card.offsetLeft + card.clientWidth / 2, y: card.offsetTop });\n    };\n    const resize = new ResizeObserver(() => {\n      if (!goal) at = home();\n      paint();\n    });\n    resize.observe(host);\n    host.addEventListener(\"pointermove\", move, { passive: true });\n    host.addEventListener(\"pointerleave\", leave);\n    host.addEventListener(\"focusin\", focus);\n    host.addEventListener(\"focusout\", leave);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      host.removeEventListener(\"pointermove\", move);\n      host.removeEventListener(\"pointerleave\", leave);\n      host.removeEventListener(\"focusin\", focus);\n      host.removeEventListener(\"focusout\", leave);\n    };\n  }, []);\n\n  const light = (part: string, size: string) => `radial-gradient(circle ${size} at var(--x, 40%) var(--y, 0px), ${part}, transparent)`;\n\n  return (\n    <ul ref={root} className={cn(\"relative grid gap-3 sm:grid-cols-2 lg:grid-cols-3\", className)} style={style} {...props}>\n      {cards.map((card) => (\n        // The card is the light, and its face covers all of it but one pixel of edge.\n        <li key={card.title} className=\"group/lamp relative rounded-2xl bg-border p-px\" style={{ backgroundImage: light(color, \"var(--reach)\"), \"--reach\": `${reach}px` } as React.CSSProperties}>\n          <div className=\"relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-2xl)-1px)] bg-card p-6 text-card-foreground\">\n            <span aria-hidden className=\"absolute inset-0\" style={{ backgroundImage: light(`color-mix(in oklab, ${color} ${spill * 100}%, transparent)`, \"calc(var(--reach) * 1.1)\") }} />\n            {card.icon && <span className=\"relative mb-10 text-foreground [&_svg]:size-6\">{card.icon}</span>}\n            <h3 className=\"relative text-lg font-semibold tracking-tight\">\n              {card.href ? (\n                <a href={card.href} className=\"outline-none after:absolute after:-inset-x-6 after:-top-24 after:-bottom-40 group-has-focus-visible/lamp:underline group-has-focus-visible/lamp:underline-offset-4 hover:underline hover:underline-offset-4\">\n                  {card.title}\n                </a>\n              ) : (\n                card.title\n              )}\n            </h3>\n            <p className=\"relative mt-1.5 leading-relaxed text-pretty text-muted-foreground pointer-events-none\">{card.text}</p>\n          </div>\n          <span aria-hidden className=\"pointer-events-none absolute inset-0 rounded-2xl ring-ring group-has-focus-visible/lamp:ring-3\" />\n        </li>\n      ))}\n    </ul>\n  );\n}\n",
+    "usage": "import { AnchorIcon, BookOpenIcon, CloudIcon, CompassIcon, LeafIcon, MoonIcon } from \"@healing-icons/react\";\n\nimport { LampLit } from \"@/components/ui/lamp-lit\";\n\nconst cards = [\n  { icon: <CompassIcon />, title: \"Find the way\", text: \"Paths drawn by people who walked them, not by satellites.\", href: \"#way\" },\n  { icon: <CloudIcon />, title: \"Read the sky\", text: \"Weather for the next three hours, and nothing after that.\", href: \"#sky\" },\n  { icon: <AnchorIcon />, title: \"Know the water\", text: \"Tides, depth, and which stones move under your feet.\", href: \"#water\" },\n  { icon: <LeafIcon />, title: \"Eat what grows\", text: \"Two hundred plants, with the ones to leave alone marked in red.\", href: \"#eat\" },\n  { icon: <MoonIcon />, title: \"Sleep outside\", text: \"Flat ground, morning sun, and no road in earshot.\", href: \"#sleep\" },\n  { icon: <BookOpenIcon />, title: \"Write it down\", text: \"A notebook that works in rain and without a signal.\", href: \"#write\" },\n];\n\nexport default function LampLitDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <div className=\"w-full max-w-4xl\">\n        <h2 className=\"mb-8 text-3xl font-semibold tracking-tight\">For days without a plan</h2>\n        <LampLit cards={cards} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "landing-page": {
     "dependencies": [],
     "kitUses": [
@@ -4578,6 +4980,74 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LetterSwapProps extends Omit<React.ComponentProps<\"span\">, \"children\"> {\n  /** Words to go through, in order. */\n  words: string[];\n  /** Milliseconds each word stays. */\n  hold?: number;\n  /** Milliseconds a change takes. */\n  duration?: number;\n  /** Milliseconds between one letter and the next. */\n  stagger?: number;\n}\n\n/** A word that turns into the next one. Letters they share travel to their new place, the rest trade in and out. */\nexport function LetterSwap({ words, hold = 2200, duration = 600, stagger = 22, className, ...props }: LetterSwapProps) {\n  const root = React.useRef<HTMLSpanElement>(null);\n  const [index, setIndex] = React.useState(0);\n  const spots = React.useRef(new Map<string, number>());\n  const width = React.useRef(0);\n  const word = words[index % words.length] ?? \"\";\n\n  // A letter is the same one when it is the same character, counted from the left.\n  const letters = React.useMemo(() => {\n    const seen: Record<string, number> = {};\n    return Array.from(word.normalize(\"NFC\")).map((char) => ({ char, id: `${char}${(seen[char] = (seen[char] ?? 0) + 1)}` }));\n  }, [word]);\n\n  React.useEffect(() => {\n    const node = root.current!;\n    if (words.length < 2 || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    let visible = true;\n    let paused = false;\n    const seen = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));\n    seen.observe(node);\n    const pause = (event: PointerEvent) => (paused = event.type === \"pointerenter\");\n    node.addEventListener(\"pointerenter\", pause);\n    node.addEventListener(\"pointerleave\", pause);\n    const timer = setInterval(() => visible && !paused && !document.hidden && setIndex((n) => (n + 1) % words.length), hold + duration);\n    return () => {\n      clearInterval(timer);\n      seen.disconnect();\n      node.removeEventListener(\"pointerenter\", pause);\n      node.removeEventListener(\"pointerleave\", pause);\n    };\n  }, [words.length, hold, duration]);\n\n  React.useLayoutEffect(() => {\n    const node = root.current!;\n    const live = Array.from(node.querySelectorAll<HTMLElement>(\"[data-letter]\"));\n    const before = spots.current;\n    const next = new Map(live.map((el) => [el.dataset.letter!, el.offsetLeft]));\n    const size = node.offsetWidth;\n    const from = width.current;\n    spots.current = next;\n    width.current = size;\n    if (!before.size || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n\n    const ease = \"cubic-bezier(0.3, 0.9, 0.2, 1)\";\n    const running: Animation[] = [node.animate([{ width: `${from}px` }, { width: `${size}px` }], { duration, easing: ease })];\n    live.forEach((el, i) => {\n      const was = before.get(el.dataset.letter!);\n      const timing = { duration, delay: i * stagger, easing: ease, fill: \"backwards\" as const };\n      running.push(\n        was === undefined\n          ? el.animate([{ transform: \"translateY(0.7em)\", opacity: 0 }, { transform: \"none\", opacity: 1 }], { ...timing, delay: duration * 0.2 + i * stagger })\n          : el.animate([{ transform: `translateX(${was - el.offsetLeft}px)` }, { transform: \"none\" }], timing),\n      );\n    });\n    const ghosts = [...before].filter(([id]) => !next.has(id)).map(([id, left]) => {\n      const ghost = document.createElement(\"span\");\n      ghost.textContent = id[0] === \" \" ? \"\\u00a0\" : Array.from(id)[0];\n      ghost.style.cssText = `position:absolute;top:0;left:${left}px`;\n      ghost.ariaHidden = \"true\";\n      node.append(ghost);\n      ghost.animate([{ transform: \"none\", opacity: 1 }, { transform: \"translateY(-0.6em)\", opacity: 0 }], { duration: duration * 0.35, easing: \"ease-in\", fill: \"forwards\" }).onfinish = () => ghost.remove();\n      return ghost;\n    });\n    return () => {\n      ghosts.forEach((ghost) => ghost.remove());\n      running.forEach((animation) => animation.cancel());\n    };\n  }, [letters, duration, stagger]);\n\n  return (\n    <span className={cn(\"inline-block\", className)} {...props}>\n      <span className=\"sr-only\">{words[0]}</span>\n      <span ref={root} aria-hidden className=\"relative inline-block whitespace-nowrap\">\n        {letters.map(({ char, id }) => (\n          <span key={id} data-letter={id} className=\"inline-block whitespace-pre\">\n            {char}\n          </span>\n        ))}\n      </span>\n    </span>\n  );\n}\n",
     "usage": "import { LetterSwap } from \"@/components/ui/letter-swap\";\n\nexport default function LetterSwapDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <h2 className=\"w-full max-w-2xl text-5xl font-semibold tracking-tight md:text-7xl\">\n        Open for <br />\n        <LetterSwap words={[\"breakfast\", \"coffee\", \"a late toast\", \"one more song\"]} className=\"text-[#c8401a] dark:text-[#ff9566]\" data-kit-props />\n      </h2>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "line-by-line": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [],
+    "spots": {},
+    "groups": [
+      {
+        "name": "LineNote",
+        "props": [
+          {
+            "name": "lines",
+            "type": "[number, number]",
+            "required": true,
+            "description": "First and last line it is about, counted from 1."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LineByLineProps",
+        "props": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "notes",
+            "type": "LineNote[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "file",
+            "type": "string",
+            "required": false,
+            "description": "Name of the file, above the code."
+          },
+          {
+            "name": "start",
+            "type": "number",
+            "required": false,
+            "description": "Note that is open at first. -1 for none.",
+            "default": "0"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, CopyIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LineNote {\n  /** First and last line it is about, counted from 1. */\n  lines: [number, number];\n  title: string;\n  text: string;\n}\n\nexport interface LineByLineProps extends Omit<React.ComponentProps<\"div\">, \"children\" | \"title\"> {\n  code: string;\n  notes: LineNote[];\n  /** Name of the file, above the code. */\n  file?: string;\n  /** Note that is open at first. -1 for none. */\n  start?: number;\n}\n\nconst KEYWORDS = \"async|await|break|case|class|const|continue|def|default|do|else|export|extends|finally|fn|for|from|function|if|import|in|interface|let|new|null|of|return|static|switch|this|throw|true|false|try|type|undefined|var|while|yield\";\nconst PARTS = new RegExp(`(\\\\/\\\\/.*$|(?:^|\\\\s)#\\\\s.*$|\\\\/\\\\*.*?\\\\*\\\\/)|(\"(?:[^\"\\\\\\\\]|\\\\\\\\.)*\"|'(?:[^'\\\\\\\\]|\\\\\\\\.)*'|\\`(?:[^\\`\\\\\\\\]|\\\\\\\\.)*\\`)|\\\\b(${KEYWORDS})\\\\b|\\\\b(\\\\d[\\\\d_.]*)\\\\b|([A-Za-z_$][\\\\w$]*)(?=\\\\()`, \"g\");\nconst INK = [\"text-muted-foreground italic\", \"text-[#0a6e4f] dark:text-[#7fd6b0]\", \"text-[#8a3ab9] dark:text-[#cf9df2]\", \"text-[#a3470d] dark:text-[#f0a873]\", \"text-[#1d5fb8] dark:text-[#8fbdf7]\"];\n\n/** Small on purpose: comments, strings, keywords, numbers and calls. Enough to read by, in most languages. */\nfunction paint(line: string) {\n  const out: React.ReactNode[] = [];\n  let last = 0;\n  for (const match of line.matchAll(PARTS)) {\n    const at = match.index;\n    if (at > last) out.push(line.slice(last, at));\n    out.push(\n      <span key={at} className={INK[match.slice(1).findIndex((part) => part !== undefined)]}>\n        {match[0]}\n      </span>,\n    );\n    last = at + match[0].length;\n  }\n  out.push(line.slice(last));\n  return out;\n}\n\n/** Code that explains itself. Pick a note and its lines light up, or pick a line and find its note. */\nexport function LineByLine({ code, notes, file, start = 0, className, ...props }: LineByLineProps) {\n  const [open, setOpen] = React.useState(start);\n  const [copied, setCopied] = React.useState(false);\n  const scroller = React.useRef<HTMLDivElement>(null);\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  const id = React.useId();\n  const lines = code.replace(/\\n$/, \"\").split(\"\\n\");\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const pick = (next: number, bring: boolean) => {\n    setOpen(next);\n    if (!bring) return;\n    const box = scroller.current!;\n    const row = box.querySelector<HTMLElement>(`[data-line=\"${notes[next].lines[0]}\"]`)!;\n    // Only the code moves, never the page.\n    if (row.offsetTop < box.scrollTop || row.offsetTop > box.scrollTop + box.clientHeight - 80) box.scrollTo({ top: row.offsetTop - 40, behavior: window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"instant\" : \"smooth\" });\n  };\n\n  return (\n    <div className={cn(\"grid w-full overflow-hidden rounded-2xl border bg-card text-card-foreground md:grid-cols-[minmax(0,1.6fr)_minmax(15rem,1fr)]\", className)} {...props}>\n      <div className=\"flex min-w-0 flex-col max-md:border-b md:border-r\">\n        <div className=\"relative flex h-12 shrink-0 items-center justify-between border-b pr-1 pl-5 text-sm\">\n          <span className=\"truncate font-mono text-xs\">{file}</span>\n          <button\n            type=\"button\"\n            onClick={async () => {\n              await navigator.clipboard.writeText(code);\n              setCopied(true);\n              clearTimeout(timer.current);\n              timer.current = setTimeout(() => setCopied(false), 1600);\n            }}\n            className=\"flex h-10 items-center gap-2 rounded-lg px-3 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\"\n          >\n            {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}\n            {copied ? \"Copied\" : \"Copy\"}\n          </button>\n          <span role=\"status\" className=\"sr-only\">\n            {copied && \"Copied\"}\n          </span>\n        </div>\n        <div ref={scroller} tabIndex={0} role=\"region\" aria-label={file ? `Code of ${file}` : \"Code\"} className=\"relative max-h-[28rem] flex-1 overflow-auto py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset\">\n          <pre className=\"w-max min-w-full font-mono text-[13px] leading-6\">\n            <code>\n              {lines.map((line, i) => {\n                const mine = notes.findIndex((note) => i + 1 >= note.lines[0] && i + 1 <= note.lines[1]);\n                const lit = mine === open && open >= 0;\n                return (\n                  <span\n                    key={i}\n                    data-line={i + 1}\n                    data-lit={lit || undefined}\n                    onClick={() => mine >= 0 && !window.getSelection()?.toString() && pick(mine, false)}\n                    className={cn(\"relative block pr-6 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary before:opacity-0 before:transition-opacity before:duration-200\", \"transition-colors duration-200 motion-reduce:transition-none data-lit:bg-accent data-lit:before:opacity-100\", mine >= 0 && \"cursor-pointer\")}\n                  >\n                    <span aria-hidden className={cn(\"mr-4 inline-block w-12 text-right text-muted-foreground select-none\", lit && \"text-foreground\")}>\n                      {i + 1}\n                    </span>\n                    {paint(line)}\n                    {\"\\n\"}\n                  </span>\n                );\n              })}\n            </code>\n          </pre>\n        </div>\n      </div>\n      <ol className=\"p-2\">\n        {notes.map((note, i) => (\n          <li key={note.title}>\n            <button type=\"button\" aria-expanded={open === i} aria-controls={`${id}${i}`} onClick={() => pick(i, true)} className=\"group/note flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n              <span className=\"min-w-0 flex-1 font-medium\">{note.title}</span>\n              <span className=\"shrink-0 font-mono text-xs leading-5 text-muted-foreground\">\n                <span className=\"sr-only\">Lines </span>\n                {note.lines[0] === note.lines[1] ? note.lines[0] : `${note.lines[0]}\\u2013${note.lines[1]}`}\n              </span>\n            </button>\n            <div id={`${id}${i}`} inert={open !== i} className={cn(\"grid transition-[grid-template-rows,opacity] duration-250 ease-out motion-reduce:transition-none\", open === i ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr] opacity-0\")}>\n              <p className=\"min-h-0 overflow-hidden px-3 text-sm leading-relaxed text-pretty text-muted-foreground\">\n                {note.text}\n                <span aria-hidden className=\"block h-3\" />\n              </p>\n            </div>\n          </li>\n        ))}\n      </ol>\n    </div>\n  );\n}\n",
+    "usage": "import { LineByLine } from \"@/components/ui/line-by-line\";\n\nconst code = `// Runs a task again if it fails, but not forever.\nexport async function patiently(task, tries = 4) {\n  for (let turn = 1; turn <= tries; turn++) {\n    try {\n      return await task();\n    } catch (error) {\n      if (turn === tries) throw error;\n      const pause = 250 * 2 ** turn;\n      const luck = Math.random() * 200;\n      await sleep(pause + luck);\n    }\n  }\n}\n\nconst page = await patiently(() => fetch(\"/tides\"));\n`;\n\nconst notes = [\n  { lines: [3, 5] as [number, number], title: \"Try, and leave early\", text: \"The first time it works, return ends the whole function. The loop is only for bad days.\" },\n  { lines: [7, 7] as [number, number], title: \"Give up out loud\", text: \"On the last turn the real error is thrown again, so whoever called this knows what went wrong.\" },\n  { lines: [8, 8] as [number, number], title: \"Wait longer each time\", text: \"Half a second, one, two. A server that is struggling needs room, not more knocking.\" },\n  { lines: [9, 10] as [number, number], title: \"Add a little luck\", text: \"Without it, a thousand phones that failed together would all come back together.\" },\n];\n\nexport default function LineByLineDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-4 md:p-8\">\n      <LineByLine file=\"patiently.js\" code={code} notes={notes} start={2} className=\"max-w-4xl\" data-kit-props />\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -7840,6 +8310,141 @@
       "id": "original"
     }
   },
+  "rainy-pane": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "colors",
+        "type": "palette",
+        "default": "Late bus",
+        "options": {
+          "Late bus": [
+            "#1c2a44",
+            "#0b0f1c",
+            "#ffb35c",
+            "#ff6a55"
+          ],
+          "Harbour": [
+            "#12343b",
+            "#061417",
+            "#8fe3c8",
+            "#ffd27a"
+          ],
+          "Neon": [
+            "#2a1840",
+            "#0d0716",
+            "#ff6ec7",
+            "#5cc8ff"
+          ],
+          "First light": [
+            "#5d6f8c",
+            "#2c3345",
+            "#ffe0ae",
+            "#ffb08a"
+          ]
+        }
+      },
+      {
+        "prop": "rain",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.6
+      },
+      {
+        "prop": "fog",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.85
+      },
+      {
+        "prop": "speed",
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.25,
+        "default": 1
+      },
+      {
+        "prop": "wipe",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "colors": [
+        535,
+        579
+      ],
+      "rain": [
+        5517,
+        5520
+      ],
+      "fog": [
+        5528,
+        5532
+      ],
+      "speed": [
+        5542,
+        5543
+      ],
+      "wipe": [
+        5552,
+        5556
+      ]
+    },
+    "groups": [
+      {
+        "name": "RainyPaneProps",
+        "props": [
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "Hex colors: the sky, the street below, and the lights in between.",
+            "default": "[\"#1c2a44\", \"#0b0f1c\", \"#ffb35c\", \"#ff6a55\"]"
+          },
+          {
+            "name": "rain",
+            "type": "number",
+            "required": false,
+            "description": "How hard it rains, from 0 to 1.",
+            "default": "0.6"
+          },
+          {
+            "name": "fog",
+            "type": "number",
+            "required": false,
+            "description": "How fogged the glass is, from 0 to 1.",
+            "default": "0.85"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "description": "How fast drops run. 0 stops them.",
+            "default": "1"
+          },
+          {
+            "name": "wipe",
+            "type": "boolean",
+            "required": false,
+            "description": "A pointer wipes the glass, and it fogs over again.",
+            "default": "true"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RainyPaneProps extends React.ComponentProps<\"div\"> {\n  /** Hex colors: the sky, the street below, and the lights in between. */\n  colors?: string[];\n  /** How hard it rains, from 0 to 1. */\n  rain?: number;\n  /** How fogged the glass is, from 0 to 1. */\n  fog?: number;\n  /** How fast drops run. 0 stops them. */\n  speed?: number;\n  /** A pointer wipes the glass, and it fogs over again. */\n  wipe?: boolean;\n}\n\nconst DEFAULT_COLORS = [\"#1c2a44\", \"#0b0f1c\", \"#ffb35c\", \"#ff6a55\"];\nconst MARKS = 10;\n\nconst FRAGMENT = `\nuniform vec3 uSky, uStreet, uWarm, uRed;\nuniform float uRain, uFog;\n${Array.from({ length: MARKS }, (_, i) => `uniform vec3 uMark${i};`).join(\"\\n\")}\n\nvec3 hash3(vec2 p) {\n  vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));\n  q += dot(q, q.yxz + 33.33);\n  return fract((q.xxy + q.yzz) * q.zyx);\n}\n\n// The street: lamps and windows out of focus. The clearer the glass, the smaller and sharper they get.\nvec3 street(vec2 p, float blur) {\n  float wide = uSize.x / uSize.y;\n  vec3 c = mix(uStreet, uSky, smoothstep(-.1, 1.1, p.y));\n  for (int i = 0; i < 18; i++) {\n    vec3 h = fract(float(i) * vec3(.754878, .569840, .381966) + vec3(.31, .12, .57));\n    vec2 at = vec2((float(i) + h.x) / 18. * (wide + .2) - .1, .1 + h.y * h.y * .85);\n    float r = mix(.03, .085, blur) * (.6 + h.z * .8);\n    float d = distance(p, at);\n    if (d > r * 5.) continue;\n    float disc = smoothstep(r, r * mix(.72, .05, blur), d) + max(0., exp(-d * d / (r * r * 5.)) - .007) * .22;\n    vec3 tint = h.x < .3 ? uRed : h.x < .8 ? uWarm : mix(uSky, vec3(1.), .75);\n    c += tint * disc * mix(1., .62, blur) * (.5 + h.y * .5) * (.9 + .1 * sin(uTime * (.4 + h.z) + h.y * 40.));\n  }\n  return c;\n}\n\n// Lays a round drop over what is there: xy is how the surface leans, w how deep it is.\nvoid add(inout vec4 sum, vec2 d, float r, float weight) {\n  float deep = 1. - dot(d, d) / max(r * r, 1e-6);\n  if (deep * weight <= sum.w) return;\n  sum.xy = -2. * d / r;\n  sum.w = deep * weight;\n}\n\n// z: how clean the glass is after a drop went by.\nvec4 water(vec2 p) {\n  vec4 sum = vec4(0.);\n  // Beads that sit still, then dry.\n  for (int l = 0; l < 2; l++) {\n    float scale = l == 0 ? 26. : 13.;\n    vec2 q = p * scale;\n    vec2 id = floor(q);\n    vec3 h = hash3(id + float(l) * 71.);\n    if (h.z > uRain * .75) continue;\n    vec2 at = fract(q) - .5 - (h.xy - .5) * .5;\n    float life = fract(uTime * .035 + h.x * 9.);\n    float r = (.1 + h.y * .2) * smoothstep(0., .08, life) * smoothstep(1., .75, life);\n    add(sum, at, r, 1.);\n  }\n  // Drops that run: they stick, slip, and leave beads behind.\n  for (int l = 0; l < 2; l++) {\n    float scale = l == 0 ? 5.5 : 9.5;\n    vec2 q = p * scale + vec2(float(l) * 3.7, 0.);\n    float col = floor(q.x);\n    float shift = hash3(vec2(col, float(l) + 5.)).x * 20.;\n    q.y += shift;\n    float row = floor(q.y / 7.);\n    vec3 h = hash3(vec2(col, row + float(l) * 31.));\n    if (h.z > uRain) continue;\n    float t = fract(uTime * (.045 + h.y * .06) + h.x * 7.);\n    float slip = t - sin(t * 25.13) / 25.13 * .85;\n    float y = 7. * (1. - slip);\n    float ly = q.y - row * 7.;\n    float lx = fract(q.x) - .5 - (h.x - .5) * .5;\n    lx -= sin(ly * 2.3 + h.y * 20.) * .09;\n    float r = (.13 + h.y * .13) * smoothstep(0., .06, t) * smoothstep(1., .93, t);\n    vec2 d = vec2(lx, (ly - y) * (ly > y ? .62 : 1.));\n    add(sum, d, r, 1.5);\n    float above = ly - y;\n    float since = smoothstep(4.5, 0., above) * step(0., above) * smoothstep(0., .06, t);\n    float path = smoothstep(r * .85, r * .4, abs(lx)) * since;\n    sum.z = max(sum.z, path);\n    if (path <= 0. || above < r) continue;\n    float by = fract(ly * 2.6) - .5;\n    float br = r * .42 * since * step(.35, hash3(vec2(floor(ly * 2.6), col + row)).x);\n    add(sum, vec2(lx, by / 2.6), br, 1.);\n  }\n  return sum;\n}\n\nfloat wiped(vec2 p) {\n  vec3 marks[${MARKS}] = vec3[${MARKS}](${Array.from({ length: MARKS }, (_, i) => `uMark${i}`).join(\", \")});\n  float clean = 0.;\n  for (int i = 0; i < ${MARKS - 1}; i++) {\n    vec3 a = marks[i], b = marks[i + 1];\n    if (a.z <= 0. || b.z <= 0.) continue;\n    vec2 ab = b.xy - a.xy, ap = p - a.xy;\n    float k = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-5), 0., 1.);\n    float age = uTime - mix(a.z, b.z, k);\n    clean = max(clean, smoothstep(.085, .055, length(ap - ab * k)) * smoothstep(5., 1.5, age));\n  }\n  return clean;\n}\n\nvoid main() {\n  vec2 p = gl_FragCoord.xy / uSize.y;\n  vec4 w = water(p);\n  float drop = smoothstep(0., .3, w.w);\n  float hand = uMark9.z > 0. ? wiped(p) : 0.;\n  float clear = max(max(drop, w.z * .85), hand);\n  float fogged = uFog * (1. - clear);\n  // A drop is a small lens: it shows the street upside down and sharp.\n  vec2 bend = w.xy * drop;\n  vec2 through = p - bend * .16;\n  through.y = abs(through.y);\n  vec3 c = street(through, mix(.12, 1., fogged));\n  c = mix(c, c * .78 + uSky * .16 + .035, fogged);\n  c += pow(clamp(dot(normalize(vec3(-bend, 1.6)), normalize(vec3(-.45, .75, .55))), 0., 1.), 18.) * drop * .55;\n  // Light gathers at the bottom of a drop, and the top edge is dark.\n  c += drop * (uSky + uWarm * .3) * smoothstep(-.4, 2., bend.y) * .7;\n  c *= 1. - drop * smoothstep(-.6, 2., -bend.y) * .6;\n  c += (hash3(gl_FragCoord.xy).x - .5) * .016;\n  color = vec4(clamp(c, 0., 1.), 1.);\n}`;\n\n/** Rain on a window at night, with the street out of focus behind it. Wipe the glass with the pointer. */\nexport function RainyPane({ ref, colors = DEFAULT_COLORS, rain = 0.6, fog = 0.85, speed = 1, wipe = true, className, children, ...props }: RainyPaneProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const host = React.useRef<HTMLDivElement>(null);\n  const shader = React.useRef<ReturnType<typeof createShader>>(null);\n  const [sky, street, warm, red] = colors;\n\n  React.useEffect(() => {\n    if (!host.current) return;\n    shader.current = createShader(host.current, FRAGMENT, 0.6, 30);\n    return () => shader.current?.destroy();\n  }, []);\n\n  React.useEffect(() => {\n    const node = root.current!;\n    const marks = Array.from({ length: MARKS }, () => [0, 0, 0]);\n    const apply = () =>\n      shader.current?.set(\n        { uSky: hexToRgb(sky), uStreet: hexToRgb(street), uWarm: hexToRgb(warm), uRed: hexToRgb(red), uRain: rain, uFog: fog, ...Object.fromEntries(marks.map((mark, i) => [`uMark${i}`, mark])) },\n        speed,\n      );\n    apply();\n    if (!wipe) return;\n    let last: [number, number] | null = null;\n    const move = (event: PointerEvent) => {\n      const box = node.getBoundingClientRect();\n      const at: [number, number] = [(event.clientX - box.left) / box.height, 1 - (event.clientY - box.top) / box.height];\n      if (last && Math.hypot(at[0] - last[0], at[1] - last[1]) < 0.045) return;\n      // The first touch only sets the cloth down.\n      const time = last ? (shader.current?.now() ?? 0) + 0.01 : 0;\n      last = at;\n      marks.shift();\n      marks.push([...at, time]);\n      apply();\n    };\n    const lift = () => (last = null);\n    node.addEventListener(\"pointermove\", move, { passive: true });\n    node.addEventListener(\"pointerleave\", lift);\n    return () => {\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerleave\", lift);\n    };\n  }, [sky, street, warm, red, rain, fog, speed, wipe]);\n\n  return (\n    <div ref={root} className={cn(\"relative isolate overflow-hidden text-white\", className)} {...props}>\n      <div ref={host} aria-hidden className=\"absolute inset-0 -z-10 overflow-hidden\" style={{ background: `linear-gradient(${sky}, ${street})` }} />\n      {children}\n    </div>\n  );\n}\n\n/* shader helper */\ntype Uniforms = Record<string, number | number[]>;\n\n/**\n * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,\n * draws a single frame under reduced motion, and returns null without WebGL2.\n * On a device too slow to keep up it holds a still picture, so the page stays smooth.\n * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.\n * `fps` caps the pictures per second. Something that moves slowly looks the same at 30, for half the work.\n */\nfunction createShader(host: HTMLElement, fragment: string, density?: number, fps = 60) {\n  const canvas = document.createElement(\"canvas\");\n  canvas.style.cssText = \"position:absolute;top:0;left:0\";\n  const gl = canvas.getContext(\"webgl2\", { antialias: false, alpha: true, premultipliedAlpha: true });\n  if (!gl) return null;\n\n  const program = gl.createProgram();\n  for (const [type, source] of [\n    [gl.VERTEX_SHADER, \"#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}\"],\n    [gl.FRAGMENT_SHADER, `#version 300 es\\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\\n${fragment}`],\n  ] as const) {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, source);\n    gl.compileShader(shader);\n    gl.attachShader(program, shader);\n  }\n  gl.linkProgram(program);\n\n  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  let uniforms: Uniforms = {};\n  let speed = 1;\n  let time = 0;\n  let last = 0;\n  let frame = 0;\n  let ready = false;\n  let visible = true;\n  let slow = false;\n  let gaps: number[] | null = [];\n  let wait: ReturnType<typeof setTimeout> | undefined;\n\n  // Compiling can take a while. The page carries on, and the first picture comes when it is done.\n  const parallel = gl.getExtension(\"KHR_parallel_shader_compile\");\n  const start = () => {\n    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {\n      frame = requestAnimationFrame(start);\n      return;\n    }\n    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;\n    gl.useProgram(program);\n    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n    const position = gl.getAttribLocation(program, \"p\");\n    gl.enableVertexAttribArray(position);\n    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);\n    ready = true;\n    host.append(canvas);\n    fit();\n    sync();\n  };\n\n  // Asking where a uniform lives makes the page wait for the graphics card, so each is asked once.\n  const places = new Map<string, WebGLUniformLocation | null>();\n  const place = (name: string) => {\n    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));\n    return places.get(name)!;\n  };\n\n  const draw = () => {\n    if (!ready) return;\n    gl.uniform1f(place(\"uTime\"), time);\n    gl.uniform2f(place(\"uSize\"), canvas.width, canvas.height);\n    for (const [name, value] of Object.entries(uniforms)) {\n      const at = place(name);\n      if (typeof value === \"number\") gl.uniform1f(at, value);\n      else if (value.length === 2) gl.uniform2fv(at, value);\n      else gl.uniform3fv(at, value);\n    }\n    gl.drawArrays(gl.TRIANGLES, 0, 3);\n  };\n  const tick = (now: number) => {\n    if (fps < 60 && now - last < 1000 / fps - 5) {\n      frame = requestAnimationFrame(tick);\n      return;\n    }\n    // Judge the first dozen frames once: most of them under 20 a second, and it stops here.\n    if (gaps && gaps.push(now - last) === 12) {\n      slow = gaps.filter((gap) => gap > 50).length > 6;\n      gaps = null;\n      if (slow) return void (frame = 0);\n    }\n    time += Math.min(now - last, 64) * 0.001 * speed;\n    last = now;\n    draw();\n    frame = requestAnimationFrame(tick);\n  };\n  const sync = () => {\n    if (!ready) return;\n    cancelAnimationFrame(frame);\n    frame = 0;\n    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    } else draw();\n  };\n\n  const fit = () => {\n    if (!ready) return;\n    const per = density ?? Math.min(window.devicePixelRatio, 1.5);\n    canvas.width = Math.max(1, Math.ceil(host.clientWidth * per));\n    canvas.height = Math.max(1, Math.ceil(host.clientHeight * per));\n    canvas.style.width = `${canvas.width / per}px`;\n    canvas.style.height = `${canvas.height / per}px`;\n    gl.viewport(0, 0, canvas.width, canvas.height);\n    draw();\n  };\n  const resize = new ResizeObserver(fit);\n  const seen = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting;\n    sync();\n  });\n  frame = requestAnimationFrame(start);\n  resize.observe(host);\n  seen.observe(host);\n  still.addEventListener(\"change\", sync);\n  document.addEventListener(\"visibilitychange\", sync);\n\n  return {\n    /** The shader's own clock, in seconds. */\n    now: () => time,\n    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {\n      const wasStill = speed <= 0;\n      uniforms = next;\n      speed = nextSpeed;\n      if (nextDensity !== density) {\n        density = nextDensity;\n        fit();\n      }\n      if (wasStill !== speed <= 0) sync();\n      else if (frame) return; // The next picture has it.\n      else if (!slow) draw();\n      else\n        wait ??= setTimeout(() => {\n          wait = undefined;\n          draw();\n        }, 120);\n    },\n    destroy() {\n      clearTimeout(wait);\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", sync);\n      document.removeEventListener(\"visibilitychange\", sync);\n      gl.getExtension(\"WEBGL_lose_context\")?.loseContext();\n      canvas.remove();\n    },\n  };\n}\n\nfunction hexToRgb(hex: string) {\n  const value = hex.replace(\"#\", \"\");\n  const full = value.length === 3 ? value.replace(/./g, \"$&$&\") : value;\n  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);\n}\n",
+    "usage": "import { RainyPane } from \"@/components/ui/rainy-pane\";\n\nexport default function RainyPaneDemo() {\n  return (\n    <RainyPane className=\"flex min-h-svh flex-col justify-end p-7 md:p-14\" data-kit-props>\n      <h2 className=\"max-w-xl text-5xl font-semibold tracking-tight text-balance md:text-6xl\">Stay in. We saved you a seat</h2>\n      <p className=\"mt-4 max-w-sm text-lg leading-7\">Soup until ten, records until late. The umbrella by the door is anybody&apos;s.</p>\n    </RainyPane>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "range-hills": {
     "dependencies": [],
     "kitUses": [],
@@ -9991,6 +10596,127 @@
       "id": "original"
     }
   },
+  "slide-tray": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 0.4,
+        "max": 1,
+        "step": 0.02,
+        "default": 0.72
+      },
+      {
+        "prop": "drift",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "prop": "radius",
+        "type": "range",
+        "min": 0,
+        "max": 48,
+        "step": 2,
+        "default": 24,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "size": [
+        826,
+        830
+      ],
+      "drift": [
+        840,
+        843
+      ],
+      "radius": [
+        854,
+        856
+      ]
+    },
+    "groups": [
+      {
+        "name": "TraySlide",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "SlideTrayProps",
+        "props": [
+          {
+            "name": "slides",
+            "type": "TraySlide[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the slides are about, for screen readers."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Width of a slide, as a part of the tray.",
+            "default": "0.72"
+          },
+          {
+            "name": "drift",
+            "type": "number",
+            "required": false,
+            "description": "How much the picture lags behind its frame, from 0 to 1.",
+            "default": "0.5"
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "required": false,
+            "description": "Corners, in pixels.",
+            "default": "24"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowLeftIcon, ArrowRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TraySlide {\n  src: string;\n  alt: string;\n  title?: string;\n  text?: string;\n}\n\nexport interface SlideTrayProps extends Omit<React.ComponentProps<\"section\">, \"children\"> {\n  slides: TraySlide[];\n  /** What the slides are about, for screen readers. */\n  label: string;\n  /** Width of a slide, as a part of the tray. */\n  size?: number;\n  /** How much the picture lags behind its frame, from 0 to 1. */\n  drift?: number;\n  /** Corners, in pixels. */\n  radius?: number;\n}\n\n/** Image carousel on real scrolling, so a finger, a wheel, a mouse or the keys all work. Pictures lag behind their frames a little. */\nexport function SlideTray({ slides, label, size = 0.72, drift = 0.5, radius = 24, className, style, ...props }: SlideTrayProps) {\n  const track = React.useRef<HTMLUListElement>(null);\n  const bars = React.useRef<HTMLDivElement>(null);\n  const [now, setNow] = React.useState(0);\n  const grab = React.useRef<{ x: number; left: number; moved: boolean; speed: number; at: number } | null>(null);\n\n  const go = (to: number, how: ScrollBehavior = \"smooth\") => {\n    const box = track.current!;\n    const slide = box.children[Math.max(0, Math.min(slides.length - 1, to))] as HTMLElement;\n    box.scrollTo({ left: slide.offsetLeft - (box.clientWidth - slide.offsetWidth) / 2, behavior: window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"instant\" : how });\n  };\n\n  // Everything that moves is read from the scroll, so nothing can get out of step with the finger.\n  React.useEffect(() => {\n    const box = track.current!;\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const middle = box.scrollLeft + box.clientWidth / 2;\n      const all = Array.from(box.children) as HTMLElement[];\n      const off = all.map((slide) => (slide.offsetLeft + slide.offsetWidth / 2 - middle) / slide.offsetWidth);\n      all.forEach((slide, i) => slide.style.setProperty(\"--off\", Math.max(-1.2, Math.min(1.2, off[i])).toFixed(4)));\n      Array.from(bars.current!.children).forEach((bar, i) => (bar as HTMLElement).style.setProperty(\"--near\", Math.max(0, 1 - Math.abs(off[i])).toFixed(4)));\n      setNow(off.reduce((best, one, i) => (Math.abs(one) < Math.abs(off[best]) ? i : best), 0));\n    };\n    const soon = () => (frame ||= requestAnimationFrame(read));\n    read();\n    box.addEventListener(\"scroll\", soon, { passive: true });\n    const resize = new ResizeObserver(soon);\n    resize.observe(box);\n    return () => {\n      cancelAnimationFrame(frame);\n      box.removeEventListener(\"scroll\", soon);\n      resize.disconnect();\n    };\n  }, [slides.length, size]);\n\n  const drop = () => {\n    const held = grab.current;\n    grab.current = null;\n    const box = track.current!;\n    if (!held?.moved) return;\n    // Lands where the throw would carry it.\n    const middle = box.scrollLeft + box.clientWidth / 2 - held.speed * 180;\n    const all = Array.from(box.children) as HTMLElement[];\n    const away = all.map((slide) => Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - middle));\n    go(away.indexOf(Math.min(...away)));\n    const settle = () => (box.style.scrollSnapType = \"\");\n    box.addEventListener(\"scrollend\", settle, { once: true });\n    setTimeout(settle, 900);\n  };\n  const button = \"grid size-11 place-items-center rounded-full border bg-background text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-35\";\n\n  return (\n    <section aria-roledescription=\"carousel\" aria-label={label} className={cn(\"@container w-full\", className)} style={{ \"--part\": size, \"--drift\": drift, \"--round\": `${radius}px`, ...style } as React.CSSProperties} {...props}>\n      <ul\n        ref={track}\n        tabIndex={0}\n        aria-label={label}\n        onKeyDown={(event) => {\n          const to = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: slides.length - 1 }[event.key];\n          if (to === undefined) return;\n          event.preventDefault();\n          go(to);\n        }}\n        onPointerDown={(event) => {\n          if (event.pointerType !== \"mouse\" || event.button) return;\n          grab.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false, speed: 0, at: event.timeStamp };\n        }}\n        onPointerMove={(event) => {\n          const held = grab.current;\n          if (!held) return;\n          const box = event.currentTarget;\n          if (!held.moved && Math.abs(event.clientX - held.x) < 4) return;\n          if (!held.moved) {\n            held.moved = true;\n            box.setPointerCapture(event.pointerId);\n            box.style.scrollSnapType = \"none\";\n          }\n          const left = held.left - (event.clientX - held.x);\n          held.speed = held.speed * 0.6 + ((box.scrollLeft - left) / Math.max(1, event.timeStamp - held.at)) * 0.4;\n          held.at = event.timeStamp;\n          box.scrollLeft = left;\n        }}\n        onPointerUp={drop}\n        onPointerCancel={drop}\n        className=\"relative flex cursor-grab snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto overscroll-x-contain rounded-(--round) px-[calc((100%-var(--w))/2)] [--w:max(var(--part)*100cqw,min(100cqw-3rem,20rem))] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing [&::-webkit-scrollbar]:hidden\"\n      >\n        {slides.map((slide, i) => (\n          <li key={slide.src} aria-roledescription=\"slide\" aria-label={`${i + 1} of ${slides.length}`} className=\"relative w-(--w) shrink-0 snap-center overflow-hidden rounded-(--round) bg-black text-white\" style={{ aspectRatio: \"3 / 2\" }}>\n            <img src={slide.src} alt={slide.alt} draggable={false} className=\"absolute inset-y-0 -left-[15%] h-full w-[130%] max-w-none object-cover\" style={{ translate: \"calc(var(--off, 0) * var(--drift) * -22%)\" }} />\n            {(slide.title || slide.text) && (\n              <div className=\"absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 to-transparent p-5 pt-20 sm:p-7 sm:pt-24\" style={{ opacity: \"calc(1.15 - max(var(--off, 0), -1 * var(--off, 0)) * 2)\" }}>\n                {slide.title && <h3 className=\"text-xl font-semibold tracking-tight sm:text-2xl\">{slide.title}</h3>}\n                {slide.text && <p className=\"mt-1 max-w-[44ch] text-sm leading-relaxed text-pretty sm:text-base\">{slide.text}</p>}\n              </div>\n            )}\n          </li>\n        ))}\n      </ul>\n      <div className=\"mt-4 flex items-center justify-center gap-4\">\n        <button type=\"button\" aria-label=\"Previous slide\" disabled={now === 0} onClick={() => go(now - 1)} className={button}>\n          <ArrowLeftIcon size={18} />\n        </button>\n        <div ref={bars} aria-hidden className=\"flex items-center gap-1.5\">\n          {slides.map((slide, i) => (\n            <span key={slide.src} className=\"h-1.5 rounded-full bg-foreground\" style={{ width: `calc(6px + var(--near, ${i ? 0 : 1}) * 22px)`, opacity: `calc(0.25 + var(--near, ${i ? 0 : 1}) * 0.75)` }} />\n          ))}\n        </div>\n        <button type=\"button\" aria-label=\"Next slide\" disabled={now === slides.length - 1} onClick={() => go(now + 1)} className={button}>\n          <ArrowRightIcon size={18} />\n        </button>\n      </div>\n    </section>\n  );\n}\n",
+    "usage": "import { SlideTray } from \"@/components/ui/slide-tray\";\n\nconst slides = [\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", alt: \"Orange evening over a calm sea\", title: \"Low water\", text: \"The beach is twice as wide until seven.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", alt: \"Red dunes with long ripples\", title: \"The far dunes\", text: \"Forty minutes on foot, ten coming back.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\", alt: \"Blue ridges fading into mist\", title: \"Nine ridges\", text: \"On a clear day you can count them.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\", alt: \"Full moon over a meadow\", title: \"Up late\", text: \"The flowers close at midnight. Really.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\", alt: \"Soft petals\", title: \"Back garden\", text: \"Nobody planted these.\" },\n];\n\nexport default function SlideTrayDemo() {\n  return (\n    <div className=\"flex min-h-svh flex-col justify-center overflow-clip py-6\">\n      <h2 className=\"mb-6 px-6 text-center text-3xl font-semibold tracking-tight\">Places nearby</h2>\n      <SlideTray slides={slides} label=\"Places nearby\" className=\"mx-auto max-w-4xl px-3\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "sliding-tabs": {
     "dependencies": [
       "@base-ui/react"
@@ -10317,6 +11043,95 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { FullScreenIcon, SubtitlesIcon, VolumeIcon, VolumeOffIcon } from \"@healing-icons/react\";\nimport { MediaPauseIcon, MediaPlayIcon } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CinemaChapter {\n  /** Seconds from the start. The first one should be 0. */\n  at: number;\n  title: string;\n}\n\nexport interface SmallCinemaProps extends Omit<React.ComponentProps<\"div\">, \"children\" | \"title\"> {\n  /** One file, or several formats with the best one first. */\n  src: string | { src: string; type: string }[];\n  title: string;\n  poster?: string;\n  chapters?: CinemaChapter[];\n  /** A WebVTT file. The lines are drawn large, above the controls. */\n  captions?: { src: string; label: string; lang: string };\n  /** Shows captions from the start. */\n  captionsOn?: boolean;\n  /** Speed while a finger or the mouse button is held down on the picture. */\n  holdSpeed?: number;\n}\n\nconst clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, \"0\")}`;\n\n/** Video player with chapters in the timeline and a moving preview. Hold the picture to go faster. */\nexport function SmallCinema({ ref, src, title, poster, chapters = [], captions, captionsOn = false, holdSpeed = 2, className, ...props }: SmallCinemaProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const film = React.useRef<HTMLVideoElement>(null);\n  const peek = React.useRef<HTMLVideoElement>(null);\n  const idle = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  const press = React.useRef<{ timer: ReturnType<typeof setTimeout>; fast: boolean } | null>(null);\n  const [playing, setPlaying] = React.useState(false);\n  const [begun, setBegun] = React.useState(false);\n  const [time, setTime] = React.useState(0);\n  const [length, setLength] = React.useState(0);\n  const [loaded, setLoaded] = React.useState(0);\n  const [muted, setMuted] = React.useState(false);\n  const [awake, setAwake] = React.useState(true);\n  const [fast, setFast] = React.useState(false);\n  const [words, setWords] = React.useState(captionsOn);\n  const [line, setLine] = React.useState(\"\");\n  const [aim, setAim] = React.useState<number | null>(null);\n  const wanted = React.useRef(0);\n  // The preview is a second copy of the film. It loads once someone reaches for the timeline.\n  const [reached, setReached] = React.useState(false);\n  const [sharp, setSharp] = React.useState(false);\n\n  const sources = typeof src === \"string\" ? [{ src, type: undefined }] : src;\n  const parts = (chapters.length ? chapters : [{ at: 0, title: \"\" }]).map((part, i, all) => ({ ...part, end: all[i + 1]?.at ?? length }));\n  const partAt = (at: number) => parts.findLast((part) => part.at <= at) ?? parts[0];\n\n  // The moving line is read on every frame while it plays. The browser's own event comes only four times a second.\n  React.useEffect(() => {\n    if (!playing) return;\n    let frame = 0;\n    const read = () => {\n      setTime(film.current!.currentTime);\n      frame = requestAnimationFrame(read);\n    };\n    frame = requestAnimationFrame(read);\n    return () => cancelAnimationFrame(frame);\n  }, [playing]);\n\n  React.useEffect(() => {\n    const track = film.current!.textTracks[0];\n    if (!track) return;\n    track.mode = \"hidden\";\n    const say = () => setLine(Array.from(track.activeCues ?? [], (cue) => (cue as VTTCue).text).join(\"\\n\"));\n    track.addEventListener(\"cuechange\", say);\n    return () => track.removeEventListener(\"cuechange\", say);\n  }, [captions?.src]);\n  React.useEffect(() => {\n    // Metadata can arrive before the page is ready to listen.\n    if (film.current!.readyState > 0) setLength(film.current!.duration);\n    return () => {\n      clearTimeout(idle.current);\n      clearTimeout(press.current?.timer);\n    };\n  }, []);\n\n  const wake = () => {\n    setAwake(true);\n    clearTimeout(idle.current);\n    idle.current = setTimeout(() => setAwake(false), 2200);\n  };\n  const toggle = () => {\n    const node = film.current!;\n    if (node.paused) void node.play().catch(() => setPlaying(false));\n    else node.pause();\n    wake();\n  };\n  const seek = (to: number) => {\n    const at = Math.max(0, Math.min(length, to));\n    film.current!.currentTime = at;\n    setTime(at);\n    wake();\n  };\n  const full = () => (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen?.());\n  // One jump at a time. When a picture arrives and the pointer has moved on, it goes there next.\n  const show = () => {\n    const node = peek.current;\n    if (node && node.readyState > 0 && !node.seeking && Math.abs(node.currentTime - wanted.current) > 0.1) node.currentTime = wanted.current;\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    const onButton = (event.target as Element).closest(\"button\");\n    const act: Record<string, () => void> = {\n      \" \": toggle,\n      k: toggle,\n      ArrowLeft: () => seek(time - 5),\n      ArrowRight: () => seek(time + 5),\n      m: () => setMuted(!muted),\n      c: () => captions && setWords(!words),\n      f: full,\n    };\n    if (event.metaKey || event.ctrlKey || event.altKey || !act[event.key] || (event.key === \" \" && onButton)) return;\n    event.preventDefault();\n    act[event.key]();\n    wake();\n  };\n  const letGo = () => {\n    clearTimeout(press.current?.timer);\n    film.current!.playbackRate = 1;\n    setFast(false);\n  };\n\n  const shown = awake || !playing || aim !== null;\n  const button = \"grid size-11 shrink-0 place-items-center rounded-full outline-none hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-white/70 aria-pressed:bg-white/20\";\n\n  return (\n    <div\n      ref={root}\n      role=\"region\"\n      aria-label={title}\n      // Pressing the picture puts the keys to work.\n      tabIndex={-1}\n      onKeyDown={keys}\n      onPointerMove={wake}\n      onFocus={wake}\n      className={cn(\"group/cinema @container relative aspect-video w-full overflow-hidden rounded-2xl bg-black text-white outline-none select-none [&:fullscreen]:rounded-none\", playing && !shown && \"cursor-none\", className)}\n      {...props}\n    >\n      <video\n        ref={film}\n        poster={poster}\n        muted={muted}\n        playsInline\n        // Captions from another address need this. The film then has to allow it too.\n        crossOrigin={captions?.src.startsWith(\"http\") ? \"anonymous\" : undefined}\n        preload=\"metadata\"\n        onPlay={() => {\n          setPlaying(true);\n          setBegun(true);\n        }}\n        onPause={() => setPlaying(false)}\n        onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}\n        onDurationChange={(event) => setLength(event.currentTarget.duration)}\n        onSeeked={(event) => setTime(event.currentTarget.currentTime)}\n        onProgress={(event) => {\n          const { buffered } = event.currentTarget;\n          if (buffered.length) setLoaded(buffered.end(buffered.length - 1));\n        }}\n        onPointerDown={(event) => {\n          if (event.button) return;\n          letGo();\n          press.current = {\n            fast: false,\n            timer: setTimeout(() => {\n              if (film.current!.paused) return;\n              press.current!.fast = true;\n              film.current!.playbackRate = holdSpeed;\n              setFast(true);\n            }, 350),\n          };\n        }}\n        onPointerUp={letGo}\n        onPointerCancel={letGo}\n        onPointerLeave={letGo}\n        onContextMenu={(event) => press.current?.fast && event.preventDefault()}\n        onClick={() => {\n          if (!press.current?.fast) toggle();\n        }}\n        className=\"size-full touch-manipulation object-contain [-webkit-touch-callout:none]\"\n      >\n        {sources.map((one) => (\n          <source key={one.src} src={one.src} type={one.type} />\n        ))}\n        {captions && <track kind=\"captions\" src={captions.src} label={captions.label} srcLang={captions.lang} />}\n      </video>\n\n      {!begun && (\n        <button type=\"button\" aria-label={`Play ${title}`}\n          onClick={() => {\n            toggle();\n            root.current!.focus({ preventScroll: true });\n          }}\n          className=\"absolute top-1/2 left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full bg-white text-black @lg:size-18 shadow-xl transition-transform duration-200 outline-none hover:scale-106 focus-visible:ring-4 focus-visible:ring-white/60 motion-reduce:transition-none\">\n          <MediaPlayIcon className=\"size-6 @lg:size-7.5\" />\n        </button>\n      )}\n      <p aria-hidden className={cn(\"pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-sm font-medium transition-opacity duration-150\", !fast && \"opacity-0\")}>\n        {holdSpeed}x\n      </p>\n\n      <div className={cn(\"pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-20 pb-2 transition-opacity duration-300 motion-reduce:transition-none\", !shown && \"opacity-0 has-focus-visible:opacity-100\")}>\n        {words && line && <p className={cn(\"mx-auto mb-3 w-fit max-w-[34ch] rounded-lg bg-black/75 px-3 py-1 text-center text-lg leading-snug text-balance whitespace-pre-line max-sm:text-base\", aim !== null && \"invisible\")}>{line}</p>}\n        <div\n          className=\"pointer-events-auto relative flex h-6 touch-none items-center gap-[3px]\"\n          onPointerMove={(event) => {\n            const box = event.currentTarget.getBoundingClientRect();\n            const at = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)) * length;\n            setAim(at);\n            wanted.current = at;\n            show();\n          }}\n          onPointerEnter={() => setReached(true)}\n          onPointerLeave={() => setAim(null)}\n        >\n          {parts.map((part) => (\n            <span key={part.at} aria-hidden className={cn(\"relative h-1 overflow-hidden rounded-full bg-white/30 transition-[height] duration-150 motion-reduce:transition-none\", aim !== null && partAt(aim).at === part.at && \"h-2\")} style={{ flex: Math.max(0.001, part.end - part.at) }}>\n              {[\n                { to: loaded, look: \"bg-white/30\" },\n                { to: time, look: \"bg-white\" },\n              ].map(({ to, look }) => (\n                <span key={look} className={cn(\"absolute inset-0 origin-left\", look)} style={{ transform: `scaleX(${Math.max(0, Math.min(1, (to - part.at) / (part.end - part.at || 1)))})` }} />\n              ))}\n            </span>\n          ))}\n          <span aria-hidden className=\"absolute size-3.5 -translate-x-1/2 rounded-full bg-white shadow-md\" style={{ left: `${(time / (length || 1)) * 100}%` }} />\n          <input\n            type=\"range\"\n            min={0}\n            max={length || 1}\n            step={0.1}\n            value={time}\n            aria-label=\"Time\"\n            aria-valuetext={`${clock(time)} of ${clock(length)}${chapters.length ? `, ${partAt(time).title}` : \"\"}`}\n            onChange={(event) => seek(Number(event.target.value))}\n            className=\"absolute inset-x-0 -inset-y-2 m-0 cursor-pointer opacity-0\"\n          />\n          {reached && length > 0 && (\n            <span aria-hidden className={cn(\"pointer-events-none absolute bottom-7 w-40 overflow-hidden rounded-lg bg-black text-center text-xs shadow-xl ring-1 ring-white/25 transition-opacity duration-150 max-sm:w-32\", aim === null && \"opacity-0\")} style={{ left: `clamp(0px, calc(${((aim ?? 0) / length) * 100}% - 5rem), calc(100% - 10rem))` }}>\n              <video\n                ref={peek}\n                muted\n                playsInline\n                preload=\"metadata\"\n                tabIndex={-1}\n                onLoadedMetadata={show}\n                onSeeked={() => {\n                  setSharp(true);\n                  show();\n                }}\n                className={cn(\"aspect-video w-full object-cover transition-opacity duration-150\", !sharp && \"opacity-0\")}\n              >\n                {sources.map((one) => (\n                  <source key={one.src} src={one.src} type={one.type} />\n                ))}\n              </video>\n              <span className=\"block truncate px-2 py-1.5\">\n                {clock(aim ?? 0)} {partAt(aim ?? 0).title}\n              </span>\n            </span>\n          )}\n        </div>\n        <div className=\"pointer-events-auto -mx-2.5 flex items-center\">\n          <button type=\"button\" aria-label={playing ? \"Pause\" : \"Play\"} onClick={toggle} className={button}>\n            {playing ? <MediaPauseIcon size={20} /> : <MediaPlayIcon size={20} />}\n          </button>\n          <button type=\"button\" aria-label=\"Mute\" aria-pressed={muted} onClick={() => setMuted(!muted)} className={button}>\n            {muted ? <VolumeOffIcon size={20} /> : <VolumeIcon size={20} />}\n          </button>\n          <p className=\"min-w-0 flex-1 truncate px-2 text-sm\">\n            {clock(time)} <span className=\"text-white/75\">/ {clock(length)}</span>\n            {chapters.length > 0 && <span className=\"ml-3 max-sm:hidden\">{partAt(time).title}</span>}\n          </p>\n          {captions && (\n            <button type=\"button\" aria-label=\"Captions\" aria-pressed={words} onClick={() => setWords(!words)} className={button}>\n              <SubtitlesIcon size={20} />\n            </button>\n          )}\n          <button type=\"button\" aria-label=\"Full screen\" onClick={full} className={button}>\n            <FullScreenIcon size={20} />\n          </button>\n        </div>\n      </div>\n      {words && line && !shown && <p className=\"pointer-events-none absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[34ch] rounded-lg bg-black/75 px-3 py-1 text-center text-lg leading-snug text-balance whitespace-pre-line max-sm:text-base\">{line}</p>}\n    </div>\n  );\n}\n",
     "usage": "import { SmallCinema } from \"@/components/ui/small-cinema\";\n\nexport default function SmallCinemaDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-4 md:p-8\">\n      <SmallCinema\n        title=\"One day out\"\n        src={[\n          { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.webm\", type: \"video/webm\" },\n          { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.mp4\", type: \"video/mp4\" },\n        ]}\n        poster=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.webp\"\n        captions={{ src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.vtt\", label: \"English\", lang: \"en\" }}\n        chapters={[\n          { at: 0, title: \"Before light\" },\n          { at: 5.5, title: \"The ridges\" },\n          { at: 10.5, title: \"Noon\" },\n          { at: 15.5, title: \"The sea\" },\n        ]}\n        className=\"max-w-4xl\"\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "small-print": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [],
+    "spots": {},
+    "groups": [
+      {
+        "name": "SmallPrintKind",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "",
+            "default": "\"What this site keeps\""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "What it is for, in one sentence.",
+            "default": "\"You can say no. Everything still works.\""
+          },
+          {
+            "name": "keeps",
+            "type": "{ name: string; time: string }[]",
+            "required": true,
+            "description": "What is stored, and for how long."
+          },
+          {
+            "name": "needed",
+            "type": "boolean",
+            "required": false,
+            "description": "The site does not work without it, so there is no switch."
+          }
+        ]
+      },
+      {
+        "name": "SmallPrintProps",
+        "props": [
+          {
+            "name": "kinds",
+            "type": "SmallPrintKind[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"What this site keeps\""
+          },
+          {
+            "name": "text",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "",
+            "default": "\"You can say no. Everything still works.\""
+          },
+          {
+            "name": "onChoose",
+            "type": "(allowed: string[]) => void",
+            "required": false,
+            "description": "Called with the ids that are allowed."
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "required": false,
+            "description": "Remembers the answer under this name in localStorage."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDownIcon, CookieIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SmallPrintKind {\n  id: string;\n  title: string;\n  /** What it is for, in one sentence. */\n  text: string;\n  /** What is stored, and for how long. */\n  keeps: { name: string; time: string }[];\n  /** The site does not work without it, so there is no switch. */\n  needed?: boolean;\n}\n\nexport interface SmallPrintProps extends Omit<React.ComponentProps<\"section\">, \"children\"> {\n  kinds: SmallPrintKind[];\n  title?: string;\n  text?: React.ReactNode;\n  /** Called with the ids that are allowed. */\n  onChoose?: (allowed: string[]) => void;\n  /** Remembers the answer under this name in localStorage. */\n  storageKey?: string;\n}\n\nconst listeners = new Set<() => void>();\nconst watch = (run: () => void) => {\n  listeners.add(run);\n  return () => void listeners.delete(run);\n};\nconst read = (key?: string) => {\n  try {\n    return key ? window.localStorage.getItem(key) : null;\n  } catch {\n    return null;\n  }\n};\n\n/** Cookie banner that plays fair. Yes and no are the same size, every cookie is listed, and the answer can be changed later. */\nexport function SmallPrint({ kinds, title = \"What this site keeps\", text = \"You can say no. Everything still works.\", onChoose, storageKey, className, ...props }: SmallPrintProps) {\n  const id = React.useId();\n  // \"wait\" on the server, so a returning visitor never sees the banner flash.\n  const stored = React.useSyncExternalStore(watch, () => read(storageKey), () => \"wait\");\n  const [answer, setAnswer] = React.useState<string[] | null>(null);\n  const [again, setAgain] = React.useState(false);\n  const [more, setMore] = React.useState(false);\n  const [draft, setDraft] = React.useState<string[] | null>(null);\n  const needed = kinds.filter((kind) => kind.needed).map((kind) => kind.id);\n  const saved = answer ?? (stored && stored !== \"wait\" ? stored.split(\",\") : null);\n  const picked = draft ?? saved ?? needed;\n  const open = again || (!saved && stored !== \"wait\");\n  const door = React.useRef<HTMLButtonElement>(null);\n  const first = React.useRef<HTMLHeadingElement>(null);\n  const kept = kinds.filter((kind) => picked.includes(kind.id)).reduce((sum, kind) => sum + kind.keeps.length, 0);\n\n  const choose = (ids: string[]) => {\n    setAnswer(ids);\n    setDraft(null);\n    setAgain(false);\n    setMore(false);\n    try {\n      if (storageKey) window.localStorage.setItem(storageKey, ids.join(\",\"));\n    } catch {\n      // Private windows may refuse. The answer still counts for this visit.\n    }\n    listeners.forEach((run) => run());\n    onChoose?.(ids);\n    requestAnimationFrame(() => door.current?.focus({ preventScroll: true }));\n  };\n  const button = \"h-12 flex-1 rounded-xl border border-foreground/25 bg-background px-4 font-medium whitespace-nowrap outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\";\n\n  if (!open)\n    return (\n      <button\n        ref={door}\n        type=\"button\"\n        onClick={() => {\n          setAgain(true);\n          requestAnimationFrame(() => first.current?.focus({ preventScroll: true }));\n        }}\n        className={cn(\"inline-flex h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-[opacity,scale] duration-200 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none starting:scale-90 starting:opacity-0\", stored === \"wait\" && !answer && \"invisible\")}\n      >\n        <CookieIcon size={18} />\n        Cookies\n      </button>\n    );\n\n  return (\n    <section aria-labelledby={`${id}title`} className={cn(\"w-full max-w-md rounded-3xl border bg-popover p-2 text-sm text-popover-foreground shadow-xl transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none starting:translate-y-4 starting:opacity-0\", className)} {...props}>\n      <div className=\"px-4 pt-4\">\n        <h2 ref={first} id={`${id}title`} tabIndex={-1} className=\"text-lg font-semibold tracking-tight outline-none\">\n          {title}\n        </h2>\n        <p className=\"mt-1 leading-relaxed text-muted-foreground\">{text}</p>\n        <button type=\"button\" aria-expanded={more} aria-controls={`${id}list`} onClick={() => setMore(!more)} className=\"-ml-2 mt-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 font-medium outline-none hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50\">\n          See all of it\n          <ChevronDownIcon size={16} className={cn(\"transition-transform duration-250 motion-reduce:transition-none\", more && \"rotate-180\")} />\n        </button>\n      </div>\n      <div id={`${id}list`} inert={!more} className={cn(\"grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none\", more ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr]\")}>\n        <div className=\"min-h-0 overflow-hidden\">\n          <ul className=\"max-h-[min(22rem,45svh)] overflow-y-auto overscroll-contain px-2 pb-2\" tabIndex={more ? 0 : -1} aria-label=\"Kinds\">\n            {kinds.map((kind) => {\n              const on = picked.includes(kind.id);\n              return (\n                <li key={kind.id} className=\"border-t px-2 py-3.5\">\n                  <div className=\"flex items-center gap-4\">\n                    <h3 id={id + kind.id} className=\"flex-1 font-medium\">\n                      {kind.title}\n                    </h3>\n                    {kind.needed ? (\n                      <span className=\"text-muted-foreground\">Always on</span>\n                    ) : (\n                      <button\n                        type=\"button\"\n                        role=\"switch\"\n                        aria-checked={on}\n                        aria-labelledby={id + kind.id}\n                        onClick={() => setDraft(on ? picked.filter((one) => one !== kind.id) : [...picked, kind.id])}\n                        className=\"group/switch relative h-7 w-12 shrink-0 rounded-full bg-foreground/45 transition-colors duration-200 outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-ring/50 aria-checked:bg-primary motion-reduce:transition-none\"\n                      >\n                        <span className=\"absolute top-1 left-1 size-5 rounded-full bg-background transition-transform duration-200 ease-out group-aria-checked/switch:translate-x-5 motion-reduce:transition-none\" />\n                      </button>\n                    )}\n                  </div>\n                  <p className=\"mt-0.5 max-w-[42ch] leading-relaxed text-muted-foreground\">{kind.text}</p>\n                  <dl className=\"mt-2.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs\">\n                    {kind.keeps.map((one) => (\n                      <React.Fragment key={one.name}>\n                        <dt className=\"font-mono\">{one.name}</dt>\n                        <dd className=\"text-right text-muted-foreground\">{one.time}</dd>\n                      </React.Fragment>\n                    ))}\n                  </dl>\n                </li>\n              );\n            })}\n          </ul>\n        </div>\n      </div>\n      <div className=\"flex gap-2 p-2\">\n        {more ? (\n          <button type=\"button\" onClick={() => choose(picked)} className={cn(button, \"border-transparent bg-primary text-primary-foreground hover:bg-primary/90\")}>\n            Keep {kept} {kept === 1 ? \"cookie\" : \"cookies\"}\n          </button>\n        ) : (\n          <>\n            <button type=\"button\" onClick={() => choose(needed)} className={button}>\n              Only what it needs\n            </button>\n            <button type=\"button\" onClick={() => choose(kinds.map((kind) => kind.id))} className={button}>\n              All of it\n            </button>\n          </>\n        )}\n      </div>\n    </section>\n  );\n}\n",
+    "usage": "import { SmallPrint } from \"@/components/ui/small-print\";\n\nconst kinds = [\n  { id: \"needed\", title: \"Keeping you signed in\", text: \"Without these the door locks behind you on every page.\", needed: true, keeps: [{ name: \"session\", time: \"until you close the tab\" }, { name: \"csrf\", time: \"until you close the tab\" }] },\n  { id: \"memory\", title: \"Remembering what you like\", text: \"Your language, your theme, and the size of the text.\", keeps: [{ name: \"prefs\", time: \"1 year\" }] },\n  { id: \"counting\", title: \"Counting visits\", text: \"How many people read a page. Not who they are.\", keeps: [{ name: \"visit_day\", time: \"24 hours\" }, { name: \"came_from\", time: \"30 days\" }] },\n];\n\nexport default function SmallPrintDemo() {\n  return (\n    <div className=\"relative flex min-h-svh items-end justify-center overflow-hidden bg-[url(https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp)] bg-cover bg-center p-4 sm:justify-start sm:p-6\">\n      <SmallPrint kinds={kinds} data-kit-props />\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }

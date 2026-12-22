@@ -1,0 +1,18 @@
+{
+  "slug": "dots-left",
+  "title": "Dots Left",
+  "kind": "countdown timer",
+  "description": "Countdown you can see from across the room. Every dot is an hour, a minute or a second, and they drop away one by one.",
+  "category": "feedback",
+  "tags": ["timer", "launch", "event", "deadline", "clock", "progress", "sale"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 640,
+  "controls": [
+    { "prop": "dot", "type": "range", "min": 6, "max": 28, "step": 1, "default": 14, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

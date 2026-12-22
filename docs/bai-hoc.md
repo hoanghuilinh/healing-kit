@@ -118,3 +118,12 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Lưu bất đồng bộ cần hai mốc: "chữ vừa gửi đi" để Esc quay về, và "chữ chắc chắn đã lưu" để lùi khi hỏng. Chỉ giữ một mốc thì Esc giữa lúc đang lưu trả về chữ quá cũ.
 - Nút biến mất sau khi bấm (nút Play to) làm focus rơi về `body`, phím tắt chết theo. Chuyển focus về khung chứa.
 - Tua video để xem trước: mỗi lúc chỉ một lần nhảy, `onSeeked` mới nhảy tiếp tới vị trí mới nhất. Bản video phụ chỉ tải khi có người chạm vào thanh thời gian.
+
+## Từ lô 16
+
+- Shader giọt nước: tính độ nghiêng bằng công thức (`-2 * d / r`) thay vì gọi hàm độ cao 3 lần để trừ nhau. Số ngẫu nhiên cho một dãy ít phần tử dùng `fract(i * hằng số vô tỉ)`, rẻ hơn hash và rải đều hơn. TBT từ 2260 xuống khoảng 500 ms.
+- Phím tắt đổi phần đang giữ focus: đưa focus sang chỗ mới ngay trong lúc xử lý phím, không đợi khung hình sau, nếu không phím gõ liền sau đó rơi mất.
+- Phần trăm trong khung có `padding` tính trên phần ruột: bề rộng slide và khoảng đệm hai bên phải cùng một đơn vị (`cqw`).
+- `<input>` trong lưới co theo chữ: để `w-0 min-w-full`, nếu không bề rộng gốc 20 ký tự của nó thắng.
+- Vùng `role="status"` nằm trong nút làm hỏng tên của nút; đặt nó bên cạnh, trong `sr-only`.
+- Đếm ngược khi người dùng giảm chuyển động: số chỉ đổi mỗi phút.

@@ -287,6 +287,26 @@
     "tile": 620
   },
   {
+    "slug": "dear-you",
+    "title": "Dear You",
+    "kind": "contact form section",
+    "description": "Contact section written as a letter with gaps. People finish the sentence instead of filling in a form.",
+    "category": "blocks",
+    "tags": [
+      "contact",
+      "natural language form",
+      "mad libs",
+      "sentence",
+      "email",
+      "lead form"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 920
+  },
+  {
     "slug": "dither-sky",
     "title": "Dither Sky",
     "kind": "dithered animated background",
@@ -325,6 +345,27 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "batch": 1,
+    "tile": 640
+  },
+  {
+    "slug": "dots-left",
+    "title": "Dots Left",
+    "kind": "countdown timer",
+    "description": "Countdown you can see from across the room. Every dot is an hour, a minute or a second, and they drop away one by one.",
+    "category": "feedback",
+    "tags": [
+      "timer",
+      "launch",
+      "event",
+      "deadline",
+      "clock",
+      "progress",
+      "sale"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
     "tile": 640
   },
   {
@@ -637,6 +678,46 @@
     "tile": 860
   },
   {
+    "slug": "inbox-page",
+    "title": "Inbox Page",
+    "kind": "email inbox template",
+    "description": "Mail page with a list, a letter and a quick reply. J, K, E and S do most of the work, and archiving can be undone.",
+    "category": "pages",
+    "tags": [
+      "email",
+      "mail client",
+      "messages",
+      "master detail",
+      "keyboard shortcuts",
+      "app template"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 1200
+  },
+  {
+    "slug": "lamp-lit",
+    "title": "Lamp Lit",
+    "kind": "glowing border cards",
+    "description": "Cards that share one lamp. It follows the pointer and lights every edge it comes near, across the gaps too.",
+    "category": "cards",
+    "tags": [
+      "border glow",
+      "spotlight",
+      "hover effect",
+      "feature grid",
+      "gradient border",
+      "pointer"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 1000
+  },
+  {
     "slug": "landing-page",
     "title": "Landing Page",
     "kind": "SaaS landing page template",
@@ -739,6 +820,26 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 660
+  },
+  {
+    "slug": "line-by-line",
+    "title": "Line by Line",
+    "kind": "code block with explanations",
+    "description": "Code that explains itself. Pick a note and its lines light up, or pick a line and find its note.",
+    "category": "data",
+    "tags": [
+      "syntax highlighting",
+      "copy code",
+      "docs",
+      "tutorial",
+      "annotated code",
+      "walkthrough"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 900
   },
   {
     "slug": "link-peek",
@@ -1299,6 +1400,27 @@
     "tile": 720
   },
   {
+    "slug": "rainy-pane",
+    "title": "Rainy Pane",
+    "kind": "rain on window background",
+    "description": "Rain on a window at night, with the street out of focus behind it. Wipe the glass with the pointer.",
+    "category": "backgrounds",
+    "tags": [
+      "rain",
+      "glass",
+      "bokeh",
+      "city lights",
+      "shader",
+      "animated background",
+      "hero"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 900
+  },
+  {
     "slug": "range-hills",
     "title": "Range Hills",
     "kind": "price range slider with histogram",
@@ -1689,6 +1811,27 @@
     "tile": 520
   },
   {
+    "slug": "slide-tray",
+    "title": "Slide Tray",
+    "kind": "image carousel",
+    "description": "Image carousel on real scrolling, so a finger, a wheel, a mouse or the keys all work. Pictures lag behind their frames.",
+    "category": "media",
+    "tags": [
+      "slider",
+      "slideshow",
+      "gallery",
+      "swipe",
+      "scroll snap",
+      "parallax",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 900
+  },
+  {
     "slug": "sliding-tabs",
     "title": "Sliding Tabs",
     "kind": "animated tabs",
@@ -1748,6 +1891,27 @@
     "addedAt": "2026-12-22",
     "batch": 15,
     "tile": 860
+  },
+  {
+    "slug": "small-print",
+    "title": "Small Print",
+    "kind": "cookie consent banner",
+    "description": "Cookie banner that plays fair. Yes and no are the same size, every cookie is listed, and you can change your mind.",
+    "category": "feedback",
+    "tags": [
+      "cookies",
+      "gdpr",
+      "privacy",
+      "consent",
+      "banner",
+      "preferences",
+      "switch"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 16,
+    "tile": 720
   },
   {
     "slug": "soft-press",

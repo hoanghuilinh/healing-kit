@@ -1,0 +1,16 @@
+{
+  "slug": "small-print",
+  "title": "Small Print",
+  "kind": "cookie consent banner",
+  "description": "Cookie banner that plays fair. Yes and no are the same size, every cookie is listed, and you can change your mind.",
+  "category": "feedback",
+  "tags": ["cookies", "gdpr", "privacy", "consent", "banner", "preferences", "switch"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 720,
+  "controls": [],
+  "source": { "id": "original" }
+}

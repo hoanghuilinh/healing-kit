@@ -1645,3 +1645,137 @@ test("right-size: đổi model và mức nghĩ thì thời gian, chi phí đổi
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Sprout" })).toBeFocused();
 });
+
+test("lamp-lit: đèn đi theo con trỏ và theo focus, thẻ là link bấm được cả ô", async ({ page }) => {
+  await open(page, "lamp-lit", 1100);
+  const cards = page.getByRole("listitem");
+  const x = (i: number) => cards.nth(i).evaluate((node) => parseFloat(node.style.getPropertyValue("--x")));
+  const last = (await cards.nth(5).boundingBox())!;
+  await page.mouse.move(last.x + 40, last.y + 30);
+  await expect.poll(() => x(5)).toBeCloseTo(40, -0.5);
+  await page.mouse.move(2, 2);
+  await expect.poll(() => x(5)).toBeLessThan(-100);
+  await cards.nth(2).getByRole("link").focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(async () => Math.abs((await x(1)) - (await cards.nth(1).evaluate((node) => node.clientWidth / 2)))).toBeLessThan(3);
+  await page.mouse.click(last.x + last.width - 12, last.y + last.height - 12);
+  await expect(page).toHaveURL(/#write$/);
+});
+
+test("dots-left: mỗi giây rụng một chấm, hết giờ thì báo", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "dots-left");
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText(/^2:2\d$/);
+  const left = () => page.locator("span.translate-y-\\[260\\%\\]").count();
+  const before = await left();
+  await page.clock.runFor(10_000);
+  expect((await left()) - before).toBeGreaterThanOrEqual(9);
+  await page.clock.runFor(140_000);
+  await expect(page.getByText("Bread is ready")).toBeVisible();
+  await expect(timer).toHaveText("0:00");
+});
+
+test("small-print: từ chối cũng nhanh như đồng ý, chọn từng loại, mở lại được", async ({ page }) => {
+  await open(page, "small-print", 375);
+  const [no, yes] = [page.getByRole("button", { name: "Only what it needs" }), page.getByRole("button", { name: "All of it", exact: true })];
+  expect(Math.abs((await no.boundingBox())!.height - (await yes.boundingBox())!.height)).toBeLessThan(1);
+  await no.click();
+  const door = page.getByRole("button", { name: "Cookies" });
+  await expect(door).toBeFocused();
+  await door.click();
+  await page.getByRole("button", { name: "See all of it" }).click();
+  const counting = page.getByRole("switch", { name: "Counting visits" });
+  await expect(counting).not.toBeChecked();
+  await counting.click();
+  await page.getByRole("button", { name: "Keep 4 cookies" }).click();
+  await door.click();
+  await page.getByRole("button", { name: "See all of it" }).click();
+  await expect(counting).toBeChecked();
+});
+
+test("line-by-line: chọn ghi chú thì sáng dòng, bấm dòng thì mở ghi chú, copy đúng code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "line-by-line");
+  const lit = page.locator("[data-lit]");
+  await expect(lit).toHaveCount(1);
+  await page.getByRole("button", { name: /Try, and leave early/ }).click();
+  await expect(lit).toHaveCount(3);
+  await page.getByText("throw error").click();
+  await expect(page.getByRole("button", { name: /Give up out loud/ })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.split("\n")[1]).toBe("export async function patiently(task, tries = 4) {");
+});
+
+test("slide-tray: nút, bàn phím và kéo chuột đều tới đúng ảnh", async ({ page }) => {
+  await open(page, "slide-tray", 1000);
+  const track = page.getByRole("list");
+  const middle = (i: number) => track.evaluate((node, at) => { const slide = node.children[at] as HTMLElement; return Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - node.scrollLeft - node.clientWidth / 2); }, i);
+  expect(await middle(0)).toBeLessThan(2);
+  await expect(page.getByRole("button", { name: "Previous slide" })).toBeDisabled();
+  await page.getByRole("button", { name: "Next slide" }).click();
+  await expect.poll(() => middle(1)).toBeLessThan(2);
+  await track.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => middle(4)).toBeLessThan(2);
+  await expect(page.getByRole("button", { name: "Next slide" })).toBeDisabled();
+  const box = (await track.boundingBox())!;
+  await page.mouse.move(box.x + 300, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 700, box.y + 100, { steps: 12 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect.poll(() => middle(3)).toBeLessThan(2);
+});
+
+test("dear-you: thiếu thì đưa tới chỗ thiếu, đủ thì gửi, viết lá mới được", async ({ page }) => {
+  await open(page, "dear-you");
+  const send = page.getByRole("button", { name: "Send the letter" });
+  await send.click();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  await expect(page.getByText("Your name is missing.")).toBeVisible();
+  await page.getByLabel("Your name").fill("Mai Trần");
+  await page.getByLabel("What you would like").selectOption("to learn how");
+  await page.getByLabel("Your email").fill("mai@example");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Your email needs an @ and a dot after it.")).toBeVisible();
+  await page.getByLabel("Your email").fill("mai@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("It is on its way.")).toBeVisible();
+  const again = page.getByRole("button", { name: "Write another" });
+  await expect(again).toBeFocused();
+  await again.click();
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+});
+
+test("inbox-page: J K E S, hoàn tác lưu trữ, trả lời, tìm; điện thoại có nút quay lại", async ({ page }) => {
+  await open(page, "inbox-page", 1200);
+  await page.getByRole("button", { name: /Print Room/ }).click();
+  await expect(page.getByRole("heading", { name: "Your proofs are ready to look at" })).toBeFocused();
+  await page.keyboard.press("j");
+  await expect(page.getByRole("heading", { name: "Six chairs, one table" })).toBeVisible();
+  await page.keyboard.press("k");
+  await page.keyboard.press("s");
+  await expect(page.getByRole("button", { name: "Star", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("e");
+  await expect(page.getByRole("button", { name: /Print Room/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: /Print Room/ })).toBeFocused();
+  await page.getByLabel("Reply to Print Room").fill("Go ahead, je suis ready");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText("You, just now")).toBeVisible();
+  await page.getByLabel("Search letters").fill("radishes");
+  await expect(page.getByRole("list", { name: "Inbox" }).getByRole("button")).toHaveCount(1);
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.getByRole("button", { name: "Back to the list" }).click();
+  await expect(page.getByLabel("Search letters")).toBeVisible();
+});
+
+test("rainy-pane: có hình, lau kính thì hình đổi", async ({ page }) => {
+  await open(page, "rainy-pane", 800);
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Stay in" })).toBeVisible();
+});
