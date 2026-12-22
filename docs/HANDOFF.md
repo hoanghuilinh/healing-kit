@@ -20,18 +20,19 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter).
 - Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi).
 - Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy).
-- Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio). Tổng 160 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 8 bộ theo việc đang làm, một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio).
+- Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách). Tổng 168 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 12 bộ theo việc đang làm (mới: dashboard, form, tiệc và ra mắt, nhạc và phim), một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 129 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 137 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 21: video chạy theo cuộn, núm vặn, bảng phím tắt, chuyển workspace, ô nhắc tên, tô vùng để AI sửa ảnh, thẻ cào, dãy logo khách hàng.
+3. Lô 22: giờ mở cửa, ô số điện thoại, góp ý nhanh, sơ đồ tổ chức, điểm chạm trên ảnh, trang tài liệu, trang nhật ký thay đổi, trang CV.
 
 ## Chờ Linh
 
@@ -45,6 +46,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
 | `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
+| `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
 | `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
@@ -111,3 +113,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Card on File có ô số thẻ, khác với Checkout Page | Nhiều bên thanh toán nhận thẻ thẳng từ trình duyệt để đổi lấy token. Các ô cố ý không có `name` nên form không gửi số thẻ về máy chủ, và bảng props dặn đưa thẻ cho bên thanh toán. Bên nào bắt dùng ô riêng của họ thì dùng Checkout Page |
 | 22/12/2026 | Story Time dừng giờ khi người dùng đi bằng bàn phím | Người dùng bàn phím và trình đọc màn hình cần thời gian riêng (WCAG 2.2.1) |
 | 22/12/2026 | Pass It On chỉ mở bảng chia sẻ của máy trên màn cảm ứng | Trên máy tính bảng đó ít lựa chọn và chậm; thẻ của mình có chép, mã QR và kéo thả |
+| 23/12/2026 | Phim của Frame by Frame tự dựng từ shader (`scripts/films/lamp.glsl`) | Không mượn phim của ai, sửa được từng chi tiết. Cứ 5, 6 khung có một khung đủ nên tua tới đâu cũng nhanh; đánh đổi: file nặng hơn phim thường khoảng một phần ba |
+| 23/12/2026 | Frame by Frame khi giảm chuyển động thành một bộ ảnh, mỗi ghi chú kèm khung hình của nó | Người dễ chóng mặt vẫn thấy đủ nội dung, không phải nhìn một tấm hình đứng |
+| 23/12/2026 | Cheat Sheet: tổ hợp phím bấm trong bảng là câu hỏi, không chạy lệnh của trang | Người ta mở bảng để hỏi phím này làm gì, không phải để lỡ tay xoá thư |
+| 23/12/2026 | Change Hats dùng Popover, không dùng Select | Trong menu còn có ô gõ tên mới và các link; Select không chứa được |
+| 23/12/2026 | Paint and Ask chọn vật ngay trong trình duyệt, không gọi model nào | Chạm một cái là chọn xong trong 0,1 tới 0,4 giây, không tốn tiền, ảnh không rời máy. Đánh đổi: vật cùng màu với nền thì chọn hụt, lúc đó tô tay |
+| 23/12/2026 | `check:rules` cấm `aria-label` trên icon | Icon [HL] luôn tự ẩn khi không có `title`, nên nhãn đó không ai nghe được. Đã sửa 5 món cũ |

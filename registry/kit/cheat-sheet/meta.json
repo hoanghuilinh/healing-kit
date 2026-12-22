@@ -1,0 +1,19 @@
+{
+  "slug": "cheat-sheet",
+  "title": "Cheat Sheet",
+  "kind": "keyboard shortcuts dialog",
+  "description": "Every shortcut on one sheet, with a keyboard that lights up. Look one up by its name, or press the keys and see what they do.",
+  "category": "overlays",
+  "tags": ["keyboard shortcuts", "hotkeys", "help", "cheatsheet", "kbd", "dialog", "shortcut list"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 21,
+  "tile": 1100,
+  "controls": [
+    { "prop": "board", "type": "switch", "default": true },
+    { "prop": "heading", "type": "text", "default": "Keyboard shortcuts" }
+  ],
+  "source": { "id": "original" }
+}

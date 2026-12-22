@@ -1,0 +1,19 @@
+{
+  "slug": "turn-it-up",
+  "title": "Turn It Up",
+  "kind": "rotary knob",
+  "description": "A knob that turns like the real thing. The marks lean out where it points, a hand further away gives finer steps, and you can simply type the number.",
+  "category": "forms",
+  "tags": ["knob", "dial", "slider", "volume", "audio", "rotary", "range"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 21,
+  "tile": 820,
+  "controls": [
+    { "prop": "size", "type": "range", "min": 96, "max": 260, "step": 4, "default": 168, "unit": "px" },
+    { "prop": "step", "type": "range", "min": 1, "max": 25, "step": 1, "default": 1 }
+  ],
+  "source": { "id": "original" }
+}

@@ -167,7 +167,7 @@ export function FinishMyLine({ ref, suggest, value: controlled, defaultValue = "
           </span>
           <span>
             <kbd className={cn(key, "inline-flex items-center gap-1")}>
-              {mac ? "Option" : "Ctrl"} <ArrowRightIcon size={12} aria-label="Right" />
+              {mac ? "Option" : "Ctrl"} <ArrowRightIcon size={12} title="Right" />
             </kbd>{" "}
             takes one word
           </span>

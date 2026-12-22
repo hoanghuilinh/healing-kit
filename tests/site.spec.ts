@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
+import sets from "../data/sets.json" with { type: "json" };
 
 const PAGES = ["/", "/components", "/components/hold-to-confirm", "/sets", "/sets/shop", "/docs", "/changelog"];
 
@@ -113,19 +114,20 @@ test("nút sáng tối nhớ lựa chọn", async ({ page }) => {
 });
 
 test("bộ sưu tập: một lệnh cài cả bộ, bỏ món nào thì lệnh bớt món đó, link giữ lựa chọn", async ({ page }) => {
+  const all = sets.find((set) => set.slug === "shop")!.items.length;
   await page.goto("/sets");
   await page.getByRole("link", { name: "A shop" }).click();
   await expect(page).toHaveURL(/\/sets\/shop/);
   const code = page.locator("code").first();
   await expect(code).toContainText("healing-kit/shelf-card");
-  await expect(page.getByRole("status").first()).toContainText("9 components");
+  await expect(page.getByRole("status").first()).toContainText(`${all} components`);
   await page.getByRole("checkbox", { name: /Lens Zoom/ }).uncheck();
   await expect(code).not.toContainText("lens-zoom");
   await page.reload();
   await expect(page.getByRole("checkbox", { name: /Lens Zoom/ })).not.toBeChecked();
-  await expect(page.getByRole("status").first()).toContainText("8 components");
+  await expect(page.getByRole("status").first()).toContainText(`${all - 1} components`);
   await page.getByRole("button", { name: "Copy install command" }).click();
-  await expect(page.getByRole("img", { name: "You have taken this one" })).toHaveCount(8);
+  await expect(page.getByRole("img", { name: "You have taken this one" })).toHaveCount(all - 1);
   await page.getByRole("button", { name: "Take all of them" }).click();
   await expect(code).toContainText("lens-zoom");
 });

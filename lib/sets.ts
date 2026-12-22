@@ -8,8 +8,11 @@ export const sets = data.map(({ slug, title, line, cover, items }) => ({
   slug,
   title,
   line,
-  /** Ba component treo ở ảnh bìa. */
-  cover,
+  /** Ba component treo ở ảnh bìa, lấy trong chính bộ đó. */
+  cover: cover.map((name) => {
+    if (!items.some(([one]) => one === name)) throw new Error(`data/sets.json, bộ "${slug}": ảnh bìa "${name}" không nằm trong bộ`);
+    return name;
+  }),
   items: (items as [string, string][]).map(([name, note]) => {
     const entry = catalog.find((e) => e.slug === name);
     if (!entry) throw new Error(`data/sets.json, bộ "${slug}": không có component "${name}"`);

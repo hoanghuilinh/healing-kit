@@ -173,3 +173,17 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `getComputedTextLength()` không tính `textLength` như mắt thấy. Kiểm tra vòng chữ khép kín thì đo khoảng cách từ cuối chữ cuối tới đầu chữ đầu.
 - Hàm gọi lúc render mà bên trong tạo ra handler có đọc `ref` thì React Compiler báo lỗi. Để handler ở ngoài, gom vào một object rồi trải ra từng ô.
 - Quay chậm chuyển động CSS để soát: dùng `Animation.setPlaybackRate` qua CDP. Đồng hồ giả của Playwright chỉ điều khiển được JavaScript.
+
+## Từ lô 21
+
+- Icon [HL] không có `title` thì luôn `aria-hidden`, kể cả khi đã ghi `aria-label`. Icon mang nghĩa thì dùng `title`. `check:rules` giờ bắt lỗi này.
+- Nút Stop đổi thành nút gửi ngay tại chỗ: React giữ nguyên thẻ và chỉ đổi `type`, nên chính cú bấm Stop lại gửi form. Cho hai nút hai `key` khác nhau.
+- `aria-describedby` nhận một danh sách id cách nhau bằng dấu cách. Ghép id từ tên có dấu cách ("Old Harbour") là hỏng, dùng số thứ tự. Trỏ vào `<figure>` thì chỉ đọc được phần `figcaption`.
+- Lớp nổi neo vào con trỏ chữ: khi khung thấp (điện thoại đang mở bàn phím), Base UI đẩy nó sang bên và đè lên dòng đang viết. Đặt `fallbackAxisSide: "none"` và cho danh sách cao tối đa bằng `--available-height`.
+- Phim tua theo cuộn: mỗi lúc chỉ xin một khung, khung trước tới rồi mới xin khung sau. Xin dồn thì trình duyệt xếp hàng và hình chạy chậm hơn tay.
+- Có biến thể theo khung (`@4xl:`) thì đừng ghi đè bằng `motion-reduce:`, thứ tự CSS không đảm bảo ai thắng. Đặt mọi thứ thuộc chuyển động dưới `motion-safe:`.
+- Công cụ đặt nổi trên ảnh luôn che đúng chỗ người ta cần bấm. Đưa hết ra ngoài ảnh, ảnh để trống.
+- Chọn một vật trong ảnh: so màu đã chia cho độ sáng thì bóng đổ không cắt vật làm đôi; lấy vùng lớn nhất còn đứng yên khi nới dần ngưỡng thì không cần chỉnh số cho từng ảnh.
+- Nhuộm màu bằng blend "color" của canvas ra màu bẩn. Tính lại từng điểm theo độ sáng so với độ sáng trung bình của vật.
+- Test nền WebGL đợi một mốc cố định thì đỏ trên máy CI không có card đồ hoạ. Đợi canvas có mặt rồi mới chụp.
+- Ảnh lưới và khung thấp là chỗ lộ lỗi bố cục mà màn 900px không thấy: lần này lộ danh sách đè chữ và lớp bạc bị cắt.

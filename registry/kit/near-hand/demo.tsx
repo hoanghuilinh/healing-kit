@@ -44,7 +44,7 @@ export default function NearHandDemo(props: Partial<NearHandProps>) {
             </NearHand>
             <p className="mt-2.5 flex items-center gap-1.5 px-1 text-sm font-medium">
               {print.name}
-              {print.liked && <HeartFillIcon size={14} aria-label="Liked" />}
+              {print.liked && <HeartFillIcon size={14} title="Liked" />}
             </p>
           </li>
         ))}

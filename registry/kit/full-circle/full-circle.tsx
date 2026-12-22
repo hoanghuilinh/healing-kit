@@ -44,7 +44,7 @@ export function FullCircle({ ref, text, between = " • ", size = 176, letters =
     // It comes to rest while you read it, and picks up again when you leave.
     const ease = (now: number) => {
       const to = over ? 0 : 1;
-      rate += (to - rate) * (1 - Math.exp(-Math.min(64, now - last) / 220));
+      rate += (to - rate) * (1 - Math.exp(-Math.max(0, now - last) / 220));
       last = now;
       if (Math.abs(to - rate) < 0.01) rate = to;
       if (slow) slow.playbackRate = rate;

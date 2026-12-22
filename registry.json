@@ -111,6 +111,24 @@
       ]
     },
     {
+      "name": "call-by-name",
+      "type": "registry:ui",
+      "title": "Call by Name",
+      "description": "A text field where you call people by name. Type @ and pick someone: the name gets a color, stays in one piece, and goes in one press of Backspace.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/call-by-name/call-by-name.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "card-on-file",
       "type": "registry:ui",
       "title": "Card on File",
@@ -126,6 +144,44 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "change-hats",
+      "type": "registry:ui",
+      "title": "Change Hats",
+      "description": "Goes from one workspace or account to another. The new one drops onto the button like a hat, a dot says when another one has news, and a new one is named right in the menu.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/change-hats/change-hats.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "cheat-sheet",
+      "type": "registry:ui",
+      "title": "Cheat Sheet",
+      "description": "Every shortcut on one sheet, with a keyboard that lights up. Look one up by its name, or press the keys and see what they do.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/cheat-sheet/cheat-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {
@@ -624,6 +680,21 @@
       ]
     },
     {
+      "name": "frame-by-frame",
+      "type": "registry:ui",
+      "title": "Frame by Frame",
+      "description": "A film that runs on the scroll wheel: forward, back, or stopped halfway to read what is written next to it. It never jumps, however fast the hand.",
+      "files": [
+        {
+          "path": "registry/kit/frame-by-frame/frame-by-frame.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
       "name": "full-circle",
       "type": "registry:ui",
       "title": "Full Circle",
@@ -674,6 +745,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "good-company",
+      "type": "registry:ui",
+      "title": "Good Company",
+      "description": "A wall of logos that take turns, one place at a time. Point at a logo and the heading turns into what that company has to say, while the others step back.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/good-company/good-company.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -981,6 +1070,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "lucky-coin",
+      "type": "registry:ui",
+      "title": "Lucky Coin",
+      "description": "Foil over whatever you put in it, and a coin to scratch it off with. Crumbs fall and pile up, the rest comes off once enough is gone, and a press on the coin does it for you.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/lucky-coin/lucky-coin.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -1320,6 +1427,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "paint-and-ask",
+      "type": "registry:ui",
+      "title": "Paint and Ask",
+      "description": "Paint over a part of a picture, or tap a thing to take all of it, and say what should change. A cutout of it goes along with the question, and every answer is kept.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/paint-and-ask/paint-and-ask.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {
@@ -2482,6 +2607,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "turn-it-up",
+      "type": "registry:ui",
+      "title": "Turn It Up",
+      "description": "A knob that turns like the real thing. The marks lean out where it points, a hand further away gives finer steps, and you can simply type the number.",
+      "files": [
+        {
+          "path": "registry/kit/turn-it-up/turn-it-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
