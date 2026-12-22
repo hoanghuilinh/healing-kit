@@ -1,0 +1,22 @@
+{
+  "slug": "tilt-card",
+  "title": "Tilt Card",
+  "description": "Card you look into: layers sit behind the frame and shift as it leans.",
+  "category": "cards",
+  "tags": ["hover", "3d", "parallax", "poster", "depth", "perspective"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "controls": [
+    { "prop": "maxTilt", "type": "range", "min": 0, "max": 20, "step": 1, "default": 9, "unit": "deg" },
+    { "prop": "travel", "type": "range", "min": 0, "max": 60, "step": 2, "default": 28, "unit": "px" },
+    { "prop": "glare", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "greet", "type": "switch", "default": true }
+  ],
+  "source": {
+    "id": "aceternity",
+    "url": "https://ui.aceternity.com/components/3d-card-effect",
+    "changes": ["Lớp lùi vào trong khung như hộp diorama, không nổi ra ngoài", "Chuyển động lò xo, bóng và ánh sáng đi theo góc nghiêng", "Chạy được bằng cảm ứng và bàn phím", "Tự nghiêng chào một lần khi vào màn hình"]
+  }
+}

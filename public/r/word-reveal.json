@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "word-reveal",
+  "type": "registry:ui",
+  "title": "Word Reveal",
+  "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
+  "files": [
+    {
+      "path": "registry/kit/word-reveal/word-reveal.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WordRevealProps extends Omit<React.ComponentProps<\"p\">, \"children\"> {\n  /** The sentence to reveal. */\n  children: string;\n  /** Element to render, for example \"h1\". */\n  as?: \"p\" | \"h1\" | \"h2\" | \"h3\" | \"blockquote\" | \"span\";\n  /** Reading pace in words per second. */\n  pace?: number;\n  /** Extra beats to wait after a comma. A full stop waits twice as long. */\n  pause?: number;\n  /** How far each word rises, in em. */\n  rise?: number;\n  /** Opacity of words that have not been read yet, so the text is never blank. */\n  ghost?: number;\n  /** Reveal again each time the text enters the screen. */\n  repeat?: boolean;\n}\n\n/** Text that inks in word by word at a reading pace, and breathes at punctuation. */\nexport function WordReveal({\n  children,\n  as = \"p\",\n  pace = 7,\n  pause = 1.5,\n  rise = 0.35,\n  ghost = 0.14,\n  repeat = false,\n  className,\n  ref,\n  ...props\n}: WordRevealProps) {\n  const inner = React.useRef<HTMLElement>(null);\n  const [shown, setShown] = React.useState(false);\n  React.useImperativeHandle(ref, () => inner.current as HTMLParagraphElement);\n\n  React.useEffect(() => {\n    if (!inner.current) return;\n    const seen = new IntersectionObserver(\n      ([entry]) => {\n        if (entry.isIntersecting) setShown(true);\n        else if (repeat) setShown(false);\n      },\n      { threshold: 0.3 },\n    );\n    seen.observe(inner.current);\n    return () => seen.disconnect();\n  }, [repeat]);\n\n  const words = children.split(/\\s+/).filter(Boolean);\n  const beats = words.reduce<number[]>((list, word, i) => {\n    const before = words[i - 1] ?? \"\";\n    const wait = /[.!?…][\"”’)]?$/.test(before) ? pause * 2 : /[,;:][\"”’)]?$/.test(before) ? pause : 0;\n    return [...list, i === 0 ? 0 : list[i - 1] + 1 + wait];\n  }, []);\n\n  const Tag = as as \"p\";\n  return (\n    <Tag ref={inner as React.Ref<HTMLParagraphElement>} className={cn(\"text-balance\", className)} {...props}>\n      <span className=\"sr-only\">{children}</span>\n      <span aria-hidden>\n        {words.map((word, i) => (\n          <React.Fragment key={i}>\n            <span\n              className=\"inline-block transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.2,0.7,0.1,1)] motion-reduce:!translate-y-0 motion-reduce:!opacity-100 motion-reduce:!blur-none motion-reduce:transition-none\"\n              style={{\n                opacity: shown ? 1 : ghost,\n                translate: shown ? \"0 0\" : `0 ${rise}em`,\n                filter: shown ? \"blur(0)\" : \"blur(0.04em)\",\n                transitionDelay: shown ? `${Math.round((beats[i] / pace) * 1000)}ms` : \"0ms\",\n              }}\n            >\n              {word}\n            </span>{\" \"}\n          </React.Fragment>\n        ))}\n      </span>\n    </Tag>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "text"
+  ]
+}

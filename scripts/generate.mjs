@@ -1,0 +1,127 @@
+// Sinh mọi file phụ thuộc vào registry/kit: registry.json, public/r, components/ui, lib/generated.
+// Chạy lại phải ra đúng kết quả cũ. `--check` báo lỗi nếu file đã commit bị cũ.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+
+const ROOT = path.join(import.meta.dirname, "..");
+const KIT = path.join(ROOT, "registry/kit");
+const CHECK = process.argv.includes("--check");
+const REPO = "hoanghuilinh/healing-kit";
+const HELPER_MARK = "/* shader helper */";
+const stale = [];
+const problems = [];
+
+const read = (f) => readFileSync(path.join(ROOT, f), "utf8");
+function write(file, content) {
+  const full = path.join(ROOT, file);
+  if (existsSync(full) && readFileSync(full, "utf8") === content) return;
+  if (CHECK) return void stale.push(file);
+  mkdirSync(path.dirname(full), { recursive: true });
+  writeFileSync(full, content);
+}
+const json = (value) => JSON.stringify(value, null, 2) + "\n";
+
+const helper = read("registry/lib/shader.ts").trimEnd();
+const slugs = readdirSync(KIT).filter((d) => existsSync(path.join(KIT, d, "meta.json"))).sort();
+
+/** Giá trị mặc định nằm ở đâu trong code, để website đổi đúng chỗ khi người dùng chỉnh thông số. */
+function findDefault(source, tree, prop) {
+  const constants = new Map();
+  let hit;
+  (function walk(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) constants.set(node.name.text, node.initializer);
+    if (!hit && ts.isBindingElement(node) && node.initializer && node.name.getText(tree) === prop && ts.isParameter(node.parent.parent)) hit = node.initializer;
+    ts.forEachChild(node, walk);
+  })(tree);
+  if (hit && ts.isIdentifier(hit) && constants.has(hit.text)) hit = constants.get(hit.text);
+  return hit && { start: hit.getStart(tree), end: hit.getEnd(), text: hit.getText(tree) };
+}
+
+function readProps(tree) {
+  const groups = [];
+  tree.forEachChild((node) => {
+    if (!ts.isInterfaceDeclaration(node) || !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
+    const props = node.members.filter(ts.isPropertySignature).map((member) => ({
+      name: member.name.getText(tree).replace(/^"|"$/g, ""),
+      type: member.type?.getText(tree).replace(/\s+/g, " ") ?? "",
+      required: !member.questionToken,
+      description: ts.getJSDocCommentsAndTags(member).map((d) => ts.getTextOfJSDocComment(d.comment) ?? "").join(" ").replace(/\s+/g, " "),
+    }));
+    if (props.length) groups.push({ name: node.name.text, props });
+  });
+  return groups;
+}
+
+const catalog = slugs.map((slug) => {
+  const meta = JSON.parse(read(`registry/kit/${slug}/meta.json`));
+  const file = `registry/kit/${slug}/${slug}.tsx`;
+  let source = read(file);
+  const at = source.indexOf(HELPER_MARK);
+  if (at >= 0) {
+    source = `${source.slice(0, at)}${HELPER_MARK}\n${helper}\n`;
+    write(file, source);
+  }
+  const demo = read(`registry/kit/${slug}/demo.tsx`);
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const groups = readProps(tree);
+  const spots = {};
+  for (const control of meta.controls ?? []) {
+    const spot = findDefault(source, tree, control.prop);
+    if (!spot) problems.push(`${slug}: không thấy giá trị mặc định của "${control.prop}" trong code`);
+    else {
+      spots[control.prop] = [spot.start, spot.end];
+      const expected = control.type === "palette" ? control.options[control.default] : control.default;
+      const actual = Function(`return (${spot.text})`)();
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) problems.push(`${slug}: "${control.prop}" mặc định ${JSON.stringify(expected)} trong meta, ${spot.text} trong code`);
+    }
+  }
+  for (const group of groups) for (const prop of group.props) prop.default = findDefault(source, tree, prop.name)?.text.replace(/\s+/g, " ");
+  const used = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
+  const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && p !== "react").map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();
+  if (JSON.stringify(packages) !== JSON.stringify([...(meta.dependencies ?? [])].sort())) problems.push(`${slug}: dependencies trong meta khác import thật (${packages.join(", ") || "không có"})`);
+  const kitUses = used.filter((p) => p.startsWith("@/components/ui/")).map((p) => p.split("/").at(-1));
+  return { ...meta, file, source, demo, spots, groups, kitUses };
+});
+
+if (problems.length) {
+  console.error("generate: " + problems.length + " lỗi\n" + problems.map((p) => "- " + p).join("\n"));
+  process.exit(1);
+}
+
+const stable = catalog.filter((c) => c.status === "stable");
+const items = stable.map((c) => ({
+  name: c.slug,
+  type: "registry:ui",
+  title: c.title,
+  description: c.description,
+  ...(c.dependencies?.length ? { dependencies: c.dependencies } : {}),
+  ...(c.kitUses.length ? { registryDependencies: c.kitUses.map((s) => `${REPO}/${s}`) } : {}),
+  files: [{ path: c.file, type: "registry:ui" }],
+  categories: [c.category],
+}));
+write("registry.json", json({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "healing-kit", homepage: `https://github.com/${REPO}`, items }));
+for (const item of items)
+  write(`public/r/${item.name}.json`, json({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item, files: item.files.map((f) => ({ ...f, content: stable.find((c) => c.slug === item.name).source })) }));
+
+for (const c of catalog) write(`components/ui/${c.slug}.tsx`, `export * from "@/${c.file.replace(".tsx", "")}";\n`);
+write(
+  "lib/generated/demos.ts",
+  `import dynamic from "next/dynamic";\n\nexport const demos = {\n${catalog.map((c) => `  "${c.slug}": dynamic(() => import("@/registry/kit/${c.slug}/demo")),`).join("\n")}\n};\n`,
+);
+write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, frame: c.frame ?? "window" }))));
+write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, demo: c.demo, origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
+
+// Dọn file của component đã đổi tên hoặc chuyển về draft.
+for (const [dir, ext, keep] of [["public/r", ".json", stable], ["components/ui", ".tsx", catalog]])
+  for (const f of existsSync(path.join(ROOT, dir)) ? readdirSync(path.join(ROOT, dir)) : [])
+    if (f.endsWith(ext) && !keep.some((c) => c.slug + ext === f)) {
+      if (CHECK) stale.push(`${dir}/${f}`);
+      else rmSync(path.join(ROOT, dir, f));
+    }
+
+if (stale.length) {
+  console.error("generate --check: chạy `npm run generate` rồi commit lại\n" + stale.map((f) => "- " + f).join("\n"));
+  process.exit(1);
+}
+console.log(`generate: ${stable.length} stable, ${catalog.length - stable.length} draft`);

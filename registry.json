@@ -1,0 +1,134 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "healing-kit",
+  "homepage": "https://github.com/hoanghuilinh/healing-kit",
+  "items": [
+    {
+      "name": "dock",
+      "type": "registry:ui",
+      "title": "Dock",
+      "description": "Row of shortcuts that swells under the pointer, a sliding finger or the arrow keys.",
+      "files": [
+        {
+          "path": "registry/kit/dock/dock.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:ui",
+      "title": "Hold to Confirm",
+      "description": "Button for actions that are hard to undo: press and hold until it fills.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/hold-to-confirm/hold-to-confirm.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "Endless row for quotes, logos or photos that eases to a stop when you reach for it.",
+      "files": [
+        {
+          "path": "registry/kit/marquee/marquee.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "mesh-drift",
+      "type": "registry:ui",
+      "title": "Mesh Drift",
+      "description": "Background of slowly folding color for heroes and covers, lit so the folds have depth.",
+      "files": [
+        {
+          "path": "registry/kit/mesh-drift/mesh-drift.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "morph-dialog",
+      "type": "registry:ui",
+      "title": "Morph Dialog",
+      "description": "Card that grows into its own dialog and returns to its place when closed.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/morph-dialog/morph-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "number-roll",
+      "type": "registry:ui",
+      "title": "Number Roll",
+      "description": "Price or counter whose digits roll the short way to the new value, in any locale.",
+      "files": [
+        {
+          "path": "registry/kit/number-roll/number-roll.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:ui",
+      "title": "Tilt Card",
+      "description": "Card you look into: layers sit behind the frame and shift as it leans.",
+      "files": [
+        {
+          "path": "registry/kit/tilt-card/tilt-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "word-reveal",
+      "type": "registry:ui",
+      "title": "Word Reveal",
+      "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
+      "files": [
+        {
+          "path": "registry/kit/word-reveal/word-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    }
+  ]
+}
