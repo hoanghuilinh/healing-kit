@@ -46,3 +46,11 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Lớp tối của tour khoét lỗ bằng `clip-path: path(evenodd, ...)` thì phần trong lỗ nhận được cú bấm; dùng `box-shadow` khổng lồ hay `mask` thì không chặn được cú bấm ở ngoài.
 - Kéo thả phải có đủ bốn đường: chuột, ngón tay (từ tay nắm, để vẫn cuộn được trang), phím mũi tên, và một menu "Move to".
 - Thêm kiểu thông số mới trong `meta.json` thì `components/site/knobs.tsx` phải vẽ được; `generate` nay báo lỗi khi gặp kiểu lạ.
+
+## Từ lô 8
+
+- `Intl.DateTimeFormat.formatRange` cho ký tự khoảng trắng khác nhau giữa Node và trình duyệt, gây lỗi hydrate. Nối hai lần `format` thay vì dùng nó.
+- `overflow-hidden` vẫn cuộn được bằng focus và `scrollIntoView`: hàng có chữ bị che sẽ trôi mất icon. Dùng `overflow-clip`, và `grid-cols-1` để cột không nở theo chữ dài nhất.
+- Animation `fill: "both"` đặt lên `::view-transition-*` không tự mất khi chuyển cảnh xong: phải `cancel()`.
+- Thẻ có nhiều phần chữ: đừng đặt `aria-label` chép lại chữ. Để chữ thật làm tên, phần thêm cho máy đọc thì dùng `sr-only`, phần lặp thì `aria-hidden`.
+- Muốn chữ lớn chạm đúng lề thì phải trừ khoảng trống hai bên của chữ đầu và chữ cuối (`measureText().actualBoundingBoxLeft/Right`), không chỉ đo bề rộng dòng.

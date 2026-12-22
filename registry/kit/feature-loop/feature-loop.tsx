@@ -119,14 +119,13 @@ export function FeatureLoop({ ref, title, text, items, seconds = 6, stage = "rig
                 role="tab"
                 aria-selected={i === at}
                 aria-controls={`${id}panel${i}`}
-                aria-label={item.title}
                 aria-describedby={i === at ? `${id}text${i}` : undefined}
                 tabIndex={i === at ? 0 : -1}
                 onClick={() => choose(i)}
                 className="group relative block w-full rounded-lg py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span className="text-lg font-medium text-muted-foreground transition-colors duration-200 group-hover:text-foreground group-aria-selected:text-foreground">{item.title}</span>
-                <span className={cn("grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.3,0.9,0.2,1)] motion-reduce:transition-none", i === at ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
+                <span aria-hidden className={cn("grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.3,0.9,0.2,1)] motion-reduce:transition-none", i === at ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
                   <span id={`${id}text${i}`} className="overflow-hidden leading-6.5 text-pretty text-muted-foreground">
                     <span className="block pt-1.5">{item.text}</span>
                   </span>

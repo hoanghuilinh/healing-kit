@@ -324,7 +324,6 @@ function Month({ grid, range, today, blocked, note, locale, weekStart, full, ent
                       tabIndex={same(date, entry) ? 0 : -1}
                       aria-disabled={off || undefined}
                       aria-current={date.toDateString() === today ? "date" : undefined}
-                      aria-label={`${full.format(date)}${off ? ", not free" : text ? `, ${text}` : ""}`}
                       onFocus={() => onFocusDay(date)}
                       // Pointers are handled by the grid. This is for keys, screen readers and taps.
                       onClick={(event) => (event.detail === 0 || (event.nativeEvent as PointerEvent).pointerType === "touch") && onPick(date)}
@@ -336,8 +335,9 @@ function Month({ grid, range, today, blocked, note, locale, weekStart, full, ent
                         date.toDateString() === today && "after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-current",
                       )}
                     >
-                      {date.getDate()}
-                      {text && !off && <span className={cn("text-[0.6875rem] font-normal", end ? "text-primary-foreground" : "text-muted-foreground")}>{text}</span>}
+                      <span className="sr-only">{`${full.format(date)}${off ? ", not free" : text ? `, ${text}` : ""}`}</span>
+                      <span aria-hidden>{date.getDate()}</span>
+                      {text && !off && <span aria-hidden className={cn("text-[0.6875rem] font-normal", end ? "text-primary-foreground" : inside[c] ? "text-foreground/75" : "text-muted-foreground")}>{text}</span>}
                     </button>
                   </span>
                 );

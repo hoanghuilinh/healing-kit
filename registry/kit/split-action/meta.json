@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 5,
   "tile": 560,
   "controls": [
     { "prop": "tone", "type": "select", "options": ["solid", "quiet"], "default": "solid" },

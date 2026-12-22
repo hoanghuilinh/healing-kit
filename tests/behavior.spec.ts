@@ -450,3 +450,147 @@ test("khung xem trước không giành bàn phím của trang", async ({ page })
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
   }
 });
+
+test("stay-picker: kéo một dải, không vượt ngày đã kín, sửa một đầu, đi hết bằng phím", async ({ page }) => {
+  await open(page, "stay-picker");
+  const day = (id: string) => page.locator(`[data-day="${id}"]`);
+  const middle = async (id: string) => {
+    const box = (await day(id).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  const drag = async (from: string, to: string) => {
+    await page.mouse.move(...(await middle(from)));
+    await page.mouse.down();
+    await page.mouse.move(...(await middle(to)), { steps: 8 });
+    await page.mouse.up();
+  };
+  const summary = page.getByText(/nights?$/);
+  await expect(summary).toHaveText("5 nights");
+  await drag("2027-4-11", "2027-4-14");
+  await expect(summary).toHaveText("8 nights");
+  // 18 tới 20 tháng 5 đã kín: kéo qua cũng dừng ở 17.
+  await drag("2027-4-14", "2027-4-26");
+  await expect(summary).toHaveText("11 nights");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("Pick the first day")).toBeVisible();
+  await day("2027-4-30").focus();
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(summary).toHaveText("4 nights");
+  await expect(day("2027-5-3")).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect(day("2027-6-3")).toBeFocused();
+});
+
+test("range-hills: kéo, gõ số, phím; hai đầu không vượt nhau", async ({ page }) => {
+  await open(page, "range-hills");
+  const [low, high] = [page.getByRole("slider").nth(0), page.getByRole("slider").nth(1)];
+  const box = (await high.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(Number(await high.getAttribute("aria-valuenow"))).toBeGreaterThan(180);
+  await page.getByRole("textbox").nth(0).fill("9999");
+  await page.keyboard.press("Enter");
+  expect(await low.getAttribute("aria-valuenow")).toBe(await high.getAttribute("aria-valuenow"));
+  await low.focus();
+  await page.keyboard.press("Home");
+  await expect(low).toHaveAttribute("aria-valuenow", (await low.getAttribute("aria-valuemin"))!);
+});
+
+test("theme-wipe: đổi giao diện, giảm chuyển động thì đổi ngay", async ({ page }) => {
+  await open(page, "theme-wipe");
+  const button = page.getByRole("switch", { name: "Dark mode" });
+  const before = await button.getAttribute("aria-checked");
+  await button.click();
+  await expect(button).not.toHaveAttribute("aria-checked", before!);
+  await page.waitForTimeout(900);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-checked", before!);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("mega-nav: khung lướt giữa hai menu, ảnh theo dòng đang trỏ, màn hẹp mở nhóm tại chỗ", async ({ page }) => {
+  await open(page, "mega-nav");
+  await page.getByRole("button", { name: "Journeys" }).hover();
+  const ridge = page.getByRole("link", { name: /Ridge to ridge/ });
+  await ridge.hover();
+  await expect(page.locator("img[src*=ridges].opacity-100").last()).toBeVisible();
+  await page.getByRole("button", { name: "Stays" }).hover();
+  await expect(page.getByRole("link", { name: /City rooms/ })).toBeVisible();
+  await expect(ridge).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  const menu = page.getByRole("dialog");
+  await menu.getByRole("button", { name: "Stays" }).click();
+  await menu.getByRole("link", { name: /Old houses/ }).click();
+  await expect(menu).toHaveCount(0);
+});
+
+test("fold-sidebar: icon đứng yên khi gập, kéo mép và phím tắt đều gập được", async ({ page }) => {
+  await open(page, "fold-sidebar");
+  const side = page.locator("aside");
+  const icon = page.getByRole("link", { name: /^Members/ }).locator("svg");
+  const x = (await icon.boundingBox())!.x;
+  await page.keyboard.press("Control+b");
+  await expect(side).toHaveAttribute("data-folded", "true");
+  await page.getByRole("link", { name: /^Members/ }).hover();
+  await page.waitForTimeout(500);
+  expect((await icon.boundingBox())!.x).toBeCloseTo(x, 0);
+  const edge = page.getByRole("separator");
+  const box = (await edge.boundingBox())!;
+  await page.mouse.move(box.x + 8, 300);
+  await page.mouse.down();
+  await page.mouse.move(300, 300, { steps: 5 });
+  await page.mouse.up();
+  await expect(side).not.toHaveAttribute("data-folded");
+  expect((await side.boundingBox())!.width).toBeCloseTo(300, -1);
+  await edge.focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+  await expect(side).toHaveAttribute("data-folded", "true");
+});
+
+test("feature-loop: tự chuyển, chờ khi rê chuột, dừng hẳn khi đã chọn", async ({ page }) => {
+  await open(page, "feature-loop", 1200);
+  const tab = (name: string) => page.getByRole("tab", { name });
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(tab("Chores take turns")).toHaveAttribute("aria-selected", "true", { timeout: 9000 });
+  await page.mouse.move(900, 300);
+  await page.waitForTimeout(6500);
+  await expect(tab("Chores take turns")).toHaveAttribute("aria-selected", "true");
+  await tab("Chores take turns").press("ArrowDown");
+  await expect(tab("One list for the shop")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("word-of-mouth: hỏi một chủ đề thì câu liên quan lên trước và được tô", async ({ page }) => {
+  await open(page, "word-of-mouth");
+  await page.getByRole("button", { name: /^People/ }).click();
+  await expect(page.locator("mark")).toHaveCount(4);
+  await expect(page.locator("figure").first().locator("mark")).toHaveText("Someone came back out and fixed it on the pavement");
+  await page.getByRole("button", { name: /^Everything/ }).click();
+  await expect(page.locator("mark")).toHaveCount(0);
+  await expect(page.locator("figure").first()).toContainText("grandfather's bike");
+});
+
+test("sign-off: tên vừa khít bề ngang, địa chỉ sai thì nói rõ, đúng thì xong", async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await open(page, "sign-off", width);
+    await page.waitForTimeout(400);
+    const [name, room] = await page.evaluate(() => {
+      const stage = document.querySelector("footer [aria-hidden] > span")!;
+      return [stage.getBoundingClientRect().width, stage.parentElement!.getBoundingClientRect().width];
+    });
+    expect(Math.abs(name - room)).toBeLessThan(room * 0.06);
+  }
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await expect(page.getByText("Check the address")).toBeVisible();
+  await page.getByRole("textbox").fill("lan@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("You are on the list.")).toBeVisible();
+});

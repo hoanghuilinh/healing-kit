@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 8,
   "tile": 1080,
   "controls": [
     { "prop": "marker", "type": "palette", "default": "Honey", "options": { "Honey": "#f59e0b", "Leaf": "#22c55e", "Sky": "#0ea5e9", "Berry": "#d946ef" } },

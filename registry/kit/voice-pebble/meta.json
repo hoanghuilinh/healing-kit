@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 7,
   "tile": 520,
   "controls": [
     { "prop": "state", "type": "select", "options": ["idle", "listening", "thinking", "speaking"], "default": "idle" },

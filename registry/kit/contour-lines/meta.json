@@ -9,6 +9,7 @@
   "engine": "webgl",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 5,
   "controls": [
     { "prop": "lines", "type": "range", "min": 6, "max": 60, "step": 1, "default": 22 },
     { "prop": "weight", "type": "range", "min": 0.5, "max": 4, "step": 0.1, "default": 1, "unit": "px" },

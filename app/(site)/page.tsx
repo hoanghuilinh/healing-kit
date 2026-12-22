@@ -10,10 +10,10 @@ import { tile } from "@/lib/details";
 import { share, siteData } from "@/lib/seo";
 
 // Treo kiểu salon: ba cột rộng khác nhau, mép dưới không thẳng hàng. Trên màn hình nhỏ các cột tan ra thành một dãy theo `order`.
-const LEFT = ["command-bar", "dock"];
+const LEFT = ["command-bar", "dock", "stay-picker"];
 const MIDDLE = ["dither-sky", "image-accordion"];
 const RIGHT = ["tear-ticket", "stack-deck"];
-const BASE = ["studio-dashboard"];
+const BASE = ["studio-dashboard", "lane-board"];
 const ORDER: Record<string, string> = {
   "dither-sky": "max-lg:order-1 max-lg:sm:col-span-2",
   "command-bar": "max-lg:order-2",
@@ -22,6 +22,8 @@ const ORDER: Record<string, string> = {
   "stack-deck": "max-lg:order-5 max-sm:hidden",
   "image-accordion": "max-lg:order-6 max-lg:sm:col-span-2 max-sm:hidden",
   "studio-dashboard": "max-lg:order-7 max-lg:sm:col-span-2",
+  "lane-board": "max-lg:order-8 max-lg:sm:col-span-2 max-sm:hidden",
+  "stay-picker": "max-lg:order-9 max-lg:sm:col-span-2",
 };
 
 export const metadata = share("/");
@@ -36,7 +38,7 @@ export default function HomePage() {
   // Mới nhất trước, mỗi danh mục một cái để sáu ô không giống nhau.
   const fresh = [...catalog]
     .filter((e) => !wall.some((w) => w.slug === e.slug))
-    .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+    .sort((a, b) => b.batch - a.batch)
     .filter((e, i, all) => all.findIndex((other) => other.category === e.category) === i)
     .slice(0, 6);
   const used = (Object.keys(categories) as Category[]).map((key) => ({ key, entries: catalog.filter((e) => e.category === key) })).filter((c) => c.entries.length);
@@ -59,7 +61,7 @@ export default function HomePage() {
         <div className="contents lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:content-start lg:gap-x-10 lg:gap-y-14">
           <div className="contents lg:flex lg:flex-col lg:gap-14">{hang(MIDDLE)}</div>
           <div className="contents lg:flex lg:flex-col lg:gap-14">{hang(RIGHT)}</div>
-          <div className="contents lg:col-span-2 lg:block">{hang(BASE)}</div>
+          <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-14">{hang(BASE)}</div>
         </div>
       </div>
 

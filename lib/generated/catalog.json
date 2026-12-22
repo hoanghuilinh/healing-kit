@@ -16,6 +16,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 960
   },
   {
@@ -35,6 +36,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 1080
   },
   {
@@ -54,6 +56,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 560
   },
   {
@@ -73,6 +76,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 620
   },
   {
@@ -91,6 +95,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -110,6 +115,7 @@
     "engine": "webgl",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 800
   },
   {
@@ -129,6 +135,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 520
   },
   {
@@ -149,6 +156,7 @@
     "engine": "webgl",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 800
   },
   {
@@ -168,6 +176,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 640
   },
   {
@@ -189,6 +198,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 640
   },
   {
@@ -209,6 +219,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 560
   },
   {
@@ -228,6 +239,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 1080
   },
   {
@@ -247,6 +259,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 560
   },
   {
@@ -267,6 +280,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 900
   },
   {
@@ -287,6 +301,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 480
   },
   {
@@ -306,6 +321,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 700
   },
   {
@@ -324,6 +340,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 480
   },
   {
@@ -342,6 +359,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 860
   },
   {
@@ -363,6 +381,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 1200
   },
   {
@@ -384,6 +403,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 900
   },
   {
@@ -405,6 +425,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 800
   },
   {
@@ -423,6 +444,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 860
   },
   {
@@ -441,6 +463,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 660
   },
   {
@@ -459,6 +482,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 660
   },
   {
@@ -479,6 +503,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 640
   },
   {
@@ -499,6 +524,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 860
   },
   {
@@ -518,6 +544,7 @@
     "engine": "webgl",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 800
   },
   {
@@ -538,6 +565,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 800
   },
   {
@@ -558,6 +586,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 480
   },
   {
@@ -577,6 +606,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 1200
   },
   {
@@ -597,6 +627,7 @@
     "engine": "canvas",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 640
   },
   {
@@ -616,6 +647,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -636,6 +668,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 1200
   },
   {
@@ -655,6 +688,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 1080
   },
   {
@@ -674,6 +708,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -693,6 +728,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 480
   },
   {
@@ -711,6 +747,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 480
   },
   {
@@ -730,6 +767,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 760
   },
   {
@@ -750,6 +788,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 1000
   },
   {
@@ -772,6 +811,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 560
   },
   {
@@ -791,6 +831,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 660
   },
   {
@@ -810,6 +851,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 1100
   },
   {
@@ -829,6 +871,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 960
   },
   {
@@ -848,6 +891,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 6,
     "tile": 720
   },
   {
@@ -866,6 +910,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -887,6 +932,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 640
   },
   {
@@ -905,6 +951,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 560
   },
   {
@@ -925,6 +972,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 640
   },
   {
@@ -943,6 +991,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 660
   },
   {
@@ -963,6 +1012,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 860
   },
   {
@@ -982,6 +1032,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -1000,6 +1051,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 640
   },
   {
@@ -1018,6 +1070,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 1000
   },
   {
@@ -1037,6 +1090,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 1200
   },
   {
@@ -1056,6 +1110,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 520
   },
   {
@@ -1075,6 +1130,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 700
   },
   {
@@ -1094,6 +1150,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 640
   },
   {
@@ -1113,6 +1170,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 600
   },
   {
@@ -1132,6 +1190,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 660
   },
   {
@@ -1150,6 +1209,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 600
   },
   {
@@ -1171,6 +1231,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 7,
     "tile": 520
   },
   {
@@ -1190,6 +1251,7 @@
     "engine": "webgl",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 5,
     "tile": 1200
   },
   {
@@ -1210,6 +1272,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 8,
     "tile": 1080
   },
   {
@@ -1229,6 +1292,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
+    "batch": 1,
     "tile": 640
   }
 ]

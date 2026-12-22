@@ -156,7 +156,6 @@ function Nav({ name, mark, groups, current, link: Link = "a", wide, hotkey, onFo
                       <Tooltip.Trigger
                         render={<Link href={item.href} />}
                         onClick={onPick}
-                        aria-label={`${item.label}${item.count ? `, ${item.count}` : ""}`}
                         aria-current={item.href === current ? "page" : undefined}
                         className={cn(row, "text-foreground/80 aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-accent-foreground")}
                       >
@@ -164,7 +163,7 @@ function Nav({ name, mark, groups, current, link: Link = "a", wide, hotkey, onFo
                           {item.icon}
                           {!!item.count && <span className={cn("absolute top-2.5 right-2.5 size-2 rounded-full bg-primary ring-2 ring-background transition-[scale] duration-200 motion-reduce:transition-none", wide && "scale-0")} />}
                         </span>
-                        <span className={label}>{item.label}</span>
+                        <span className={label}>{item.label}</span>{" "}
                         {!!item.count && <span className={cn("px-3 text-muted-foreground tabular-nums transition-opacity duration-200 motion-reduce:transition-none", !wide && "opacity-0")}>{item.count}</span>}
                       </Tooltip.Trigger>
                       <Tooltip.Portal>
@@ -183,12 +182,14 @@ function Nav({ name, mark, groups, current, link: Link = "a", wide, hotkey, onFo
           ))}
         </nav>
         {onFold && (
-          <button type="button" onClick={onFold} aria-expanded={wide} aria-label={wide ? "Fold the sidebar" : "Open the sidebar"} className={cn(row, "mt-2 shrink-0 text-muted-foreground")}>
+          <button type="button" onClick={onFold} aria-expanded={wide} className={cn(row, "mt-2 shrink-0 text-muted-foreground")}>
             <span className={icon}>
               <SidebarLeftIcon size={20} />
             </span>
-            <span className={label}>Fold</span>
-            <kbd className={cn("px-3 font-sans text-xs transition-opacity duration-200 motion-reduce:transition-none", !wide && "opacity-0")}>Ctrl {hotkey?.toUpperCase()}</kbd>
+            <span className={label}>{wide ? "Fold" : "Open"}
+              <span className="sr-only"> the sidebar</span>
+            </span>
+            <kbd aria-hidden className={cn("px-3 font-sans text-xs transition-opacity duration-200 motion-reduce:transition-none", !wide && "opacity-0")}>Ctrl {hotkey?.toUpperCase()}</kbd>
           </button>
         )}
       </div>

@@ -54,7 +54,7 @@ for (const slug of dirs) {
     continue;
   }
   if (meta.slug !== slug) err(file, `slug "${meta.slug}" khác tên thư mục`);
-  for (const k of ["title", "description", "addedAt"]) if (!meta[k]) err(file, `thiếu ${k}`);
+  for (const k of ["title", "description", "addedAt", "batch"]) if (!meta[k]) err(file, `thiếu ${k}`);
   if (!meta.kind || meta.kind.length > 34) err(file, "cần kind: tên người ta hay gõ khi tìm loại này (ví dụ OTP input), tối đa 34 ký tự");
   if (meta.status === "stable" && !existsSync(path.join(ROOT, `public/og/${slug}.jpg`))) err(file, "thiếu ảnh chia sẻ, chạy npm run og");
   if (!CATEGORIES.includes(meta.category)) err(file, `category "${meta.category}" không có trong docs/lo-trinh.md`);

@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 8,
   "tile": 640,
   "controls": [
     { "prop": "wipe", "type": "select", "options": ["circle", "blind", "corner"], "default": "circle" },

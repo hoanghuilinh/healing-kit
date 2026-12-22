@@ -7,15 +7,17 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
-- Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour. Tổng 56 component `stable`.
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 28 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour.
+- Lô 8 xong: Stay Picker, Range Hills, Theme Wipe, Mega Nav, Fold Sidebar, Feature Loop, Word of Mouth, Sign Off. Tổng 64 component `stable`.
+- Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 36 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 8: AI và Overlays đã có 6, Data, Scroll và Feedback 5, Forms và Pages 4, còn lại mỗi mục 3. Ưu tiên Forms (chọn ngày, tải file), Navigation và Blocks.
+3. Lô 9: Text, Cards, Media và Backgrounds mới có 3, Buttons và Pages 4, các mục khác từ 5 trở lên. Ưu tiên bốn mục đang có 3.
 
 ## Chờ Linh
 
@@ -59,4 +61,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Khung xem trước không nhận focus cho tới khi người dùng bấm hoặc Tab vào | Demo mở sẵn (menu, tour) từng giành mất bàn phím của trang chi tiết |
 | 22/12/2026 | Drill Menu trượt tầng ngay trong khung, không bay menu con ra bên | Menu con bay ra ngoài không dùng được trên điện thoại; đánh đổi: không thấy hai tầng cùng lúc |
 | 22/12/2026 | Spot Tour khoét lỗ thật trên lớp tối | Người dùng bấm thử được đúng thứ đang được chỉ, không phải đọc rồi đoán |
+| 22/12/2026 | `batch` trong `meta.json` là số lô | Nhiều lô cùng một ngày, xếp theo `addedAt` thì đồ cũ lên đầu mục mới |
+| 22/12/2026 | Stay Picker: cảm ứng thì chạm hai lần, chỉ kéo được từ hai đầu | Ngón tay kéo giữa lịch là để cuộn trang; đánh đổi: không vẽ dải bằng một lần vuốt như chuột |
+| 22/12/2026 | Feature Loop dừng hẳn khi người dùng tự chọn, có nút Pause | Thứ tự chạy mà giành lại quyền điều khiển là lỗi hay gặp nhất của kiểu block này (WCAG 2.2.2) |
 | 22/12/2026 | `react-dom` không cần khai trong `dependencies` | Mọi dự án React trên web đều đã có |

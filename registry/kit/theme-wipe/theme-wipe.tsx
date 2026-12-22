@@ -52,14 +52,18 @@ export function ThemeWipe({ ref, dark: controlled, onChange, wipe = "circle", du
     const still = document.createElement("style");
     still.textContent = "::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){z-index:1}*,*::before,*::after{transition:none!important}";
     document.head.append(still);
+    let cover: Animation | undefined;
     const sweep = document.startViewTransition(() => flushSync(change));
     sweep.ready
       .then(() => {
         const [from, to] = paths[wipe](left + width / 2, top + height / 2);
-        document.documentElement.animate({ clipPath: [from, to] }, { duration, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+        cover = document.documentElement.animate({ clipPath: [from, to] }, { duration, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
       })
       .catch(() => {});
-    sweep.finished.finally(() => still.remove());
+    sweep.finished.finally(() => {
+      cover?.cancel();
+      still.remove();
+    });
   };
 
   return (

@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 7,
   "tile": 640,
   "controls": [
     { "prop": "show", "type": "select", "options": ["both", "result"], "default": "both" },

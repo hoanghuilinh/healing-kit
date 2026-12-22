@@ -25,6 +25,7 @@ registry/kit/<slug>/
   "engine": "css",
   "status": "draft",
   "addedAt": "2027-01-05",
+  "batch": 9,
   "controls": [
     { "prop": "maxTilt", "type": "range", "min": 0, "max": 20, "step": 1, "default": 8 }
   ],

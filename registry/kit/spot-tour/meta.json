@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 7,
   "tile": 640,
   "controls": [
     { "prop": "padding", "type": "range", "min": 0, "max": 24, "step": 1, "default": 8, "unit": "px" },

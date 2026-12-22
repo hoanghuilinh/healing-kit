@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 6,
   "tile": 1200,
   "controls": [
     { "prop": "action", "type": "text", "default": "Try it free" }

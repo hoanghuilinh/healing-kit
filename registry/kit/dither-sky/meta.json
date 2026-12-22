@@ -9,6 +9,7 @@
   "engine": "webgl",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 5,
   "controls": [
     { "prop": "colors", "type": "palette", "default": "Dusk", "options": {
       "Dusk": ["#1b1b3a", "#5b3f8c", "#e0607e", "#ffb26b", "#fff1c9"],
