@@ -2,15 +2,16 @@
 
 Luật lâu dài cho mọi phiên. Trạng thái và việc tiếp theo: `docs/HANDOFF.md`. Đọc hai file này trước khi làm. Đọc thêm khi đụng tới:
 - làm hoặc sửa component: `docs/chuan-component.md`, `docs/nguon-tham-khao.md`, skill `component-from-reference`
-- giao diện website: `docs/ui-rules.md`
+- giao diện website: `docs/ui-rules.md`, `docs/chuan-ux.md`
 - hiệu ứng, deploy, CI: `docs/bai-hoc.md`
 
 ## 1. Dự án
 
-Website là kho component React đa dạng, thiên về hiệu ứng và landing page: xem chạy thật, chỉnh thông số, copy code hoặc cài bằng shadcn CLI. Miễn phí, MIT, dự án cộng đồng.
+Website là kho component React cho **mọi loại nhu cầu**, từ ô nhập liệu, lớp nổi, dữ liệu, giao diện AI tới hiệu ứng, block và cả trang mẫu: xem chạy thật, chỉnh thông số, copy code hoặc cài bằng shadcn CLI. Miễn phí, MIT, dự án cộng đồng.
 
-- Không làm lại control cơ bản (Button, Input, Select, Dialog thuần): đó là việc của Healing UI (https://healing-ui.vercel.app).
-- Linh đưa mẫu tham khảo; Claude phân tích, thiết kế lại thành bản riêng, dựng, kiểm tra, xin duyệt.
+- Healing UI (https://healing-ui.vercel.app) là design system theo Figma. Ở đây được làm mọi loại, nhưng mỗi component phải có điểm đáng dùng riêng; nút hay ô nhập thuần tuý thì dẫn sang Healing UI.
+- Ưu tiên theo thứ tự: dễ dùng, đẹp và chuyên nghiệp, độc đáo, số lượng.
+- Linh đưa mẫu khi có; không có mẫu thì Claude tự tìm, tự nghĩ. Claude thiết kế bản riêng, dựng, tự kiểm tra, đưa vào kho.
 
 ## 2. Về Linh và cách trả lời
 
@@ -47,13 +48,15 @@ Các thư viện này mới hơn dữ liệu huấn luyện của AI. Trước k
 
 `npm run check:rules` (`scripts/check-rules.mjs`) kiểm tra một phần luật 1, 2, 3. Phần còn lại Claude tự soát.
 
-## 5. Quy trình
+## 5. Quyền tự quyết và quy trình
+
+Linh giao Claude tự do sáng tạo (22/12/2026): tự chọn hướng thiết kế, ý tưởng, tên, thông số, thứ tự làm; tự duyệt component; được bỏ ý tưởng trong lộ trình và thử cách lạ. Tự do nằm ở thiết kế; mục 4 và phần kiểm tra vẫn giữ nguyên.
 
 - Mỗi việc một nhánh `claude/<chủ-đề>`, mở PR. CI xanh thì được tự merge, không cần hỏi.
 - Gom việc thành 1 đến 2 lần merge vào `main` mỗi ngày (giới hạn deploy, xem `docs/bai-hoc.md`).
-- **Tự làm, không hỏi:** sửa lỗi, tối ưu, tài liệu, test, component trong lô đã duyệt.
-- **Phải hỏi:** xoá component đã publish, đổi stack hoặc license, việc tốn tiền, đổi hướng giao diện, icon còn thiếu.
-- Xin duyệt hình ảnh theo lô 3 đến 6 component trên một trang, không hỏi từng cái.
+- **Chỉ hỏi khi:** xoá component đã publish, đổi license, việc tốn tiền, thiếu icon trong bộ [HL], cần tài khoản hoặc quyền của Linh. Hỏi thì ghi vào "Chờ Linh" rồi làm việc khác, không ngồi chờ.
+- Component mới: dựng ít nhất 2 cách khác nhau khi ý tưởng chưa rõ, chọn bản tốt hơn. Đạt `docs/chuan-component.md` thì tự chuyển `stable`.
+- Mỗi lô 5 đến 8 component, gửi Linh một trang xem lại có nút Ổn / Cần sửa. Xem lại không chặn việc merge.
 - Cuối phiên cập nhật `docs/HANDOFF.md`: trạng thái, việc tiếp theo, quyết định mới.
 
 ## 6. Kiểm tra trước khi merge

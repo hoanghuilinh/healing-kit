@@ -1,41 +1,35 @@
 # Lộ trình
 
-## Danh mục (`category`)
-
-| Khoá | Gồm |
-|---|---|
-| `backgrounds` | Nền động, shader, họa tiết |
-| `text` | Chữ xuất hiện, chữ đổi, chữ theo con trỏ |
-| `buttons` | Nút có hiệu ứng riêng (nút thường dùng Healing UI) |
-| `cards` | Card tương tác, bento, xếp chồng |
-| `navigation` | Dock, menu, tab có chuyển động |
-| `scroll` | Hiệu ứng theo cuộn, marquee |
-| `media` | So sánh ảnh, gallery, khung thiết bị |
-| `feedback` | Loader, tiến trình, trạng thái |
-| `data` | Số chạy, biểu đồ nhỏ, timeline |
-| `blocks` | Hero, tính năng, bảng giá, FAQ, footer |
+Kho làm **mọi loại component**: từ ô nhập liệu tới hiệu ứng nền, từ mảnh nhỏ tới cả trang. Danh sách dưới là điểm xuất phát. Claude được đổi, bỏ, thêm khi có ý hay hơn, ghi lý do ngắn trong PR.
 
 ## Giai đoạn
 
 | Giai đoạn | Kết quả | Xong khi |
 |---|---|---|
-| 1. Khung | Website, registry, CI, 6 component mẫu ở 6 danh mục | Linh duyệt giao diện; copy và CLI chạy thật ở dự án trống |
-| 2. Kho đầu | 30 component `stable` | Mỗi danh mục trừ `blocks` có ít nhất 2 |
-| 3. Ra mắt | SEO, ảnh chia sẻ, tài liệu, Search Console | Lighthouse trang chủ và trang component từ 90 |
-| 4. Mở rộng | Blocks ghép từ component trong kho, skill cho AI, 60 đến 100 component | Theo component được copy nhiều |
+| 1. Khung | Website, registry, CI, 8 component mẫu (*) | Đạt `docs/chuan-ux.md`; copy code và CLI chạy thật ở dự án trống |
+| 2. Kho đầu | 40 component `stable`, đủ 14 danh mục | Mỗi danh mục có ít nhất 2 |
+| 3. Ra mắt | SEO, ảnh chia sẻ, tài liệu, trang license | Lighthouse trang chủ và trang component từ 90; Linh nối Vercel |
+| 4. Mở rộng | 100 component, block và trang mẫu, skill cho AI | Theo component được copy nhiều |
 
-Không sang giai đoạn sau khi giai đoạn trước chưa xong.
+Làm liền các giai đoạn, không dừng chờ Linh giữa chừng. Chỉ thiếu Vercel thì ghi vào "Chờ Linh" rồi làm việc khác.
 
-## 30 component đầu (gợi ý, đổi theo mẫu Linh gửi)
+## Danh mục và 100 ý tưởng đầu
 
-Sáu mục có dấu (*) làm ở giai đoạn 1 vì mỗi mục thử một rủi ro kỹ thuật khác nhau.
+Tên là tên tạm, Claude đặt lại nếu có tên rõ hơn. (*) làm ở giai đoạn 1, mỗi mục thử một rủi ro khác nhau.
 
-- **backgrounds:** Mesh Drift (*, WebGL), Contour Lines, Dot Field, Soft Rays
-- **text:** Word Reveal (*, trợ năng chữ), Text Swap, Weight Wave, Highlight Sweep
-- **buttons:** Magnetic Button, Hold to Confirm, Copy Morph
-- **cards:** Tilt Card (*, con trỏ và cảm ứng), Stack Deck, Bento Grid, Peel Card
-- **navigation:** Dock (*, bàn phím), Sliding Tabs, Expanding Menu
-- **scroll:** Marquee (*, vòng lặp liền mạch), Sticky Steps, Progress Path
-- **media:** Compare Slider, Orbit Gallery, Device Frame
-- **feedback:** Shape Loader, Step Progress, Success Burst
-- **data:** Number Roll (*, định dạng số theo ngôn ngữ), Mini Bars, Activity Timeline
+| Khoá | Ý tưởng |
+|---|---|
+| `backgrounds` | Mesh Drift (*, WebGL), Contour Lines, Dot Field, Soft Rays, Grain Gradient, Dither Sky, Grid Pulse, Ink Flow |
+| `text` | Word Reveal (*, trợ năng chữ), Text Swap, Weight Wave, Highlight Sweep, Scramble Decode, Outline Fill, Text on Path, Typing Line |
+| `buttons` | Hold to Confirm (*, bàn phím và cảm ứng), Magnetic Button, Copy Morph, Split Action, Progress Button, Border Glow, Icon Expand |
+| `cards` | Tilt Card (*, con trỏ và cảm ứng), Stack Deck, Bento Grid, Peel Card, Spotlight Card, Flip Card, Ticket Card, Profile Hover |
+| `forms` | Command Search, OTP Input, Password Strength, Tag Input, File Drop, Range Dial, Color Picker, Date Range, Multi-step Form, Mention Box |
+| `navigation` | Dock (*, bàn phím), Sliding Tabs, Expanding Menu, Mega Menu, Table of Contents, Floating Toolbar, Breadcrumb Collapse |
+| `overlays` | Morph Dialog (*, focus và lớp nổi), Bottom Sheet, Toast Stack, Hover Preview, Product Tour, Context Ring |
+| `scroll` | Marquee (*, vòng lặp liền mạch), Sticky Steps, Progress Path, Parallax Layers, Reveal Mask, Horizontal Story |
+| `media` | Compare Slider, Orbit Gallery, Device Frame, Lens Zoom, Video Hover, Image Accordion, Audio Wave |
+| `feedback` | Shape Loader, Step Progress, Success Burst, Skeleton Shimmer, Empty State, Rating Input, Upload Status |
+| `data` | Number Roll (*, định dạng theo ngôn ngữ), Mini Bars, Activity Timeline, Heat Calendar, Gauge, Kanban Board, Data Table, Compare Table |
+| `ai` | Prompt Box, Streaming Text, Chat Thread, Thinking Steps, Source Chips, Voice Orb |
+| `blocks` | Hero, Features, Pricing, FAQ, Testimonials, Logo Wall, Call to Action, Footer |
+| `pages` | SaaS Landing, Portfolio, Waitlist, App Dashboard |
