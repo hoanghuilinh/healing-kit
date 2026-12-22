@@ -6,15 +6,16 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
-- Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page. Tổng 48 component `stable`.
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 20 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
+- Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour. Tổng 56 component `stable`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 28 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 7: Scroll và Feedback đã có 5, Forms và Pages 4, còn lại mỗi mục 3. Ưu tiên AI (nguồn trích dẫn, xem và sửa bản nháp), Data (bảng dữ liệu) và Overlays (menu, tooltip).
+3. Lô 8: AI và Overlays đã có 6, Data, Scroll và Feedback 5, Forms và Pages 4, còn lại mỗi mục 3. Ưu tiên Forms (chọn ngày, tải file), Navigation và Blocks.
 
 ## Chờ Linh
 
@@ -55,3 +56,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Side Scroll thành hàng vuốt ngang trên màn cảm ứng | Ghim trang rồi kéo ngang trên điện thoại hay làm người ta lạc; vuốt ngang là thói quen sẵn có |
 | 22/12/2026 | Landing Page nhận `demo` là phần tử bất kỳ, tờ báo nằm ở bản demo | Người dùng thay bằng sản phẩm của họ, component không mang theo thứ họ phải xoá |
 | 22/12/2026 | `generate` báo lỗi khi component làm mất `ref` của người dùng | Soát lô 6 lộ 9 component cũ và 4 component mới mắc lỗi này |
+| 22/12/2026 | Khung xem trước không nhận focus cho tới khi người dùng bấm hoặc Tab vào | Demo mở sẵn (menu, tour) từng giành mất bàn phím của trang chi tiết |
+| 22/12/2026 | Drill Menu trượt tầng ngay trong khung, không bay menu con ra bên | Menu con bay ra ngoài không dùng được trên điện thoại; đánh đổi: không thấy hai tầng cùng lúc |
+| 22/12/2026 | Spot Tour khoét lỗ thật trên lớp tối | Người dùng bấm thử được đúng thứ đang được chỉ, không phải đọc rồi đoán |
+| 22/12/2026 | `react-dom` không cần khai trong `dependencies` | Mọi dự án React trên web đều đã có |
