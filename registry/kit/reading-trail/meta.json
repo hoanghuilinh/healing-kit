@@ -1,0 +1,17 @@
+{
+  "slug": "reading-trail",
+  "title": "Reading Trail",
+  "description": "Table of contents for long pages, with a trail that lights up every section now on screen.",
+  "category": "navigation",
+  "tags": ["table of contents", "toc", "scroll spy", "docs", "article", "anchor"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 760,
+  "controls": [
+    { "prop": "indent", "type": "range", "min": 0, "max": 28, "step": 1, "default": 14, "unit": "px" },
+    { "prop": "weight", "type": "range", "min": 1, "max": 5, "step": 0.5, "default": 2, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "prompt-box",
+  "title": "Prompt Box",
+  "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
+  "category": "ai",
+  "tags": ["chat", "composer", "prompt", "assistant", "textarea", "message"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 0, "max": 10, "step": 1, "default": 4, "unit": "s" },
+    { "prop": "busy", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

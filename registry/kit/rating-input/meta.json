@@ -1,0 +1,18 @@
+{
+  "slug": "rating-input",
+  "title": "Rating Input",
+  "description": "Star rating for reviews and surveys that names each step, with half stars and keyboard control.",
+  "category": "feedback",
+  "tags": ["stars", "review", "survey", "score", "form"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 480,
+  "controls": [
+    { "prop": "count", "type": "range", "min": 3, "max": 10, "step": 1, "default": 5 },
+    { "prop": "size", "type": "range", "min": 24, "max": 56, "step": 2, "default": 40, "unit": "px" },
+    { "prop": "half", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

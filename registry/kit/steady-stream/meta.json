@@ -1,0 +1,17 @@
+{
+  "slug": "steady-stream",
+  "title": "Steady Stream",
+  "description": "Assistant text that arrives in bursts but reads at an even pace, word by word.",
+  "category": "ai",
+  "tags": ["streaming", "typewriter", "chat", "llm", "markdown", "answer"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 4, "max": 40, "step": 1, "default": 16, "unit": "words/s" },
+    { "prop": "soften", "type": "range", "min": 0, "max": 1200, "step": 50, "default": 450, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

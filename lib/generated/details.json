@@ -1,4 +1,232 @@
 {
+  "code-input": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "length",
+        "type": "range",
+        "min": 4,
+        "max": 8,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "prop": "group",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "prop": "mask",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "successLabel",
+        "type": "text",
+        "default": "Verified"
+      }
+    ],
+    "spots": {
+      "length": [
+        1019,
+        1020
+      ],
+      "group": [
+        1032,
+        1033
+      ],
+      "mask": [
+        1063,
+        1068
+      ],
+      "successLabel": [
+        1087,
+        1097
+      ]
+    },
+    "groups": [
+      {
+        "name": "CodeInputProps",
+        "props": [
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "description": "Number of characters in the code.",
+            "default": "6"
+          },
+          {
+            "name": "group",
+            "type": "number",
+            "required": false,
+            "description": "Leaves a wider gap after this many boxes. 0 keeps them even.",
+            "default": "3"
+          },
+          {
+            "name": "status",
+            "type": "\"idle\" | \"checking\" | \"error\" | \"success\"",
+            "required": false,
+            "description": "Set it from your check: the boxes wait, shake, or join into one.",
+            "default": "\"idle\""
+          },
+          {
+            "name": "mask",
+            "type": "boolean",
+            "required": false,
+            "description": "Shows dots in place of characters.",
+            "default": "false"
+          },
+          {
+            "name": "successLabel",
+            "type": "string",
+            "required": false,
+            "description": "Text shown once the code is accepted.",
+            "default": "\"Verified\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"\""
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onComplete",
+            "type": "(value: string) => void",
+            "required": false,
+            "description": "Runs when the last box is filled."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CodeInputProps extends Omit<React.ComponentProps<\"input\">, \"value\" | \"defaultValue\" | \"onChange\" | \"size\"> {\n  /** Number of characters in the code. */\n  length?: number;\n  /** Leaves a wider gap after this many boxes. 0 keeps them even. */\n  group?: number;\n  /** Set it from your check: the boxes wait, shake, or join into one. */\n  status?: \"idle\" | \"checking\" | \"error\" | \"success\";\n  /** Shows dots in place of characters. */\n  mask?: boolean;\n  /** Text shown once the code is accepted. */\n  successLabel?: string;\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** Runs when the last box is filled. */\n  onComplete?: (value: string) => void;\n}\n\nconst CELL = 48;\nconst GAP = 8;\n\n/** One-time code field. It is a single real input, so paste, autofill and screen readers just work. */\nexport function CodeInput({\n  length = 6,\n  group = 3,\n  status = \"idle\",\n  mask = false,\n  successLabel = \"Verified\",\n  value,\n  defaultValue = \"\",\n  onValueChange,\n  onComplete,\n  className,\n  disabled,\n  \"aria-label\": label = \"Verification code\",\n  ...props\n}: CodeInputProps) {\n  const [inner, setInner] = React.useState(defaultValue.slice(0, length));\n  const code = (value ?? inner).slice(0, length);\n  const [at, setAt] = React.useState(code.length);\n  const [focused, setFocused] = React.useState(false);\n  const field = React.useRef<HTMLInputElement>(null);\n  const row = React.useRef<HTMLDivElement>(null);\n  const deleting = React.useRef(false);\n  const [seen, setSeen] = React.useState(status);\n  if (seen !== status) {\n    setSeen(status);\n    // After a wrong code, typing starts over from the first box.\n    if (status === \"error\") setAt(0);\n  }\n  const locked = disabled || status === \"checking\" || status === \"success\";\n\n  // The selection sits on one box at a time, so typing replaces what is there.\n  React.useLayoutEffect(() => {\n    if (!focused) return;\n    field.current?.setSelectionRange(at, deleting.current ? at : Math.min(at + 1, code.length));\n  }, [at, code, focused]);\n\n  React.useEffect(() => {\n    if (status !== \"error\" || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    row.current?.animate({ transform: [0, -7, 6, -4, 3, 0].map((x) => `translateX(${x}px)`) }, { duration: 380, easing: \"ease-out\" });\n  }, [status]);\n\n  const write = (raw: string, caret: number) => {\n    const next = raw.replace(/[^\\p{L}\\p{N}]/gu, \"\").slice(0, length);\n    deleting.current = next.length < code.length;\n    setAt(Math.min(caret, next.length));\n    setInner(next);\n    if (next !== code) onValueChange?.(next);\n    if (next.length === length && next !== code) onComplete?.(next);\n  };\n  const go = (index: number) => {\n    deleting.current = false;\n    setAt(Math.max(0, Math.min(code.length, index)));\n  };\n\n  const joined = status === \"success\";\n  const left = (i: number) => i * (CELL + GAP) + (group > 0 ? Math.floor(i / group) * GAP * 1.5 : 0);\n  const open = left(length - 1) + CELL;\n  const spot = Math.max(0, Math.min(at, length - 1));\n\n  return (\n    <div className={cn(\"@container w-full\", className)} style={{ maxWidth: open }}>\n      <div ref={row} data-status={status} className=\"group relative h-14 w-full\">\n        <div aria-hidden className=\"absolute top-0 left-0 h-14 origin-top-left\" style={{ width: open, scale: `min(1, 100cqw / ${open}px)` }}>\n          {Array.from({ length }, (_, i) => (\n            <span\n              key={i}\n              className={cn(\n                \"absolute top-0 grid h-14 place-items-center border bg-background text-2xl font-medium tabular-nums\",\n                \"transition-[transform,width,border-radius,border-color,background-color] duration-500 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none\",\n                status === \"error\" && \"border-destructive\",\n                joined ? \"border-transparent bg-primary\" : \"rounded-xl\",\n                joined && i === 0 && \"rounded-l-xl\",\n                joined && i === length - 1 && \"rounded-r-xl\",\n              )}\n              style={{ width: joined ? open / length + 1 : CELL, transform: `translateX(${joined ? (i * open) / length : left(i)}px)` }}\n            >\n              {code[i] && (\n                <span\n                  key={code[i]}\n                  className={cn(\n                    \"transition-[opacity,translate] duration-200 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0\",\n                    joined && \"opacity-0\",\n                    status === \"checking\" && \"animate-pulse motion-reduce:animate-none\",\n                  )}\n                  style={{ animationDelay: `${i * 90}ms`, animationDuration: \"1s\" }}\n                >\n                  {mask ? <span className=\"block size-2.5 rounded-full bg-current\" /> : code[i]}\n                </span>\n              )}\n            </span>\n          ))}\n          <span\n            className={cn(\n              \"absolute top-0 left-0 grid h-14 place-items-center rounded-xl ring-2 ring-ring transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none\",\n              (!focused || locked) && \"opacity-0\",\n            )}\n            style={{ width: CELL, transform: `translateX(${left(spot)}px)` }}\n          >\n            {!code[spot] && <span className=\"h-6 w-0.5 animate-pulse rounded-full bg-foreground motion-reduce:animate-none\" />}\n          </span>\n          <span\n            className={cn(\n              \"absolute inset-0 flex items-center justify-center gap-2 font-medium text-primary-foreground transition-opacity delay-200 duration-300 motion-reduce:transition-none\",\n              !joined && \"opacity-0 delay-0 duration-0\",\n            )}\n          >\n            <CheckIcon size={20} />\n            {successLabel}\n          </span>\n        </div>\n        <input\n          ref={field}\n          type={mask ? \"password\" : \"text\"}\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          aria-label={label}\n          aria-invalid={status === \"error\" || undefined}\n          disabled={disabled}\n          readOnly={locked}\n          value={code}\n          maxLength={length}\n          onChange={(event) => write(event.target.value, event.target.selectionStart ?? length)}\n          onBeforeInput={(event) => {\n            // Typing the character that is already there fires no change event, so single keys are written here.\n            const key = (event as unknown as { data?: string }).data;\n            if (locked || key?.length !== 1) return;\n            event.preventDefault();\n            if (/[\\p{L}\\p{N}]/u.test(key)) // After a wrong code the first key clears the old one.\n            write(status === \"error\" ? key : code.slice(0, at) + key + code.slice(at + 1), status === \"error\" ? 1 : at + 1);\n          }}\n          onFocus={() => {\n            setFocused(true);\n            go(code.length);\n          }}\n          onBlur={() => setFocused(false)}\n          onPointerUp={(event) => {\n            const box = event.currentTarget.getBoundingClientRect();\n            const x = ((event.clientX - box.left) / box.width) * open;\n            go(Array.from({ length }, (_, i) => i).findLast((i) => x >= left(i)) ?? 0);\n          }}\n          onKeyDown={(event) => {\n            const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: code.length }[event.key];\n            if (next === undefined) return;\n            event.preventDefault();\n            go(next);\n          }}\n          className=\"absolute inset-0 w-full cursor-text rounded-xl bg-transparent text-center text-transparent caret-transparent outline-none selection:bg-transparent disabled:cursor-not-allowed\"\n          {...props}\n        />\n        <span role=\"status\" className=\"sr-only\">\n          {joined ? successLabel : \"\"}\n        </span>\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { CodeInput } from \"@/components/ui/code-input\";\n\nexport default function CodeInputDemo() {\n  const [status, setStatus] = React.useState<CodeInputProps[\"status\"]>(\"idle\");\n  const [code, setCode] = React.useState(\"246\");\n  const message = {\n    idle: \"Any code that starts with 2468 works here.\",\n    checking: \"Checking the code\",\n    error: \"That code did not match. Check the message and try again.\",\n    success: \"You are signed in.\",\n  }[status!];\n\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5\">\n      <div className=\"w-full max-w-md\">\n        <h2 className=\"text-2xl font-semibold tracking-tight\">Check your phone</h2>\n        <p className=\"mt-2 text-muted-foreground\">We sent a code to the number ending in 204.</p>\n        <CodeInput\n          className=\"mt-7\"\n          status={status}\n          value={code}\n          onValueChange={(next) => {\n            setCode(next);\n            if (status === \"error\") setStatus(\"idle\");\n          }}\n          onComplete={(next) => {\n            setStatus(\"checking\");\n            setTimeout(() => setStatus(next.startsWith(\"2468\") ? \"success\" : \"error\"), 1100);\n          }}\n          data-kit-props\n        />\n        <p className=\"mt-4 text-sm text-muted-foreground\">{message}</p>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "compare-slider": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "angle",
+        "type": "range",
+        "min": -25,
+        "max": 25,
+        "step": 1,
+        "default": 8,
+        "unit": "deg"
+      },
+      {
+        "prop": "start",
+        "type": "range",
+        "min": 5,
+        "max": 95,
+        "step": 5,
+        "default": 50,
+        "unit": "%"
+      },
+      {
+        "prop": "follow",
+        "type": "switch",
+        "default": false
+      }
+    ],
+    "spots": {
+      "angle": [
+        860,
+        861
+      ],
+      "start": [
+        846,
+        848
+      ],
+      "follow": [
+        874,
+        879
+      ]
+    },
+    "groups": [
+      {
+        "name": "CompareSliderProps",
+        "props": [
+          {
+            "name": "before",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "What sits on the left of the divider."
+          },
+          {
+            "name": "after",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "What sits on the right of the divider."
+          },
+          {
+            "name": "beforeLabel",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Before\""
+          },
+          {
+            "name": "afterLabel",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"After\""
+          },
+          {
+            "name": "start",
+            "type": "number",
+            "required": false,
+            "description": "Where the divider rests, in percent.",
+            "default": "50"
+          },
+          {
+            "name": "angle",
+            "type": "number",
+            "required": false,
+            "description": "Lean of the divider, in degrees.",
+            "default": "8"
+          },
+          {
+            "name": "follow",
+            "type": "boolean",
+            "required": false,
+            "description": "Move with the pointer, with no need to press.",
+            "default": "false"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowsLeftRightTrailIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CompareSliderProps extends Omit<React.ComponentProps<\"div\">, \"onChange\"> {\n  /** What sits on the left of the divider. */\n  before: React.ReactNode;\n  /** What sits on the right of the divider. */\n  after: React.ReactNode;\n  beforeLabel?: string;\n  afterLabel?: string;\n  /** Where the divider rests, in percent. */\n  start?: number;\n  /** Lean of the divider, in degrees. */\n  angle?: number;\n  /** Move with the pointer, with no need to press. */\n  follow?: boolean;\n}\n\n/** Two versions of one thing, with a divider you can drag, lean, or move with the arrow keys. */\nexport function CompareSlider({\n  before,\n  after,\n  beforeLabel = \"Before\",\n  afterLabel = \"After\",\n  start = 50,\n  angle = 8,\n  follow = false,\n  className,\n  style,\n  \"aria-label\": label = \"Comparison divider\",\n  ...props\n}: CompareSliderProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  // Starts nearly closed and opens when it comes into view, which shows that the divider moves.\n  const [at, setAt] = React.useState(92);\n  const [held, setHeld] = React.useState(false);\n\n  React.useEffect(() => {\n    const seen = new IntersectionObserver(\n      ([entry]) => {\n        if (!entry.isIntersecting) return;\n        setAt(start);\n        seen.disconnect();\n      },\n      { threshold: 0.35 },\n    );\n    seen.observe(root.current!);\n    return () => seen.disconnect();\n  }, [start]);\n\n  const move = (event: React.PointerEvent) => {\n    const box = root.current!.getBoundingClientRect();\n    const lean = Math.tan((angle * Math.PI) / 180) * (box.height / 2 - (event.clientY - box.top));\n    setAt(Math.min(100, Math.max(0, ((event.clientX - box.left - lean) / box.width) * 100)));\n  };\n  const lean = `tan(${angle}deg) * 50cqh`;\n  const glide = !held && \"transition-[clip-path,left,opacity] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none\";\n  const tag = \"pointer-events-none absolute bottom-4 rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white transition-opacity duration-200\";\n\n  return (\n    <div\n      ref={root}\n      className={cn(\"group/compare relative touch-pan-y overflow-hidden select-none [container-type:size]\", follow ? \"cursor-ew-resize\" : \"cursor-grab active:cursor-grabbing\", className)}\n      style={style}\n      onPointerDown={(event) => {\n        if (event.button !== 0) return;\n        event.currentTarget.setPointerCapture(event.pointerId);\n        move(event);\n        // The first press glides over, then the divider sticks to the pointer.\n        requestAnimationFrame(() => setTimeout(() => setHeld(true), 120));\n      }}\n      onPointerMove={(event) => {\n        if (!event.buttons && !(follow && event.pointerType === \"mouse\")) return;\n        if (!held) setHeld(true);\n        move(event);\n      }}\n      onPointerUp={() => setTimeout(() => setHeld(false), 130)}\n      onPointerCancel={() => setHeld(false)}\n      onPointerLeave={() => setHeld(false)}\n      onDragStart={(event) => event.preventDefault()}\n      {...props}\n    >\n      <div className=\"absolute inset-0 *:size-full\">{after}</div>\n      <div\n        className={cn(\"absolute inset-0 *:size-full\", glide)}\n        style={{ clipPath: `polygon(-50% 0, calc(${at}% + ${lean}) 0, calc(${at}% - ${lean}) 100%, -50% 100%)` }}\n      >\n        {before}\n      </div>\n      <span className={cn(tag, \"left-4\", at < 24 && \"opacity-0\")}>{beforeLabel}</span>\n      <span className={cn(tag, \"right-4\", at > 76 && \"opacity-0\")}>{afterLabel}</span>\n      <div aria-hidden className={cn(\"pointer-events-none absolute inset-y-0 w-0\", glide)} style={{ left: `${at}%` }}>\n        <span className=\"absolute -inset-y-1/4 -left-px w-0.5 bg-white shadow-[0_0_12px_rgb(0_0_0/0.35)]\" style={{ rotate: `${angle}deg` }} />\n        <span\n          className={cn(\n            \"absolute top-1/2 grid size-11 -translate-1/2 place-items-center rounded-full bg-white text-black shadow-lg transition-[scale] duration-200 motion-reduce:transition-none\",\n            \"group-has-[input:focus-visible]/compare:ring-4 group-has-[input:focus-visible]/compare:ring-black/70\",\n            held && \"scale-85\",\n          )}\n        >\n          <ArrowsLeftRightTrailIcon size={20} />\n        </span>\n      </div>\n      <input\n        type=\"range\"\n        min={0}\n        max={100}\n        step={1}\n        value={Math.round(at)}\n        aria-label={label}\n        aria-valuetext={`${Math.round(at)}% ${beforeLabel}, ${100 - Math.round(at)}% ${afterLabel}`}\n        onChange={(event) => setAt(Number(event.target.value))}\n        className=\"pointer-events-none absolute inset-0 h-full w-full opacity-0\"\n      />\n    </div>\n  );\n}\n",
+    "usage": "import { CompareSlider } from \"@/components/ui/compare-slider\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\";\n\nexport default function CompareSliderDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-4 md:p-10\">\n      <CompareSlider\n        className=\"aspect-4/3 w-full max-w-3xl rounded-2xl sm:aspect-16/10\"\n        before={<img src={photo} alt=\"The field at moonrise as shot, flat and gray\" className=\"object-cover brightness-90 contrast-75 grayscale-75\" />}\n        after={<img src={photo} alt=\"The same field after grading, with color in the sky\" className=\"object-cover\" />}\n        beforeLabel=\"As shot\"\n        afterLabel=\"Graded\"\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "dock": {
     "dependencies": [],
     "kitUses": [],
@@ -148,6 +376,258 @@
       ]
     }
   },
+  "file-drop": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "title",
+        "type": "text",
+        "default": "Drop files here"
+      },
+      {
+        "prop": "maxFiles",
+        "type": "range",
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "prop": "maxSize",
+        "type": "range",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "default": 10,
+        "unit": "MB"
+      }
+    ],
+    "spots": {
+      "title": [
+        1601,
+        1618
+      ],
+      "maxFiles": [
+        1588,
+        1589
+      ],
+      "maxSize": [
+        1571,
+        1573
+      ]
+    },
+    "groups": [
+      {
+        "name": "FileDropItem",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "file",
+            "type": "File",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "required": true,
+            "description": "From 0 to 1."
+          },
+          {
+            "name": "state",
+            "type": "\"sending\" | \"done\" | \"failed\"",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "preview",
+            "type": "string",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "FileDropProps",
+        "props": [
+          {
+            "name": "accept",
+            "type": "string",
+            "required": false,
+            "description": "Same format as the accept attribute of a file input.",
+            "default": "\"image/*,application/pdf\""
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "required": false,
+            "description": "Largest file, in megabytes.",
+            "default": "10"
+          },
+          {
+            "name": "maxFiles",
+            "type": "number",
+            "required": false,
+            "description": "Most files at once.",
+            "default": "6"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Drop files here\""
+          },
+          {
+            "name": "upload",
+            "type": "(file: File, report: (progress: number) => void) => Promise<void>",
+            "required": false,
+            "description": "Sends one file. Call report with 0 to 1 as it goes, and throw to mark it failed."
+          },
+          {
+            "name": "onItemsChange",
+            "type": "(items: FileDropItem[]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultFiles",
+            "type": "File[]",
+            "required": false,
+            "description": "Files to start with."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, FileIcon, RefreshClockwiseIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FileDropItem {\n  id: string;\n  file: File;\n  /** From 0 to 1. */\n  progress: number;\n  state: \"sending\" | \"done\" | \"failed\";\n  preview?: string;\n}\n\nexport interface FileDropProps extends Omit<React.ComponentProps<\"div\">, \"onChange\" | \"defaultValue\"> {\n  /** Same format as the accept attribute of a file input. */\n  accept?: string;\n  /** Largest file, in megabytes. */\n  maxSize?: number;\n  /** Most files at once. */\n  maxFiles?: number;\n  title?: string;\n  /** Sends one file. Call report with 0 to 1 as it goes, and throw to mark it failed. */\n  upload?: (file: File, report: (progress: number) => void) => Promise<void>;\n  onItemsChange?: (items: FileDropItem[]) => void;\n  /** Files to start with. */\n  defaultFiles?: File[];\n}\n\nconst sizeOf = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);\nconst fits = (file: File, accept: string) =>\n  !accept ||\n  accept.split(\",\").some((rule) => {\n    const want = rule.trim().toLowerCase();\n    if (want.startsWith(\".\")) return file.name.toLowerCase().endsWith(want);\n    return want.endsWith(\"/*\") ? file.type.startsWith(want.slice(0, -1)) : file.type === want;\n  });\n\n/** Upload area whose paper stack fans out when files hover over it. Shows previews, progress and a way to retry. */\nexport function FileDrop({\n  accept = \"image/*,application/pdf\",\n  maxSize = 10,\n  maxFiles = 6,\n  title = \"Drop files here\",\n  upload,\n  onItemsChange,\n  defaultFiles,\n  className,\n  ...props\n}: FileDropProps) {\n  const [items, setItems] = React.useState<FileDropItem[]>([]);\n  const [over, setOver] = React.useState(false);\n  const [problem, setProblem] = React.useState(\"\");\n  const depth = React.useRef(0);\n  const field = React.useRef<HTMLInputElement>(null);\n  const latest = React.useRef<FileDropItem[]>([]);\n  const id = React.useId();\n\n  const update = (change: (list: FileDropItem[]) => FileDropItem[]) => {\n    latest.current = change(latest.current);\n    setItems(latest.current);\n    onItemsChange?.(latest.current);\n  };\n  const patch = (key: string, next: Partial<FileDropItem>) => update((list) => list.map((item) => (item.id === key ? { ...item, ...next } : item)));\n\n  const send = async (item: FileDropItem) => {\n    patch(item.id, { state: \"sending\", progress: 0 });\n    try {\n      await upload?.(item.file, (progress) => patch(item.id, { progress: Math.min(1, progress) }));\n      patch(item.id, { state: \"done\", progress: 1 });\n    } catch {\n      patch(item.id, { state: \"failed\" });\n    }\n  };\n  const take = (files: File[]) => {\n    const room = maxFiles - latest.current.length;\n    const wrong = files.find((file) => !fits(file, accept));\n    const heavy = files.find((file) => file.size > maxSize * 1e6);\n    const good = files.filter((file) => fits(file, accept) && file.size <= maxSize * 1e6);\n    if (wrong) setProblem(`${wrong.name} is not a type we can take.`);\n    else if (heavy) setProblem(`${heavy.name} is over ${maxSize} MB. Try a smaller version.`);\n    else if (good.length > room) setProblem(`You can add up to ${maxFiles} files. The rest were left out.`);\n    else setProblem(\"\");\n    const added = good.slice(0, Math.max(0, room)).map((file) => ({\n      id: crypto.randomUUID(),\n      file,\n      progress: 0,\n      state: \"sending\" as const,\n      preview: file.type.startsWith(\"image/\") ? URL.createObjectURL(file) : undefined,\n    }));\n    update((list) => [...list, ...added]);\n    added.forEach(send);\n  };\n  const remove = (item: FileDropItem) => {\n    if (item.preview) URL.revokeObjectURL(item.preview);\n    update((list) => list.filter((other) => other.id !== item.id));\n    setProblem(\"\");\n    field.current?.focus();\n  };\n\n  const started = React.useRef(false);\n  const first = React.useEffectEvent(() => {\n    if (started.current || !defaultFiles?.length) return;\n    started.current = true;\n    take(defaultFiles);\n  });\n  React.useEffect(() => first(), [defaultFiles]);\n  React.useEffect(() => () => latest.current.forEach((item) => item.preview && URL.revokeObjectURL(item.preview)), []);\n\n  const limits = [accept.includes(\"image/\") && \"Photos\", accept.includes(\"pdf\") && \"PDF\"].filter(Boolean).join(\" or \") || \"Any type\";\n  const sheet = \"absolute inset-0 rounded-lg border bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] motion-reduce:transition-none\";\n\n  return (\n    <div className={cn(\"w-full\", className)} {...props}>\n      <label\n        htmlFor={id}\n        data-over={over || undefined}\n        onDragEnter={(event) => {\n          event.preventDefault();\n          depth.current += 1;\n          setOver(true);\n        }}\n        onDragOver={(event) => event.preventDefault()}\n        onDragLeave={() => {\n          depth.current -= 1;\n          if (depth.current <= 0) setOver(false);\n        }}\n        onDrop={(event) => {\n          event.preventDefault();\n          depth.current = 0;\n          setOver(false);\n          take([...event.dataTransfer.files]);\n        }}\n        className={cn(\n          \"group flex cursor-pointer items-center gap-8 rounded-2xl bg-muted p-6 transition-[background-color,box-shadow] duration-200\",\n          \"hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50\",\n          over && \"bg-accent ring-2 ring-foreground\",\n        )}\n      >\n        <span aria-hidden className=\"relative ml-4 h-16 w-13 shrink-0\">\n          <span className={cn(sheet, \"-translate-x-1 -rotate-10 group-hover:-translate-x-1.5 group-hover:-rotate-14 group-data-over:-translate-x-4 group-data-over:-translate-y-1 group-data-over:-rotate-24\")} />\n          <span className={cn(sheet, \"translate-x-1 rotate-8 group-hover:translate-x-1.5 group-hover:rotate-12 group-data-over:translate-x-4 group-data-over:-translate-y-1 group-data-over:rotate-24\")} />\n          <span className={cn(sheet, \"grid place-items-center text-muted-foreground group-data-over:-translate-y-2\")}>\n            <FileIcon size={22} />\n          </span>\n        </span>\n        <span className=\"min-w-0\">\n          <span className=\"block text-lg font-medium\">{over ? \"Let go to add them\" : title}</span>\n          <span className=\"block text-sm text-foreground/75\">\n            or <span className=\"text-foreground underline underline-offset-4\">choose from your device</span>. {limits}, {maxSize} MB max.\n          </span>\n        </span>\n        <input\n          ref={field}\n          id={id}\n          type=\"file\"\n          multiple={maxFiles > 1}\n          accept={accept}\n          className=\"sr-only\"\n          onChange={(event) => {\n            take([...(event.target.files ?? [])]);\n            event.target.value = \"\";\n          }}\n        />\n      </label>\n\n      <p role=\"alert\" className={cn(\"text-sm text-destructive\", problem && \"mt-3\")}>\n        {problem}\n      </p>\n\n      {items.length > 0 && (\n        <ul className=\"mt-3\">\n          {items.map((item) => (\n            <li key={item.id} className=\"relative flex items-center gap-4 py-2.5 transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0\">\n              <span className=\"grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted text-muted-foreground\">\n                {item.preview ? <img src={item.preview} alt=\"\" className={cn(\"size-full object-cover transition-opacity\", item.state === \"sending\" && \"opacity-50\")} /> : <FileIcon size={20} />}\n              </span>\n              <span className=\"min-w-0 flex-1\">\n                <span className=\"block truncate font-medium\">{item.file.name}</span>\n                <span className={cn(\"block text-sm tabular-nums\", item.state === \"failed\" ? \"text-destructive\" : \"text-muted-foreground\")}>\n                  {item.state === \"failed\" ? \"Did not go through\" : item.state === \"done\" ? sizeOf(item.file.size) : `${Math.round(item.progress * 100)}% of ${sizeOf(item.file.size)}`}\n                </span>\n                <span\n                  role=\"progressbar\"\n                  aria-label={`Sending ${item.file.name}`}\n                  aria-valuenow={Math.round(item.progress * 100)}\n                  className={cn(\"mt-1.5 block h-1 overflow-hidden rounded-full bg-muted transition-opacity duration-500\", item.state !== \"sending\" && \"hidden\")}\n                >\n                  <span className=\"block h-full origin-left rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none\" style={{ transform: `scaleX(${item.progress})` }} />\n                </span>\n              </span>\n              {item.state === \"done\" && <CheckIcon size={18} aria-label=\"Sent\" className=\"transition-[scale] duration-300 motion-reduce:transition-none starting:scale-0\" />}\n              {item.state === \"failed\" && (\n                <button type=\"button\" onClick={() => send(item)} className=\"flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n                  <RefreshClockwiseIcon size={16} />\n                  Try again\n                </button>\n              )}\n              <button type=\"button\" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item)} className=\"grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n                <XmarkIcon size={16} />\n              </button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { FileDrop } from \"@/components/ui/file-drop\";\n\nconst samples = [\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\"];\n\n// Stands in for a real request. The second file fails once, so you can see the retry.\nlet fail = true;\nasync function pretend(file: File, report: (progress: number) => void) {\n  const quick = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  for (let at = 0; at < 1 && !quick; at += 0.04 + Math.random() * 0.08) {\n    report(at);\n    await new Promise((done) => setTimeout(done, 130));\n    if (fail && file.name === \"stones.webp\" && at > 0.5) {\n      fail = false;\n      throw new Error(\"offline\");\n    }\n  }\n}\n\nexport default function FileDropDemo() {\n  const [files, setFiles] = React.useState<File[]>();\n  React.useEffect(() => {\n    const load = async (url: string) => {\n      const blob = await (await fetch(url)).blob();\n      return new File([blob], url.split(\"/\").pop()!, { type: \"image/webp\" });\n    };\n    Promise.all(samples.map(load)).then(setFiles, () => {});\n  }, []);\n\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-[10svh]\">\n      <div className=\"w-full max-w-lg\">\n        <h2 className=\"mb-5 text-xl font-semibold tracking-tight\">Photos for your shop page</h2>\n        <FileDrop upload={pretend} defaultFiles={files} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "heat-calendar": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "cell",
+        "type": "range",
+        "min": 8,
+        "max": 24,
+        "step": 1,
+        "default": 14,
+        "unit": "px"
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 3,
+        "unit": "px"
+      },
+      {
+        "prop": "locale",
+        "type": "select",
+        "options": [
+          "en-US",
+          "vi-VN",
+          "de-DE",
+          "ja-JP"
+        ],
+        "default": "en-US"
+      }
+    ],
+    "spots": {
+      "cell": [
+        919,
+        921
+      ],
+      "gap": [
+        931,
+        932
+      ],
+      "locale": [
+        962,
+        969
+      ]
+    },
+    "groups": [
+      {
+        "name": "HeatCalendarProps",
+        "props": [
+          {
+            "name": "data",
+            "type": "Record<string, number>",
+            "required": true,
+            "description": "Values by day, with keys like \"2026-03-14\"."
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "required": true,
+            "description": "Last day shown, like \"2026-12-20\"."
+          },
+          {
+            "name": "weeks",
+            "type": "number",
+            "required": false,
+            "description": "Most weeks to show. Narrow screens show fewer, always up to the last day.",
+            "default": "53"
+          },
+          {
+            "name": "cell",
+            "type": "number",
+            "required": false,
+            "description": "Size of a day, in pixels.",
+            "default": "14"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "",
+            "default": "3"
+          },
+          {
+            "name": "weekStart",
+            "type": "number",
+            "required": false,
+            "description": "0 starts weeks on Sunday, 1 on Monday.",
+            "default": "1"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"en-US\""
+          },
+          {
+            "name": "describe",
+            "type": "(value: number) => string",
+            "required": false,
+            "description": "Turns a value into words.",
+            "default": "(value) => (value ? `${value} ${value === 1 ? \"entry\" : \"entries\"}` : \"Nothing\")"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HeatCalendarProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** Values by day, with keys like \"2026-03-14\". */\n  data: Record<string, number>;\n  /** Last day shown, like \"2026-12-20\". */\n  end: string;\n  /** Most weeks to show. Narrow screens show fewer, always up to the last day. */\n  weeks?: number;\n  /** Size of a day, in pixels. */\n  cell?: number;\n  gap?: number;\n  /** 0 starts weeks on Sunday, 1 on Monday. */\n  weekStart?: number;\n  locale?: string;\n  /** Turns a value into words. */\n  describe?: (value: number) => string;\n}\n\nconst DAY = 86_400_000;\nconst key = (time: number) => new Date(time).toISOString().slice(0, 10);\n\n/** A year of days at a glance. It shows as many weeks as fit and reads each day out in words. */\nexport function HeatCalendar({\n  data,\n  end,\n  weeks = 53,\n  cell = 14,\n  gap = 3,\n  weekStart = 1,\n  locale = \"en-US\",\n  describe = (value) => (value ? `${value} ${value === 1 ? \"entry\" : \"entries\"}` : \"Nothing\"),\n  className,\n  \"aria-label\": label = \"Activity by day\",\n  ...props\n}: HeatCalendarProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const grid = React.useRef<HTMLDivElement>(null);\n  const last = Date.parse(`${end}T00:00:00Z`);\n  const [fit, setFit] = React.useState(weeks);\n  const [day, setDay] = React.useState<number | null>(null);\n  const [level, setLevel] = React.useState<number | null>(null);\n  const gutter = 36;\n\n  React.useLayoutEffect(() => {\n    const node = root.current!;\n    const measure = () => setFit(Math.max(4, Math.min(weeks, Math.floor((node.clientWidth - gutter + gap) / (cell + gap)))));\n    measure();\n    const resize = new ResizeObserver(measure);\n    resize.observe(node);\n    return () => resize.disconnect();\n  }, [weeks, cell, gap]);\n\n  const offset = (new Date(last).getUTCDay() - weekStart + 7) % 7;\n  const first = last - ((fit - 1) * 7 + offset) * DAY;\n  const top = Math.max(1, ...Object.values(data));\n  const levelOf = (value: number) => (value <= 0 ? 0 : Math.min(4, Math.ceil((value / top) * 4)));\n  const format = React.useMemo(\n    () => ({\n      full: new Intl.DateTimeFormat(locale, { weekday: \"long\", month: \"long\", day: \"numeric\", timeZone: \"UTC\" }),\n      month: new Intl.DateTimeFormat(locale, { month: \"short\", timeZone: \"UTC\" }),\n      weekday: new Intl.DateTimeFormat(locale, { weekday: \"short\", timeZone: \"UTC\" }),\n    }),\n    [locale],\n  );\n  const months = Array.from({ length: fit }, (_, w) => {\n    const now = new Date(first + w * 7 * DAY);\n    const before = new Date(first + (w - 1) * 7 * DAY);\n    return (w === 0 && now.getUTCDate() < 15) || (w > 0 && now.getUTCMonth() !== before.getUTCMonth() && w < fit - 1) ? format.month.format(now) : \"\";\n  });\n  const say = (time: number) => `${describe(data[key(time)] ?? 0)} on ${format.full.format(time)}`;\n  const focus = day ?? last;\n  const shade = (n: number) => (n ? `color-mix(in oklab, var(--primary) ${[0, 24, 48, 74, 100][n]}%, var(--muted))` : \"var(--muted)\");\n\n  const move = (event: React.KeyboardEvent) => {\n    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];\n    if (!step) return;\n    event.preventDefault();\n    const next = focus + step * DAY;\n    if (next < first || next > last) return;\n    setDay(next);\n    grid.current?.querySelector<HTMLElement>(`[data-day=\"${key(next)}\"]`)?.focus();\n  };\n\n  return (\n    <div ref={root} className={cn(\"w-full overflow-x-clip [overflow-clip-margin:0.5rem] text-xs\", className)} {...props}>\n      <div className=\"w-fit\" style={{ paddingLeft: gutter }}>\n        <div aria-hidden className=\"mb-1.5 flex h-4 text-muted-foreground\" style={{ gap }}>\n          {months.map((name, w) => (\n            <span key={w} className=\"overflow-visible whitespace-nowrap\" style={{ width: cell }}>\n              {name}\n            </span>\n          ))}\n        </div>\n      </div>\n      <div ref={grid} role=\"grid\" aria-label={label} onKeyDown={move} onPointerLeave={() => setDay(null)} className=\"flex w-fit flex-col\" style={{ gap }}>\n        {Array.from({ length: 7 }, (_, d) => (\n          <div key={d} role=\"row\" className=\"flex items-center\" style={{ gap, height: cell }}>\n            <span role=\"rowheader\" className=\"text-muted-foreground\" style={{ width: gutter - gap }}>\n              <span className={d % 2 ? \"sr-only\" : undefined}>{format.weekday.format(first + d * DAY)}</span>\n            </span>\n            {Array.from({ length: fit }, (_, w) => {\n              const time = first + (w * 7 + d) * DAY;\n              if (time > last) return <span key={w} style={{ width: cell }} />;\n              const amount = levelOf(data[key(time)] ?? 0);\n              return (\n                <span\n                  key={w}\n                  role=\"gridcell\"\n                  data-day={key(time)}\n                  tabIndex={time === focus ? 0 : -1}\n                  aria-label={say(time)}\n                  onPointerEnter={() => setDay(time)}\n                  onPointerDown={() => setDay(time)}\n                  onFocus={() => setDay(time)}\n                  className={cn(\n                    \"shrink-0 rounded-[22%] outline-none transition-[opacity,scale] duration-300 hover:scale-125 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none starting:scale-50 starting:opacity-0\",\n                    level !== null && level !== amount && \"opacity-20\",\n                  )}\n                  style={{ width: cell, height: cell, background: shade(amount), transitionDelay: level === null && day === null ? `${(w + d) * 7}ms` : \"0ms\" }}\n                />\n              );\n            })}\n          </div>\n        ))}\n      </div>\n      <div className=\"mt-3 flex min-h-6 flex-wrap items-center justify-between gap-x-6 gap-y-2\" style={{ paddingLeft: gutter, maxWidth: gutter + fit * (cell + gap) }}>\n        <p aria-hidden className=\"text-sm\">{say(focus)}</p>\n        <div aria-hidden className=\"flex items-center gap-1 text-muted-foreground\" onPointerLeave={() => setLevel(null)}>\n          <span className=\"mr-1\">Less</span>\n          {[0, 1, 2, 3, 4].map((n) => (\n            <span key={n} onPointerEnter={() => setLevel(n)} className=\"rounded-[22%]\" style={{ width: cell, height: cell, background: shade(n) }} />\n          ))}\n          <span className=\"ml-1\">More</span>\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { HeatCalendar } from \"@/components/ui/heat-calendar\";\n\n// A year of practice: steady in spring, a break in August, and a push before the recital.\nconst end = \"2026-12-20\";\nconst minutes: Record<string, number> = {};\nfor (let back = 0; back < 371; back++) {\n  const day = new Date(Date.parse(end) - back * 86_400_000);\n  const noise = Math.abs(Math.sin(back * 12.9898) * 43758.5453) % 1;\n  const month = day.getUTCMonth();\n  const season = month === 7 ? 0.12 : month >= 9 ? 1 : 0.62;\n  const weekend = day.getUTCDay() % 6 === 0 ? 1.3 : 0.9;\n  minutes[day.toISOString().slice(0, 10)] = noise < 0.28 ? 0 : Math.round((noise * 80 * season * weekend) / 5) * 5;\n}\n\nexport default function HeatCalendarDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5 md:p-10\">\n      <div className=\"w-full max-w-[60rem]\">\n        <h2 className=\"text-2xl font-semibold tracking-tight\">A year at the piano</h2>\n        <p className=\"mt-1 mb-8 text-muted-foreground\">Minutes of practice, up to the winter recital.</p>\n        <HeatCalendar data={minutes} end={end} describe={(value) => (value ? `${value} minutes` : \"A day off\")} aria-label=\"Minutes of practice by day\" data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "hold-to-confirm": {
     "dependencies": [
       "@healing-icons/react"
@@ -264,6 +744,214 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HoldToConfirmProps extends Omit<React.ComponentProps<\"button\">, \"children\" | \"onClick\"> {\n  /** Label at rest. Say what will happen. */\n  label?: string;\n  /** Label while the button is held. */\n  holdingLabel?: string;\n  /** Label once confirmed. */\n  doneLabel?: string;\n  /** How long to hold, in milliseconds. */\n  duration?: number;\n  /** Color of the action. */\n  tone?: \"destructive\" | \"primary\";\n  /** Milliseconds before the button returns to rest. 0 keeps it confirmed. */\n  resetAfter?: number;\n  /** Runs once the hold is complete. */\n  onConfirm?: () => void;\n  /** Icon before the label. Turns into a check once confirmed. */\n  icon?: React.ReactNode;\n}\n\nconst TONES = {\n  destructive: { rest: \"bg-destructive/10 text-[color-mix(in_oklab,var(--destructive)_82%,var(--foreground))]\", fill: \"bg-destructive text-white dark:text-black\" },\n  primary: { rest: \"bg-secondary text-secondary-foreground\", fill: \"bg-primary text-primary-foreground\" },\n};\n\n/** A button that must be held to run, for actions that are hard to undo. */\nexport function HoldToConfirm({\n  label = \"Hold to delete\",\n  holdingLabel = \"Keep holding\",\n  doneLabel = \"Deleted\",\n  duration = 1200,\n  tone = \"destructive\",\n  resetAfter = 2400,\n  onConfirm,\n  icon,\n  className,\n  disabled,\n  ...props\n}: HoldToConfirmProps) {\n  const [phase, setPhase] = React.useState<\"rest\" | \"holding\" | \"armed\" | \"done\">(\"rest\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const later = (next: () => void, wait: number) => {\n    clearTimeout(timer.current);\n    timer.current = setTimeout(next, wait);\n  };\n  const confirm = () => {\n    setPhase(\"done\");\n    onConfirm?.();\n    if (resetAfter > 0) later(() => setPhase(\"rest\"), resetAfter);\n  };\n  const start = () => {\n    if (disabled || phase === \"holding\" || phase === \"done\") return;\n    setPhase(\"holding\");\n    later(confirm, duration);\n  };\n  const stop = () => {\n    if (phase !== \"holding\") return;\n    clearTimeout(timer.current);\n    setPhase(\"rest\");\n  };\n\n  const filled = phase === \"holding\" || phase === \"done\";\n  const text = { rest: label, holding: holdingLabel, armed: \"Press again to confirm\", done: doneLabel };\n  const face = (\n    <span className=\"col-start-1 row-start-1 flex items-center justify-center gap-2 px-6\">\n      {icon && <span className=\"grid size-5 place-items-center [&_svg]:size-5\">{phase === \"done\" ? <CheckIcon /> : icon}</span>}\n      <span className=\"grid\">\n        {/* Every label shares one cell, so the width never jumps. */}\n        {([\"rest\", \"holding\", \"armed\", \"done\"] as const).map((key) => (\n          <span\n            key={key}\n            className={cn(\n              \"col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none\",\n              phase === key ? \"opacity-100\" : \"invisible translate-y-1 opacity-0\",\n              key === \"armed\" && phase !== \"armed\" && \"hidden\",\n            )}\n          >\n            {key === \"done\" && !icon && <CheckIcon className=\"size-5\" />}\n            {text[key]}\n          </span>\n        ))}\n      </span>\n    </span>\n  );\n\n  return (\n    <button\n      type=\"button\"\n      disabled={disabled}\n      aria-label={text[phase]}\n      data-phase={phase}\n      className={cn(\n        \"relative inline-grid h-12 touch-manipulation place-items-center overflow-hidden rounded-full text-base font-medium select-none [-webkit-touch-callout:none]\",\n        \"transition-[scale] duration-300 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50\",\n        phase === \"holding\" && \"scale-[0.97] motion-reduce:scale-100\",\n        TONES[tone].rest,\n        className,\n      )}\n      onPointerDown={(event) => event.button === 0 && start()}\n      onPointerUp={stop}\n      onPointerLeave={stop}\n      onPointerCancel={stop}\n      onBlur={stop}\n      onContextMenu={(event) => event.preventDefault()}\n      onKeyDown={(event) => {\n        if (event.key !== \" \" && event.key !== \"Enter\") return;\n        event.preventDefault();\n        if (!event.repeat) start();\n      }}\n      onKeyUp={(event) => (event.key === \" \" || event.key === \"Enter\") && stop()}\n      onClick={(event) => {\n        // Screen readers and voice control send a click with no pointer: ask twice instead of a hold.\n        if (event.detail !== 0 || disabled || phase === \"done\") return;\n        if (phase === \"armed\") return confirm();\n        setPhase(\"armed\");\n        later(() => setPhase(\"rest\"), 4000);\n      }}\n      {...props}\n    >\n      <span aria-hidden className=\"col-start-1 row-start-1\">\n        {face}\n      </span>\n      <span\n        aria-hidden\n        className={cn(\"absolute inset-0 grid place-items-center\", TONES[tone].fill, !filled && \"invisible\")}\n        style={{\n          clipPath: filled ? \"inset(0 0 0 0)\" : \"inset(0 100% 0 0)\",\n          transition: `clip-path ${phase === \"holding\" ? `${duration}ms linear` : \"350ms cubic-bezier(0.2, 0.8, 0.2, 1)\"}, visibility ${filled ? 0 : 350}ms`,\n        }}\n      >\n        {face}\n      </span>\n      <span role=\"status\" className=\"sr-only\">\n        {phase === \"done\" ? doneLabel : phase === \"armed\" ? text.armed : \"\"}\n      </span>\n    </button>\n  );\n}\n",
     "usage": "import { TrashIcon } from \"@healing-icons/react\";\n\nimport { HoldToConfirm } from \"@/components/ui/hold-to-confirm\";\n\nexport default function HoldToConfirmDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <div className=\"w-full max-w-sm rounded-3xl border bg-card p-6 text-card-foreground shadow-sm\">\n        <h2 className=\"text-lg font-semibold\">Delete “Autumn catalog”?</h2>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          48 pages and 212 photos will be removed for all 6 editors. This cannot be undone.\n        </p>\n        <HoldToConfirm className=\"mt-6 w-full\" icon={<TrashIcon />} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "image-accordion": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "grow",
+        "type": "range",
+        "min": 3,
+        "max": 14,
+        "step": 0.5,
+        "default": 7
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "default": 8,
+        "unit": "px"
+      },
+      {
+        "prop": "hover",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "grow": [
+        808,
+        809
+      ],
+      "gap": [
+        817,
+        818
+      ],
+      "hover": [
+        828,
+        832
+      ]
+    },
+    "groups": [
+      {
+        "name": "ImageAccordionItem",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ImageAccordionProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "ImageAccordionItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "required": false,
+            "description": "Which strip starts open.",
+            "default": "0"
+          },
+          {
+            "name": "grow",
+            "type": "number",
+            "required": false,
+            "description": "Width of the open strip compared with a closed one.",
+            "default": "7"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Space between strips, in pixels.",
+            "default": "8"
+          },
+          {
+            "name": "hover",
+            "type": "boolean",
+            "required": false,
+            "description": "Open a strip as the pointer passes over it.",
+            "default": "true"
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "required": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ImageAccordionItem {\n  src: string;\n  alt: string;\n  title: string;\n  text?: React.ReactNode;\n}\n\nexport interface ImageAccordionProps extends Omit<React.ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  items: ImageAccordionItem[];\n  /** Which strip starts open. */\n  defaultIndex?: number;\n  /** Width of the open strip compared with a closed one. */\n  grow?: number;\n  /** Space between strips, in pixels. */\n  gap?: number;\n  /** Open a strip as the pointer passes over it. */\n  hover?: boolean;\n  onIndexChange?: (index: number) => void;\n}\n\n/** A row of pictures folded into strips. One is always open, and the pictures never squash. */\nexport function ImageAccordion({ items, defaultIndex = 0, grow = 7, gap = 8, hover = true, onIndexChange, className, style, ...props }: ImageAccordionProps) {\n  const [open, setOpen] = React.useState(defaultIndex);\n  const id = React.useId();\n  const show = (index: number) => {\n    setOpen(index);\n    if (index !== open) onIndexChange?.(index);\n  };\n  const ease = \"duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none\";\n\n  return (\n    <div className={cn(\"@container h-[32rem] w-full\", className)} style={style} {...props}>\n      <div\n        className=\"flex size-full flex-col @xl:flex-row\"\n        style={{ gap }}\n        onKeyDown={(event) => {\n          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];\n          if (!step) return;\n          event.preventDefault();\n          const next = (open + step + items.length) % items.length;\n          show(next);\n          event.currentTarget.querySelectorAll(\"button\")[next]?.focus();\n        }}\n      >\n        {items.map((item, i) => {\n          const on = i === open;\n          return (\n            <button\n              key={item.src + i}\n              type=\"button\"\n              aria-expanded={on}\n              aria-describedby={on && item.text ? `${id}${i}` : undefined}\n              onClick={() => show(i)}\n              onPointerEnter={(event) => hover && event.pointerType === \"mouse\" && show(i)}\n              className={cn(\"group relative min-h-12 min-w-12 basis-0 overflow-hidden rounded-2xl text-left text-white outline-none transition-[flex-grow] focus-visible:ring-4 focus-visible:ring-ring\", ease)}\n              style={{ flexGrow: on ? grow : 1 }}\n            >\n              {/* The picture keeps the size of an open strip, so opening uncovers it and never stretches it. */}\n              <img\n                src={item.src}\n                alt={item.alt}\n                draggable={false}\n                className={cn(\"absolute top-1/2 left-1/2 h-80 w-full max-w-none -translate-1/2 object-cover transition-[scale,filter] @xl:h-full @xl:w-[70cqw]\", ease, on ? \"scale-100\" : \"scale-108 brightness-75 group-hover:brightness-90\")}\n              />\n              <span aria-hidden className={cn(\"absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent transition-opacity\", ease, !on && \"opacity-60\")} />\n              <span\n                className={cn(\n                  \"absolute bottom-3 left-5 text-base font-medium whitespace-nowrap transition-opacity duration-300 motion-reduce:transition-none\",\n                  \"@xl:bottom-5 @xl:left-1/2 @xl:-translate-x-1/2 @xl:rotate-180 @xl:[writing-mode:vertical-rl]\",\n                  on ? \"opacity-0\" : \"delay-150\",\n                )}\n                aria-hidden\n              >\n                {item.title}\n              </span>\n              <span className={cn(\"absolute bottom-5 left-5 w-[min(24rem,calc(100cqw-2.5rem))] transition-[opacity,translate] duration-400 motion-reduce:transition-none @xl:bottom-6 @xl:left-6\", on ? \"delay-150\" : \"translate-y-2 opacity-0\")}>\n                <span className=\"block text-2xl font-semibold tracking-tight\">{item.title}</span>\n                {item.text && (\n                  <span id={`${id}${i}`} className=\"mt-1 block text-base text-pretty\">\n                    {item.text}\n                  </span>\n                )}\n              </span>\n            </button>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { ImageAccordion } from \"@/components/ui/image-accordion\";\n\nconst places = [\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", alt: \"Sun low over a calm sea\", title: \"The bay\", text: \"Swim from the pier before eight, while the water is still flat.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", alt: \"Orange dunes in late light\", title: \"Red dunes\", text: \"Go an hour before sunset and walk in from the north side.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\", alt: \"Hills in morning fog\", title: \"Pine hills\", text: \"Fog until nine. Bring a jacket, even in June.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\", alt: \"Lit windows in a purple apartment block\", title: \"Old quarter\", text: \"Dinner starts late. Follow the lights on the third floor.\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\", alt: \"Moon over a field of flowers\", title: \"Moon field\", text: \"Open on the three nights around the full moon.\" },\n];\n\nexport default function ImageAccordionDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-4 md:p-8\">\n      <ImageAccordion items={places} defaultIndex={1} className=\"max-w-5xl\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "lens-zoom": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "zoom",
+        "type": "range",
+        "min": 1.5,
+        "max": 5,
+        "step": 0.1,
+        "default": 2.5,
+        "unit": "x"
+      },
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 100,
+        "max": 280,
+        "step": 10,
+        "default": 180,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "zoom": [
+        643,
+        646
+      ],
+      "size": [
+        655,
+        658
+      ]
+    },
+    "groups": [
+      {
+        "name": "LensZoomProps",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "srcLarge",
+            "type": "string",
+            "required": false,
+            "description": "Larger file for inside the lens."
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "required": false,
+            "description": "How much bigger things look through the lens.",
+            "default": "2.5"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Lens width, in pixels.",
+            "default": "180"
+          },
+          {
+            "name": "rest",
+            "type": "[number, number]",
+            "required": false,
+            "description": "Where the lens rests, from 0 to 1 across and down.",
+            "default": "[0.68, 0.4]"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LensZoomProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  src: string;\n  alt: string;\n  /** Larger file for inside the lens. */\n  srcLarge?: string;\n  /** How much bigger things look through the lens. */\n  zoom?: number;\n  /** Lens width, in pixels. */\n  size?: number;\n  /** Where the lens rests, from 0 to 1 across and down. */\n  rest?: [number, number];\n}\n\n/** A magnifying glass over a picture. On touch it floats above the finger, so the hand never hides the detail. */\nexport function LensZoom({ src, alt, srcLarge, zoom = 2.5, size = 180, rest = [0.68, 0.4], className, ...props }: LensZoomProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const glass = React.useRef<HTMLDivElement>(null);\n  const goal = React.useRef({ x: rest[0], y: rest[1] });\n  const go = React.useRef<(x: number, y: number) => void>(() => {});\n  const [level, setLevel] = React.useState(1);\n  const power = zoom * level;\n  const [restX, restY] = rest;\n\n  React.useEffect(() => {\n    const box = root.current!;\n    const lens = glass.current!;\n    const picture = lens.firstElementChild as HTMLElement;\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    const at = { ...goal.current };\n    let frame = 0;\n    let last = 0;\n\n    const paint = () => {\n      const w = box.offsetWidth;\n      const h = box.offsetHeight;\n      const x = at.x * w;\n      const y = at.y * h;\n      lens.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`;\n      picture.style.width = `${w * power}px`;\n      picture.style.height = `${h * power}px`;\n      picture.style.transform = `translate(${size / 2 - x * power}px, ${size / 2 - y * power}px)`;\n    };\n    const tick = (now: number) => {\n      const ease = still ? 1 : 1 - Math.exp(-(now - last) / 60);\n      last = now;\n      at.x += (goal.current.x - at.x) * ease;\n      at.y += (goal.current.y - at.y) * ease;\n      const near = Math.abs(goal.current.x - at.x) + Math.abs(goal.current.y - at.y) < 0.0005;\n      if (near) Object.assign(at, goal.current);\n      paint();\n      frame = near ? 0 : requestAnimationFrame(tick);\n    };\n    go.current = (x, y) => {\n      goal.current = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };\n      if (frame) return;\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    };\n    const resize = new ResizeObserver(paint);\n    resize.observe(box);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n    };\n  }, [size, power]);\n\n  const follow = (event: React.PointerEvent) => {\n    if (event.pointerType !== \"mouse\" && !event.buttons) return;\n    const box = event.currentTarget.getBoundingClientRect();\n    const lift = event.pointerType === \"mouse\" ? 0 : size * 0.7;\n    go.current((event.clientX - box.left) / box.width, (event.clientY - lift - box.top) / box.height);\n  };\n\n  return (\n    <div\n      ref={root}\n      role=\"slider\"\n      tabIndex={0}\n      aria-label={`Magnifier over: ${alt}`}\n      aria-valuemin={1}\n      aria-valuemax={3}\n      aria-valuenow={level}\n      aria-valuetext={`${power.toFixed(1)} times. Arrow keys move, plus and minus zoom.`}\n      onPointerMove={follow}\n      onPointerDown={follow}\n      onPointerLeave={(event) => event.pointerType === \"mouse\" && go.current(restX, restY)}\n      onKeyDown={(event) => {\n        const step = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[event.key];\n        if (step) go.current(goal.current.x + step[0], goal.current.y + step[1]);\n        else if (event.key === \"+\" || event.key === \"=\") setLevel((n) => Math.min(3, n + 0.25));\n        else if (event.key === \"-\") setLevel((n) => Math.max(1, n - 0.25));\n        else return;\n        event.preventDefault();\n      }}\n      className={cn(\"relative cursor-none touch-none overflow-hidden outline-none select-none focus-visible:ring-4 focus-visible:ring-ring\", className)}\n      {...props}\n    >\n      <img src={src} alt={alt} draggable={false} className=\"size-full object-cover\" />\n      <div\n        ref={glass}\n        aria-hidden\n        className=\"pointer-events-none absolute top-0 left-0 overflow-hidden rounded-full bg-background shadow-[0_18px_40px_-8px_rgb(0_0_0/0.45)]\"\n        style={{ width: size, height: size }}\n      >\n        <img src={srcLarge ?? src} alt=\"\" draggable={false} className=\"absolute top-0 left-0 max-w-none origin-top-left object-cover\" />\n        <span className=\"absolute inset-0 rounded-full shadow-[inset_0_0_0_3px_#fff,inset_0_0_24px_rgb(0_0_0/0.35)]\" />\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { LensZoom } from \"@/components/ui/lens-zoom\";\n\nexport default function LensZoomDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5 md:p-10\">\n      <figure className=\"grid w-full max-w-4xl gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-end\">\n        <LensZoom src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\" alt=\"Risograph print of overlapping petals\" className=\"aspect-square w-full rounded-2xl\" data-kit-props />\n        <figcaption>\n          <h2 className=\"text-3xl font-semibold tracking-tight text-balance\">Petals, second state</h2>\n          <p className=\"mt-3 text-muted-foreground\">Three inks on cotton paper, 40 by 50 cm. Look closely where the red crosses the yellow: the plates were moved by hand between passes.</p>\n          <p className=\"mt-5 font-medium\">$85, edition of 60</p>\n        </figcaption>\n      </figure>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -751,6 +1439,954 @@
       ]
     }
   },
+  "peek-sheet": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "peek",
+        "type": "range",
+        "min": 18,
+        "max": 36,
+        "step": 1,
+        "default": 26,
+        "unit": "rem"
+      },
+      {
+        "prop": "dim",
+        "type": "range",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.05,
+        "default": 0.35
+      }
+    ],
+    "spots": {
+      "peek": [
+        1026,
+        1028
+      ],
+      "dim": [
+        1036,
+        1040
+      ]
+    },
+    "groups": [
+      {
+        "name": "PeekSheetProps",
+        "props": [
+          {
+            "name": "trigger",
+            "type": "React.ReactElement",
+            "required": true,
+            "description": "The element that opens the sheet, usually a button."
+          },
+          {
+            "name": "title",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "media",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Picture at the top. It grows when the sheet is pulled all the way up."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "footer",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Stays at the bottom edge, for the main action."
+          },
+          {
+            "name": "peek",
+            "type": "number",
+            "required": false,
+            "description": "Height of the first stop, in rem.",
+            "default": "26"
+          },
+          {
+            "name": "dim",
+            "type": "number",
+            "required": false,
+            "description": "How dark the page behind gets, from 0 to 1.",
+            "default": "0.35"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "description": "Extra classes for the sheet itself."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Drawer } from \"@base-ui/react/drawer\";\nimport { XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface PeekSheetProps {\n  /** The element that opens the sheet, usually a button. */\n  trigger: React.ReactElement;\n  title: React.ReactNode;\n  description?: React.ReactNode;\n  /** Picture at the top. It grows when the sheet is pulled all the way up. */\n  media?: React.ReactNode;\n  children?: React.ReactNode;\n  /** Stays at the bottom edge, for the main action. */\n  footer?: React.ReactNode;\n  /** Height of the first stop, in rem. */\n  peek?: number;\n  /** How dark the page behind gets, from 0 to 1. */\n  dim?: number;\n  open?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** Extra classes for the sheet itself. */\n  className?: string;\n}\n\n/** A sheet with two stops: a short look first, and the whole story when you pull it up. */\nexport function PeekSheet({ trigger, title, description, media, children, footer, peek = 26, dim = 0.35, open, onOpenChange, className }: PeekSheetProps) {\n  const stops = React.useMemo(() => [`${peek}rem`, 1], [peek]);\n  const [stop, setStop] = React.useState<Drawer.Root.SnapPoint | null>(stops[0]);\n  const up = stop === 1;\n  const ease = \"duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none\";\n\n  return (\n    <Drawer.Root\n      snapPoints={stops}\n      snapPoint={up ? 1 : stops[0]}\n      onSnapPointChange={(next) => setStop(next)}\n      open={open}\n      onOpenChange={(next) => {\n        if (next) setStop(stops[0]);\n        onOpenChange?.(next);\n      }}\n    >\n      <Drawer.Trigger render={trigger} />\n      <Drawer.Portal>\n        <Drawer.Backdrop\n          className={cn(\"fixed inset-0 z-50 bg-black transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0\", ease)}\n          style={{ opacity: `calc(${dim} * (1 - var(--drawer-swipe-progress, 0)))` }}\n        />\n        <Drawer.Viewport className=\"fixed inset-0 z-50 flex touch-none items-end justify-center\">\n          <Drawer.Popup\n            data-up={up || undefined}\n            className={cn(\n              \"group/sheet relative flex h-[calc(100dvh-1.5rem)] w-full max-w-xl touch-none flex-col rounded-t-3xl bg-popover text-popover-foreground shadow-2xl outline-none transition-transform\",\n              \"[transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] data-swiping:select-none data-swiping:duration-0\",\n              \"data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)]\",\n              // Covers the gap below when the sheet is pulled past its top stop.\n              \"after:absolute after:inset-x-0 after:top-full after:h-24 after:bg-inherit\",\n              ease,\n              className,\n            )}\n            style={{ paddingBottom: \"max(0px, calc(var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y)))\" }}\n          >\n            <div aria-hidden className=\"absolute top-2.5 left-1/2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.18)]\" />\n            <Drawer.Close aria-label=\"Close\" className=\"absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-popover/90 outline-none hover:bg-popover focus-visible:ring-3 focus-visible:ring-ring\">\n              <XmarkIcon size={18} />\n            </Drawer.Close>\n            {media && (\n              <div className={cn(\"relative shrink-0 overflow-hidden rounded-t-3xl transition-[height] *:absolute *:inset-x-0 *:top-1/2 *:h-80 *:w-full *:-translate-y-1/2 *:object-cover\", ease, up ? \"h-80 max-h-[45%]\" : \"h-36\")}>\n                {media}\n              </div>\n            )}\n            <Drawer.Content className={cn(\"min-h-0 flex-1 px-6 pt-5 pb-6\", up ? \"touch-auto overflow-y-auto overscroll-contain\" : \"overflow-hidden mask-b-from-[calc(100%-2.5rem)]\")}>\n              <Drawer.Title className={cn(\"origin-left text-2xl font-semibold tracking-tight text-balance transition-[scale]\", ease, up && \"scale-115\")}>{title}</Drawer.Title>\n              {description && <Drawer.Description className=\"mt-1.5 text-muted-foreground\">{description}</Drawer.Description>}\n              {children}\n            </Drawer.Content>\n            {!up && (\n              <button type=\"button\" onClick={() => setStop(1)} className=\"mx-6 mb-3 h-11 shrink-0 rounded-full text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n                Show more\n              </button>\n            )}\n            {footer && <div className=\"shrink-0 border-t bg-popover px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]\">{footer}</div>}\n          </Drawer.Popup>\n        </Drawer.Viewport>\n      </Drawer.Portal>\n    </Drawer.Root>\n  );\n}\n",
+    "usage": "import { ArrowUpRightIcon, ClockIcon, PinIcon } from \"@healing-icons/react\";\n\nimport { PeekSheet } from \"@/components/ui/peek-sheet\";\n\nconst days = [\n  [\"Friday\", \"Meet at the pier at 15:00. Boat over, swim before dinner.\"],\n  [\"Saturday\", \"Walk the north path, four hours with stops. Lunch is packed.\"],\n  [\"Sunday\", \"Late breakfast, then the noon boat back.\"],\n];\n\nexport default function PeekSheetDemo() {\n  return (\n    <div className=\"relative flex min-h-svh items-end bg-[url(https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp)] bg-cover bg-center p-6 md:items-center md:justify-center md:p-10\">\n      <div className=\"absolute inset-0 bg-linear-to-t from-black/50 to-transparent\" />\n      <PeekSheet\n        trigger={\n          <button type=\"button\" className=\"relative flex w-full max-w-md items-center gap-4 rounded-3xl bg-card p-3 text-left text-card-foreground shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-white\">\n            <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\" alt=\"\" className=\"size-20 rounded-2xl object-cover\" />\n            <span className=\"min-w-0 flex-1\">\n              <span className=\"block text-lg font-semibold\">Stone Island weekend</span>\n              <span className=\"block text-sm text-muted-foreground\">Three days, 12 people, June 12</span>\n            </span>\n            <ArrowUpRightIcon size={20} className=\"mr-2\" />\n          </button>\n        }\n        media={<img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\" alt=\"Flat stones stacked by the water\" />}\n        title=\"Stone Island weekend\"\n        description=\"Three days with Lan, who grew up on the island and knows where the path floods.\"\n        footer={\n          <button type=\"button\" className=\"h-12 w-full rounded-full bg-primary font-medium text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n            Save a place, $180\n          </button>\n        }\n        data-kit-props\n      >\n        <ul className=\"mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm\">\n          <li className=\"flex items-center gap-2\">\n            <ClockIcon size={16} /> June 12 to 14\n          </li>\n          <li className=\"flex items-center gap-2\">\n            <PinIcon size={16} /> Pier 2, Cẩm Phả\n          </li>\n        </ul>\n        <dl className=\"mt-7\">\n          {days.map(([day, plan]) => (\n            <div key={day} className=\"border-t py-4\">\n              <dt className=\"font-medium\">{day}</dt>\n              <dd className=\"mt-1 text-muted-foreground\">{plan}</dd>\n            </div>\n          ))}\n        </dl>\n      </PeekSheet>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "prompt-box": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "default": 4,
+        "unit": "s"
+      },
+      {
+        "prop": "busy",
+        "type": "switch",
+        "default": false
+      }
+    ],
+    "spots": {
+      "pace": [
+        1066,
+        1067
+      ],
+      "busy": [
+        1076,
+        1081
+      ]
+    },
+    "groups": [
+      {
+        "name": "PromptBoxProps",
+        "props": [
+          {
+            "name": "ideas",
+            "type": "string[]",
+            "required": false,
+            "description": "Ideas that take turns in the empty box. The right arrow key, or a tap, puts one in.",
+            "default": "[\"Plan a quiet weekend in Hội An\", \"Turn my notes into a one page brief\", \"Explain this error in plain words\"]"
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "Seconds each idea stays.",
+            "default": "4"
+          },
+          {
+            "name": "busy",
+            "type": "boolean",
+            "required": false,
+            "description": "True while an answer is on its way. The send button becomes stop.",
+            "default": "false"
+          },
+          {
+            "name": "onSend",
+            "type": "(text: string, files: File[]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onStop",
+            "type": "() => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"image/*,.pdf,.txt,.md\""
+          },
+          {
+            "name": "tools",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Extra controls next to the attach button, such as a model picker."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowUpIcon, FileIcon, PlusIcon, XmarkIcon } from \"@healing-icons/react\";\nimport { MediaStopIcon } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface PromptBoxProps extends Omit<React.ComponentProps<\"form\">, \"onSubmit\" | \"children\"> {\n  /** Ideas that take turns in the empty box. The right arrow key, or a tap, puts one in. */\n  ideas?: string[];\n  /** Seconds each idea stays. */\n  pace?: number;\n  /** True while an answer is on its way. The send button becomes stop. */\n  busy?: boolean;\n  onSend?: (text: string, files: File[]) => void;\n  onStop?: () => void;\n  accept?: string;\n  /** Extra controls next to the attach button, such as a model picker. */\n  tools?: React.ReactNode;\n}\n\nconst IDEAS = [\"Plan a quiet weekend in Hội An\", \"Turn my notes into a one page brief\", \"Explain this error in plain words\"];\n\n/** Message box for an assistant: grows with the text, takes pasted images, and suggests a way to begin. */\nexport function PromptBox({ ideas = IDEAS, pace = 4, busy = false, onSend, onStop, accept = \"image/*,.pdf,.txt,.md\", tools, className, \"aria-label\": label = \"Message\", ...props }: PromptBoxProps) {\n  const [text, setText] = React.useState(\"\");\n  const [files, setFiles] = React.useState<{ id: string; file: File; url?: string }[]>([]);\n  const [turn, setTurn] = React.useState(0);\n  const area = React.useRef<HTMLTextAreaElement>(null);\n  const picker = React.useRef<HTMLInputElement>(null);\n  const kept = React.useRef(files);\n  const idea = ideas.length ? ideas[turn % ideas.length] : \"\";\n  const ready = text.trim().length > 0 || files.length > 0;\n\n  React.useLayoutEffect(() => {\n    const node = area.current!;\n    node.style.height = \"auto\";\n    node.style.height = `${node.scrollHeight}px`;\n  }, [text]);\n\n  React.useEffect(() => {\n    if (text || ideas.length < 2 || pace <= 0 || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const timer = setInterval(() => !document.hidden && setTurn((n) => n + 1), pace * 1000);\n    return () => clearInterval(timer);\n  }, [text, ideas.length, pace]);\n\n  React.useEffect(() => {\n    kept.current = files;\n  }, [files]);\n  React.useEffect(() => () => kept.current.forEach(({ url }) => url && URL.revokeObjectURL(url)), []);\n\n  const attach = (list: Iterable<File>) =>\n    setFiles((now) => [...now, ...[...list].map((file) => ({ id: crypto.randomUUID(), file, url: file.type.startsWith(\"image/\") ? URL.createObjectURL(file) : undefined }))]);\n  const use = () => {\n    setText(idea);\n    requestAnimationFrame(() => {\n      area.current?.focus();\n      area.current?.setSelectionRange(idea.length, idea.length);\n    });\n  };\n  const send = () => {\n    if (busy || !ready) return;\n    onSend?.(text.trim(), files.map(({ file }) => file));\n    files.forEach(({ url }) => url && URL.revokeObjectURL(url));\n    setText(\"\");\n    setFiles([]);\n  };\n\n  return (\n    <form\n      className={cn(\"relative w-full rounded-3xl border border-input bg-card p-2 text-card-foreground shadow-sm transition-shadow focus-within:border-ring/60 focus-within:shadow-lg\", className)}\n      onSubmit={(event) => {\n        event.preventDefault();\n        send();\n      }}\n      onDragOver={(event) => event.preventDefault()}\n      onDrop={(event) => {\n        event.preventDefault();\n        attach(event.dataTransfer.files);\n      }}\n      {...props}\n    >\n      {files.length > 0 && (\n        <ul className=\"flex flex-wrap gap-2 p-1.5\">\n          {files.map(({ id, file, url }) => (\n            <li key={id} className=\"relative transition-[opacity,scale] duration-200 motion-reduce:transition-none starting:scale-90 starting:opacity-0\">\n              {url ? (\n                <img src={url} alt={file.name} className=\"size-16 rounded-xl object-cover\" />\n              ) : (\n                <span className=\"flex h-16 max-w-52 items-center gap-2.5 rounded-xl bg-muted pr-9 pl-3 text-sm\">\n                  <FileIcon size={18} className=\"shrink-0\" />\n                  <span className=\"truncate\">{file.name}</span>\n                </span>\n              )}\n              <button type=\"button\" aria-label={`Remove ${file.name}`} onClick={() => setFiles((now) => now.filter((other) => other.id !== id))} className=\"absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-foreground text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n                <XmarkIcon size={12} />\n              </button>\n            </li>\n          ))}\n        </ul>\n      )}\n      <div className=\"relative\">\n        <textarea\n          ref={area}\n          rows={1}\n          aria-label={label}\n          value={text}\n          onChange={(event) => setText(event.target.value)}\n          onPaste={(event) => {\n            if (!event.clipboardData.files.length) return;\n            event.preventDefault();\n            attach(event.clipboardData.files);\n          }}\n          onKeyDown={(event) => {\n            if (event.nativeEvent.isComposing) return;\n            if (event.key === \"Enter\" && !event.shiftKey) {\n              event.preventDefault();\n              send();\n            }\n            if (event.key === \"ArrowRight\" && !text && idea) {\n              event.preventDefault();\n              use();\n            }\n          }}\n          className=\"block max-h-52 min-h-12 w-full resize-none overflow-y-auto bg-transparent px-3 py-2.5 text-base leading-7 outline-none\"\n        />\n        {!text && idea && (\n          <div className=\"pointer-events-none absolute inset-x-3 top-2.5 flex items-start gap-3 text-base leading-7\">\n            <span key={turn} aria-hidden className=\"min-w-0 truncate text-muted-foreground transition-[opacity,translate] duration-400 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0\">\n              {idea}\n            </span>\n            <button type=\"button\" onClick={use} aria-label={`Use this idea: ${idea}`} className=\"pointer-events-auto ml-auto h-7 shrink-0 rounded-md bg-muted px-2 text-xs font-medium text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n              Use\n            </button>\n          </div>\n        )}\n      </div>\n      <div className=\"flex items-center gap-1\">\n        <button type=\"button\" aria-label=\"Attach files\" onClick={() => picker.current?.click()} className=\"grid size-10 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n          <PlusIcon size={20} />\n        </button>\n        <input\n          ref={picker}\n          type=\"file\"\n          multiple\n          hidden\n          accept={accept}\n          onChange={(event) => {\n            attach(event.target.files ?? []);\n            event.target.value = \"\";\n          }}\n        />\n        {tools}\n        <button\n          type=\"button\"\n          onClick={busy ? onStop : send}\n          aria-label={busy ? \"Stop\" : \"Send\"}\n          disabled={!busy && !ready}\n          className=\"relative ml-auto grid size-10 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-[scale,background-color,color] duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-92 disabled:bg-muted disabled:text-muted-foreground motion-reduce:transition-none\"\n        >\n          <ArrowUpIcon size={20} className={cn(\"col-start-1 row-start-1 transition-[opacity,translate] duration-200 motion-reduce:transition-none\", busy && \"-translate-y-4 opacity-0\")} />\n          <MediaStopIcon size={18} className={cn(\"col-start-1 row-start-1 transition-[opacity,scale] duration-200 motion-reduce:transition-none\", !busy && \"scale-50 opacity-0\")} />\n        </button>\n      </div>\n    </form>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { PromptBox } from \"@/components/ui/prompt-box\";\n\nexport default function PromptBoxDemo() {\n  const [asked, setAsked] = React.useState(\"\");\n  const [busy, setBusy] = React.useState(false);\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  const settle = () => {\n    clearTimeout(timer.current);\n    setBusy(false);\n  };\n\n  return (\n    <div className=\"flex min-h-svh flex-col items-center justify-center p-5\">\n      <div className=\"w-full max-w-xl\">\n        <h2 className=\"mb-6 text-3xl font-medium tracking-tight text-balance\">{asked || \"What are you working on?\"}</h2>\n        <PromptBox\n          busy={busy}\n          onSend={(text) => {\n            setAsked(text || \"Looking at your files\");\n            setBusy(true);\n            timer.current = setTimeout(settle, 4000);\n          }}\n          onStop={settle}\n          data-kit-props\n        />\n        <p className=\"mt-3 h-5 px-3 text-sm text-muted-foreground\">{busy ? \"Writing an answer. Press stop to end it.\" : \"Enter to send, Shift Enter for a new line.\"}</p>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "rating-input": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "count",
+        "type": "range",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 24,
+        "max": 56,
+        "step": 2,
+        "default": 40,
+        "unit": "px"
+      },
+      {
+        "prop": "half",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "count": [
+        803,
+        804
+      ],
+      "size": [
+        830,
+        832
+      ],
+      "half": [
+        815,
+        819
+      ]
+    },
+    "groups": [
+      {
+        "name": "RatingInputProps",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "required": false,
+            "description": "",
+            "default": "0"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "description": "Number of stars.",
+            "default": "5"
+          },
+          {
+            "name": "half",
+            "type": "boolean",
+            "required": false,
+            "description": "Lets people pick half a star.",
+            "default": "true"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Size of a star, in pixels.",
+            "default": "40"
+          },
+          {
+            "name": "words",
+            "type": "string[]",
+            "required": false,
+            "description": "One word per star, from worst to best.",
+            "default": "[\"Not for me\", \"Needs work\", \"It was fine\", \"Really good\", \"Loved it\"]"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "description": "Name of the form field."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { StarIcon } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RatingInputProps extends Omit<React.ComponentProps<\"div\">, \"onChange\" | \"defaultValue\"> {\n  value?: number;\n  defaultValue?: number;\n  onValueChange?: (value: number) => void;\n  /** Number of stars. */\n  count?: number;\n  /** Lets people pick half a star. */\n  half?: boolean;\n  /** Size of a star, in pixels. */\n  size?: number;\n  /** One word per star, from worst to best. */\n  words?: string[];\n  /** Name of the form field. */\n  name?: string;\n  disabled?: boolean;\n}\n\n/** Star rating that says what each star means, so a four is a choice and not a guess. */\nexport function RatingInput({\n  value,\n  defaultValue = 0,\n  onValueChange,\n  count = 5,\n  half = true,\n  size = 40,\n  words = [\"Not for me\", \"Needs work\", \"It was fine\", \"Really good\", \"Loved it\"],\n  name,\n  disabled,\n  className,\n  \"aria-label\": label = \"Rating\",\n  ...props\n}: RatingInputProps) {\n  const [inner, setInner] = React.useState(defaultValue);\n  const [hint, setHint] = React.useState<number | null>(null);\n  const row = React.useRef<HTMLDivElement>(null);\n  const picked = value ?? inner;\n  const shown = hint ?? picked;\n  const step = half ? 0.5 : 1;\n  const word = shown > 0 ? words[Math.min(words.length - 1, Math.ceil((shown / count) * words.length) - 1)] : \"\";\n\n  const read = (event: React.PointerEvent) => {\n    const box = row.current!.getBoundingClientRect();\n    const raw = ((event.clientX - box.left) / box.width) * count;\n    return Math.min(count, Math.max(step, Math.ceil(raw / step) * step));\n  };\n  const commit = (next: number) => {\n    setInner(next);\n    onValueChange?.(next);\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    row.current?.querySelectorAll(\"[data-star]\").forEach((star, i) => {\n      if (i < next) star.animate({ transform: [\"none\", \"translateY(-18%) scale(1.12)\", \"none\"] }, { duration: 360, delay: i * 45, easing: \"cubic-bezier(0.3, 1.5, 0.5, 1)\" });\n    });\n  };\n\n  return (\n    <div className={cn(\"inline-flex flex-wrap items-center gap-x-4 gap-y-1\", disabled && \"opacity-50\", className)} {...props}>\n      <div\n        ref={row}\n        className={cn(\"relative flex touch-pan-y rounded-lg has-focus-visible:ring-3 has-focus-visible:ring-ring/60\", !disabled && \"cursor-pointer\")}\n        onPointerMove={(event) => !disabled && setHint(read(event))}\n        onPointerLeave={() => setHint(null)}\n        onPointerUp={(event) => {\n          if (disabled) return;\n          commit(read(event));\n          if (event.pointerType !== \"mouse\") setHint(null);\n        }}\n        onPointerCancel={() => setHint(null)}\n      >\n        {Array.from({ length: count }, (_, i) => (\n          <span key={i} data-star aria-hidden className=\"relative block\" style={{ padding: size * 0.08 }}>\n            <StarIcon size={size} className=\"text-foreground/15\" />\n            <StarIcon\n              size={size}\n              className=\"absolute top-[8%] left-[8%] text-amber-500 transition-[clip-path] duration-150 ease-out motion-reduce:transition-none\"\n              style={{ top: size * 0.08, left: size * 0.08, clipPath: `inset(0 ${100 - Math.min(1, Math.max(0, shown - i)) * 100}% 0 0)`, transitionDelay: hint === null ? `${i * 25}ms` : \"0ms\" }}\n            />\n          </span>\n        ))}\n        <input\n          type=\"range\"\n          name={name}\n          min={0}\n          max={count}\n          step={step}\n          value={picked}\n          disabled={disabled}\n          aria-label={label}\n          aria-valuetext={picked ? `${picked} of ${count}, ${words[Math.min(words.length - 1, Math.ceil((picked / count) * words.length) - 1)]}` : \"Not rated\"}\n          onChange={(event) => commit(Number(event.target.value))}\n          className=\"pointer-events-none absolute inset-0 w-full opacity-0\"\n        />\n      </div>\n      <span aria-hidden className=\"min-w-32 text-lg font-medium\">\n        <span key={word} className=\"inline-block transition-[opacity,translate,filter] duration-200 motion-reduce:transition-none starting:translate-y-1.5 starting:opacity-0 starting:blur-xs\">\n          {word || <span className=\"font-normal text-muted-foreground\">Tap to rate</span>}\n        </span>\n      </span>\n    </div>\n  );\n}\n",
+    "usage": "import { RatingInput } from \"@/components/ui/rating-input\";\n\nexport default function RatingInputDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <div className=\"w-full max-w-sm\">\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\" alt=\"\" className=\"size-20 rounded-2xl object-cover\" />\n        <h2 className=\"mt-5 text-xl font-semibold tracking-tight\">How was the pour-over class?</h2>\n        <p className=\"mt-1 mb-5 text-muted-foreground\">Saturday morning with Hạnh</p>\n        <RatingInput defaultValue={3.5} aria-label=\"Rate the pour-over class\" data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "reading-trail": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "indent",
+        "type": "range",
+        "min": 0,
+        "max": 28,
+        "step": 1,
+        "default": 14,
+        "unit": "px"
+      },
+      {
+        "prop": "weight",
+        "type": "range",
+        "min": 1,
+        "max": 5,
+        "step": 0.5,
+        "default": 2,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "indent": [
+        761,
+        763
+      ],
+      "weight": [
+        787,
+        788
+      ]
+    },
+    "groups": [
+      {
+        "name": "ReadingTrailItem",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "The id of the heading on the page."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "level",
+            "type": "number",
+            "required": false,
+            "description": "1 for a section, 2 for a part of it, and so on.",
+            "default": "1"
+          }
+        ]
+      },
+      {
+        "name": "ReadingTrailProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "ReadingTrailItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "indent",
+            "type": "number",
+            "required": false,
+            "description": "How far each level steps in, in pixels.",
+            "default": "14"
+          },
+          {
+            "name": "offset",
+            "type": "number",
+            "required": false,
+            "description": "Space kept above a heading when you jump to it, in pixels.",
+            "default": "32"
+          },
+          {
+            "name": "weight",
+            "type": "number",
+            "required": false,
+            "description": "Thickness of the trail, in pixels.",
+            "default": "2"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ReadingTrailItem {\n  /** The id of the heading on the page. */\n  id: string;\n  title: string;\n  /** 1 for a section, 2 for a part of it, and so on. */\n  level?: number;\n}\n\nexport interface ReadingTrailProps extends Omit<React.ComponentProps<\"nav\">, \"children\"> {\n  items: ReadingTrailItem[];\n  /** How far each level steps in, in pixels. */\n  indent?: number;\n  /** Space kept above a heading when you jump to it, in pixels. */\n  offset?: number;\n  /** Thickness of the trail, in pixels. */\n  weight?: number;\n}\n\n/** Table of contents with a trail that bends with the levels and lights up the part you can see. */\nexport function ReadingTrail({ items, indent = 14, offset = 32, weight = 2, className, \"aria-label\": label = \"On this page\", ...props }: ReadingTrailProps) {\n  const list = React.useRef<HTMLOListElement>(null);\n  const [path, setPath] = React.useState({ d: \"\", ends: [] as [number, number][], total: 0, height: 0 });\n  const [range, setRange] = React.useState<[number, number]>([0, 0]);\n\n  // Draw one line down the list, stepping in and out with the levels.\n  React.useEffect(() => {\n    const node = list.current!;\n    const measure = () => {\n      const ruler = document.createElementNS(\"http://www.w3.org/2000/svg\", \"path\");\n      const ends: [number, number][] = [];\n      let d = \"\";\n      Array.from(node.children).forEach((child, i) => {\n        const row = child as HTMLElement;\n        const x = ((items[i]?.level ?? 1) - 1) * indent + weight / 2;\n        const top = row.offsetTop + 6;\n        const bottom = row.offsetTop + row.offsetHeight - 6;\n        d += i ? ` C ${d.split(\" \").at(-2)} ${top - 4} ${x} ${top - 8} ${x} ${top}` : `M ${x} ${top}`;\n        ruler.setAttribute(\"d\", d);\n        const start = ruler.getTotalLength();\n        d += ` L ${x} ${bottom}`;\n        ruler.setAttribute(\"d\", d);\n        ends.push([start, ruler.getTotalLength()]);\n      });\n      setPath({ d, ends, total: ends.at(-1)?.[1] ?? 0, height: node.offsetHeight });\n    };\n    const resize = new ResizeObserver(measure);\n    resize.observe(node);\n    return () => resize.disconnect();\n  }, [items, indent, weight]);\n\n  React.useEffect(() => {\n    let frame = 0;\n    const look = () => {\n      frame = 0;\n      const tops = items.map(({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity);\n      const inView = tops.map((top, i) => (top < window.innerHeight * 0.85 && (tops[i + 1] ?? Infinity) > offset + 8 ? i : -1)).filter((i) => i >= 0);\n      if (!inView.length) return;\n      setRange((now) => (now[0] === inView[0] && now[1] === inView.at(-1) ? now : [inView[0], inView.at(-1)!]));\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(look);\n    };\n    ask();\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      cancelAnimationFrame(frame);\n      window.removeEventListener(\"scroll\", ask);\n      window.removeEventListener(\"resize\", ask);\n    };\n  }, [items, offset]);\n\n  const from = path.ends[range[0]]?.[0] ?? 0;\n  const to = path.ends[range[1]]?.[1] ?? 0;\n\n  return (\n    <nav aria-label={label} className={cn(\"relative text-sm\", className)} {...props}>\n      <svg aria-hidden width={indent * 3 + weight} height={path.height} fill=\"none\" strokeWidth={weight} strokeLinecap=\"round\" className=\"pointer-events-none absolute top-0 left-0 overflow-visible\">\n        <path d={path.d} className=\"stroke-border\" />\n        <path\n          d={path.d}\n          className=\"stroke-primary transition-[stroke-dasharray,stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none\"\n          strokeDasharray={`${Math.max(0, to - from)} ${path.total + 1}`}\n          strokeDashoffset={-from}\n        />\n      </svg>\n      <ol ref={list} className=\"relative\">\n        {items.map(({ id, title, level = 1 }, i) => {\n          const on = i >= range[0] && i <= range[1];\n          return (\n            <li key={id} style={{ paddingLeft: (level - 1) * indent + weight + 14 }}>\n              <a\n                href={`#${id}`}\n                aria-current={i === range[0] ? \"location\" : undefined}\n                onClick={(event) => {\n                  const goal = document.getElementById(id);\n                  if (!goal || event.metaKey || event.ctrlKey) return;\n                  event.preventDefault();\n                  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n                  window.scrollTo({ top: goal.getBoundingClientRect().top + window.scrollY - offset, behavior: still ? \"instant\" : \"smooth\" });\n                  window.history.replaceState(window.history.state, \"\", `#${id}`);\n                  goal.setAttribute(\"tabindex\", \"-1\");\n                  goal.focus({ preventScroll: true });\n                }}\n                className={cn(\"block rounded-sm py-1.5 leading-snug outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\", on ? \"text-foreground\" : \"text-muted-foreground\")}\n              >\n                {title}\n              </a>\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n",
+    "usage": "import { ReadingTrail } from \"@/components/ui/reading-trail\";\n\nconst parts = [\n  { id: \"starter\", title: \"Wake the starter\", level: 1, text: \"Take it out of the fridge the night before. Feed it equal weights of flour and water, and leave the lid loose. By morning it should have doubled and smell like yogurt.\" },\n  { id: \"water\", title: \"Water first\", level: 2, text: \"Warm days want cold water. Aim for dough at 24°C: add the temperature of the room, the flour and the water, and keep the sum near 72.\" },\n  { id: \"salt\", title: \"Salt later\", level: 2, text: \"Hold the salt back for thirty minutes. The flour drinks better without it, and the dough comes together with half the work.\" },\n  { id: \"rise\", title: \"The long rise\", level: 1, text: \"Fold every half hour for two hours, then leave it alone. You are waiting for a dome, a few bubbles at the edge, and a wobble when you nudge the bowl.\" },\n  { id: \"shape\", title: \"Shape once\", level: 1, text: \"Flour the top, not the bench. Turn the dough out, pull the edges to the middle, and drag it toward you until the skin is tight.\" },\n  { id: \"score\", title: \"Score with one cut\", level: 2, text: \"Hold the blade almost flat and cut a hand long, a finger deep. One sure cut opens better than four careful ones.\" },\n  { id: \"bake\", title: \"Bake dark\", level: 1, text: \"Twenty minutes with the lid on, twenty five without. Go one shade past where you want to stop. The flavor is in the last five minutes.\" },\n];\n\nexport default function ReadingTrailDemo() {\n  return (\n    <div className=\"mx-auto grid max-w-4xl gap-x-16 gap-y-10 px-6 py-12 sm:grid-cols-[11rem_minmax(0,1fr)] md:py-16\">\n      <ReadingTrail items={parts} className=\"self-start sm:sticky sm:top-16\" data-kit-props />\n      <article className=\"pb-[30svh]\">\n        <h2 className=\"mb-10 text-4xl font-semibold tracking-tight text-balance\">One loaf, two days, no rush</h2>\n        {parts.map(({ id, title, level, text }) => (\n          <section key={id} className=\"mb-12\">\n            <h3 id={id} className={level === 1 ? \"text-2xl font-semibold tracking-tight outline-none\" : \"text-lg font-semibold outline-none\"}>\n              {title}\n            </h3>\n            <p className=\"mt-3 max-w-prose text-lg leading-relaxed text-muted-foreground\">{text}</p>\n          </section>\n        ))}\n      </article>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "sliding-tabs": {
+    "dependencies": [
+      "@base-ui/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "stretch",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 1
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 150,
+        "max": 1200,
+        "step": 10,
+        "default": 420,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "stretch": [
+        940,
+        941
+      ],
+      "duration": [
+        923,
+        926
+      ]
+    },
+    "groups": [
+      {
+        "name": "SlidingTabsItem",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "",
+            "default": "\"Sections\""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "content",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Shown under the row while this tab is on."
+          }
+        ]
+      },
+      {
+        "name": "SlidingTabsProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "SlidingTabsItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds from one tab to the next.",
+            "default": "420"
+          },
+          {
+            "name": "stretch",
+            "type": "number",
+            "required": false,
+            "description": "How far the pill stretches on the way. 0 slides it at a fixed size, 1 covers both tabs.",
+            "default": "1"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tabs } from \"@base-ui/react/tabs\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SlidingTabsItem {\n  value: string;\n  label: string;\n  icon?: React.ReactNode;\n  /** Shown under the row while this tab is on. */\n  content?: React.ReactNode;\n}\n\nexport interface SlidingTabsProps extends Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onChange\" | \"children\"> {\n  items: SlidingTabsItem[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** Milliseconds from one tab to the next. */\n  duration?: number;\n  /** How far the pill stretches on the way. 0 slides it at a fixed size, 1 covers both tabs. */\n  stretch?: number;\n}\n\n/** Tabs whose pill stretches to the next one. Labels change color exactly where its edge passes. */\nexport function SlidingTabs({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  duration = 420,\n  stretch = 1,\n  className,\n  \"aria-label\": label = \"Sections\",\n  ...props\n}: SlidingTabsProps) {\n  const [inner, setInner] = React.useState(defaultValue ?? items[0]?.value);\n  const current = value ?? inner;\n  const list = React.useRef<HTMLDivElement>(null);\n  const cover = React.useRef<HTMLDivElement>(null);\n  const spot = React.useRef<[number, number] | null>(null);\n\n  React.useLayoutEffect(() => {\n    const row = list.current;\n    const layer = cover.current;\n    if (!row || !layer) return;\n    const clip = ([left, right]: [number, number]) => `inset(0 ${row.scrollWidth - right}px 0 ${left}px round 999px)`;\n    const place = (animate: boolean) => {\n      const tab = row.querySelector<HTMLElement>(`[data-value=\"${CSS.escape(current)}\"]`);\n      if (!tab) return;\n      const to: [number, number] = [tab.offsetLeft, tab.offsetLeft + tab.offsetWidth];\n      const from = spot.current;\n      spot.current = to;\n      layer.style.clipPath = clip(to);\n      if (!animate || !from || from[0] === to[0] || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n      // Halfway, the pill reaches from the far edge of one tab to the far edge of the other.\n      const both: [number, number] = [Math.min(from[0], to[0]), Math.max(from[1], to[1])];\n      const half: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];\n      const middle: [number, number] = [half[0] + (both[0] - half[0]) * stretch, half[1] + (both[1] - half[1]) * stretch];\n      layer.getAnimations().forEach((running) => running.cancel());\n      layer.animate(\n        [\n          { clipPath: clip(from), easing: \"cubic-bezier(0.4, 0, 0.6, 1)\" },\n          { clipPath: clip(middle), offset: 0.42, easing: \"cubic-bezier(0.2, 0.9, 0.2, 1)\" },\n          { clipPath: clip(to) },\n        ],\n        { duration },\n      );\n      row.parentElement?.scrollTo({ left: tab.offsetLeft - (row.parentElement.clientWidth - tab.offsetWidth) / 2, behavior: \"smooth\" });\n    };\n    place(true);\n    const resize = new ResizeObserver(() => place(false));\n    resize.observe(row);\n    return () => resize.disconnect();\n  }, [current, duration, stretch, items.length]);\n\n  const face = \"flex h-11 items-center gap-2 px-4 text-sm font-medium whitespace-nowrap\";\n  return (\n    <Tabs.Root\n      value={current}\n      onValueChange={(next) => {\n        setInner(String(next));\n        onValueChange?.(String(next));\n      }}\n      className={cn(\"w-full\", className)}\n      {...props}\n    >\n      <div className=\"max-w-full overflow-x-auto rounded-full [scrollbar-width:none] sm:w-fit\">\n        <Tabs.List ref={list} aria-label={label} activateOnFocus className=\"relative flex w-max rounded-full bg-muted text-muted-foreground\">\n          {items.map((item) => (\n            <Tabs.Tab key={item.value} value={item.value} data-value={item.value} className={cn(face, \"rounded-full outline-none -outline-offset-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring\")}>\n              {item.icon}\n              {item.label}\n            </Tabs.Tab>\n          ))}\n          <div ref={cover} aria-hidden className=\"pointer-events-none absolute inset-0 flex bg-primary text-primary-foreground\" style={{ clipPath: \"inset(0 100% 0 0)\" }}>\n            {items.map((item) => (\n              <span key={item.value} className={face}>\n                {item.icon}\n                {item.label}\n              </span>\n            ))}\n          </div>\n        </Tabs.List>\n      </div>\n      {items.map(\n        (item) =>\n          item.content && (\n            <Tabs.Panel key={item.value} value={item.value} className=\"mt-6 rounded-lg transition-[opacity,translate] duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none starting:translate-y-1.5 starting:opacity-0\">\n              {item.content}\n            </Tabs.Panel>\n          ),\n      )}\n    </Tabs.Root>\n  );\n}\n",
+    "usage": "import { BedDoubleIcon, CoffeeIcon, MapIcon, UmbrellaBeachIcon } from \"@healing-icons/react\";\n\nimport { SlidingTabs } from \"@/components/ui/sliding-tabs\";\n\nconst pane = (title: string, text: string, art: string) => (\n  <div className=\"grid gap-6 sm:grid-cols-[14rem_1fr] sm:items-center\">\n    <img src={art} alt=\"\" className=\"aspect-4/3 w-full rounded-2xl object-cover sm:aspect-square\" />\n    <div>\n      <h2 className=\"text-2xl font-semibold tracking-tight text-balance\">{title}</h2>\n      <p className=\"mt-2 max-w-sm text-muted-foreground\">{text}</p>\n    </div>\n  </div>\n);\n\nconst items = [\n  { value: \"stay\", label: \"Stay\", icon: <BedDoubleIcon size={17} />, content: pane(\"Nine rooms above the tide line\", \"Every room faces east. The curtains are thin on purpose, so the sea wakes you before the phone does.\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\") },\n  { value: \"eat\", label: \"Breakfast\", icon: <CoffeeIcon size={17} />, content: pane(\"Coffee until eleven\", \"Drip coffee from Buôn Ma Thuột, bread from the lane behind us, and eggs any way you like them.\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\") },\n  { value: \"swim\", label: \"The beach\", icon: <UmbrellaBeachIcon size={17} />, content: pane(\"Forty steps to the sand\", \"Boards and towels are by the door. The water is calm from March to August.\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\") },\n  { value: \"find\", label: \"Getting here\", icon: <MapIcon size={17} />, content: pane(\"Half an hour from the station\", \"Tell us your train and Phúc will be there with the van. It is part of the price.\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\") },\n];\n\nexport default function SlidingTabsDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5\">\n      <SlidingTabs items={items} className=\"max-w-2xl\" aria-label=\"About the house\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "steady-stream": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 4,
+        "max": 40,
+        "step": 1,
+        "default": 16,
+        "unit": "words/s"
+      },
+      {
+        "prop": "soften",
+        "type": "range",
+        "min": 0,
+        "max": 1200,
+        "step": 50,
+        "default": 450,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "pace": [
+        1410,
+        1412
+      ],
+      "soften": [
+        1423,
+        1426
+      ]
+    },
+    "groups": [
+      {
+        "name": "SteadyStreamProps",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "Everything received so far. Pass a longer string as more arrives."
+          },
+          {
+            "name": "done",
+            "type": "boolean",
+            "required": false,
+            "description": "True once the last piece has arrived.",
+            "default": "false"
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "Words per second at a calm pace. It reads faster by itself when text piles up.",
+            "default": "16"
+          },
+          {
+            "name": "soften",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds each word takes to appear.",
+            "default": "450"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SteadyStreamProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** Everything received so far. Pass a longer string as more arrives. */\n  text: string;\n  /** True once the last piece has arrived. */\n  done?: boolean;\n  /** Words per second at a calm pace. It reads faster by itself when text piles up. */\n  pace?: number;\n  /** Milliseconds each word takes to appear. */\n  soften?: number;\n}\n\n/** Splits the light markup assistants use: paragraphs, \"- \" lists, **bold** and `code`. */\nfunction parse(text: string) {\n  return text.split(/\\n{2,}/).map((block) => {\n    const list = /^- /.test(block);\n    const lines = list ? block.split(/\\n?- /).filter(Boolean) : [block];\n    return {\n      list,\n      lines: lines.map((line) =>\n        line.split(/(\\*\\*[^*]+\\*\\*|`[^`]+`)/).flatMap((part) => {\n          const kind = part.startsWith(\"**\") && part.length > 4 ? \"bold\" : part.startsWith(\"`\") && part.length > 2 ? \"code\" : \"plain\";\n          const words = (kind === \"bold\" ? part.slice(2, -2) : kind === \"code\" ? part.slice(1, -1) : part).match(/\\S+\\s*|\\s+/g) ?? [];\n          return words.map((word) => ({ word, kind }));\n        }),\n      ),\n    };\n  });\n}\n\n/** Text from a model that arrives in bursts, shown at an even reading pace. */\nexport function SteadyStream({ text, done = false, pace = 16, soften = 450, className, ...props }: SteadyStreamProps) {\n  const blocks = React.useMemo(() => parse(text), [text]);\n  const total = blocks.reduce((sum, block) => sum + block.lines.reduce((n, line) => n + line.length, 0), 0);\n  const [shown, setShown] = React.useState(0);\n  const goal = React.useRef(total);\n\n  React.useEffect(() => {\n    goal.current = total;\n  }, [total]);\n\n  React.useEffect(() => {\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      const jump = requestAnimationFrame(() => setShown(Infinity));\n      return () => cancelAnimationFrame(jump);\n    }\n    let frame = 0;\n    let at = 0;\n    let last = performance.now();\n    const tick = (now: number) => {\n      const waiting = goal.current - at;\n      // A bigger backlog reads faster, so the text never falls more than about two seconds behind.\n      at = Math.min(goal.current, at + (Math.min(now - last, 100) / 1000) * Math.max(pace, waiting / 2));\n      last = now;\n      setShown(Math.floor(at));\n      frame = requestAnimationFrame(tick);\n    };\n    frame = requestAnimationFrame(tick);\n    return () => cancelAnimationFrame(frame);\n  }, [pace]);\n\n  const settled = done && shown >= total;\n  let index = 0;\n  return (\n    <div aria-busy={!settled} className={cn(\"space-y-4 leading-relaxed\", className)} {...props}>\n      <div aria-hidden={!settled} className=\"space-y-4\">\n        {blocks.map((block, b) => {\n          const lines = block.lines.map((line, l) => {\n            const words = line.map(({ word, kind }) => {\n              const at = index++;\n              if (at >= shown) return null;\n              return (\n                <span\n                  key={at}\n                  className={cn(\n                    \"transition-opacity ease-out starting:opacity-0 motion-reduce:transition-none\",\n                    kind === \"bold\" && \"font-semibold\",\n                    kind === \"code\" && \"rounded-sm bg-muted py-0.5 font-mono text-[0.9em]\",\n                  )}\n                  style={{ transitionDuration: `${soften}ms` }}\n                >\n                  {word}\n                </span>\n              );\n            });\n            if (!words[0]) return null;\n            return block.list ? (\n              <li key={l} className=\"pl-1\">\n                {words}\n              </li>\n            ) : (\n              <p key={l}>{words}</p>\n            );\n          });\n          if (!lines[0]) return null;\n          return block.list ? (\n            <ul key={b} className=\"list-disc space-y-1.5 pl-5 marker:text-muted-foreground\">\n              {lines}\n            </ul>\n          ) : (\n            <React.Fragment key={b}>{lines}</React.Fragment>\n          );\n        })}\n      </div>\n      <span role=\"status\" className=\"sr-only\">\n        {settled ? \"Answer ready\" : \"\"}\n      </span>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { SteadyStream } from \"@/components/ui/steady-stream\";\n\nconst answer = `Your dough is **too warm**, not too wet. At 28°C it ferments about twice as fast as the recipe expects, so it goes slack before you shape it.\n\nTry this on the next batch:\n\n- Start with water from the fridge, around 8°C.\n- Cut the first rise to **70 minutes**, and fold it twice.\n- Shape as soon as it has grown by half, not doubled.\n\nIf it still spreads, drop the water by two percent. Keep a note of the kitchen temperature each time, it explains more bad loaves than the flour does.`;\n\n/** Sends the answer the way a slow connection does: nothing for a while, then a lot at once. */\nfunction useBursts(text: string) {\n  const [length, setLength] = React.useState(0);\n  React.useEffect(() => {\n    if (length >= text.length) return;\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      const all = setTimeout(() => setLength(text.length));\n      return () => clearTimeout(all);\n    }\n    const timer = setTimeout(() => setLength(length + 20 + Math.random() * 130), length ? 150 + Math.random() * 900 : 100);\n    return () => clearTimeout(timer);\n  }, [length, text]);\n  return { text: text.slice(0, length), done: length >= text.length };\n}\n\nexport default function SteadyStreamDemo() {\n  const stream = useBursts(answer);\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-[8svh]\">\n      <div className=\"w-full max-w-lg\">\n        <p className=\"mb-7 ml-auto w-fit max-w-[80%] rounded-3xl rounded-br-lg bg-secondary px-5 py-3 text-secondary-foreground\">Why does my sourdough spread flat in summer?</p>\n        <SteadyStream text={stream.text} done={stream.done} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "step-progress": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 0,
+        "max": 1500,
+        "step": 50,
+        "default": 500,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "duration": [
+        726,
+        729
+      ]
+    },
+    "groups": [
+      {
+        "name": "StepProgressProps",
+        "props": [
+          {
+            "name": "steps",
+            "type": "string[]",
+            "required": true,
+            "description": "Short names, in order."
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "required": true,
+            "description": "The step in progress, from 0. Pass the number of steps when all are done."
+          },
+          {
+            "name": "onSelect",
+            "type": "(index: number) => void",
+            "required": false,
+            "description": "Lets people go back to a finished step."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the line to reach the next step.",
+            "default": "500"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface StepProgressProps extends Omit<React.ComponentProps<\"nav\">, \"children\" | \"onSelect\"> {\n  /** Short names, in order. */\n  steps: string[];\n  /** The step in progress, from 0. Pass the number of steps when all are done. */\n  current: number;\n  /** Lets people go back to a finished step. */\n  onSelect?: (index: number) => void;\n  /** Milliseconds for the line to reach the next step. */\n  duration?: number;\n}\n\n/** Where you are in a long form. In a narrow space it folds into a ring with the step's name. */\nexport function StepProgress({ steps, current, onSelect, duration = 500, className, \"aria-label\": label = \"Progress\", ...props }: StepProgressProps) {\n  const total = steps.length;\n  const done = current >= total;\n  const time = { transitionDuration: `${duration}ms` };\n\n  return (\n    <nav aria-label={label} className={cn(\"@container w-full\", className)} {...props}>\n      <div className=\"flex items-center gap-4 @lg:hidden\">\n        <svg aria-hidden viewBox=\"0 0 48 48\" className=\"size-12 shrink-0 -rotate-90\" fill=\"none\" strokeWidth={4}>\n          <circle cx={24} cy={24} r={21} className=\"stroke-muted\" />\n          <circle cx={24} cy={24} r={21} pathLength={100} strokeLinecap=\"round\" strokeDasharray={`${(Math.min(current + (done ? 0 : 0.5), total) / total) * 100} 200`} className=\"stroke-primary transition-[stroke-dasharray] ease-out motion-reduce:transition-none\" style={time} />\n        </svg>\n        <p>\n          <span className=\"block text-sm text-muted-foreground\">{done ? `All ${total} steps done` : `Step ${current + 1} of ${total}`}</span>\n          <span className=\"block font-medium\">{done ? \"Finished\" : steps[current]}</span>\n        </p>\n      </div>\n\n      <ol className=\"hidden @lg:flex\">\n        {steps.map((name, i) => {\n          const state = i < current ? \"done\" : i === current ? \"now\" : \"next\";\n          const Tag = state === \"done\" && onSelect ? \"button\" : \"span\";\n          return (\n            <li key={name} aria-current={state === \"now\" ? \"step\" : undefined} className={cn(\"relative flex-1\", i === total - 1 && \"flex-none\")}>\n              {i < total - 1 && (\n                <span aria-hidden className=\"absolute top-[1.0625rem] right-2 left-11 h-0.5 overflow-hidden rounded-full bg-border\">\n                  <span className=\"block h-full origin-left bg-primary transition-transform ease-[cubic-bezier(0.5,0,0.2,1)] motion-reduce:transition-none\" style={{ ...time, transform: `scaleX(${state === \"done\" ? 1 : 0})` }} />\n                </span>\n              )}\n              <Tag\n                {...(Tag === \"button\" ? { type: \"button\" as const, onClick: () => onSelect?.(i) } : {})}\n                className={cn(\"group block rounded-lg pr-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50\", state === \"next\" && \"text-muted-foreground\")}\n              >\n                <span\n                  aria-hidden\n                  className={cn(\n                    \"grid size-9 place-items-center rounded-full text-sm font-medium tabular-nums transition-[background-color,color,box-shadow] duration-300 motion-reduce:transition-none\",\n                    state === \"done\" && \"bg-primary text-primary-foreground\",\n                    state === \"now\" && \"bg-background text-foreground shadow-[inset_0_0_0_2px_var(--primary)]\",\n                    state === \"next\" && \"bg-muted\",\n                  )}\n                  // The circle fills when the line arrives, not before.\n                  style={{ transitionDelay: state === \"now\" ? `${duration * 0.8}ms` : \"0ms\" }}\n                >\n                  {state === \"done\" ? <CheckIcon size={17} className=\"transition-[scale] duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] motion-reduce:transition-none starting:scale-0\" /> : i + 1}\n                </span>\n                <span className={cn(\"mt-2.5 block text-sm font-medium\", Tag === \"button\" && \"underline-offset-4 group-hover:underline\")}>\n                  {name}\n                  {state === \"done\" && <span className=\"sr-only\">, done</span>}\n                </span>\n              </Tag>\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { StepProgress } from \"@/components/ui/step-progress\";\n\nconst steps = [\"Your pot\", \"Glaze\", \"Delivery\", \"Payment\"];\nconst asks = [\n  [\"Which shape do you want?\", \"Pick from bowl, vase or lidded jar.\"],\n  [\"Choose a glaze\", \"Ash gray is in the kiln this week. Celadon takes ten days longer.\"],\n  [\"Where should it go?\", \"We pack in straw and send on Tuesdays.\"],\n  [\"How would you like to pay?\", \"Half now, half when it leaves the kiln.\"],\n  [\"Your order is in\", \"We will write when it goes into the kiln.\"],\n];\n\nexport default function StepProgressDemo() {\n  const [at, setAt] = React.useState(1);\n  const [title, text] = asks[at];\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5\">\n      <div className=\"w-full max-w-2xl\">\n        <StepProgress steps={steps} current={at} onSelect={setAt} data-kit-props />\n        <div key={at} className=\"mt-10 transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:translate-x-3 starting:opacity-0\">\n          <h2 className=\"text-2xl font-semibold tracking-tight\">{title}</h2>\n          <p className=\"mt-2 text-muted-foreground\">{text}</p>\n        </div>\n        <div className=\"mt-8 flex gap-2\">\n          <button type=\"button\" onClick={() => setAt((n) => (n + 1) % asks.length)} className=\"h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n            {at === steps.length ? \"Order another\" : \"Continue\"}\n          </button>\n          {at > 0 && at < steps.length && (\n            <button type=\"button\" onClick={() => setAt(at - 1)} className=\"h-11 rounded-full px-5 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n              Back\n            </button>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "sticky-steps": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "length",
+        "type": "range",
+        "min": 0.5,
+        "max": 1.6,
+        "step": 0.1,
+        "default": 0.8,
+        "unit": "screens"
+      },
+      {
+        "prop": "drift",
+        "type": "range",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.02,
+        "default": 0.18
+      }
+    ],
+    "spots": {
+      "length": [
+        710,
+        713
+      ],
+      "drift": [
+        723,
+        727
+      ]
+    },
+    "groups": [
+      {
+        "name": "StickyStep",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "visual",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Picture, video or any element. It fills the frame."
+          }
+        ]
+      },
+      {
+        "name": "StickyStepsProps",
+        "props": [
+          {
+            "name": "steps",
+            "type": "StickyStep[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "description": "Scroll distance per step, as a share of the screen height.",
+            "default": "0.8"
+          },
+          {
+            "name": "drift",
+            "type": "number",
+            "required": false,
+            "description": "How far the picture underneath slides while the next one covers it. 0 keeps it still.",
+            "default": "0.18"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface StickyStep {\n  title: string;\n  text: React.ReactNode;\n  /** Picture, video or any element. It fills the frame. */\n  visual: React.ReactNode;\n}\n\nexport interface StickyStepsProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  steps: StickyStep[];\n  /** Scroll distance per step, as a share of the screen height. */\n  length?: number;\n  /** How far the picture underneath slides while the next one covers it. 0 keeps it still. */\n  drift?: number;\n}\n\n/** A story told by scrolling: the picture stays in place and each step wipes the next one over it. */\nexport function StickySteps({ steps, length = 0.8, drift = 0.18, className, style, ...props }: StickyStepsProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const [active, setActive] = React.useState(0);\n\n  React.useEffect(() => {\n    const node = root.current!;\n    const texts = Array.from(node.querySelectorAll<HTMLElement>(\"[data-step]\"));\n    const layers = Array.from(node.querySelectorAll<HTMLElement>(\"[data-layer]\"));\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    let frame = 0;\n    let visible = false;\n\n    const paint = () => {\n      frame = 0;\n      const height = window.innerHeight;\n      // On phones the picture sits on top, so the reading line is lower.\n      const line = height * (node.offsetWidth < 768 ? 0.72 : 0.5);\n      const at = texts.map((text) => {\n        const box = text.getBoundingClientRect();\n        return Math.min(1, Math.max(0, (line - box.top + box.height * 0.12) / (box.height * 0.45)));\n      });\n      layers.forEach((layer, i) => {\n        const cover = i === 0 ? 1 : still ? Math.round(at[i]) : at[i];\n        const next = i + 1 < at.length ? (still ? 0 : at[i + 1]) : 0;\n        layer.style.clipPath = `inset(${((1 - cover) * 100).toFixed(2)}% 0 0 0)`;\n        layer.style.visibility = cover === 0 || (i + 1 < at.length && at[i + 1] === 1) ? \"hidden\" : \"visible\";\n        (layer.firstElementChild as HTMLElement).style.transform = `translateY(${(((1 - cover) * drift - next * drift) * 100).toFixed(2)}%)`;\n      });\n      setActive(Math.max(0, at.findLastIndex((value) => value > 0.5)));\n    };\n    const ask = () => {\n      if (visible) frame ||= requestAnimationFrame(paint);\n    };\n    const seen = new IntersectionObserver(([entry]) => {\n      visible = entry.isIntersecting;\n      ask();\n    });\n    paint();\n    seen.observe(node);\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      cancelAnimationFrame(frame);\n      seen.disconnect();\n      window.removeEventListener(\"scroll\", ask);\n      window.removeEventListener(\"resize\", ask);\n    };\n  }, [steps.length, drift, length]);\n\n  return (\n    <div ref={root} className={cn(\"relative grid gap-x-16 md:grid-cols-2\", className)} style={style} {...props}>\n      <div className=\"sticky top-0 z-10 flex h-[56svh] items-center bg-background py-4 md:order-2 md:h-svh md:py-10\">\n        <div className=\"relative h-full max-h-[42rem] w-full overflow-hidden rounded-3xl bg-muted\">\n          {steps.map((step, i) => (\n            <div key={step.title} data-layer aria-hidden={i !== active} className=\"absolute inset-0 overflow-hidden\" style={{ clipPath: i ? \"inset(100% 0 0 0)\" : undefined }}>\n              <div className=\"absolute inset-0 *:size-full *:object-cover\">{step.visual}</div>\n            </div>\n          ))}\n        </div>\n      </div>\n      <ol className=\"md:order-1 md:py-[8svh]\">\n        {steps.map((step, i) => (\n          <li key={step.title} data-step className=\"flex min-h-(--step) items-start pt-6 max-md:last:min-h-[44svh] md:items-center md:pt-0\" style={{ \"--step\": `${length * 100}svh` } as React.CSSProperties}>\n            <div className={cn(\"transition-opacity duration-300 motion-reduce:transition-none\", i !== active && \"opacity-60\")}>\n              <h2 className=\"text-3xl font-semibold tracking-tight text-balance md:text-4xl\">{step.title}</h2>\n              <div className=\"mt-4 max-w-md text-lg leading-relaxed\">{step.text}</div>\n            </div>\n          </li>\n        ))}\n      </ol>\n    </div>\n  );\n}\n",
+    "usage": "import { StickySteps } from \"@/components/ui/sticky-steps\";\n\nconst steps = [\n  { title: \"Dig it in winter\", text: \"The clay comes from the bank behind the kiln. Winter clay is dense and cold, and it needs a month outside before anyone touches it.\", visual: <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\" alt=\"Layered red clay hills\" /> },\n  { title: \"Throw it in one breath\", text: \"Six turns of the wheel, one pull up, one pull in. If the wall wobbles we start over. Nobody fixes a wobble.\", visual: <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\" alt=\"A round green vase with a single branch\" /> },\n  { title: \"Stack it with care\", text: \"Pieces lean on each other in the kiln. A thumb of space between two rims is the difference between a set and a lump.\", visual: <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\" alt=\"Smooth stones balanced in a stack\" /> },\n  { title: \"Drink from it for years\", text: \"The glaze keeps changing for a while. Coffee finds the fine lines first, and that is when the cup becomes yours.\", visual: <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\" alt=\"A white cup of coffee on an orange saucer\" /> },\n];\n\nexport default function StickyStepsDemo() {\n  return (\n    <div className=\"mx-auto max-w-6xl px-5 md:px-10\">\n      <StickySteps steps={steps} data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "aceternity",
+      "url": "https://ui.aceternity.com/components/sticky-scroll-reveal",
+      "changes": [
+        "Ảnh sau trùm lên ảnh trước theo đúng quãng cuộn, không đổi nội dung đột ngột",
+        "Cuộn theo trang, không có khung cuộn riêng bên trong",
+        "Điện thoại có bố cục riêng: ảnh ghim ở trên, chữ chạy ở dưới",
+        "Nền giữ theo theme, không đổi màu theo bước"
+      ]
+    }
+  },
+  "tag-input": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "max",
+        "type": "range",
+        "min": 3,
+        "max": 12,
+        "step": 1,
+        "default": 8
+      },
+      {
+        "prop": "strict",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "placeholder",
+        "type": "text",
+        "default": "Add a tag"
+      }
+    ],
+    "spots": {
+      "max": [
+        770,
+        771
+      ],
+      "strict": [
+        784,
+        789
+      ],
+      "placeholder": [
+        807,
+        818
+      ]
+    },
+    "groups": [
+      {
+        "name": "TagInputProps",
+        "props": [
+          {
+            "name": "value",
+            "type": "string[]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "string[]",
+            "required": false,
+            "description": "",
+            "default": "[]"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(tags: string[]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "suggestions",
+            "type": "string[]",
+            "required": false,
+            "description": "Offered while typing. People can still add their own.",
+            "default": "[]"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "description": "Most tags allowed.",
+            "default": "8"
+          },
+          {
+            "name": "strict",
+            "type": "boolean",
+            "required": false,
+            "description": "Accept only what is in the suggestions.",
+            "default": "false"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TagInputProps extends Omit<React.ComponentProps<\"input\">, \"value\" | \"defaultValue\" | \"onChange\" | \"size\" | \"max\"> {\n  value?: string[];\n  defaultValue?: string[];\n  onValueChange?: (tags: string[]) => void;\n  /** Offered while typing. People can still add their own. */\n  suggestions?: string[];\n  /** Most tags allowed. */\n  max?: number;\n  /** Accept only what is in the suggestions. */\n  strict?: boolean;\n}\n\n/** Field for several short values. Paste a list, reuse suggestions, and never add the same one twice. */\nexport function TagInput({\n  value,\n  defaultValue = [],\n  onValueChange,\n  suggestions = [],\n  max = 8,\n  strict = false,\n  placeholder = \"Add a tag\",\n  className,\n  disabled,\n  id,\n  \"aria-label\": label = \"Tags\",\n  ...props\n}: TagInputProps) {\n  const [inner, setInner] = React.useState(defaultValue);\n  const tags = value ?? inner;\n  const [text, setText] = React.useState(\"\");\n  const [open, setOpen] = React.useState(false);\n  const [at, setAt] = React.useState(-1);\n  const [armed, setArmed] = React.useState(false);\n  const [note, setNote] = React.useState(\"\");\n  const base = React.useId();\n  const box = React.useRef<HTMLDivElement>(null);\n  const field = React.useRef<HTMLInputElement>(null);\n  const full = tags.length >= max;\n\n  const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();\n  const query = text.trim().toLocaleLowerCase();\n  const found = suggestions.filter((s) => !tags.some((t) => same(t, s)) && s.toLocaleLowerCase().includes(query)).slice(0, 6);\n  const listed = open && !full && found.length > 0;\n\n  const set = (next: string[]) => {\n    setInner(next);\n    onValueChange?.(next);\n  };\n  const add = (raw: string[]) => {\n    const next = [...tags];\n    let double = \"\";\n    for (const part of raw.map((r) => r.trim().replace(/\\s+/g, \" \")).filter(Boolean)) {\n      const known = suggestions.find((s) => same(s, part));\n      const twin = next.find((t) => same(t, part));\n      if (twin) double = twin;\n      else if (next.length < max && (known || !strict)) next.push(known ?? part);\n    }\n    if (double) {\n      // Point at the one that is already there, in place of an error message.\n      const chip = box.current?.querySelector(`[data-tag=\"${CSS.escape(double)}\"]`);\n      if (!window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) chip?.animate({ scale: [1, 1.12, 0.98, 1] }, { duration: 320, easing: \"ease-out\" });\n      setNote(`${double} is already added`);\n    }\n    if (next.length > tags.length) {\n      setNote(`Added ${next.slice(tags.length).join(\", \")}`);\n      set(next);\n    }\n    setText(\"\");\n    setAt(-1);\n    setArmed(false);\n  };\n  const remove = (tag: string) => {\n    set(tags.filter((t) => t !== tag));\n    setNote(`Removed ${tag}`);\n    setArmed(false);\n    field.current?.focus();\n  };\n\n  return (\n    <div className={cn(\"relative w-full\", className)} onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && (setOpen(false), setArmed(false))}>\n      <div\n        ref={box}\n        onPointerDown={(event) => {\n          if ((event.target as HTMLElement).closest(\"button, input\")) return;\n          event.preventDefault();\n          field.current?.focus();\n        }}\n        className={cn(\n          \"flex min-h-12 cursor-text flex-wrap items-center gap-1.5 rounded-xl border border-input bg-background p-1.5 text-base transition-shadow\",\n          \"focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50\",\n          disabled && \"cursor-not-allowed opacity-50\",\n        )}\n      >\n        {tags.map((tag, i) => (\n          <span\n            key={tag}\n            data-tag={tag}\n            className={cn(\n              \"flex h-9 max-w-full items-center rounded-lg bg-secondary pl-3 text-sm font-medium text-secondary-foreground transition-[background-color,color,opacity,scale] duration-200 motion-reduce:transition-none starting:scale-90 starting:opacity-0\",\n              armed && i === tags.length - 1 && \"bg-primary text-primary-foreground\",\n            )}\n          >\n            <span className=\"truncate\">{tag}</span>\n            <button type=\"button\" disabled={disabled} aria-label={`Remove ${tag}`} onClick={() => remove(tag)} className=\"grid size-9 shrink-0 place-items-center rounded-lg opacity-60 outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50\">\n              <XmarkIcon size={14} />\n            </button>\n          </span>\n        ))}\n        <input\n          ref={field}\n          id={id}\n          role=\"combobox\"\n          aria-label={label}\n          aria-expanded={listed}\n          aria-controls={`${base}list`}\n          aria-autocomplete=\"list\"\n          aria-activedescendant={listed && at >= 0 ? `${base}${at}` : undefined}\n          autoComplete=\"off\"\n          disabled={disabled}\n          readOnly={full}\n          value={text}\n          placeholder={full ? \"\" : placeholder}\n          onChange={(event) => {\n            const next = event.target.value;\n            setArmed(false);\n            setAt(-1);\n            setOpen(true);\n            if (/[,;\\n]/.test(next)) add(next.split(/[,;\\n]/));\n            else setText(next);\n          }}\n          onPaste={(event) => {\n            const list = event.clipboardData.getData(\"text\").split(/[,;\\n\\t]/);\n            if (list.length < 2) return;\n            event.preventDefault();\n            add(list);\n          }}\n          onFocus={() => setOpen(true)}\n          onClick={() => setOpen(true)}\n          onKeyDown={(event) => {\n            if (event.nativeEvent.isComposing) return;\n            if (event.key === \"Backspace\" && !text && tags.length) {\n              if (armed) remove(tags[tags.length - 1]);\n              else {\n                setArmed(true);\n                setNote(`Press Backspace again to remove ${tags[tags.length - 1]}`);\n              }\n            } else if (event.key === \"Enter\" && (text.trim() || at >= 0)) {\n              event.preventDefault();\n              add([listed && at >= 0 ? found[at] : text]);\n            } else if (event.key === \"Escape\" && open) {\n              event.stopPropagation();\n              setOpen(false);\n              setArmed(false);\n            } else if ((event.key === \"ArrowDown\" || event.key === \"ArrowUp\") && found.length) {\n              event.preventDefault();\n              setOpen(true);\n              setAt((n) => (n + (event.key === \"ArrowDown\" ? 1 : n < 0 ? 0 : -1) + found.length) % found.length);\n            }\n          }}\n          className=\"h-9 min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground\"\n          {...props}\n        />\n      </div>\n      <ul\n        id={`${base}list`}\n        role=\"listbox\"\n        aria-label={`${label}, suggestions`}\n        hidden={!listed}\n        className=\"absolute inset-x-0 top-full z-20 mt-2 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg transition-[opacity,translate] duration-150 motion-reduce:transition-none starting:-translate-y-1 starting:opacity-0\"\n      >\n        {found.map((item, i) => (\n          <li\n            key={item}\n            id={`${base}${i}`}\n            role=\"option\"\n            aria-selected={i === at}\n            onPointerDown={(event) => event.preventDefault()}\n            onPointerMove={() => setAt(i)}\n            onClick={() => add([item])}\n            className=\"flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground\"\n          >\n            {item}\n          </li>\n        ))}\n      </ul>\n      <span role=\"status\" className=\"sr-only\">\n        {note}\n      </span>\n    </div>\n  );\n}\n",
+    "usage": "import { TagInput } from \"@/components/ui/tag-input\";\n\nconst crafts = [\"Ceramics\", \"Glazing\", \"Gốm Bát Tràng\", \"Kiln firing\", \"Wheel throwing\", \"Slip casting\", \"Raku\", \"Stoneware\", \"Porcelain\", \"Hand building\", \"Kintsugi\"];\n\nexport default function TagInputDemo() {\n  return (\n    <div className=\"flex min-h-svh justify-center px-5 pt-[14svh]\">\n      <div className=\"w-full max-w-md\">\n        <label htmlFor=\"skills\" className=\"text-lg font-semibold\">\n          What do you teach?\n        </label>\n        <p className=\"mt-1 mb-4 text-sm text-muted-foreground\">Students find your class by these words. Paste a list to add several.</p>\n        <TagInput id=\"skills\" aria-label=\"What do you teach?\" defaultValue={[\"Stoneware\", \"Gốm Bát Tràng\", \"Glazing\"]} suggestions={crafts} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "thinking-steps": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "shimmer",
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.2,
+        "default": 2.2,
+        "unit": "s"
+      },
+      {
+        "prop": "summary",
+        "type": "text",
+        "default": "See how I got here"
+      }
+    ],
+    "spots": {
+      "shimmer": [
+        899,
+        902
+      ],
+      "summary": [
+        846,
+        866
+      ]
+    },
+    "groups": [
+      {
+        "name": "ThinkingStep",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "detail",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "What was found or decided."
+          }
+        ]
+      },
+      {
+        "name": "ThinkingStepsProps",
+        "props": [
+          {
+            "name": "steps",
+            "type": "ThinkingStep[]",
+            "required": true,
+            "description": "Add to this list as the work goes on. The last one is the step in progress."
+          },
+          {
+            "name": "done",
+            "type": "boolean",
+            "required": false,
+            "description": "True once the answer starts.",
+            "default": "false"
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "required": false,
+            "description": "Line shown when the work is over.",
+            "default": "\"See how I got here\""
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "description": "",
+            "default": "false"
+          },
+          {
+            "name": "shimmer",
+            "type": "number",
+            "required": false,
+            "description": "Seconds for one pass of light over the current step.",
+            "default": "2.2"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, ChevronDownIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ThinkingStep {\n  title: string;\n  /** What was found or decided. */\n  detail?: React.ReactNode;\n}\n\nexport interface ThinkingStepsProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** Add to this list as the work goes on. The last one is the step in progress. */\n  steps: ThinkingStep[];\n  /** True once the answer starts. */\n  done?: boolean;\n  /** Line shown when the work is over. */\n  summary?: string;\n  defaultOpen?: boolean;\n  /** Seconds for one pass of light over the current step. */\n  shimmer?: number;\n}\n\n/** What an assistant is doing right now, in one line. Open it to read every step. */\nexport function ThinkingSteps({ steps, done = false, summary = \"See how I got here\", defaultOpen = false, shimmer = 2.2, className, ...props }: ThinkingStepsProps) {\n  const [open, setOpen] = React.useState(defaultOpen);\n  const id = React.useId();\n  const line = React.useRef<HTMLSpanElement>(null);\n  const current = steps.at(-1);\n  const title = done ? summary : (current?.title ?? \"Thinking\");\n\n  React.useEffect(() => {\n    const node = line.current;\n    if (!node || done || shimmer <= 0 || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const sweep = node.animate({ maskPosition: [\"150% 0\", \"-50% 0\"] }, { duration: shimmer * 1000, iterations: Infinity });\n    const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? sweep.play() : sweep.pause()));\n    seen.observe(node);\n    return () => {\n      sweep.cancel();\n      seen.disconnect();\n    };\n  }, [title, done, shimmer]);\n\n  return (\n    <div className={cn(\"w-full\", className)} {...props}>\n      <button\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={id}\n        onClick={() => setOpen(!open)}\n        className=\"group -mx-3 flex h-11 max-w-[calc(100%+1.5rem)] items-center gap-2.5 rounded-xl px-3 text-left text-base outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\"\n      >\n        <span className=\"relative h-6 min-w-0 overflow-hidden\">\n          <span\n            key={title}\n            ref={line}\n            className=\"block truncate leading-6 transition-[opacity,translate] duration-400 ease-out motion-reduce:transition-none starting:translate-y-full starting:opacity-0\"\n            style={done ? undefined : { maskImage: \"linear-gradient(100deg, rgb(0 0 0 / 0.62) 35%, #000 50%, rgb(0 0 0 / 0.62) 65%)\", maskSize: \"200% 100%\", maskPosition: \"50% 0\" }}\n          >\n            {title}\n          </span>\n        </span>\n        <ChevronDownIcon size={16} className={cn(\"shrink-0 text-muted-foreground transition-transform duration-300 motion-reduce:transition-none\", open && \"rotate-180\")} />\n      </button>\n      <span role=\"status\" className=\"sr-only\">\n        {title}\n      </span>\n      <div id={id} inert={!open} className={cn(\"grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none\", open ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr] opacity-0\")}>\n        <ol className=\"min-h-0 overflow-hidden\">\n          {steps.map((step, i) => {\n            const active = !done && i === steps.length - 1;\n            return (\n              <li key={i} className=\"relative flex gap-3.5 pb-5 transition-[opacity,translate] duration-400 first:pt-3 last:pb-1 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0\">\n                {i < steps.length - 1 && <span aria-hidden className={cn(\"absolute bottom-0 left-[0.5625rem] w-0.5 origin-top bg-border transition-[scale] duration-500 motion-reduce:transition-none starting:scale-y-0\", i ? \"top-5.5\" : \"top-8.5\")} />}\n                <span aria-hidden className=\"mt-0.5 grid size-5 shrink-0 place-items-center\">\n                  {active ? (\n                    <span className=\"size-2.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none\" />\n                  ) : (\n                    <CheckIcon size={16} className=\"text-muted-foreground transition-[scale] duration-300 motion-reduce:transition-none starting:scale-50\" />\n                  )}\n                </span>\n                <span className=\"min-w-0 text-sm leading-6\">\n                  <span className=\"font-medium\">{step.title}</span>\n                  {step.detail && <span className=\"block text-muted-foreground\">{step.detail}</span>}\n                </span>\n              </li>\n            );\n          })}\n        </ol>\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { ThinkingSteps } from \"@/components/ui/thinking-steps\";\n\nconst work = [\n  { title: \"Reading the lease you attached\", detail: \"14 pages, signed in March. The notice period is on page 9.\" },\n  { title: \"Checking the notice period\", detail: \"Two months, counted from the first day of the next month.\" },\n  { title: \"Looking up the public holidays\", detail: \"The office is closed April 30 and May 1, so the letter should arrive before that.\" },\n  { title: \"Working out the last day\", detail: \"Sent by April 28, the lease ends on June 30.\" },\n];\n\nexport default function ThinkingStepsDemo() {\n  const [count, setCount] = React.useState(2);\n  const done = count > work.length;\n\n  React.useEffect(() => {\n    if (done || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const timer = setTimeout(() => setCount(count + 1), 2400);\n    return () => clearTimeout(timer);\n  }, [count, done]);\n\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-[12svh]\">\n      <div className=\"w-full max-w-lg\">\n        <p className=\"mb-6 ml-auto w-fit max-w-[80%] rounded-3xl rounded-br-lg bg-secondary px-5 py-3 text-secondary-foreground\">When can I move out if I give notice this week?</p>\n        <ThinkingSteps steps={work.slice(0, count)} done={done} summary=\"Checked your lease in 4 steps\" defaultOpen data-kit-props />\n        {done && (\n          <p className=\"mt-4 text-base leading-7 transition-opacity duration-700 motion-reduce:transition-none starting:opacity-0\">\n            <strong className=\"font-semibold\">June 30.</strong> Send the letter by April 28 so it arrives before the holiday.\n          </p>\n        )}\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "tilt-card": {
     "dependencies": [],
     "kitUses": [],
@@ -863,6 +2499,138 @@
         "Chạy được bằng cảm ứng và bàn phím",
         "Tự nghiêng chào một lần khi vào màn hình"
       ]
+    }
+  },
+  "toast-stack": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "position",
+        "type": "select",
+        "options": [
+          "bottom-right",
+          "bottom-center",
+          "top-center"
+        ],
+        "default": "bottom-right"
+      },
+      {
+        "prop": "peek",
+        "type": "range",
+        "min": 4,
+        "max": 24,
+        "step": 1,
+        "default": 10,
+        "unit": "px"
+      },
+      {
+        "prop": "timeout",
+        "type": "range",
+        "min": 0,
+        "max": 15000,
+        "step": 500,
+        "default": 5000,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "position": [
+        1172,
+        1186
+      ],
+      "peek": [
+        1222,
+        1224
+      ],
+      "timeout": [
+        1198,
+        1202
+      ]
+    },
+    "groups": [
+      {
+        "name": "ToastNote",
+        "props": [
+          {
+            "name": "title",
+            "type": "React.ReactNode | ((count: number) => React.ReactNode)",
+            "required": true,
+            "description": "A function gets the number of times this group has fired, so five messages can become one."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "group",
+            "type": "string",
+            "required": false,
+            "description": "Notes with the same group update one toast in place of adding another."
+          },
+          {
+            "name": "action",
+            "type": "{ label: string; onClick: (count: number) => void }",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ToastStackProps",
+        "props": [
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "position",
+            "type": "\"bottom-right\" | \"bottom-center\" | \"top-center\"",
+            "required": false,
+            "description": "Edge the toasts come from.",
+            "default": "\"bottom-right\""
+          },
+          {
+            "name": "timeout",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds before a toast leaves. 0 keeps it.",
+            "default": "5000"
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "required": false,
+            "description": "Most toasts visible at once.",
+            "default": "4"
+          },
+          {
+            "name": "peek",
+            "type": "number",
+            "required": false,
+            "description": "How far each toast behind the first one sticks out, in pixels.",
+            "default": "10"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Toast } from \"@base-ui/react/toast\";\nimport { XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ToastNote {\n  /** A function gets the number of times this group has fired, so five messages can become one. */\n  title: React.ReactNode | ((count: number) => React.ReactNode);\n  description?: React.ReactNode;\n  icon?: React.ReactNode;\n  /** Notes with the same group update one toast in place of adding another. */\n  group?: string;\n  action?: { label: string; onClick: (count: number) => void };\n}\n\nexport interface ToastStackProps {\n  children?: React.ReactNode;\n  /** Edge the toasts come from. */\n  position?: \"bottom-right\" | \"bottom-center\" | \"top-center\";\n  /** Milliseconds before a toast leaves. 0 keeps it. */\n  timeout?: number;\n  /** Most toasts visible at once. */\n  limit?: number;\n  /** How far each toast behind the first one sticks out, in pixels. */\n  peek?: number;\n}\n\nlet serial = 0;\n\ntype Extra = { icon?: React.ReactNode; count: number };\n\n/** Wrap your app once, then call useToast anywhere inside. */\nexport function ToastStack({ children, position = \"bottom-right\", timeout = 5000, limit = 4, peek = 10 }: ToastStackProps) {\n  return (\n    <Toast.Provider timeout={timeout} limit={limit}>\n      {children}\n      <Toast.Portal>\n        <Toast.Viewport\n          className={cn(\n            \"fixed z-50 w-[calc(100vw-2rem)] max-w-96 outline-none\",\n            position === \"bottom-right\" && \"right-4 bottom-4 sm:right-6 sm:bottom-6\",\n            position === \"bottom-center\" && \"bottom-4 left-1/2 -translate-x-1/2 sm:bottom-6\",\n            position === \"top-center\" && \"top-4 left-1/2 -translate-x-1/2 sm:top-6\",\n          )}\n        >\n          <Stack top={position === \"top-center\"} peek={peek} />\n        </Toast.Viewport>\n      </Toast.Portal>\n    </Toast.Provider>\n  );\n}\n\n/** Returns a function that shows a toast. */\nexport function useToast() {\n  const { add, close, toasts } = Toast.useToastManager<Extra>();\n  const latest = React.useRef(toasts);\n  React.useEffect(() => {\n    latest.current = toasts;\n  }, [toasts]);\n\n  return React.useCallback(\n    ({ title, description, icon, group, action }: ToastNote) => {\n      const before = group ? latest.current.find((toast) => toast.id === group && toast.transitionStatus !== \"ending\") : undefined;\n      const count = (before?.data?.count ?? 0) + 1;\n      const id = group ?? `note-${(serial += 1)}`;\n      return add({\n        id,\n        title: typeof title === \"function\" ? title(count) : title,\n        description,\n        data: { icon, count },\n        actionProps: action && { children: action.label, onClick: () => (action.onClick(count), close(id)) },\n      });\n    },\n    [add, close],\n  );\n}\n\nfunction Stack({ top, peek }: { top: boolean; peek: number }) {\n  const { toasts } = Toast.useToastManager<Extra>();\n  return toasts.map((toast) => (\n    <Toast.Root\n      key={toast.id}\n      toast={toast}\n      swipeDirection={top ? [\"up\", \"right\", \"left\"] : [\"down\", \"right\"]}\n      className={cn(\n        \"absolute right-0 left-0 z-[calc(100-var(--toast-index))] h-(--front) rounded-2xl border bg-popover text-popover-foreground shadow-lg outline-none select-none\",\n        \"[--front:var(--toast-frontmost-height,var(--toast-height))] [--shrink:calc(1-max(0,1-var(--toast-index)*0.06))]\",\n        \"transition-[transform,opacity,height] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-3 focus-visible:ring-ring/50 data-swiping:duration-0 motion-reduce:transition-none\",\n        \"[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--toast-index)*var(--peek)*var(--side)))_scale(calc(1-var(--shrink)))]\",\n        \"data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc((var(--toast-offset-y)+var(--toast-index)*0.6rem)*var(--side)+var(--toast-swipe-movement-y)))]\",\n        \"data-limited:opacity-0 data-ending-style:opacity-0 data-starting-style:opacity-0\",\n        \"data-starting-style:[transform:translateY(calc(120%*var(--side)*-1))]\",\n        \"data-ending-style:[transform:translateY(calc(120%*var(--side)*-1))]\",\n        \"data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+110%))]\",\n        \"data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-110%))]\",\n        // Keeps the stack open while the pointer crosses the gap between two toasts.\n        \"after:absolute after:inset-x-0 after:h-4\",\n        top ? \"top-0 origin-bottom after:top-full\" : \"bottom-0 origin-top after:bottom-full\",\n      )}\n      style={{ \"--side\": top ? 1 : -1, \"--peek\": `${peek}px` } as React.CSSProperties}\n    >\n      <Toast.Content className=\"flex min-h-16 items-center gap-3 overflow-hidden py-3 pr-2 pl-4 transition-opacity duration-300 data-behind:opacity-0 data-expanded:opacity-100\">\n        {toast.data?.icon && <span className=\"grid size-9 shrink-0 place-items-center rounded-full bg-muted\">{toast.data.icon}</span>}\n        <div className=\"min-w-0 flex-1\">\n          <Toast.Title className=\"text-sm font-medium\">\n            <span key={toast.data?.count} className=\"inline-block transition-[opacity,translate] duration-250 motion-reduce:transition-none starting:translate-y-1.5 starting:opacity-0\">\n              {toast.title}\n            </span>\n          </Toast.Title>\n          <Toast.Description className=\"text-sm text-muted-foreground\" />\n        </div>\n        <Toast.Action className=\"h-10 shrink-0 rounded-full px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\" />\n        <Toast.Close aria-label=\"Dismiss\" className=\"grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n          <XmarkIcon size={16} />\n        </Toast.Close>\n      </Toast.Content>\n    </Toast.Root>\n  ));\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArchiveIcon, CalendarCheckIcon, CloudUploadIcon } from \"@healing-icons/react\";\n\nimport { ToastStack, useToast } from \"@/components/ui/toast-stack\";\n\nconst mail = [\n  [\"Trang Lê\", \"Photos from the opening night\"],\n  [\"Studio Orla\", \"Invoice for the oak shelves\"],\n  [\"Bảo Nguyễn\", \"Can we move Thursday?\"],\n  [\"City Library\", \"Your hold is ready to pick up\"],\n  [\"Ines Duarte\", \"Second draft, much shorter\"],\n];\n\nfunction Inbox() {\n  const toast = useToast();\n  const [gone, setGone] = React.useState<string[]>([]);\n  const hello = React.useEffectEvent(() => {\n    toast({ icon: <CloudUploadIcon size={18} />, title: \"Backup finished\", description: \"All 1,204 messages are safe.\" });\n    toast({ icon: <CalendarCheckIcon size={18} />, title: \"Thursday moved to 14:00\", description: \"Bảo has been told.\" });\n  });\n  React.useEffect(() => {\n    const timer = setTimeout(() => hello(), 250);\n    return () => clearTimeout(timer);\n  }, []);\n\n  return (\n    <div className=\"mx-auto w-full max-w-lg p-5 pt-[8svh]\">\n      <h2 className=\"mb-3 text-xl font-semibold tracking-tight\">Inbox</h2>\n      <ul>\n        {mail.map(([from, subject]) => (\n          <li key={from} className={gone.includes(from) ? \"hidden\" : \"flex items-center gap-4 border-t py-2.5\"}>\n            <span className=\"min-w-0 flex-1\">\n              <span className=\"block font-medium\">{from}</span>\n              <span className=\"block truncate text-sm text-muted-foreground\">{subject}</span>\n            </span>\n            <button\n              type=\"button\"\n              aria-label={`Archive the message from ${from}`}\n              onClick={() => {\n                setGone((now) => [...now, from]);\n                toast({\n                  group: \"archive\",\n                  icon: <ArchiveIcon size={18} />,\n                  title: (count) => (count === 1 ? \"1 message archived\" : `${count} messages archived`),\n                  action: { label: \"Undo\", onClick: (count) => setGone((now) => now.slice(0, -count)) },\n                });\n              }}\n              className=\"grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\"\n            >\n              <ArchiveIcon size={19} />\n            </button>\n          </li>\n        ))}\n      </ul>\n      {gone.length === mail.length && <p className=\"border-t py-6 text-muted-foreground\">All clear. Undo brings them back.</p>}\n    </div>\n  );\n}\n\nexport default function ToastStackDemo() {\n  return (\n    <div className=\"min-h-svh\">\n      <ToastStack data-kit-props>\n        <Inbox />\n      </ToastStack>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
     }
   },
   "word-reveal": {

@@ -4,6 +4,42 @@
   "homepage": "https://github.com/hoanghuilinh/healing-kit",
   "items": [
     {
+      "name": "code-input",
+      "type": "registry:ui",
+      "title": "Code Input",
+      "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/code-input/code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "compare-slider",
+      "type": "registry:ui",
+      "title": "Compare Slider",
+      "description": "Before and after viewer for photos, renders or redesigns, with a divider that can lean.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/compare-slider/compare-slider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "dock",
       "type": "registry:ui",
       "title": "Dock",
@@ -16,6 +52,39 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "file-drop",
+      "type": "registry:ui",
+      "title": "File Drop",
+      "description": "Upload area with previews, progress and retry, and a paper stack that fans out as files arrive.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/file-drop/file-drop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "heat-calendar",
+      "type": "registry:ui",
+      "title": "Heat Calendar",
+      "description": "Year of daily activity in one grid that fits any width and reads each day out in words.",
+      "files": [
+        {
+          "path": "registry/kit/heat-calendar/heat-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -34,6 +103,36 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "image-accordion",
+      "type": "registry:ui",
+      "title": "Image Accordion",
+      "description": "Set of pictures folded into strips that open one at a time, side by side or stacked on a phone.",
+      "files": [
+        {
+          "path": "registry/kit/image-accordion/image-accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "lens-zoom",
+      "type": "registry:ui",
+      "title": "Lens Zoom",
+      "description": "Magnifying glass for product photos, prints and maps that stays clear of the finger on touch.",
+      "files": [
+        {
+          "path": "registry/kit/lens-zoom/lens-zoom.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
@@ -101,6 +200,178 @@
       ]
     },
     {
+      "name": "peek-sheet",
+      "type": "registry:ui",
+      "title": "Peek Sheet",
+      "description": "Bottom sheet with two stops: a short look first, and full height when you pull it up.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/peek-sheet/peek-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "prompt-box",
+      "type": "registry:ui",
+      "title": "Prompt Box",
+      "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/prompt-box/prompt-box.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "rating-input",
+      "type": "registry:ui",
+      "title": "Rating Input",
+      "description": "Star rating for reviews and surveys that names each step, with half stars and keyboard control.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/rating-input/rating-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "reading-trail",
+      "type": "registry:ui",
+      "title": "Reading Trail",
+      "description": "Table of contents for long pages, with a trail that lights up every section now on screen.",
+      "files": [
+        {
+          "path": "registry/kit/reading-trail/reading-trail.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "sliding-tabs",
+      "type": "registry:ui",
+      "title": "Sliding Tabs",
+      "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sliding-tabs/sliding-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "steady-stream",
+      "type": "registry:ui",
+      "title": "Steady Stream",
+      "description": "Assistant text that arrives in bursts but reads at an even pace, word by word.",
+      "files": [
+        {
+          "path": "registry/kit/steady-stream/steady-stream.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "step-progress",
+      "type": "registry:ui",
+      "title": "Step Progress",
+      "description": "Shows where people are in a checkout or long form, and folds into a ring when space is tight.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/step-progress/step-progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "sticky-steps",
+      "type": "registry:ui",
+      "title": "Sticky Steps",
+      "description": "Scrolling story for a process or product tour, where each step wipes a new picture over the last.",
+      "files": [
+        {
+          "path": "registry/kit/sticky-steps/sticky-steps.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/tag-input/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "thinking-steps",
+      "type": "registry:ui",
+      "title": "Thinking Steps",
+      "description": "One calm line that says what an assistant is doing, and opens into the full list of steps.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/thinking-steps/thinking-steps.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "tilt-card",
       "type": "registry:ui",
       "title": "Tilt Card",
@@ -113,6 +384,25 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:ui",
+      "title": "Toast Stack",
+      "description": "Short messages that pile up neatly, merge repeats into one count, and swipe away.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/toast-stack/toast-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {

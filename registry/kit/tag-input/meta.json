@@ -1,0 +1,18 @@
+{
+  "slug": "tag-input",
+  "title": "Tag Input",
+  "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
+  "category": "forms",
+  "tags": ["tags", "chips", "multi select", "keywords", "combobox", "autocomplete"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 520,
+  "controls": [
+    { "prop": "max", "type": "range", "min": 3, "max": 12, "step": 1, "default": 8 },
+    { "prop": "strict", "type": "switch", "default": false },
+    { "prop": "placeholder", "type": "text", "default": "Add a tag" }
+  ],
+  "source": { "id": "original" }
+}

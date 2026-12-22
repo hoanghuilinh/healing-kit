@@ -1,5 +1,40 @@
 [
   {
+    "slug": "code-input",
+    "title": "Code Input",
+    "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
+    "category": "forms",
+    "tags": [
+      "otp",
+      "2fa",
+      "verification",
+      "pin",
+      "login",
+      "sms code"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 560
+  },
+  {
+    "slug": "compare-slider",
+    "title": "Compare Slider",
+    "description": "Before and after viewer for photos, renders or redesigns, with a divider that can lean.",
+    "category": "media",
+    "tags": [
+      "before after",
+      "image comparison",
+      "slider",
+      "photo",
+      "diff"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
     "slug": "dock",
     "title": "Dock",
     "description": "Row of shortcuts that swells under the pointer, a sliding finger or the arrow keys.",
@@ -18,6 +53,42 @@
     "tile": 640
   },
   {
+    "slug": "file-drop",
+    "title": "File Drop",
+    "description": "Upload area with previews, progress and retry, and a paper stack that fans out as files arrive.",
+    "category": "forms",
+    "tags": [
+      "upload",
+      "drag and drop",
+      "dropzone",
+      "files",
+      "images",
+      "attachment"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 560
+  },
+  {
+    "slug": "heat-calendar",
+    "title": "Heat Calendar",
+    "description": "Year of daily activity in one grid that fits any width and reads each day out in words.",
+    "category": "data",
+    "tags": [
+      "heatmap",
+      "contribution graph",
+      "habit tracker",
+      "calendar",
+      "streak",
+      "chart"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 700
+  },
+  {
     "slug": "hold-to-confirm",
     "title": "Hold to Confirm",
     "description": "Button for actions that are hard to undo: press and hold until it fills.",
@@ -33,6 +104,40 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 480
+  },
+  {
+    "slug": "image-accordion",
+    "title": "Image Accordion",
+    "description": "Set of pictures folded into strips that open one at a time, side by side or stacked on a phone.",
+    "category": "media",
+    "tags": [
+      "gallery",
+      "expanding cards",
+      "photos",
+      "slider",
+      "showcase"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 860
+  },
+  {
+    "slug": "lens-zoom",
+    "title": "Lens Zoom",
+    "description": "Magnifying glass for product photos, prints and maps that stays clear of the finger on touch.",
+    "category": "media",
+    "tags": [
+      "magnifier",
+      "image zoom",
+      "product photo",
+      "detail",
+      "loupe"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 860
   },
   {
     "slug": "marquee",
@@ -110,6 +215,182 @@
     "tile": 480
   },
   {
+    "slug": "peek-sheet",
+    "title": "Peek Sheet",
+    "description": "Bottom sheet with two stops: a short look first, and full height when you pull it up.",
+    "category": "overlays",
+    "tags": [
+      "bottom sheet",
+      "drawer",
+      "mobile",
+      "snap points",
+      "swipe",
+      "details"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "prompt-box",
+    "title": "Prompt Box",
+    "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
+    "category": "ai",
+    "tags": [
+      "chat",
+      "composer",
+      "prompt",
+      "assistant",
+      "textarea",
+      "message"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "rating-input",
+    "title": "Rating Input",
+    "description": "Star rating for reviews and surveys that names each step, with half stars and keyboard control.",
+    "category": "feedback",
+    "tags": [
+      "stars",
+      "review",
+      "survey",
+      "score",
+      "form"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 480
+  },
+  {
+    "slug": "reading-trail",
+    "title": "Reading Trail",
+    "description": "Table of contents for long pages, with a trail that lights up every section now on screen.",
+    "category": "navigation",
+    "tags": [
+      "table of contents",
+      "toc",
+      "scroll spy",
+      "docs",
+      "article",
+      "anchor"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 760
+  },
+  {
+    "slug": "sliding-tabs",
+    "title": "Sliding Tabs",
+    "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
+    "category": "navigation",
+    "tags": [
+      "tabs",
+      "segmented control",
+      "pill",
+      "switcher",
+      "sections"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "steady-stream",
+    "title": "Steady Stream",
+    "description": "Assistant text that arrives in bursts but reads at an even pace, word by word.",
+    "category": "ai",
+    "tags": [
+      "streaming",
+      "typewriter",
+      "chat",
+      "llm",
+      "markdown",
+      "answer"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "step-progress",
+    "title": "Step Progress",
+    "description": "Shows where people are in a checkout or long form, and folds into a ring when space is tight.",
+    "category": "feedback",
+    "tags": [
+      "stepper",
+      "wizard",
+      "checkout",
+      "onboarding",
+      "multi-step form"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "sticky-steps",
+    "title": "Sticky Steps",
+    "description": "Scrolling story for a process or product tour, where each step wipes a new picture over the last.",
+    "category": "scroll",
+    "tags": [
+      "scrollytelling",
+      "product tour",
+      "sticky",
+      "process",
+      "features"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1000
+  },
+  {
+    "slug": "tag-input",
+    "title": "Tag Input",
+    "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
+    "category": "forms",
+    "tags": [
+      "tags",
+      "chips",
+      "multi select",
+      "keywords",
+      "combobox",
+      "autocomplete"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 520
+  },
+  {
+    "slug": "thinking-steps",
+    "title": "Thinking Steps",
+    "description": "One calm line that says what an assistant is doing, and opens into the full list of steps.",
+    "category": "ai",
+    "tags": [
+      "reasoning",
+      "chain of thought",
+      "agent",
+      "progress",
+      "chat",
+      "loading"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 600
+  },
+  {
     "slug": "tilt-card",
     "title": "Tilt Card",
     "description": "Card you look into: layers sit behind the frame and shift as it leans.",
@@ -126,6 +407,23 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 660
+  },
+  {
+    "slug": "toast-stack",
+    "title": "Toast Stack",
+    "description": "Short messages that pile up neatly, merge repeats into one count, and swipe away.",
+    "category": "overlays",
+    "tags": [
+      "toast",
+      "notification",
+      "snackbar",
+      "undo",
+      "alert"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 600
   },
   {
     "slug": "word-reveal",
