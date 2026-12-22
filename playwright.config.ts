@@ -4,7 +4,8 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
-  workers: 4,
+  // Máy CI không có GPU: ít trang chạy cùng lúc thì mỗi trang mới đủ khung hình.
+  workers: process.env.CI ? 2 : 4,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["line"]] : "line",
   timeout: 30_000,

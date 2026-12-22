@@ -13,16 +13,18 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 10 xong: Follow Through, Small Cheer, Color Field, Week Grid, Branch Tree, Article Page, Settings Page, Checkout Page.
 - Lô 11 xong: Still Water, Paper Valley, Second Draft, Open Hand, Page Dial, First Steps, News Tray, True Crop.
 - Lô 12 xong: Long Exposure, Pile Up, Link Peek, Ask First, Strong Word, Signed Here, Open Frame, Sign In Page.
-- Lô 13 xong: Fair Slice, Near Hand, Margin Note, Side by Side, Wrong Turn Page, Thumb Bar, Slide Over, Soft Press. Tổng 104 component `stable`.
+- Lô 13 xong: Fair Slice, Near Hand, Margin Note, Side by Side, Wrong Turn Page, Thumb Bar, Slide Over, Soft Press.
+- Lô 14 xong: Sing Along, Pull Near, Face Stack, Shelf Card, Clock Hands, Day Log, Nothing Yet, Long Talk. Tổng 112 component `stable`.
+- Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 74 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 82 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 14: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 15: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -86,3 +88,5 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Near Hand luôn có nút ba chấm mở cùng menu | Nhiều người không biết bấm chuột phải, bàn phím cũng cần đường vào; đánh đổi: thêm một nút trên mỗi món khi rê |
 | 22/12/2026 | Margin Note lưu vết tô bằng số thứ tự chữ, vẽ bằng khung đè sau chữ, không dùng CSS Highlight API | Lưu được vào database, bấm được vào vết tô; đánh đổi: sửa nội dung bài thì vết tô phải tính lại |
 | 22/12/2026 | Màu mặc định của biểu đồ (Fair Slice) đã qua kiểm tra phân biệt màu cho người mù màu, cả nền sáng và tối | shadcn mặc định chỉ có năm màu xám, không tách được các phần |
+| 22/12/2026 | CI chạy 2 trang cùng lúc, chia 4 máy (trước là 4 trang, 3 máy) | Máy CI không có GPU nên 4 trang cùng lúc chỉ còn vài khung hình mỗi giây; đánh đổi: thêm một máy, thời gian gần như cũ |
+| 22/12/2026 | Pull Near chỉ dịch tối đa khoảng một phần năm chiều cao nút | Dịch xa hơn thì chồng lên nút bên cạnh; đánh đổi: hiệu ứng kín đáo hơn |

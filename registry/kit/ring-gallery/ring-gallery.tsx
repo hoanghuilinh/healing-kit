@@ -69,11 +69,13 @@ export function RingGallery({ ref, items, label, defaultIndex = 0, onIndexChange
     }
     let last = performance.now();
     const step = (now: number) => {
-      const time = Math.min(32, Math.max(0, now - last)) / 1000;
+      const time = Math.min(500, Math.max(0, now - last)) / 1000;
       last = now;
-      for (let i = 0; i < 4; i++) {
-        it.speed += ((goal - it.at) * 70 - it.speed * 15) * (time / 4);
-        it.at += it.speed * (time / 4);
+      // Small steps keep the spring steady, however long the screen took.
+      const steps = Math.ceil(time / 0.008);
+      for (let i = 0; i < steps; i++) {
+        it.speed += ((goal - it.at) * 70 - it.speed * 15) * (time / steps);
+        it.at += it.speed * (time / steps);
       }
       if (Math.abs(goal - it.at) < 0.001 && Math.abs(it.speed) < 0.01) {
         it.at = goal;

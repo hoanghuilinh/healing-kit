@@ -1,0 +1,20 @@
+{
+  "slug": "clock-hands",
+  "title": "Clock Hands",
+  "kind": "time picker",
+  "description": "Pick a time by moving the hands of a clock, or type it. The face goes dark when the hour does.",
+  "category": "forms",
+  "tags": ["time", "clock", "hour", "minute", "schedule", "alarm", "am pm", "drag"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 14,
+  "tile": 640,
+  "controls": [
+    { "prop": "step", "type": "range", "min": 1, "max": 30, "step": 1, "default": 5, "unit": "min" },
+    { "prop": "hour12", "type": "switch", "default": true },
+    { "prop": "size", "type": "range", "min": 180, "max": 320, "step": 10, "default": 240, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

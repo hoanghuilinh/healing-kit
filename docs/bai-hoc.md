@@ -103,3 +103,10 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `focus-within` giữ thanh dưới đáy hiện mãi sau một cú chạm; dùng `has-focus-visible` để chỉ giữ cho bàn phím.
 - Trong `requestAnimationFrame`, đổi uniform không được tự vẽ thêm khi vòng lặp shader đang chạy: máy yếu bị dồn hàng, ngay cả chụp ảnh màn hình cũng kẹt.
 - `aria-label` phải chứa đúng chữ đang hiện. Thêm phần đọc riêng bằng `sr-only` thay vì viết lại cả nhãn.
+
+## Từ lô 14
+
+- Vòng chuyển động chặn thời gian mỗi khung (`Math.min(50, now - last)`) sẽ chạy chậm hơn đời thật trên máy yếu. Lò xo: chia nhỏ bước rồi cộng đủ thời gian. Tiến dần kiểu `1 - exp(-dt)`: cứ dùng dt thật, chặn ở 1 giây.
+- `SLOW=1 npx playwright test tests/behavior.spec.ts` cho trang chạy 4 khung hình mỗi giây, bắt được lỗi trên trước CI. Component có `requestAnimationFrame` thì chạy thêm lệnh này.
+- Trong test, chờ theo điều kiện (focus đã vào, thẻ đã đáp) thay vì `waitForTimeout`.
+- Playwright `getByRole` vẫn thấy phần tử nằm trong `inert`.

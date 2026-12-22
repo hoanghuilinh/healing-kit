@@ -1,0 +1,19 @@
+{
+  "slug": "shelf-card",
+  "title": "Shelf Card",
+  "kind": "product card",
+  "description": "Product card you can look around by moving across the picture. The button becomes a counter once it is in the bag.",
+  "category": "cards",
+  "tags": ["shop", "store", "ecommerce", "add to cart", "quantity stepper", "gallery", "swipe"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 14,
+  "tile": 860,
+  "controls": [
+    { "prop": "addLabel", "type": "text", "default": "Add to bag" },
+    { "prop": "max", "type": "range", "min": 1, "max": 20, "step": 1, "default": 9 }
+  ],
+  "source": { "id": "original" }
+}

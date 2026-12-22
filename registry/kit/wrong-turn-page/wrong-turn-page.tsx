@@ -70,7 +70,8 @@ export function WrongTurnPage({ ref, title = "You walked off the map", text = "T
       host.style.setProperty("--y", `${(y * 100).toFixed(2)}%`);
     };
     const step = (now: number) => {
-      const by = Math.min(40, now - last) / 1000;
+      const by = Math.min(1000, now - last) / 1000;
+      const steps = Math.ceil(by / 0.02);
       last = now;
       clock += by;
       // Until a pointer comes, the light looks around by itself.
@@ -85,11 +86,12 @@ export function WrongTurnPage({ ref, title = "You walked off the map", text = "T
         // Each one circles the light on its own wobbly path, and is a little late.
         const far = light * (0.13 + 0.05 * Math.sin(moth.turn * 0.7 + i * 2));
         const [tx, ty] = [x * w + Math.cos(moth.turn + i) * far, y * h + Math.sin(moth.turn * 1.3 + i * 2) * far * 0.8];
-        const [mx, my] = [moth.x * w, moth.y * h];
-        moth.vx += ((tx - mx) * 9 - moth.vx * 3.4) * by * moth.pace;
-        moth.vy += ((ty - my) * 9 - moth.vy * 3.4) * by * moth.pace;
-        moth.x += (moth.vx * by) / w;
-        moth.y += (moth.vy * by) / h;
+        for (let k = 0; k < steps; k++) {
+          moth.vx += ((tx - moth.x * w) * 9 - moth.vx * 3.4) * (by / steps) * moth.pace;
+          moth.vy += ((ty - moth.y * h) * 9 - moth.vy * 3.4) * (by / steps) * moth.pace;
+          moth.x += (moth.vx * (by / steps)) / w;
+          moth.y += (moth.vy * (by / steps)) / h;
+        }
         const lean = Math.max(-50, Math.min(50, moth.vx / 5));
         wings[i].style.transform = `translate(${(moth.x * w).toFixed(1)}px, ${(moth.y * h).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
         wings[i].style.setProperty("--flap", (0.35 + 0.65 * Math.abs(Math.sin(clock * (15 + moth.pace * 4) + i))).toFixed(2));

@@ -115,6 +115,24 @@
       ]
     },
     {
+      "name": "clock-hands",
+      "type": "registry:ui",
+      "title": "Clock Hands",
+      "description": "Pick a time by moving the hands of a clock, or type it. The face goes dark when the hour does.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/clock-hands/clock-hands.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "code-input",
       "type": "registry:ui",
       "title": "Code Input",
@@ -220,6 +238,21 @@
       ]
     },
     {
+      "name": "day-log",
+      "type": "registry:ui",
+      "title": "Day Log",
+      "description": "Activity feed where the space between two events is the time between them. Repeats fold into one line.",
+      "files": [
+        {
+          "path": "registry/kit/day-log/day-log.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "dither-sky",
       "type": "registry:ui",
       "title": "Dither Sky",
@@ -281,6 +314,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "face-stack",
+      "type": "registry:ui",
+      "title": "Face Stack",
+      "description": "Row of faces that makes room for the one you point at. Press it to see everybody by name.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/face-stack/face-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -595,6 +646,25 @@
       ]
     },
     {
+      "name": "long-talk",
+      "type": "registry:ui",
+      "title": "Long Talk",
+      "description": "Conversation that follows the answer while you are at the end, waits while you read, and lets you jump to any question.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/long-talk/long-talk.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "margin-note",
       "type": "registry:ui",
       "title": "Margin Note",
@@ -746,6 +816,21 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "nothing-yet",
+      "type": "registry:ui",
+      "title": "Nothing Yet",
+      "description": "Empty list that shows the outline of what will be in it. Reach for the button and the first one fills in.",
+      "files": [
+        {
+          "path": "registry/kit/nothing-yet/nothing-yet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -955,6 +1040,21 @@
       ]
     },
     {
+      "name": "pull-near",
+      "type": "registry:ui",
+      "title": "Pull Near",
+      "description": "Makes any button lean toward the pointer, stretch like dough, and wobble back when you leave.",
+      "files": [
+        {
+          "path": "registry/kit/pull-near/pull-near.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "range-hills",
       "type": "registry:ui",
       "title": "Range Hills",
@@ -1106,6 +1206,24 @@
       ]
     },
     {
+      "name": "shelf-card",
+      "type": "registry:ui",
+      "title": "Shelf Card",
+      "description": "Product card you can look around by moving across the picture. The button becomes a counter once it is in the bag.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/shelf-card/shelf-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
       "name": "side-by-side",
       "type": "registry:ui",
       "title": "Side by Side",
@@ -1193,6 +1311,21 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "sing-along",
+      "type": "registry:ui",
+      "title": "Sing Along",
+      "description": "Text you read by scrolling. A ball hops from word to word and each one inks in as it lands.",
+      "files": [
+        {
+          "path": "registry/kit/sing-along/sing-along.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {

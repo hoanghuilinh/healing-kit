@@ -124,6 +124,28 @@
     "tile": 1200
   },
   {
+    "slug": "clock-hands",
+    "title": "Clock Hands",
+    "kind": "time picker",
+    "description": "Pick a time by moving the hands of a clock, or type it. The face goes dark when the hour does.",
+    "category": "forms",
+    "tags": [
+      "time",
+      "clock",
+      "hour",
+      "minute",
+      "schedule",
+      "alarm",
+      "am pm",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 640
+  },
+  {
     "slug": "code-input",
     "title": "Code Input",
     "kind": "OTP input",
@@ -244,6 +266,27 @@
     "tile": 520
   },
   {
+    "slug": "day-log",
+    "title": "Day Log",
+    "kind": "activity timeline",
+    "description": "Activity feed where the space between two events is the time between them. Repeats fold into one line.",
+    "category": "data",
+    "tags": [
+      "activity feed",
+      "history",
+      "timeline",
+      "audit log",
+      "events",
+      "updates",
+      "changelog"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 620
+  },
+  {
     "slug": "dither-sky",
     "title": "Dither Sky",
     "kind": "dithered animated background",
@@ -325,6 +368,27 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "batch": 7,
+    "tile": 560
+  },
+  {
+    "slug": "face-stack",
+    "title": "Face Stack",
+    "kind": "avatar group",
+    "description": "Row of faces that makes room for the one you point at. Press it to see everybody by name.",
+    "category": "cards",
+    "tags": [
+      "avatars",
+      "people",
+      "team",
+      "members",
+      "presence",
+      "collaborators",
+      "stacked"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
     "tile": 560
   },
   {
@@ -698,6 +762,27 @@
     "tile": 800
   },
   {
+    "slug": "long-talk",
+    "title": "Long Talk",
+    "kind": "chat thread",
+    "description": "Conversation that follows the answer while you are at the end, waits while you read, and lets you jump to any question.",
+    "category": "ai",
+    "tags": [
+      "chat",
+      "messages",
+      "assistant",
+      "auto scroll",
+      "conversation",
+      "outline",
+      "streaming"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 640
+  },
+  {
     "slug": "margin-note",
     "title": "Margin Note",
     "kind": "text highlighter with notes",
@@ -880,6 +965,27 @@
     "addedAt": "2026-12-22",
     "batch": 11,
     "tile": 800
+  },
+  {
+    "slug": "nothing-yet",
+    "title": "Nothing Yet",
+    "kind": "empty state",
+    "description": "Empty list that shows the outline of what will be in it. Reach for the button and the first one fills in.",
+    "category": "feedback",
+    "tags": [
+      "empty",
+      "no data",
+      "zero state",
+      "first use",
+      "placeholder",
+      "onboarding",
+      "list"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 600
   },
   {
     "slug": "number-roll",
@@ -1131,6 +1237,26 @@
     "tile": 640
   },
   {
+    "slug": "pull-near",
+    "title": "Pull Near",
+    "kind": "magnetic button",
+    "description": "Makes any button lean toward the pointer, stretch like dough, and wobble back when you leave.",
+    "category": "buttons",
+    "tags": [
+      "magnetic",
+      "cursor",
+      "hover",
+      "spring",
+      "call to action",
+      "wrapper"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 720
+  },
+  {
     "slug": "range-hills",
     "title": "Range Hills",
     "kind": "price range slider with histogram",
@@ -1317,6 +1443,27 @@
     "tile": 1100
   },
   {
+    "slug": "shelf-card",
+    "title": "Shelf Card",
+    "kind": "product card",
+    "description": "Product card you can look around by moving across the picture. The button becomes a counter once it is in the bag.",
+    "category": "cards",
+    "tags": [
+      "shop",
+      "store",
+      "ecommerce",
+      "add to cart",
+      "quantity stepper",
+      "gallery",
+      "swipe"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 860
+  },
+  {
     "slug": "side-by-side",
     "title": "Side by Side",
     "kind": "feature comparison table",
@@ -1417,6 +1564,26 @@
     "addedAt": "2026-12-22",
     "batch": 12,
     "tile": 600
+  },
+  {
+    "slug": "sing-along",
+    "title": "Sing Along",
+    "kind": "scroll text reveal",
+    "description": "Text you read by scrolling. A ball hops from word to word and each one inks in as it lands.",
+    "category": "scroll",
+    "tags": [
+      "scroll text",
+      "word by word",
+      "karaoke",
+      "read progress",
+      "statement",
+      "manifesto"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 14,
+    "tile": 900
   },
   {
     "slug": "skeleton-swap",

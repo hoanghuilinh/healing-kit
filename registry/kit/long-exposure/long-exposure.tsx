@@ -146,7 +146,7 @@ export function LongExposure({ ref, colors = DEFAULT_COLORS, exposure = 26, spee
     if (extra.frame) return;
     let last = performance.now();
     const step = (now: number) => {
-      const by = Math.min(250, now - last) / 1000;
+      const by = Math.min(1000, now - last) / 1000;
       last = now;
       // While it is open the front of each trail runs on and the back stays. After that the back catches up.
       if (extra.down) {

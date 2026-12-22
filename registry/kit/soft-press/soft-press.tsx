@@ -91,7 +91,7 @@ export function SoftPress({ ref, text, from = 300, to = 900, reach = 190, swell 
     };
 
     const step = (time: number) => {
-      const by = Math.min(50, time - last) / 1000;
+      const by = Math.min(1000, time - last) / 1000;
       last = time;
       clock += by;
       hand += ((point ? 1 : 0) - hand) * (1 - Math.exp(-by * 5));

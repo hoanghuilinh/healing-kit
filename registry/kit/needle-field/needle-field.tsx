@@ -72,7 +72,8 @@ export function NeedleField({ ref, gap = 30, length = 0.62, reach = 220, drift =
       return Math.atan2(Math.sin(base) * (1 - pull) + (dy / (Math.hypot(dx, dy) || 1)) * pull, Math.cos(base) * (1 - pull) + (dx / (Math.hypot(dx, dy) || 1)) * pull);
     };
     const step = (now: number) => {
-      const by = Math.min(40, Math.max(0, now - last)) / 1000;
+      const by = Math.min(500, Math.max(0, now - last)) / 1000;
+      const steps = Math.ceil(by / 0.02);
       last = now;
       time += by * drift;
       pointer.pull += (pointer.goal - pointer.pull) * Math.min(1, by * 7);
@@ -83,8 +84,11 @@ export function NeedleField({ ref, gap = 30, length = 0.62, reach = 220, drift =
         let off = (aim(i) - angles[i]) % Math.PI;
         if (off > Math.PI / 2) off -= Math.PI;
         if (off < -Math.PI / 2) off += Math.PI;
-        speeds[i] += (off * 130 - speeds[i] * hold) * by;
-        angles[i] += speeds[i] * by;
+        for (let k = 0; k < steps; k++) {
+          speeds[i] += (off * 130 - speeds[i] * hold) * (by / steps);
+          angles[i] += speeds[i] * (by / steps);
+          off -= speeds[i] * (by / steps);
+        }
         if (Math.abs(speeds[i]) > 0.01) stir = true;
       }
       draw();

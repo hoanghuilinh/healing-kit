@@ -55,7 +55,7 @@ export function SteadyStream({ text, done = false, pace = 16, soften = 450, clas
     const tick = (now: number) => {
       const waiting = goal.current - at;
       // A bigger backlog reads faster, so the text never falls more than about two seconds behind.
-      at = Math.min(goal.current, at + (Math.min(now - last, 100) / 1000) * Math.max(pace, waiting / 2));
+      at = Math.min(goal.current, at + (Math.min(now - last, 1000) / 1000) * Math.max(pace, waiting / 2));
       last = now;
       setShown(Math.floor(at));
       frame = requestAnimationFrame(tick);
