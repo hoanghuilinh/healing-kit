@@ -15,16 +15,18 @@ const jobs = [
   .filter((job) => !only.length || only.includes(job.slug))
   .flatMap((job) => ["light", "dark"].map((theme) => ({ ...job, theme })));
 // Component cần bấm hoặc cần thêm thời gian mới lộ ra điều đáng xem.
-const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 } };
+const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 }, "open-wide": { scroll: 500, wait: 300 }, "route-line": { scroll: 330, wait: 1200 }, "portfolio-page": { scroll: 330, wait: 300 }, "save-status": { fill: "Bread: the dark rye, sliced.\nAsk Hạnh about the long table.\nTwo candles, one spare.", wait: 2800 } };
 for (const dir of ["public/thumbs/small", "public/thumbs/wall/small"]) mkdirSync(dir, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 async function shoot({ slug, width, height, dir, theme }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1000 / width });
-  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
+  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press || SPECIAL[slug]?.scroll ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800); // trước khi ô tự cuộn, sau khi hiệu ứng vào đã yên
-  const { press, wait = 0 } = SPECIAL[slug] ?? {};
+  const { press, scroll, fill, wait = 0 } = SPECIAL[slug] ?? {};
+  if (scroll) await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scroll);
+  if (fill) await page.locator("textarea").fill(fill);
   if (press) await page.locator(press).first().click();
   await page.waitForTimeout(press ? 700 : wait);
   const file = `${dir}/${slug}-${theme}`;

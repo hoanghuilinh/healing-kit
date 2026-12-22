@@ -1,0 +1,17 @@
+{
+  "slug": "landing-page",
+  "title": "Landing Page",
+  "kind": "SaaS landing page template",
+  "description": "Full home page for a product: a hero with the product running in it, how it works, a fitted price and answers.",
+  "category": "pages",
+  "tags": ["landing page", "saas", "startup", "home page", "marketing", "product", "hero", "pricing"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1200,
+  "controls": [
+    { "prop": "action", "type": "text", "default": "Try it free" }
+  ],
+  "source": { "id": "original" }
+}

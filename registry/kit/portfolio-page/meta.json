@@ -1,0 +1,17 @@
+{
+  "slug": "portfolio-page",
+  "title": "Portfolio Page",
+  "kind": "portfolio template",
+  "description": "Full page for a designer, maker or studio. Projects wait as thin slits and open one at a time as you point or scroll.",
+  "category": "pages",
+  "tags": ["portfolio", "personal site", "designer", "studio", "projects list", "hover image", "landing page"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1200,
+  "controls": [
+    { "prop": "invite", "type": "text", "default": "Tell me what you are making" }
+  ],
+  "source": { "id": "original" }
+}

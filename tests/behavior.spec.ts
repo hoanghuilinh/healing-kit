@@ -137,3 +137,134 @@ test("waitlist-page: báo địa chỉ sai, rồi đưa vé, không tràn ở 37
   await expect(page.getByText("Your place in line")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+const scrollTo = (page: Page, top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+
+test("route-line: đường vẽ tới đâu điểm sáng tới đó, về cuối thì đủ", async ({ page }) => {
+  await open(page, "route-line");
+  const grey = page.locator("[class*=grayscale]");
+  await expect(grey).toHaveCount(3);
+  await scrollTo(page, 99999);
+  await expect(grey).toHaveCount(0);
+  await scrollTo(page, 0);
+  await expect(grey).toHaveCount(3);
+});
+
+test("side-scroll: hết quãng cuộn thì thẻ cuối nằm trọn, Tab đưa thẻ vào tầm nhìn", async ({ page }) => {
+  await open(page, "side-scroll", 1200);
+  const link = page.getByRole("link", { name: "See the seats" });
+  await expect(link).not.toBeInViewport();
+  const length = await page.locator("section").evaluate((node) => (node as HTMLElement).offsetHeight - window.innerHeight);
+  await scrollTo(page, length);
+  await expect(link).toBeInViewport({ ratio: 1 });
+  expect(await page.locator("section").evaluate((node) => Math.round(window.innerWidth - node.querySelector("a")!.parentElement!.getBoundingClientRect().right))).toBe(40);
+  await scrollTo(page, 0);
+  await expect(link).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport({ ratio: 1 });
+});
+
+test("side-scroll: giảm chuyển động thì thành hàng vuốt ngang, trang không bị kéo dài", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "side-scroll", 1200);
+  const row = page.getByRole("group", { name: "Scrolls sideways" });
+  await expect(row).toBeVisible();
+  expect(await page.locator("section").evaluate((node) => (node as HTMLElement).offsetHeight <= window.innerHeight)).toBe(true);
+  await row.evaluate((node) => node.scrollTo({ left: 99999 }));
+  await expect(page.getByRole("link", { name: "See the seats" })).toBeInViewport({ ratio: 1 });
+});
+
+test("open-wide: cuộn tới thì ảnh kín màn hình và nút mới bấm được", async ({ page }) => {
+  await open(page, "open-wide", 1200);
+  const pane = page.locator("[data-part=pane]");
+  await expect(pane).toHaveCSS("clip-path", /inset\([1-9]/);
+  await scrollTo(page, 720 * 1.2);
+  await expect(pane).toHaveCSS("clip-path", /^inset\(0(px)?( 0px)*( round 0px)?\)$/);
+  await expect(page.getByRole("link", { name: "Find a room" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("link", { name: "Find a room" }).click();
+});
+
+test("open-wide: Tab tới nút khi ảnh còn nhỏ thì trang tự cuộn tới chỗ thấy nút", async ({ page }) => {
+  await open(page, "open-wide", 1200);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Find a room" })).toBeFocused();
+  await expect(page.locator("[data-part=pane]")).toHaveCSS("clip-path", /^inset\(0(px)?( 0px)*( round 0px)?\)$/);
+});
+
+test("save-status: lưu, hỏng, thử lại, mất mạng rồi có lại", async ({ page, context }) => {
+  await open(page, "save-status");
+  const note = page.getByLabel("Sunday dinner");
+  const visible = (text: string) => page.locator("span[aria-hidden]", { hasText: text });
+  await note.fill("One");
+  await expect(visible("Saving")).toBeVisible();
+  await expect(visible("Saved")).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await note.fill("Two");
+  await expect(page.getByRole("status")).toHaveText("Could not save");
+  await page.getByRole("checkbox").uncheck();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(visible("Saved")).toBeVisible();
+  await context.setOffline(true);
+  await note.fill("Three");
+  await expect(page.getByRole("status")).toHaveText("Offline, saving later");
+  await context.setOffline(false);
+  await expect(visible("Saved")).toBeVisible();
+});
+
+test("skeleton-swap: đổi qua lại không nhảy bố cục, nút giả không bấm hay Tab tới được", async ({ page }) => {
+  await open(page, "skeleton-swap");
+  const box = page.locator("[aria-busy]");
+  const before = (await box.boundingBox())!;
+  await expect(page.locator(".kit-bones")).toHaveAttribute("inert", "");
+  await expect(page.getByRole("button")).toHaveCount(1);
+  await page.getByRole("button", { name: "Let it arrive" }).click();
+  await expect(page.getByRole("button", { name: /^Keep/ })).toHaveCount(2);
+  const after = (await box.boundingBox())!;
+  expect(Math.abs(after.height - before.height)).toBeLessThan(2);
+  expect(after.y).toBeCloseTo(before.y, 0);
+});
+
+test("paper-pop: bắn rồi tự dọn, giảm chuyển động thì không bắn", async ({ page }) => {
+  await open(page, "paper-pop");
+  const paper = page.locator("canvas");
+  await expect(paper).toHaveCount(1);
+  await expect(paper).toHaveCount(0, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Celebrate again" }).click();
+  await expect(paper).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.getByRole("button", { name: "Celebrate again" }).click();
+  await page.waitForTimeout(300);
+  await expect(paper).toHaveCount(0);
+});
+
+test("portfolio-page: trỏ hoặc Tab tới việc nào thì mở việc đó, danh sách không đổi chiều cao", async ({ page }) => {
+  await open(page, "portfolio-page", 1200);
+  const list = page.getByRole("list", { name: "Work" });
+  const row = (name: string) => list.getByRole("link", { name });
+  const height = async (name: string) => Math.round((await row(name).boundingBox())!.height);
+  const total = await list.evaluate((node) => (node as HTMLElement).offsetHeight);
+  await row("The forgiving cup").hover();
+  await expect.poll(() => height("The forgiving cup")).toBe(400);
+  await expect.poll(() => height("Swimming school gate")).toBe(96);
+  expect(await list.evaluate((node) => (node as HTMLElement).offsetHeight)).toBe(total);
+  await row("One branch at a time").focus();
+  await expect.poll(() => height("One branch at a time")).toBe(400);
+});
+
+test("landing-page: trang báo mẫu xếp lại theo thời gian và nguồn, nút trên thanh chỉ hiện khi nút lớn đã khuất", async ({ page }) => {
+  await open(page, "landing-page", 1200);
+  const paper = page.getByRole("article", { name: "Your page for today" });
+  await expect(paper.getByRole("heading")).toHaveCount(5);
+  await paper.scrollIntoViewIfNeeded();
+  await page.getByText("2 min", { exact: true }).click();
+  await expect(paper.getByRole("heading")).toHaveCount(3);
+  for (const name of ["The Long Tide", "Small Kitchens", "Desk Notes", "Slow Rail"]) await page.locator("label", { hasText: name }).click();
+  await expect(paper.getByText("A blank page")).toBeVisible();
+  await scrollTo(page, 0);
+  const bar = page.locator("header").getByRole("link", { name: "Get tomorrow's page", includeHidden: true });
+  await expect(bar).toHaveCSS("opacity", "0");
+  await scrollTo(page, 1500);
+  await expect(bar).toHaveCSS("opacity", "1");
+});

@@ -1,0 +1,18 @@
+{
+  "slug": "save-status",
+  "title": "Save Status",
+  "kind": "autosave status indicator",
+  "description": "Small sign for editors and forms that says work is saving, saved, offline or stuck, with a hook that does the saving.",
+  "category": "feedback",
+  "tags": ["autosave", "saving", "saved", "offline", "sync", "hook", "useAutosave", "editor", "retry"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 560,
+  "controls": [
+    { "prop": "words", "type": "switch", "default": true },
+    { "prop": "locale", "type": "text", "default": "en-US" }
+  ],
+  "source": { "id": "original" }
+}

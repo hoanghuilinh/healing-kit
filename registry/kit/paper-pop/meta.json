@@ -1,0 +1,26 @@
+{
+  "slug": "paper-pop",
+  "title": "Paper Pop",
+  "kind": "confetti",
+  "description": "Confetti for finished tasks and good news. Cut paper flutters down, lands on the bottom edge and rests there.",
+  "category": "feedback",
+  "tags": ["confetti", "celebration", "success", "party", "canvas", "reward", "checkout"],
+  "dependencies": [],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Market", "options": {
+      "Market": ["#ef5b3c", "#f7b32b", "#2f7f79", "#f4a9b8", "#3556a8"],
+      "Garden": ["#2e6b3f", "#8fbf5a", "#f3d34a", "#f2efe2"],
+      "Dusk": ["#4b2a63", "#c2476f", "#f08a4b", "#f8d7a4"],
+      "Newsprint": ["#1a1a1a", "#7a7a7a", "#d9d5cb"]
+    } },
+    { "prop": "count", "type": "range", "min": 10, "max": 200, "step": 10, "default": 70 },
+    { "prop": "power", "type": "range", "min": 0.4, "max": 1.6, "step": 0.1, "default": 1 },
+    { "prop": "spread", "type": "range", "min": 10, "max": 180, "step": 5, "default": 70, "unit": "deg" },
+    { "prop": "rest", "type": "range", "min": 0, "max": 6, "step": 0.2, "default": 1.6, "unit": "s" }
+  ],
+  "source": { "id": "original" }
+}

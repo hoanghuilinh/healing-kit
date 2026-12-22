@@ -61,8 +61,9 @@ export function MorphDialog({
 }
 
 /** The card. It stays in place, hidden, while its dialog is open. */
-export function MorphDialogTrigger({ className, ...props }: React.ComponentProps<typeof Dialog.Trigger>) {
+export function MorphDialogTrigger({ className, ref, ...props }: React.ComponentProps<typeof Dialog.Trigger>) {
   const { trigger, open } = useMorph();
+  React.useImperativeHandle(ref, () => trigger.current!);
   return (
     <Dialog.Trigger
       ref={trigger}
@@ -88,7 +89,13 @@ function aim(card: HTMLElement | null, popup: HTMLElement | null) {
   popup.style.setProperty("--crop", `inset(0 0 ${crop}px 0 round ${radius}px)`);
 }
 
-export function MorphDialogContent({ className, children, ...props }: React.ComponentProps<typeof Dialog.Popup>) {
+/** Hands the element to a ref that came in from outside. */
+function share<T>(ref: React.Ref<T> | undefined, node: T | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
+export function MorphDialogContent({ className, children, ref, ...props }: React.ComponentProps<typeof Dialog.Popup>) {
   const { trigger, open, duration, bounce, dim } = useMorph();
   const popup = React.useRef<HTMLDivElement | null>(null);
 
@@ -108,6 +115,7 @@ export function MorphDialogContent({ className, children, ...props }: React.Comp
       <Dialog.Popup
         ref={(node: HTMLDivElement | null) => {
           popup.current = node;
+          share(ref, node);
           if (!node) return;
           // Measuring paints one frame at full size. Hold the transition until the start point is known.
           node.style.transitionProperty = "none";

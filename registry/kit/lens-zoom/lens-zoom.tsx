@@ -18,8 +18,9 @@ export interface LensZoomProps extends Omit<React.ComponentProps<"div">, "childr
 }
 
 /** A magnifying glass over a picture. On touch it floats above the finger, so the hand never hides the detail. */
-export function LensZoom({ src, alt, srcLarge, zoom = 2.5, size = 180, rest = [0.68, 0.4], className, ...props }: LensZoomProps) {
+export function LensZoom({ src, alt, srcLarge, zoom = 2.5, size = 180, rest = [0.68, 0.4], className, ref, ...props }: LensZoomProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   const glass = React.useRef<HTMLDivElement>(null);
   const goal = React.useRef({ x: rest[0], y: rest[1] });
   const go = React.useRef<(x: number, y: number) => void>(() => {});

@@ -40,6 +40,7 @@ export function CodeInput({
   className,
   disabled,
   "aria-label": label = "Verification code",
+  ref,
   ...props
 }: CodeInputProps) {
   const [inner, setInner] = React.useState(defaultValue.slice(0, length));
@@ -47,6 +48,7 @@ export function CodeInput({
   const [at, setAt] = React.useState(code.length);
   const [focused, setFocused] = React.useState(false);
   const field = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => field.current!);
   const row = React.useRef<HTMLDivElement>(null);
   const deleting = React.useRef(false);
   const [seen, setSeen] = React.useState(status);

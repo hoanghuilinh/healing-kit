@@ -48,6 +48,22 @@ function usage(demo) {
     .replaceAll("/art/", "https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/");
 }
 
+/** Thẻ vừa có ref riêng vừa nhận {...props}: người dùng truyền ref vào là đè mất ref của component, nên phải tách ref ra. */
+function lostRefs(tree) {
+  const lost = [];
+  (function walk(node, fn) {
+    if (ts.isFunctionDeclaration(node)) fn = node;
+    if (fn && ts.isJsxOpeningLikeElement(node)) {
+      const list = node.attributes.properties;
+      const spread = list.some((a) => ts.isJsxSpreadAttribute(a) && a.expression.getText(tree) === "props");
+      const names = fn.parameters[0]?.name;
+      if (spread && list.some((a) => ts.isJsxAttribute(a) && a.name.getText(tree) === "ref") && !(names && ts.isObjectBindingPattern(names) && names.elements.some((e) => e.name.getText(tree) === "ref"))) lost.push(fn.name.text);
+    }
+    ts.forEachChild(node, (child) => walk(child, fn));
+  })(tree);
+  return lost;
+}
+
 function readProps(tree) {
   const groups = [];
   tree.forEachChild((node) => {
@@ -75,6 +91,7 @@ const catalog = slugs.map((slug) => {
   const demo = read(`registry/kit/${slug}/demo.tsx`);
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const groups = readProps(tree);
+  for (const name of lostRefs(tree)) problems.push(`${slug}: ${name} giữ ref riêng trên thẻ nhận {...props}. Tách ref ra rồi dùng useImperativeHandle`);
   const spots = {};
   for (const control of meta.controls ?? []) {
     const spot = findDefault(source, tree, control.prop);

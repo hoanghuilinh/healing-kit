@@ -1,0 +1,19 @@
+{
+  "slug": "skeleton-swap",
+  "title": "Skeleton Swap",
+  "kind": "loading skeleton",
+  "description": "Loading placeholder traced from your own component, so you never build a skeleton by hand and nothing jumps.",
+  "category": "feedback",
+  "tags": ["skeleton", "shimmer", "loading", "placeholder", "suspense", "auto skeleton"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 720,
+  "controls": [
+    { "prop": "shine", "type": "range", "min": 0, "max": 5, "step": 0.2, "default": 2.2, "unit": "s" },
+    { "prop": "delay", "type": "range", "min": 0, "max": 1000, "step": 50, "default": 150, "unit": "ms" },
+    { "prop": "color", "type": "text", "default": "color-mix(in oklab, var(--foreground) 17%, var(--background))" }
+  ],
+  "source": { "id": "original" }
+}

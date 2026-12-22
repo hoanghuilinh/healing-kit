@@ -20,8 +20,9 @@ export interface StickyStepsProps extends Omit<React.ComponentProps<"div">, "chi
 }
 
 /** A story told by scrolling: the picture stays in place and each step wipes the next one over it. */
-export function StickySteps({ steps, length = 0.8, drift = 0.18, className, style, ...props }: StickyStepsProps) {
+export function StickySteps({ steps, length = 0.8, drift = 0.18, className, style, ref, ...props }: StickyStepsProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   const [active, setActive] = React.useState(0);
 
   React.useEffect(() => {

@@ -41,9 +41,11 @@ export function HeatCalendar({
   describe = count,
   className,
   "aria-label": label = "Activity by day",
+  ref,
   ...props
 }: HeatCalendarProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   const grid = React.useRef<HTMLDivElement>(null);
   const last = Date.parse(`${end}T00:00:00Z`);
   const [fit, setFit] = React.useState(weeks);
