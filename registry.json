@@ -188,6 +188,24 @@
       ]
     },
     {
+      "name": "feature-loop",
+      "type": "registry:ui",
+      "title": "Feature Loop",
+      "description": "Features that take turns on one stage. It waits while someone looks closer and stops for good once they choose.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/feature-loop/feature-loop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "file-drop",
       "type": "registry:ui",
       "title": "File Drop",
@@ -203,6 +221,25 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "fold-sidebar",
+      "type": "registry:ui",
+      "title": "Fold Sidebar",
+      "description": "App sidebar you fold by dragging its edge. Icons never move, counts turn into dots, and phones get a drawer.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fold-sidebar/fold-sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
       ]
     },
     {
@@ -393,6 +430,25 @@
       ]
     },
     {
+      "name": "mega-nav",
+      "type": "registry:ui",
+      "title": "Mega Nav",
+      "description": "Site header with one panel that glides between menus and shows a picture of what you point at. Full screen menu on phones.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/mega-nav/mega-nav.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "mesh-drift",
       "type": "registry:ui",
       "title": "Mesh Drift",
@@ -551,6 +607,21 @@
       ]
     },
     {
+      "name": "range-hills",
+      "type": "registry:ui",
+      "title": "Range Hills",
+      "description": "Two-ended filter that shows what is left. Bars outside the range sink, the count follows, and exact numbers can be typed.",
+      "files": [
+        {
+          "path": "registry/kit/range-hills/range-hills.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "rating-input",
       "type": "registry:ui",
       "title": "Rating Input",
@@ -644,6 +715,24 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "sign-off",
+      "type": "registry:ui",
+      "title": "Sign Off",
+      "description": "Footer that ends on your name, fitted to the full width. The letters stand half hidden and rise to meet the pointer.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sign-off/sign-off.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -754,6 +843,24 @@
       ]
     },
     {
+      "name": "stay-picker",
+      "type": "registry:ui",
+      "title": "Stay Picker",
+      "description": "Date range you draw with one stroke. Drag across the days, pull either end to change it, and see a price under each night.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/stay-picker/stay-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "steady-stream",
       "type": "registry:ui",
       "title": "Steady Stream",
@@ -859,6 +966,24 @@
       ]
     },
     {
+      "name": "theme-wipe",
+      "type": "registry:ui",
+      "title": "Theme Wipe",
+      "description": "Dark mode button whose new theme spreads over the page from the button itself. Works alone or with next-themes.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/theme-wipe/theme-wipe.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "thinking-steps",
       "type": "registry:ui",
       "title": "Thinking Steps",
@@ -949,6 +1074,21 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "word-of-mouth",
+      "type": "registry:ui",
+      "title": "Word of Mouth",
+      "description": "Testimonials people can question. Pick a topic and quotes about it come first, with the words that matter marked.",
+      "files": [
+        {
+          "path": "registry/kit/word-of-mouth/word-of-mouth.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {

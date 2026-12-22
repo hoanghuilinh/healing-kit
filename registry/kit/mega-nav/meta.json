@@ -1,0 +1,18 @@
+{
+  "slug": "mega-nav",
+  "title": "Mega Nav",
+  "kind": "navbar with mega menu",
+  "description": "Site header with one panel that glides between menus and shows a picture of what you point at. Full screen menu on phones.",
+  "category": "navigation",
+  "tags": ["navbar", "header", "mega menu", "navigation menu", "dropdown", "mobile menu", "hamburger"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 860,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 0, "max": 900, "step": 10, "default": 350, "unit": "ms" },
+    { "prop": "delay", "type": "range", "min": 0, "max": 500, "step": 10, "default": 60, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

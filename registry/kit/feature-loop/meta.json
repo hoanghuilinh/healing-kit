@@ -1,0 +1,18 @@
+{
+  "slug": "feature-loop",
+  "title": "Feature Loop",
+  "kind": "feature section with autoplay tabs",
+  "description": "Features that take turns on one stage. It waits while someone looks closer and stops for good once they choose.",
+  "category": "blocks",
+  "tags": ["features", "feature section", "tabs", "autoplay", "product tour", "landing page"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1080,
+  "controls": [
+    { "prop": "seconds", "type": "range", "min": 2, "max": 15, "step": 1, "default": 6, "unit": "s" },
+    { "prop": "stage", "type": "select", "options": ["left", "right"], "default": "right" }
+  ],
+  "source": { "id": "original" }
+}

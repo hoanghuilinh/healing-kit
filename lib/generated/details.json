@@ -1381,6 +1381,109 @@
       "id": "original"
     }
   },
+  "feature-loop": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "seconds",
+        "type": "range",
+        "min": 2,
+        "max": 15,
+        "step": 1,
+        "default": 6,
+        "unit": "s"
+      },
+      {
+        "prop": "stage",
+        "type": "select",
+        "options": [
+          "left",
+          "right"
+        ],
+        "default": "right"
+      }
+    ],
+    "spots": {
+      "seconds": [
+        829,
+        830
+      ],
+      "stage": [
+        840,
+        847
+      ]
+    },
+    "groups": [
+      {
+        "name": "FeatureLoopItem",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "content",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "What the stage shows. Live components work here."
+          }
+        ]
+      },
+      {
+        "name": "FeatureLoopProps",
+        "props": [
+          {
+            "name": "title",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "FeatureLoopItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "required": false,
+            "description": "Seconds on each one before it moves on.",
+            "default": "6"
+          },
+          {
+            "name": "stage",
+            "type": "\"left\" | \"right\"",
+            "required": false,
+            "description": "Which side the stage sits on when there is room.",
+            "default": "\"right\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { MediaPauseIcon, MediaPlayIcon } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FeatureLoopItem {\n  title: string;\n  text: string;\n  /** What the stage shows. Live components work here. */\n  content: React.ReactNode;\n}\n\nexport interface FeatureLoopProps extends Omit<React.ComponentProps<\"section\">, \"title\"> {\n  title: React.ReactNode;\n  text?: React.ReactNode;\n  items: FeatureLoopItem[];\n  /** Seconds on each one before it moves on. */\n  seconds?: number;\n  /** Which side the stage sits on when there is room. */\n  stage?: \"left\" | \"right\";\n}\n\n/** Features that take turns on one stage. It waits while someone looks closer, and stops for good once they choose. */\nexport function FeatureLoop({ ref, title, text, items, seconds = 6, stage = \"right\", className, ...props }: FeatureLoopProps) {\n  const id = React.useId();\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [at, setAt] = React.useState(0);\n  const [playing, setPlaying] = React.useState(true);\n  const [seen, setSeen] = React.useState(false);\n  const [near, setNear] = React.useState(false);\n  const line = React.useRef<HTMLSpanElement>(null);\n  const clock = React.useRef<Animation | null>(null);\n\n  // People who ask for less motion get a still section, and can still press play.\n  React.useEffect(() => {\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const stop = () => calm.matches && setPlaying(false);\n    stop();\n    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.4 });\n    watch.observe(root.current!);\n    return () => watch.disconnect();\n  }, []);\n\n  // The line that fills up is the clock: what you see is exactly how long is left.\n  React.useEffect(() => {\n    if (!playing || !line.current) return;\n    const run = line.current.animate([{ scale: \"0 1\" }, { scale: \"1 1\" }], { duration: seconds * 1000, fill: \"both\" });\n    run.onfinish = () => setAt((now) => (now + 1) % items.length);\n    clock.current = run;\n    return () => run.cancel();\n  }, [at, playing, seconds, items.length]);\n\n  const waiting = !seen || near;\n  React.useEffect(() => {\n    if (waiting) clock.current?.pause();\n    else clock.current?.play();\n  }, [waiting, at, playing, seconds]);\n\n  const choose = (next: number) => {\n    setPlaying(false);\n    setAt(next);\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    const moves: Record<string, number> = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: items.length - 1 };\n    if (!(event.key in moves)) return;\n    event.preventDefault();\n    const next = (moves[event.key] + items.length) % items.length;\n    choose(next);\n    document.getElementById(`${id}tab${next}`)?.focus();\n  };\n\n  return (\n    <section\n      ref={root}\n      aria-labelledby={`${id}title`}\n      className={cn(\"@container/loop w-full\", className)}\n      onPointerEnter={(event) => event.pointerType === \"mouse\" && setNear(true)}\n      onPointerLeave={() => setNear(false)}\n      onFocus={(event) => event.target.matches(\":focus-visible\") && setNear(true)}\n      onBlur={() => setNear(false)}\n      {...props}\n    >\n      <div className=\"grid gap-8 @4xl/loop:grid-cols-12 @4xl/loop:gap-12\">\n        <div className={cn(\"@4xl/loop:col-span-5 @4xl/loop:row-span-2 @4xl/loop:row-start-1\", stage === \"left\" && \"@4xl/loop:col-start-8\")}>\n          <h2 id={`${id}title`} className=\"text-3xl font-semibold tracking-tight text-balance @4xl/loop:text-4xl\">\n            {title}\n          </h2>\n          {text && <p className=\"mt-3 max-w-prose leading-7 text-pretty text-muted-foreground\">{text}</p>}\n        </div>\n        <div className={cn(\"grid overflow-hidden rounded-3xl bg-muted @4xl/loop:col-span-7 @4xl/loop:row-span-6 @4xl/loop:row-start-1\", stage === \"left\" && \"@4xl/loop:col-start-1\")}>\n          {items.map((item, i) => (\n            <div\n              key={item.title}\n              id={`${id}panel${i}`}\n              role=\"tabpanel\"\n              aria-labelledby={`${id}tab${i}`}\n              inert={i !== at}\n              className={cn(\n                \"[grid-area:1/1] transition-[opacity,translate,scale,visibility] duration-600 ease-[cubic-bezier(0.3,0.9,0.2,1)] motion-reduce:transition-none\",\n                i !== at && \"invisible scale-97 opacity-0\",\n                i < at && \"-translate-y-8\",\n                i > at && \"translate-y-8\",\n              )}\n            >\n              {item.content}\n            </div>\n          ))}\n        </div>\n        <div className={cn(\"@4xl/loop:col-span-5 @4xl/loop:row-span-4\", stage === \"left\" && \"@4xl/loop:col-start-8\")}>\n          <div role=\"tablist\" aria-orientation=\"vertical\" aria-labelledby={`${id}title`} onKeyDown={keys}>\n            {items.map((item, i) => (\n              <button\n                key={item.title}\n                id={`${id}tab${i}`}\n                type=\"button\"\n                role=\"tab\"\n                aria-selected={i === at}\n                aria-controls={`${id}panel${i}`}\n                aria-label={item.title}\n                aria-describedby={i === at ? `${id}text${i}` : undefined}\n                tabIndex={i === at ? 0 : -1}\n                onClick={() => choose(i)}\n                className=\"group relative block w-full rounded-lg py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50\"\n              >\n                <span className=\"text-lg font-medium text-muted-foreground transition-colors duration-200 group-hover:text-foreground group-aria-selected:text-foreground\">{item.title}</span>\n                <span className={cn(\"grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.3,0.9,0.2,1)] motion-reduce:transition-none\", i === at ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr] opacity-0\")}>\n                  <span id={`${id}text${i}`} className=\"overflow-hidden leading-6.5 text-pretty text-muted-foreground\">\n                    <span className=\"block pt-1.5\">{item.text}</span>\n                  </span>\n                </span>\n                <span aria-hidden className=\"absolute inset-x-0 bottom-0 h-px bg-border\">\n                  {i === at && <span ref={line} className=\"absolute inset-x-0 -top-px h-0.5 origin-left bg-foreground\" />}\n                </span>\n              </button>\n            ))}\n          </div>\n          <button\n            type=\"button\"\n            onClick={() => setPlaying(!playing)}\n            className=\"mt-3 -ml-3 flex h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\"\n          >\n            {playing ? <MediaPauseIcon size={16} /> : <MediaPlayIcon size={16} />}\n            {playing ? \"Pause\" : \"Play\"}\n          </button>\n        </div>\n      </div>\n    </section>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { FeatureLoop } from \"@/components/ui/feature-loop\";\n\nfunction Scene({ art, children }: { art: string; children: React.ReactNode }) {\n  return (\n    <div className=\"relative grid h-full min-h-88 place-items-center p-5 md:min-h-120\">\n      <img src={art} alt=\"\" className=\"absolute inset-0 size-full object-cover\" />\n      <div className=\"relative w-full max-w-xs rounded-2xl bg-background p-5 text-sm text-foreground shadow-xl\">{children}</div>\n    </div>\n  );\n}\n\nconst bills = [\n  [\"Electricity\", \"Mai paid\", \"€42\"],\n  [\"Internet\", \"You paid\", \"€28\"],\n  [\"Olive oil, the good one\", \"Jonas paid\", \"€11\"],\n];\nconst chores = [\n  [\"Bins out\", \"Jonas\", \"Tonight\"],\n  [\"Water the lemon tree\", \"Mai\", \"Friday\"],\n  [\"Bathroom\", \"You\", \"Sunday\"],\n];\n\nconst items = [\n  {\n    title: \"Bills split themselves\",\n    text: \"Take a photo of the receipt. Everyone sees their share, and nobody has to ask for it.\",\n    content: (\n      <Scene art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/silk.webp\">\n        <p className=\"font-semibold\">May so far</p>\n        <ul className=\"mt-2 divide-y\">\n          {bills.map(([what, who, sum]) => (\n            <li key={what} className=\"flex items-center justify-between gap-3 py-2.5\">\n              <span>\n                <span className=\"block font-medium\">{what}</span>\n                <span className=\"block text-muted-foreground\">{who}</span>\n              </span>\n              {sum}\n            </li>\n          ))}\n        </ul>\n        <p className=\"mt-2 rounded-xl bg-muted px-3 py-2.5 font-medium\">You owe Mai €8.67</p>\n      </Scene>\n    ),\n  },\n  {\n    title: \"Chores take turns\",\n    text: \"Set it once. The list moves around the house, and skips whoever is away.\",\n    content: (\n      <Scene art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\">\n        <p className=\"font-semibold\">This week</p>\n        <ul className=\"mt-2 divide-y\">\n          {chores.map(([what, who, when]) => (\n            <li key={what} className=\"flex items-center justify-between gap-3 py-2.5\">\n              <span>\n                <span className=\"block font-medium\">{what}</span>\n                <span className=\"block text-muted-foreground\">{who}</span>\n              </span>\n              <span className=\"text-muted-foreground\">{when}</span>\n            </li>\n          ))}\n        </ul>\n      </Scene>\n    ),\n  },\n  {\n    title: \"One list for the shop\",\n    text: \"Add milk from the sofa. Whoever is near the shop gets it, and it is crossed off for all.\",\n    content: (\n      <Scene art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\">\n        <p className=\"font-semibold\">Jonas is at the shop</p>\n        <ul className=\"mt-3 grid gap-3\">\n          {[\"Milk\", \"Lemons\", \"Bin bags\", \"Something sweet\"].map((what, i) => (\n            <li key={what} className=\"flex items-center gap-3\">\n              <span className={`grid size-5 place-items-center rounded-md border ${i < 2 ? \"border-primary bg-primary text-primary-foreground\" : \"\"}`}>{i < 2 && <CheckIcon size={13} />}</span>\n              <span className={i < 2 ? \"text-muted-foreground line-through\" : \"font-medium\"}>{what}</span>\n            </li>\n          ))}\n        </ul>\n      </Scene>\n    ),\n  },\n];\n\nexport default function FeatureLoopDemo() {\n  return (\n    <div className=\"mx-auto max-w-6xl px-5 py-10 md:px-10 md:py-16\">\n      <FeatureLoop title=\"Share a flat, stay friends\" text=\"The small things that turn into big talks, taken care of.\" items={items} data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "file-drop": {
     "dependencies": [
       "@healing-icons/react"
@@ -1514,6 +1617,144 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, FileIcon, RefreshClockwiseIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FileDropItem {\n  id: string;\n  file: File;\n  /** From 0 to 1. */\n  progress: number;\n  state: \"sending\" | \"done\" | \"failed\";\n  preview?: string;\n}\n\nexport interface FileDropProps extends Omit<React.ComponentProps<\"div\">, \"onChange\" | \"defaultValue\"> {\n  /** Same format as the accept attribute of a file input. */\n  accept?: string;\n  /** Largest file, in megabytes. */\n  maxSize?: number;\n  /** Most files at once. */\n  maxFiles?: number;\n  title?: string;\n  /** Sends one file. Call report with 0 to 1 as it goes, and throw to mark it failed. */\n  upload?: (file: File, report: (progress: number) => void) => Promise<void>;\n  onItemsChange?: (items: FileDropItem[]) => void;\n  /** Files to start with. */\n  defaultFiles?: File[];\n}\n\nconst sizeOf = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);\nconst fits = (file: File, accept: string) =>\n  !accept ||\n  accept.split(\",\").some((rule) => {\n    const want = rule.trim().toLowerCase();\n    if (want.startsWith(\".\")) return file.name.toLowerCase().endsWith(want);\n    return want.endsWith(\"/*\") ? file.type.startsWith(want.slice(0, -1)) : file.type === want;\n  });\n\n/** Upload area whose paper stack fans out when files hover over it. Shows previews, progress and a way to retry. */\nexport function FileDrop({\n  accept = \"image/*,application/pdf\",\n  maxSize = 10,\n  maxFiles = 6,\n  title = \"Drop files here\",\n  upload,\n  onItemsChange,\n  defaultFiles,\n  className,\n  ...props\n}: FileDropProps) {\n  const [items, setItems] = React.useState<FileDropItem[]>([]);\n  const [over, setOver] = React.useState(false);\n  const [problem, setProblem] = React.useState(\"\");\n  const depth = React.useRef(0);\n  const field = React.useRef<HTMLInputElement>(null);\n  const latest = React.useRef<FileDropItem[]>([]);\n  const id = React.useId();\n\n  const update = (change: (list: FileDropItem[]) => FileDropItem[]) => {\n    latest.current = change(latest.current);\n    setItems(latest.current);\n    onItemsChange?.(latest.current);\n  };\n  const patch = (key: string, next: Partial<FileDropItem>) => update((list) => list.map((item) => (item.id === key ? { ...item, ...next } : item)));\n\n  const send = async (item: FileDropItem) => {\n    patch(item.id, { state: \"sending\", progress: 0 });\n    try {\n      await upload?.(item.file, (progress) => patch(item.id, { progress: Math.min(1, progress) }));\n      patch(item.id, { state: \"done\", progress: 1 });\n    } catch {\n      patch(item.id, { state: \"failed\" });\n    }\n  };\n  const take = (files: File[]) => {\n    const room = maxFiles - latest.current.length;\n    const wrong = files.find((file) => !fits(file, accept));\n    const heavy = files.find((file) => file.size > maxSize * 1e6);\n    const good = files.filter((file) => fits(file, accept) && file.size <= maxSize * 1e6);\n    if (wrong) setProblem(`${wrong.name} is not a type we can take.`);\n    else if (heavy) setProblem(`${heavy.name} is over ${maxSize} MB. Try a smaller version.`);\n    else if (good.length > room) setProblem(`You can add up to ${maxFiles} files. The rest were left out.`);\n    else setProblem(\"\");\n    const added = good.slice(0, Math.max(0, room)).map((file) => ({\n      id: crypto.randomUUID(),\n      file,\n      progress: 0,\n      state: \"sending\" as const,\n      preview: file.type.startsWith(\"image/\") ? URL.createObjectURL(file) : undefined,\n    }));\n    update((list) => [...list, ...added]);\n    added.forEach(send);\n  };\n  const remove = (item: FileDropItem) => {\n    if (item.preview) URL.revokeObjectURL(item.preview);\n    update((list) => list.filter((other) => other.id !== item.id));\n    setProblem(\"\");\n    field.current?.focus();\n  };\n\n  const started = React.useRef(false);\n  const first = React.useEffectEvent(() => {\n    if (started.current || !defaultFiles?.length) return;\n    started.current = true;\n    take(defaultFiles);\n  });\n  React.useEffect(() => first(), [defaultFiles]);\n  React.useEffect(() => () => latest.current.forEach((item) => item.preview && URL.revokeObjectURL(item.preview)), []);\n\n  const limits = [accept.includes(\"image/\") && \"Photos\", accept.includes(\"pdf\") && \"PDF\"].filter(Boolean).join(\" or \") || \"Any type\";\n  const sheet = \"absolute inset-0 rounded-lg border bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] motion-reduce:transition-none\";\n\n  return (\n    <div className={cn(\"w-full\", className)} {...props}>\n      <label\n        htmlFor={id}\n        data-over={over || undefined}\n        onDragEnter={(event) => {\n          event.preventDefault();\n          depth.current += 1;\n          setOver(true);\n        }}\n        onDragOver={(event) => event.preventDefault()}\n        onDragLeave={() => {\n          depth.current -= 1;\n          if (depth.current <= 0) setOver(false);\n        }}\n        onDrop={(event) => {\n          event.preventDefault();\n          depth.current = 0;\n          setOver(false);\n          take([...event.dataTransfer.files]);\n        }}\n        className={cn(\n          \"group flex cursor-pointer items-center gap-8 rounded-2xl bg-muted p-6 transition-[background-color,box-shadow] duration-200\",\n          \"hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50\",\n          over && \"bg-accent ring-2 ring-foreground\",\n        )}\n      >\n        <span aria-hidden className=\"relative ml-4 h-16 w-13 shrink-0\">\n          <span className={cn(sheet, \"-translate-x-1 -rotate-10 group-hover:-translate-x-1.5 group-hover:-rotate-14 group-data-over:-translate-x-4 group-data-over:-translate-y-1 group-data-over:-rotate-24\")} />\n          <span className={cn(sheet, \"translate-x-1 rotate-8 group-hover:translate-x-1.5 group-hover:rotate-12 group-data-over:translate-x-4 group-data-over:-translate-y-1 group-data-over:rotate-24\")} />\n          <span className={cn(sheet, \"grid place-items-center text-muted-foreground group-data-over:-translate-y-2\")}>\n            <FileIcon size={22} />\n          </span>\n        </span>\n        <span className=\"min-w-0\">\n          <span className=\"block text-lg font-medium\">{over ? \"Let go to add them\" : title}</span>\n          <span className=\"block text-sm text-foreground/75\">\n            or <span className=\"text-foreground underline underline-offset-4\">choose from your device</span>. {limits}, {maxSize} MB max.\n          </span>\n        </span>\n        <input\n          ref={field}\n          id={id}\n          type=\"file\"\n          multiple={maxFiles > 1}\n          accept={accept}\n          className=\"sr-only\"\n          onChange={(event) => {\n            take([...(event.target.files ?? [])]);\n            event.target.value = \"\";\n          }}\n        />\n      </label>\n\n      <p role=\"alert\" className={cn(\"text-sm text-destructive\", problem && \"mt-3\")}>\n        {problem}\n      </p>\n\n      {items.length > 0 && (\n        <ul className=\"mt-3\">\n          {items.map((item) => (\n            <li key={item.id} className=\"relative flex items-center gap-4 py-2.5 transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0\">\n              <span className=\"grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted text-muted-foreground\">\n                {item.preview ? <img src={item.preview} alt=\"\" className={cn(\"size-full object-cover transition-opacity\", item.state === \"sending\" && \"opacity-50\")} /> : <FileIcon size={20} />}\n              </span>\n              <span className=\"min-w-0 flex-1\">\n                <span className=\"block truncate font-medium\">{item.file.name}</span>\n                <span className={cn(\"block text-sm tabular-nums\", item.state === \"failed\" ? \"text-destructive\" : \"text-muted-foreground\")}>\n                  {item.state === \"failed\" ? \"Did not go through\" : item.state === \"done\" ? sizeOf(item.file.size) : `${Math.round(item.progress * 100)}% of ${sizeOf(item.file.size)}`}\n                </span>\n                <span\n                  role=\"progressbar\"\n                  aria-label={`Sending ${item.file.name}`}\n                  aria-valuenow={Math.round(item.progress * 100)}\n                  className={cn(\"mt-1.5 block h-1 overflow-hidden rounded-full bg-muted transition-opacity duration-500\", item.state !== \"sending\" && \"hidden\")}\n                >\n                  <span className=\"block h-full origin-left rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none\" style={{ transform: `scaleX(${item.progress})` }} />\n                </span>\n              </span>\n              {item.state === \"done\" && <CheckIcon size={18} aria-label=\"Sent\" className=\"transition-[scale] duration-300 motion-reduce:transition-none starting:scale-0\" />}\n              {item.state === \"failed\" && (\n                <button type=\"button\" onClick={() => send(item)} className=\"flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n                  <RefreshClockwiseIcon size={16} />\n                  Try again\n                </button>\n              )}\n              <button type=\"button\" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item)} className=\"grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n                <XmarkIcon size={16} />\n              </button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { FileDrop } from \"@/components/ui/file-drop\";\n\nconst samples = [\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\"];\n\n// Stands in for a real request. The second file fails once, so you can see the retry.\nlet fail = true;\nasync function pretend(file: File, report: (progress: number) => void) {\n  const quick = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  for (let at = 0; at < 1 && !quick; at += 0.04 + Math.random() * 0.08) {\n    report(at);\n    await new Promise((done) => setTimeout(done, 130));\n    if (fail && file.name === \"stones.webp\" && at > 0.5) {\n      fail = false;\n      throw new Error(\"offline\");\n    }\n  }\n}\n\nexport default function FileDropDemo() {\n  const [files, setFiles] = React.useState<File[]>();\n  React.useEffect(() => {\n    const load = async (url: string) => {\n      const blob = await (await fetch(url)).blob();\n      return new File([blob], url.split(\"/\").pop()!, { type: \"image/webp\" });\n    };\n    Promise.all(samples.map(load)).then(setFiles, () => {});\n  }, []);\n\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-[10svh]\">\n      <div className=\"w-full max-w-lg\">\n        <h2 className=\"mb-5 text-xl font-semibold tracking-tight\">Photos for your shop page</h2>\n        <FileDrop upload={pretend} defaultFiles={files} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "fold-sidebar": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "width",
+        "type": "range",
+        "min": 200,
+        "max": 340,
+        "step": 4,
+        "default": 248,
+        "unit": "px"
+      },
+      {
+        "prop": "defaultOpen",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "width": [
+        1461,
+        1464
+      ],
+      "defaultOpen": [
+        1433,
+        1437
+      ]
+    },
+    "groups": [
+      {
+        "name": "FoldSidebarItem",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "required": false,
+            "description": "A number to notice. Becomes a dot when the sidebar is folded."
+          }
+        ]
+      },
+      {
+        "name": "FoldSidebarProps",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "mark",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Your mark, about 28 pixels. It stays in place when the sidebar folds."
+          },
+          {
+            "name": "groups",
+            "type": "{ label?: string; items: FoldSidebarItem[] }[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "current",
+            "type": "string",
+            "required": false,
+            "description": "The `href` of the page people are on."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "description": "",
+            "default": "true"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": false,
+            "description": "Width to start with when open, in pixels. People can drag it.",
+            "default": "248"
+          },
+          {
+            "name": "hotkey",
+            "type": "string",
+            "required": false,
+            "description": "Letter that folds it together with Ctrl or Command.",
+            "default": "\"b\""
+          },
+          {
+            "name": "link",
+            "type": "React.ElementType",
+            "required": false,
+            "description": "Your router link. Default is a plain anchor.",
+            "default": "\"a\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Dialog } from \"@base-ui/react/dialog\";\nimport { Tooltip } from \"@base-ui/react/tooltip\";\nimport { MenuIcon, SidebarLeftIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FoldSidebarItem {\n  label: string;\n  icon: React.ReactNode;\n  href: string;\n  /** A number to notice. Becomes a dot when the sidebar is folded. */\n  count?: number;\n}\n\nexport interface FoldSidebarProps extends Omit<React.ComponentProps<\"div\">, \"title\"> {\n  name: string;\n  /** Your mark, about 28 pixels. It stays in place when the sidebar folds. */\n  mark: React.ReactNode;\n  groups: { label?: string; items: FoldSidebarItem[] }[];\n  /** The `href` of the page people are on. */\n  current?: string;\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** Width to start with when open, in pixels. People can drag it. */\n  width?: number;\n  /** Letter that folds it together with Ctrl or Command. */\n  hotkey?: string;\n  /** Your router link. Default is a plain anchor. */\n  link?: React.ElementType;\n}\n\nconst FOLDED = 68;\nconst [LEAST, MOST] = [190, 360];\nconst focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\";\n\n/** App sidebar you fold by dragging its edge. Icons never move, so the eye keeps its place. */\nexport function FoldSidebar({ name, mark, groups, current, open: controlled, defaultOpen = true, onOpenChange, width = 248, hotkey = \"b\", link = \"a\", className, children, ...props }: FoldSidebarProps) {\n  const [inner, setInner] = React.useState(defaultOpen);\n  const open = controlled ?? inner;\n  const [size, setSize] = React.useState<number | null>(null);\n  const [drag, setDrag] = React.useState<number | null>(null);\n  const full = size ?? width;\n  const shown = drag !== null ? (drag < LEAST - 50 ? FOLDED : Math.min(MOST, Math.max(LEAST, drag))) : open ? full : FOLDED;\n  const wide = shown > FOLDED;\n  const aside = React.useRef<HTMLElement>(null);\n\n  const setOpen = (next: boolean) => {\n    setInner(next);\n    onOpenChange?.(next);\n  };\n  const flip = React.useEffectEvent(() => setOpen(!open));\n  React.useEffect(() => {\n    const press = (event: KeyboardEvent) => {\n      if (event.key.toLowerCase() !== hotkey || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;\n      event.preventDefault();\n      flip();\n    };\n    window.addEventListener(\"keydown\", press);\n    return () => window.removeEventListener(\"keydown\", press);\n  }, [hotkey]);\n\n  const drop = () => {\n    if (drag === null) return;\n    if (wide) setSize(shown);\n    if (wide !== open) setOpen(wide);\n    setDrag(null);\n  };\n\n  return (\n    <div className={cn(\"@container/shell w-full\", className)} {...props}>\n      <div className=\"flex min-h-[inherit] flex-col @2xl/shell:flex-row\">\n        <div className=\"flex h-16 shrink-0 items-center gap-1 border-b px-3 @2xl/shell:hidden\">\n          <Drawer>{(close) => <Nav {...{ name, mark, groups, current, link }} wide onPick={close} />}</Drawer>\n          <span className=\"font-semibold\">{name}</span>\n        </div>\n        <aside\n          ref={aside}\n          data-folded={!wide || undefined}\n          style={{ width: shown }}\n          className={cn(\"sticky top-0 hidden h-svh max-h-full shrink-0 self-start border-r bg-muted/40 @2xl/shell:block\", drag === null && \"transition-[width] duration-300 ease-[cubic-bezier(0.3,0.9,0.2,1)] motion-reduce:transition-none\")}\n        >\n          <Nav {...{ name, mark, groups, current, link }} wide={wide} onFold={() => setOpen(!open)} hotkey={hotkey} />\n          <div\n            role=\"separator\"\n            aria-orientation=\"vertical\"\n            aria-label=\"Sidebar width\"\n            aria-valuemin={FOLDED}\n            aria-valuemax={MOST}\n            aria-valuenow={Math.round(shown)}\n            tabIndex={0}\n            onPointerDown={(event) => {\n              if (event.button !== 0) return;\n              event.currentTarget.setPointerCapture(event.pointerId);\n              setDrag(shown);\n            }}\n            onPointerMove={(event) => drag !== null && setDrag(event.clientX - aside.current!.getBoundingClientRect().left)}\n            onPointerUp={drop}\n            onPointerCancel={() => setDrag(null)}\n            onDoubleClick={() => setOpen(!open)}\n            onKeyDown={(event) => {\n              const by = { ArrowLeft: -16, ArrowRight: 16 }[event.key];\n              if (event.key !== \"Enter\" && !by) return;\n              if (!by || (!open && by > 0)) setOpen(!open);\n              else if (!open) return;\n              else if (full + by < LEAST) setOpen(false);\n              else setSize(Math.min(MOST, full + by));\n              event.preventDefault();\n            }}\n            className=\"group absolute inset-y-0 -right-2 z-10 w-4 cursor-col-resize touch-none outline-none\"\n          >\n            <span className={cn(\"absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-ring opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100\", drag !== null && \"opacity-100\")} />\n          </div>\n        </aside>\n        <div className=\"min-w-0 flex-1\">{children}</div>\n      </div>\n    </div>\n  );\n}\n\ninterface NavProps extends Pick<FoldSidebarProps, \"name\" | \"mark\" | \"groups\" | \"current\" | \"link\"> {\n  wide: boolean;\n  hotkey?: string;\n  onFold?: () => void;\n  onPick?: () => void;\n}\n\nfunction Nav({ name, mark, groups, current, link: Link = \"a\", wide, hotkey, onFold, onPick }: NavProps) {\n  // Labels keep their full width and fade, so words never wrap or get squeezed on the way.\n  const label = cn(\"min-w-0 flex-1 truncate text-left transition-opacity duration-200 motion-reduce:transition-none\", !wide && \"opacity-0\");\n  const row = cn(\"relative flex h-11 w-full items-center overflow-clip rounded-xl text-sm hover:bg-accent hover:text-accent-foreground\", focus);\n  const icon = \"relative grid size-11 shrink-0 place-items-center\";\n  return (\n    <Tooltip.Provider delay={200}>\n      <div className=\"flex h-full flex-col overflow-hidden px-3 py-2.5\">\n        <div className=\"flex h-11 shrink-0 items-center font-semibold\">\n          <span className={icon}>{mark}</span>\n          <span className={cn(label, \"pl-1\")}>{name}</span>\n        </div>\n        <nav aria-label={name} className=\"mt-3 -mr-3 flex-1 overflow-x-hidden overflow-y-auto pr-3\">\n          {groups.map((group, g) => (\n            <div key={group.label ?? g} role=\"group\" aria-label={group.label}>\n              {group.label && (\n                <p aria-hidden className=\"relative flex h-9 items-end px-3 pb-1.5 text-xs font-medium text-muted-foreground\">\n                  <span className={label}>{group.label}</span>\n                  <span className={cn(\"absolute inset-x-3 top-1/2 h-px bg-border transition-opacity duration-200 motion-reduce:transition-none\", wide && \"opacity-0\")} />\n                </p>\n              )}\n              <ul className=\"grid gap-0.5\">\n                {group.items.map((item) => (\n                  <li key={item.label}>\n                    <Tooltip.Root disabled={wide}>\n                      <Tooltip.Trigger\n                        render={<Link href={item.href} />}\n                        onClick={onPick}\n                        aria-label={`${item.label}${item.count ? `, ${item.count}` : \"\"}`}\n                        aria-current={item.href === current ? \"page\" : undefined}\n                        className={cn(row, \"text-foreground/80 aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-accent-foreground\")}\n                      >\n                        <span className={icon}>\n                          {item.icon}\n                          {!!item.count && <span className={cn(\"absolute top-2.5 right-2.5 size-2 rounded-full bg-primary ring-2 ring-background transition-[scale] duration-200 motion-reduce:transition-none\", wide && \"scale-0\")} />}\n                        </span>\n                        <span className={label}>{item.label}</span>\n                        {!!item.count && <span className={cn(\"px-3 text-muted-foreground tabular-nums transition-opacity duration-200 motion-reduce:transition-none\", !wide && \"opacity-0\")}>{item.count}</span>}\n                      </Tooltip.Trigger>\n                      <Tooltip.Portal>\n                        <Tooltip.Positioner side=\"right\" sideOffset={10} className=\"z-50\">\n                          <Tooltip.Popup className=\"origin-(--transform-origin) rounded-lg bg-foreground px-2.5 py-1.5 text-[0.8125rem] font-medium text-background transition-[opacity,scale] duration-100 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-95 data-starting-style:opacity-0\">\n                            {item.label}\n                            {!!item.count && <span className=\"ml-2 opacity-70\">{item.count}</span>}\n                          </Tooltip.Popup>\n                        </Tooltip.Positioner>\n                      </Tooltip.Portal>\n                    </Tooltip.Root>\n                  </li>\n                ))}\n              </ul>\n            </div>\n          ))}\n        </nav>\n        {onFold && (\n          <button type=\"button\" onClick={onFold} aria-expanded={wide} aria-label={wide ? \"Fold the sidebar\" : \"Open the sidebar\"} className={cn(row, \"mt-2 shrink-0 text-muted-foreground\")}>\n            <span className={icon}>\n              <SidebarLeftIcon size={20} />\n            </span>\n            <span className={label}>Fold</span>\n            <kbd className={cn(\"px-3 font-sans text-xs transition-opacity duration-200 motion-reduce:transition-none\", !wide && \"opacity-0\")}>Ctrl {hotkey?.toUpperCase()}</kbd>\n          </button>\n        )}\n      </div>\n    </Tooltip.Provider>\n  );\n}\n\n/** On a phone the same list slides in over the page. */\nfunction Drawer({ children }: { children: (close: () => void) => React.ReactNode }) {\n  const [open, setOpen] = React.useState(false);\n  return (\n    <Dialog.Root open={open} onOpenChange={setOpen}>\n      <Dialog.Trigger aria-label=\"Open the menu\" className={cn(\"grid size-11 place-items-center rounded-full hover:bg-accent\", focus)}>\n        <MenuIcon size={22} />\n      </Dialog.Trigger>\n      <Dialog.Portal>\n        <Dialog.Backdrop className=\"fixed inset-0 z-50 bg-black/50 transition-opacity duration-250 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none\" />\n        <Dialog.Popup className=\"fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-background text-foreground shadow-xl outline-none transition-[translate] duration-250 ease-out data-ending-style:-translate-x-full data-starting-style:-translate-x-full motion-reduce:transition-none\">\n          <Dialog.Title className=\"sr-only\">Menu</Dialog.Title>\n          <Dialog.Close aria-label=\"Close the menu\" className={cn(\"absolute top-2.5 right-2.5 z-10 grid size-11 place-items-center rounded-full hover:bg-accent\", focus)}>\n            <XmarkIcon size={20} />\n          </Dialog.Close>\n          {children(() => setOpen(false))}\n        </Dialog.Popup>\n      </Dialog.Portal>\n    </Dialog.Root>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { BookOpenIcon, CalendarIcon, ChartBarIcon, GearIcon, InboxIcon, MugIcon, UsersIcon } from \"@healing-icons/react\";\n\nimport { FoldSidebar } from \"@/components/ui/fold-sidebar\";\n\nconst groups = [\n  {\n    items: [\n      { label: \"Orders\", icon: <InboxIcon size={20} />, href: \"#orders\", count: 6 },\n      { label: \"Kiln calendar\", icon: <CalendarIcon size={20} />, href: \"#calendar\" },\n      { label: \"Glazes\", icon: <BookOpenIcon size={20} />, href: \"#glazes\" },\n    ],\n  },\n  {\n    label: \"Studio\",\n    items: [\n      { label: \"Members\", icon: <UsersIcon size={20} />, href: \"#members\", count: 2 },\n      { label: \"Sales\", icon: <ChartBarIcon size={20} />, href: \"#sales\" },\n      { label: \"Settings\", icon: <GearIcon size={20} />, href: \"#settings\" },\n    ],\n  },\n];\n\nconst orders = [\n  [\"Six ramen bowls\", \"Hạnh Vũ\", \"Second firing\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\"],\n  [\"Tall vase, ash glaze\", \"Rosa Blooms\", \"Drying\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\"],\n  [\"Set of tiles\", \"Studio Orla\", \"On the wheel\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\"],\n  [\"Tea cups for two\", \"Bảo Nguyễn\", \"Ready\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\"],\n];\n\nexport default function FoldSidebarDemo() {\n  const [page, setPage] = React.useState(\"#orders\");\n  return (\n    <div onClickCapture={(event) => setPage((event.target as HTMLElement).closest(\"a\")?.getAttribute(\"href\") ?? page)}>\n      <FoldSidebar name=\"Clay & Co\" mark={<span className=\"grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground\"><MugIcon size={18} /></span>} groups={groups} current={page} className=\"min-h-svh\" data-kit-props>\n        <div className=\"mx-auto max-w-2xl p-5 md:p-10\">\n          <h2 className=\"text-2xl font-semibold tracking-tight\">Orders</h2>\n          <p className=\"mt-1 hidden text-sm text-muted-foreground md:block\">Drag the edge of the sidebar, or press Ctrl B.</p>\n          <ul className=\"mt-6 divide-y\">\n            {orders.map(([what, who, state, art]) => (\n              <li key={what} className=\"flex items-center gap-4 py-3\">\n                <img src={art} alt=\"\" className=\"size-12 rounded-xl object-cover\" />\n                <span className=\"min-w-0 flex-1\">\n                  <span className=\"block truncate font-medium\">{what}</span>\n                  <span className=\"block text-sm text-muted-foreground\">{who}</span>\n                </span>\n                <span className=\"text-sm text-muted-foreground\">{state}</span>\n              </li>\n            ))}\n          </ul>\n        </div>\n      </FoldSidebar>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -2856,6 +3097,139 @@
       ]
     }
   },
+  "mega-nav": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 0,
+        "max": 900,
+        "step": 10,
+        "default": 350,
+        "unit": "ms"
+      },
+      {
+        "prop": "delay",
+        "type": "range",
+        "min": 0,
+        "max": 500,
+        "step": 10,
+        "default": 60,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "duration": [
+        1296,
+        1299
+      ],
+      "delay": [
+        1309,
+        1311
+      ]
+    },
+    "groups": [
+      {
+        "name": "MegaNavItem",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "art",
+            "type": "string",
+            "required": false,
+            "description": "Picture that shows while this item is pointed at."
+          }
+        ]
+      },
+      {
+        "name": "MegaNavLink",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "items",
+            "type": "MegaNavItem[]",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "MegaNavProps",
+        "props": [
+          {
+            "name": "brand",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Your logo, usually a link home."
+          },
+          {
+            "name": "links",
+            "type": "MegaNavLink[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Sits at the end, such as a sign in link and a button."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the panel to glide between menus.",
+            "default": "350"
+          },
+          {
+            "name": "delay",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds to rest on a word before its menu opens.",
+            "default": "60"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Collapsible } from \"@base-ui/react/collapsible\";\nimport { Dialog } from \"@base-ui/react/dialog\";\nimport { NavigationMenu } from \"@base-ui/react/navigation-menu\";\nimport { ChevronDownIcon, MenuIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface MegaNavItem {\n  label: string;\n  href: string;\n  note?: string;\n  /** Picture that shows while this item is pointed at. */\n  art?: string;\n}\n\nexport interface MegaNavLink {\n  label: string;\n  href?: string;\n  items?: MegaNavItem[];\n}\n\nexport interface MegaNavProps extends React.ComponentProps<\"header\"> {\n  /** Your logo, usually a link home. */\n  brand: React.ReactNode;\n  links: MegaNavLink[];\n  /** Sits at the end, such as a sign in link and a button. */\n  children?: React.ReactNode;\n  /** Milliseconds for the panel to glide between menus. */\n  duration?: number;\n  /** Milliseconds to rest on a word before its menu opens. */\n  delay?: number;\n}\n\nconst EASE = \"ease-[cubic-bezier(0.22,1,0.36,1)]\";\nconst focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\";\n\n/** Site header with one panel that glides between menus and shows a picture of what you point at. */\nexport function MegaNav({ brand, links, children, duration = 350, delay = 60, className, style, ...props }: MegaNavProps) {\n  return (\n    <header className={cn(\"@container/nav w-full bg-background text-foreground\", className)} style={{ \"--glide\": `${duration}ms`, ...style } as React.CSSProperties} {...props}>\n      <div className=\"flex h-16 items-center gap-6 px-5\">\n        <div className=\"shrink-0\">{brand}</div>\n        <NavigationMenu.Root delay={delay} closeDelay={120} className=\"hidden @3xl/nav:block\">\n          <NavigationMenu.List className=\"flex\">\n            {links.map((link) => (\n              <NavigationMenu.Item key={link.label}>\n                {link.items ? (\n                  <>\n                    <NavigationMenu.Trigger className={cn(\"group flex h-11 items-center gap-1 rounded-full px-3.5 text-sm font-medium select-none hover:bg-accent data-popup-open:bg-accent\", focus)}>\n                      {link.label}\n                      <ChevronDownIcon size={14} className=\"text-muted-foreground transition-[rotate] duration-200 group-data-popup-open:rotate-180 motion-reduce:transition-none\" />\n                    </NavigationMenu.Trigger>\n                    <NavigationMenu.Content\n                      className={cn(\n                        \"w-max max-w-[calc(100vw-2.5rem)] p-2 transition-[opacity,translate] duration-(--glide) motion-reduce:transition-none\",\n                        EASE,\n                        \"data-ending-style:opacity-0 data-starting-style:opacity-0\",\n                        \"data-starting-style:data-[activation-direction=left]:-translate-x-1/3 data-starting-style:data-[activation-direction=right]:translate-x-1/3\",\n                        \"data-ending-style:data-[activation-direction=left]:translate-x-1/3 data-ending-style:data-[activation-direction=right]:-translate-x-1/3\",\n                      )}\n                    >\n                      <Panel items={link.items} />\n                    </NavigationMenu.Content>\n                  </>\n                ) : (\n                  <NavigationMenu.Link href={link.href} className={cn(\"flex h-11 items-center rounded-full px-3.5 text-sm font-medium hover:bg-accent\", focus)}>\n                    {link.label}\n                  </NavigationMenu.Link>\n                )}\n              </NavigationMenu.Item>\n            ))}\n          </NavigationMenu.List>\n          <NavigationMenu.Portal>\n            <NavigationMenu.Positioner\n              sideOffset={8}\n              align=\"start\"\n              collisionPadding={20}\n              collisionAvoidance={{ side: \"none\" }}\n              className={cn(\"z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-(--glide) before:absolute before:inset-x-0 before:-top-2 before:h-2 data-instant:transition-none motion-reduce:transition-none\", EASE)}\n              style={{ \"--glide\": `${duration}ms` } as React.CSSProperties}\n            >\n              <NavigationMenu.Popup\n                className={cn(\n                  \"relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) rounded-3xl border bg-popover text-popover-foreground shadow-xl outline-none transition-[opacity,scale,width,height] duration-(--glide) data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none\",\n                  EASE,\n                )}\n              >\n                <NavigationMenu.Viewport className=\"relative size-full overflow-hidden rounded-3xl\" />\n              </NavigationMenu.Popup>\n            </NavigationMenu.Positioner>\n          </NavigationMenu.Portal>\n        </NavigationMenu.Root>\n        <div className=\"ml-auto flex items-center gap-2\">\n          {children}\n          <Small brand={brand} links={links} />\n        </div>\n      </div>\n    </header>\n  );\n}\n\nfunction Panel({ items }: { items: MegaNavItem[] }) {\n  const [at, setAt] = React.useState(0);\n  const hasArt = items.some((item) => item.art);\n  return (\n    <div className=\"flex gap-2\">\n      <ul className={cn(\"grid content-start\", hasArt ? \"w-72\" : \"w-80\")}>\n        {items.map((item, i) => (\n          <li key={item.label}>\n            <NavigationMenu.Link href={item.href} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)} className={cn(\"block rounded-2xl px-3.5 py-2.5 text-sm hover:bg-accent\", focus)}>\n              <span className=\"block font-medium\">{item.label}</span>\n              {item.note && <span className=\"mt-0.5 block leading-5 text-muted-foreground\">{item.note}</span>}\n            </NavigationMenu.Link>\n          </li>\n        ))}\n      </ul>\n      {hasArt && (\n        <div aria-hidden className=\"relative hidden min-h-56 w-64 overflow-hidden rounded-2xl bg-muted sm:block\">\n          {items.map(\n            (item, i) =>\n              item.art && (\n                <img\n                  key={item.label}\n                  src={item.art}\n                  alt=\"\"\n                  className={cn(\"absolute inset-0 size-full object-cover transition-[opacity,scale] duration-400 ease-out motion-reduce:transition-none\", i === at ? \"opacity-100\" : \"scale-106 opacity-0\")}\n                />\n              ),\n          )}\n        </div>\n      )}\n    </div>\n  );\n}\n\n/** Below 48rem the menu takes the whole screen and its groups open in place. */\nfunction Small({ brand, links }: Pick<MegaNavProps, \"brand\" | \"links\">) {\n  const [open, setOpen] = React.useState(false);\n  const row = cn(\"flex min-h-14 w-full items-center justify-between text-left text-2xl font-semibold tracking-tight rounded-lg\", focus);\n  return (\n    <Dialog.Root open={open} onOpenChange={setOpen}>\n      <Dialog.Trigger aria-label=\"Open the menu\" className={cn(\"-mr-2 grid size-11 place-items-center rounded-full hover:bg-accent @3xl/nav:hidden\", focus)}>\n        <MenuIcon size={22} />\n      </Dialog.Trigger>\n      <Dialog.Portal>\n        <Dialog.Popup className=\"fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-background text-foreground outline-none transition-[opacity,translate] duration-250 ease-out data-ending-style:-translate-y-3 data-ending-style:opacity-0 data-starting-style:-translate-y-3 data-starting-style:opacity-0 motion-reduce:transition-none\">\n          <Dialog.Title className=\"sr-only\">Menu</Dialog.Title>\n          <div className=\"flex h-16 shrink-0 items-center justify-between px-5\">\n            {brand}\n            <Dialog.Close aria-label=\"Close the menu\" className={cn(\"-mr-2 grid size-11 place-items-center rounded-full hover:bg-accent\", focus)}>\n              <XmarkIcon size={22} />\n            </Dialog.Close>\n          </div>\n          <nav aria-label=\"Menu\" className=\"px-5 pt-4 pb-10\">\n            <ul className=\"divide-y\">\n              {links.map((link) => (\n                <li key={link.label} className=\"py-1\">\n                  {link.items ? (\n                    <Collapsible.Root>\n                      <Collapsible.Trigger className={cn(\"group\", row)}>\n                        {link.label}\n                        <ChevronDownIcon size={20} className=\"text-muted-foreground transition-[rotate] duration-200 group-data-panel-open:rotate-180 motion-reduce:transition-none\" />\n                      </Collapsible.Trigger>\n                      <Collapsible.Panel className=\"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-250 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none\">\n                        <ul className=\"pb-4\">\n                          {link.items.map((item) => (\n                            <li key={item.label}>\n                              <a href={item.href} onClick={() => setOpen(false)} className={cn(\"flex min-h-14 items-center gap-3.5 rounded-xl py-2\", focus)}>\n                                {item.art && <img src={item.art} alt=\"\" className=\"size-12 rounded-xl object-cover\" />}\n                                <span>\n                                  <span className=\"block font-medium\">{item.label}</span>\n                                  {item.note && <span className=\"block text-sm text-muted-foreground\">{item.note}</span>}\n                                </span>\n                              </a>\n                            </li>\n                          ))}\n                        </ul>\n                      </Collapsible.Panel>\n                    </Collapsible.Root>\n                  ) : (\n                    <a href={link.href} onClick={() => setOpen(false)} className={row}>\n                      {link.label}\n                    </a>\n                  )}\n                </li>\n              ))}\n            </ul>\n          </nav>\n        </Dialog.Popup>\n      </Dialog.Portal>\n    </Dialog.Root>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { MegaNav } from \"@/components/ui/mega-nav\";\n\nconst links = [\n  {\n    label: \"Journeys\",\n    items: [\n      { label: \"Coast by train\", href: \"#coast\", note: \"Six days, two ferries, no flights\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" },\n      { label: \"Desert on foot\", href: \"#desert\", note: \"Walk early, rest at noon\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\" },\n      { label: \"Ridge to ridge\", href: \"#ridge\", note: \"Four huts above the clouds\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\" },\n    ],\n  },\n  {\n    label: \"Stays\",\n    items: [\n      { label: \"City rooms\", href: \"#city\", note: \"Quiet courtyards near a station\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\" },\n      { label: \"Old houses\", href: \"#houses\", note: \"Thick walls, cool floors\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\" },\n      { label: \"Under the stars\", href: \"#stars\", note: \"A tent, a lamp, a field\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\" },\n      { label: \"Slow mornings\", href: \"#mornings\", note: \"Coffee before the map\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\" },\n    ],\n  },\n  { label: \"Prices\", href: \"#prices\" },\n  { label: \"Journal\", href: \"#journal\" },\n];\n\nexport default function MegaNavDemo() {\n  return (\n    <div className=\"min-h-svh\">\n      <MegaNav\n        links={links}\n        brand={\n          <a href=\"#home\" className=\"flex h-11 items-center text-lg font-semibold tracking-tight\">\n            Farwell\n          </a>\n        }\n        className=\"border-b\"\n        data-kit-props\n      >\n        <a href=\"#plan\" className=\"flex h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90\">\n          Plan a trip\n        </a>\n      </MegaNav>\n      <div className=\"px-5 pt-16 pb-10 md:pt-24\">\n        <h2 className=\"max-w-xl text-4xl font-semibold tracking-tight text-balance md:text-5xl\">Go slower and see more of it.</h2>\n        <p className=\"mt-4 max-w-md leading-7 text-muted-foreground\">Trips by train, boat and boot, planned by people who took them first.</p>\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\" alt=\"\" className=\"mt-10 aspect-[4/3] w-full rounded-3xl object-cover md:aspect-[5/2]\" />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "mesh-drift": {
     "dependencies": [],
     "kitUses": [],
@@ -4004,6 +4378,148 @@
       "id": "original"
     }
   },
+  "range-hills": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "bars",
+        "type": "range",
+        "min": 12,
+        "max": 60,
+        "step": 2,
+        "default": 40
+      },
+      {
+        "prop": "height",
+        "type": "range",
+        "min": 40,
+        "max": 180,
+        "step": 4,
+        "default": 96,
+        "unit": "px"
+      },
+      {
+        "prop": "rest",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.3
+      }
+    ],
+    "spots": {
+      "bars": [
+        1142,
+        1144
+      ],
+      "height": [
+        1157,
+        1159
+      ],
+      "rest": [
+        1170,
+        1173
+      ]
+    },
+    "groups": [
+      {
+        "name": "RangeHillsProps",
+        "props": [
+          {
+            "name": "values",
+            "type": "number[]",
+            "required": true,
+            "description": "Every price, or any other number people filter by. The hills are drawn from these."
+          },
+          {
+            "name": "value",
+            "type": "[number, number]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "[number, number]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "(range: [number, number]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "required": false,
+            "description": "Ends of the scale. Default comes from the values."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "description": "",
+            "default": "1"
+          },
+          {
+            "name": "bars",
+            "type": "number",
+            "required": false,
+            "description": "How many bars to draw.",
+            "default": "40"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": false,
+            "description": "Height of the tallest bar, in pixels.",
+            "default": "96"
+          },
+          {
+            "name": "rest",
+            "type": "number",
+            "required": false,
+            "description": "How tall a bar outside the range stays, from 0 to 1.",
+            "default": "0.3"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "What the filter is about, such as \"Price\".",
+            "default": "\"Price\""
+          },
+          {
+            "name": "noun",
+            "type": "[string, string]",
+            "required": false,
+            "description": "What is being counted, one and many.",
+            "default": "[\"result\", \"results\"]"
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "required": false,
+            "description": "",
+            "default": "(value) => value.toLocaleString(\"en-US\")"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RangeHillsProps extends Omit<React.ComponentProps<\"div\">, \"onChange\" | \"defaultValue\"> {\n  /** Every price, or any other number people filter by. The hills are drawn from these. */\n  values: number[];\n  value?: [number, number];\n  defaultValue?: [number, number];\n  onChange?: (range: [number, number]) => void;\n  /** Ends of the scale. Default comes from the values. */\n  min?: number;\n  max?: number;\n  step?: number;\n  /** How many bars to draw. */\n  bars?: number;\n  /** Height of the tallest bar, in pixels. */\n  height?: number;\n  /** How tall a bar outside the range stays, from 0 to 1. */\n  rest?: number;\n  /** What the filter is about, such as \"Price\". */\n  label?: string;\n  /** What is being counted, one and many. */\n  noun?: [string, string];\n  format?: (value: number) => string;\n}\n\n/** A two-ended filter that shows what is left. The bars you leave out sink, and the count follows. */\nexport function RangeHills({\n  ref,\n  values,\n  value: controlled,\n  defaultValue,\n  onChange,\n  min: low,\n  max: high,\n  step = 1,\n  bars = 40,\n  height = 96,\n  rest = 0.3,\n  label = \"Price\",\n  noun = [\"result\", \"results\"],\n  format = (value) => value.toLocaleString(\"en-US\"),\n  className,\n  ...props\n}: RangeHillsProps) {\n  const track = React.useRef<HTMLDivElement>(null);\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const min = low ?? Math.floor(Math.min(...values) / step) * step;\n  const max = high ?? Math.ceil(Math.max(...values) / step) * step;\n  const [inner, setInner] = React.useState<[number, number]>(defaultValue ?? [min, max]);\n  const [from, to] = controlled ?? inner;\n  const grab = React.useRef<{ part: \"from\" | \"to\" | \"both\"; at: number; from: number; to: number } | null>(null);\n  const [held, setHeld] = React.useState<string | null>(null);\n\n  const span = max - min || 1;\n  const snap = (number: number) => Math.min(max, Math.max(min, Math.round(number / step) * step));\n  const set = (a: number, b: number) => {\n    if (a === from && b === to) return;\n    setInner([a, b]);\n    onChange?.([a, b]);\n  };\n  const setEnd = (part: \"from\" | \"to\", number: number) => (part === \"from\" ? set(Math.min(snap(number), to), to) : set(from, Math.max(snap(number), from)));\n\n  const heights = React.useMemo(() => {\n    const bins = new Array<number>(bars).fill(0);\n    for (const value of values) if (value >= min && value <= max) bins[Math.min(bars - 1, Math.floor(((value - min) / span) * bars))]++;\n    const top = Math.max(1, ...bins);\n    return bins.map((count) => (count ? Math.max(0.06, count / top) : 0));\n  }, [values, bars, min, max, span]);\n  const count = values.filter((value) => value >= from && value <= to).length;\n  const at = (number: number) => ((number - min) / span) * 100;\n\n  const valueAt = (x: number) => {\n    const box = track.current!.getBoundingClientRect();\n    return min + ((x - box.left) / box.width) * span;\n  };\n  const down = (event: React.PointerEvent) => {\n    if (event.button !== 0) return;\n    const here = valueAt(event.clientX);\n    const part = (event.target as HTMLElement).closest<HTMLElement>(\"[data-end]\")?.dataset.end as \"from\" | \"to\" | undefined;\n    const near = Math.abs(here - from) < Math.abs(here - to) || (from === to && here < from) ? \"from\" : \"to\";\n    // Between the ends you move both. Outside, the nearer end comes to you.\n    const what = part ?? (here > from && here < to && to - from < span ? \"both\" : near);\n    grab.current = { part: what, at: here, from, to };\n    setHeld(what);\n    event.currentTarget.setPointerCapture(event.pointerId);\n    if (!part && what !== \"both\") setEnd(what, here);\n  };\n  const move = (event: React.PointerEvent) => {\n    const start = grab.current;\n    if (!start) return;\n    const here = valueAt(event.clientX);\n    if (start.part !== \"both\") {\n      // Thumbs that sit on top of each other: the way you pull decides which one you hold.\n      if (start.from === start.to && here !== start.at) start.part = here < start.from ? \"from\" : \"to\";\n      return setEnd(start.part, here);\n    }\n    const by = Math.min(max - start.to, Math.max(min - start.from, here - start.at));\n    const first = snap(start.from + by);\n    set(first, Math.min(max, first + (start.to - start.from)));\n  };\n  const drop = () => {\n    grab.current = null;\n    setHeld(null);\n  };\n  const keys = (part: \"from\" | \"to\") => (event: React.KeyboardEvent) => {\n    const now = part === \"from\" ? from : to;\n    const page = Math.max(step, Math.round(span / 10 / step) * step);\n    const steps: Record<string, number> = { ArrowRight: now + step, ArrowUp: now + step, ArrowLeft: now - step, ArrowDown: now - step, PageUp: now + page, PageDown: now - page, Home: min, End: max };\n    const next = steps[event.key];\n    if (next === undefined) return;\n    event.preventDefault();\n    setEnd(part, next);\n  };\n\n  return (\n    <div ref={root} role=\"group\" aria-label={label} className={cn(\"w-full select-none\", className)} {...props}>\n      <div className=\"flex items-baseline justify-between gap-4 text-sm\">\n        <span className=\"font-medium\">{label}</span>\n        <span aria-live=\"polite\" className=\"text-muted-foreground tabular-nums\">\n          {count} {count === 1 ? noun[0] : noun[1]}\n        </span>\n      </div>\n      <div\n        ref={track}\n        onPointerDown={down}\n        onPointerMove={move}\n        onPointerUp={drop}\n        onPointerCancel={drop}\n        className={cn(\"relative mx-3.5 mt-4 touch-pan-y pb-5.5\", held === \"both\" ? \"cursor-grabbing\" : \"cursor-pointer\")}\n      >\n        <div aria-hidden className=\"flex items-end gap-px sm:gap-0.5\" style={{ height }}>\n          {heights.map((share, i) => {\n            const middle = min + ((i + 0.5) / bars) * span;\n            const inside = middle >= from && middle <= to;\n            return (\n              <span\n                key={i}\n                className={cn(\"h-full min-w-0 flex-1 origin-bottom rounded-t-[3px] transition-[scale,background-color] duration-300 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none\", inside ? \"bg-primary\" : \"bg-foreground/20 ease-out\")}\n                style={{ scale: `1 ${share * (inside ? 1 : rest)}` }}\n              />\n            );\n          })}\n        </div>\n        <div className=\"relative h-px bg-border\">\n          <span aria-hidden className=\"absolute -top-px h-[3px] rounded-full bg-primary\" style={{ left: `${at(from)}%`, right: `${100 - at(to)}%` }} />\n          {([\"from\", \"to\"] as const).map((part) => {\n            const now = part === \"from\" ? from : to;\n            return (\n              <span\n                key={part}\n                data-end={part}\n                role=\"slider\"\n                tabIndex={0}\n                aria-label={part === \"from\" ? `Lowest ${label.toLowerCase()}` : `Highest ${label.toLowerCase()}`}\n                aria-valuemin={part === \"from\" ? min : from}\n                aria-valuemax={part === \"from\" ? to : max}\n                aria-valuenow={now}\n                aria-valuetext={format(now)}\n                onKeyDown={keys(part)}\n                className=\"absolute top-0 grid size-11 -translate-1/2 cursor-grab touch-none place-items-center rounded-full outline-none active:cursor-grabbing [&:focus-visible>span]:ring-4 [&:focus-visible>span]:ring-ring/50\"\n                style={{ left: `${at(now)}%` }}\n              >\n                <span className={cn(\"size-6 rounded-full border-2 border-primary bg-background shadow-sm transition-[scale] duration-150 motion-reduce:transition-none\", held === part && \"scale-120\")} />\n              </span>\n            );\n          })}\n        </div>\n      </div>\n      <div className=\"mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm text-muted-foreground\">\n        <Exact key={`from${from}`} label={`Lowest ${label.toLowerCase()}, type it`} value={from} format={format} onSet={(number) => setEnd(\"from\", number)} />\n        to\n        <Exact key={`to${to}`} label={`Highest ${label.toLowerCase()}, type it`} value={to} format={format} onSet={(number) => setEnd(\"to\", number)} />\n      </div>\n    </div>\n  );\n}\n\n/** For people who know the number they want. */\nfunction Exact({ label, value, format, onSet }: { label: string; value: number; format: (value: number) => string; onSet: (value: number) => void }) {\n  const [text, setText] = React.useState(format(value));\n  const done = () => {\n    const number = Number(text.replace(/[^\\d.-]/g, \"\"));\n    if (text.trim() && Number.isFinite(number)) onSet(number);\n    setText(format(value));\n  };\n  return (\n    <input\n      aria-label={label}\n      inputMode=\"decimal\"\n      value={text}\n      onChange={(event) => setText(event.target.value)}\n      onFocus={(event) => event.target.select()}\n      onBlur={done}\n      onKeyDown={(event) => event.key === \"Enter\" && done()}\n      className=\"h-11 w-full min-w-0 rounded-xl border border-input bg-transparent px-3 text-base text-foreground tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm\"\n    />\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { RangeHills } from \"@/components/ui/range-hills\";\n\n// Two crowds of prices: simple rooms around 80, larger flats around 190.\nconst wave = (i: number) => Math.sin(i * 12.9898) * 0.5 + Math.sin(i * 4.1414) * 0.3 + Math.sin(i * 7.233) * 0.2;\nconst prices = Array.from({ length: 236 }, (_, i) => Math.round(Math.min(320, Math.max(28, i % 5 < 3 ? 86 + wave(i) * 52 : 196 + wave(i) * 110))));\n\nexport default function RangeHillsDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5\">\n      <RangeHills values={prices} min={20} max={320} step={5} defaultValue={[60, 180]} label=\"Price a night\" noun={[\"place\", \"places\"]} format={(value) => `€${value}`} className=\"max-w-sm\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "rating-input": {
     "dependencies": [
       "@healing-icons/react"
@@ -4645,6 +5161,119 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SideScrollProps extends Omit<React.ComponentProps<\"section\">, \"title\"> {\n  /** Name of the section. It stays put while the panels go by. */\n  title: React.ReactNode;\n  /** Goes across from the title, such as a line of text or a link. */\n  aside?: React.ReactNode;\n  /** The panels. Give each one a width. They are as tall as the row. */\n  children: React.ReactNode;\n  /** Space between panels, in pixels. */\n  gap?: number;\n  /** Pixels the row moves for each pixel you scroll. */\n  speed?: number;\n  /** Show the line that says how far along you are. */\n  progress?: boolean;\n}\n\n/** A row of panels that goes by sideways while you scroll down. On touch screens it is a row you swipe. */\nexport function SideScroll({ title, aside, children, gap = 20, speed = 1, progress = true, className, style, ref, ...props }: SideScrollProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const view = React.useRef<HTMLDivElement>(null);\n  const row = React.useRef<HTMLDivElement>(null);\n  const bar = React.useRef<HTMLSpanElement>(null);\n  // Pixels of row that do not fit. Null leaves the plain row that scrolls by hand.\n  const [extra, setExtra] = React.useState<number | null>(null);\n  const pinned = extra !== null;\n\n  React.useLayoutEffect(() => {\n    const byHand = window.matchMedia(\"(prefers-reduced-motion: reduce), (hover: none)\");\n    const measure = () => {\n      const more = row.current!.scrollWidth - view.current!.clientWidth;\n      setExtra(byHand.matches || more <= 0 ? null : more);\n    };\n    measure();\n    const resize = new ResizeObserver(measure);\n    resize.observe(view.current!);\n    for (const panel of row.current!.children) resize.observe(panel);\n    byHand.addEventListener(\"change\", measure);\n    return () => {\n      resize.disconnect();\n      byHand.removeEventListener(\"change\", measure);\n    };\n  }, [children, gap]);\n\n  React.useEffect(() => {\n    const node = root.current!;\n    const line = row.current!;\n    const scroller = view.current!;\n    let frame = 0;\n    let visible = false;\n    const paint = () => {\n      frame = 0;\n      const at = extra === null ? scroller.scrollLeft : Math.min(extra, Math.max(0, -node.getBoundingClientRect().top * speed));\n      const whole = extra ?? line.scrollWidth - scroller.clientWidth;\n      line.style.transform = extra === null ? \"\" : `translate3d(${-at}px, 0, 0)`;\n      if (bar.current) bar.current.style.transform = `scaleX(${whole > 0 ? at / whole : 1})`;\n    };\n    const ask = () => {\n      if (visible) frame ||= requestAnimationFrame(paint);\n    };\n    const seen = new IntersectionObserver(([entry]) => {\n      visible = entry.isIntersecting;\n      ask();\n    });\n    paint();\n    seen.observe(node);\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    scroller.addEventListener(\"scroll\", ask, { passive: true });\n    return () => {\n      cancelAnimationFrame(frame);\n      seen.disconnect();\n      window.removeEventListener(\"scroll\", ask);\n      scroller.removeEventListener(\"scroll\", ask);\n    };\n  }, [extra, speed]);\n\n  // Tabbing to something further along brings it into view.\n  const reveal = (event: React.FocusEvent) => {\n    if (extra === null || !event.target.matches(\":focus-visible\")) return;\n    const panel = Array.from(row.current!.children).find((item) => item.contains(event.target));\n    if (!panel) return;\n    const at = panel.getBoundingClientRect().left - row.current!.getBoundingClientRect().left;\n    const top = root.current!.getBoundingClientRect().top + window.scrollY;\n    window.scrollTo({ top: top + Math.min(extra, Math.max(0, at - gap)) / speed });\n  };\n\n  return (\n    <section ref={root} className={cn(\"relative\", className)} style={{ ...style, height: pinned ? `calc(100svh + ${extra / speed}px)` : style?.height }} {...props}>\n      <div className={cn(\"flex flex-col overflow-x-clip py-8 md:py-10\", pinned ? \"sticky top-0 h-svh\" : \"h-[min(100svh,46rem)]\")}>\n        <div className=\"flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-(--edge) [--edge:1.25rem] md:[--edge:2.5rem]\">\n          <h2 className=\"max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-5xl\">{title}</h2>\n          {aside && <div className=\"max-w-xs text-pretty text-muted-foreground\">{aside}</div>}\n        </div>\n        <div\n          ref={view}\n          tabIndex={pinned ? undefined : 0}\n          role={pinned ? undefined : \"group\"}\n          aria-label={pinned ? undefined : \"Scrolls sideways\"}\n          onFocus={reveal}\n          className={cn(\"mt-7 min-h-0 flex-1 outline-none [--edge:1.25rem] focus-visible:ring-3 focus-visible:ring-ring md:mt-9 md:[--edge:2.5rem]\", !pinned && \"snap-x snap-proximity scroll-px-(--edge) overflow-x-auto overscroll-x-contain [scrollbar-width:none]\")}\n        >\n          <div ref={row} className=\"flex h-full w-max px-(--edge) *:h-full *:shrink-0 *:snap-start\" style={{ gap }}>\n            {children}\n          </div>\n        </div>\n        {progress && (\n          <div aria-hidden className=\"mx-5 mt-7 h-0.5 overflow-hidden rounded-full bg-border md:mx-10 md:mt-9\">\n            <span ref={bar} className=\"block h-full origin-left bg-foreground\" style={{ transform: \"scaleX(0)\" }} />\n          </div>\n        )}\n      </div>\n    </section>\n  );\n}\n",
     "usage": "import { SideScroll } from \"@/components/ui/side-scroll\";\n\nconst photo = (src: string, alt: string, caption: string, width: string) => (\n  <figure className={`flex flex-col ${width}`}>\n    <img src={src} alt={alt} className=\"min-h-0 w-full flex-1 rounded-2xl object-cover\" />\n    <figcaption className=\"mt-3 text-sm text-muted-foreground\">{caption}</figcaption>\n  </figure>\n);\n\nexport default function SideScrollDemo() {\n  return (\n    <>\n      <SideScroll title=\"One day on the coast road\" aside=\"Shot between five in the morning and midnight, all from the same bus seat.\" data-kit-props>\n        {photo(\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\", \"Layers of hills in morning mist\", \"5:10, before the driver spoke\", \"w-[84vw] max-w-3xl\")}\n        <div className=\"flex w-72 flex-col justify-end pb-9 md:w-96\">\n          <p className=\"text-2xl leading-snug font-medium tracking-tight text-pretty md:text-3xl\">The window on the left gets the sea until noon. Then the road turns and everyone wants your seat.</p>\n        </div>\n        {photo(\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\", \"An orange archway open to the sea\", \"9:45, tea stop\", \"w-[62vw] max-w-sm\")}\n        {photo(\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", \"Rippled dunes under a pale sky\", \"13:20, windows shut\", \"w-[84vw] max-w-4xl\")}\n        {photo(\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\", \"A white cup of coffee on an orange saucer\", \"15:00, still hot\", \"w-[62vw] max-w-sm\")}\n        {photo(\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", \"Low sun over a calm sea\", \"17:55, nobody talking\", \"w-[84vw] max-w-3xl\")}\n        <div className=\"flex w-72 flex-col justify-between rounded-2xl bg-primary p-7 text-primary-foreground md:w-96\">\n          <p className=\"text-2xl leading-snug font-medium tracking-tight text-pretty md:text-3xl\">The 5:00 bus leaves again tomorrow.</p>\n          <a href=\"#seats\" className=\"self-start rounded-full bg-primary-foreground px-5 py-3 text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring\">\n            See the seats\n          </a>\n        </div>\n      </SideScroll>\n      <p className=\"px-5 py-28 text-center text-lg text-muted-foreground md:py-40\">And then the page goes on as usual.</p>\n    </>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "sign-off": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "sink",
+        "type": "range",
+        "min": 0,
+        "max": 0.8,
+        "step": 0.02,
+        "default": 0.42
+      },
+      {
+        "prop": "reach",
+        "type": "range",
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.01,
+        "default": 0.22
+      },
+      {
+        "prop": "joinLabel",
+        "type": "text",
+        "default": "Your email"
+      }
+    ],
+    "spots": {
+      "sink": [
+        1143,
+        1147
+      ],
+      "reach": [
+        1157,
+        1161
+      ],
+      "joinLabel": [
+        1079,
+        1091
+      ]
+    },
+    "groups": [
+      {
+        "name": "SignOffProps",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Set across the whole width at the bottom. Short names look best."
+          },
+          {
+            "name": "title",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "One or two sentences at the top."
+          },
+          {
+            "name": "groups",
+            "type": "{ label: string; links: { label: string; href: string }[] }[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onJoin",
+            "type": "(email: string) => void | Promise<void>",
+            "required": false,
+            "description": "Shows an email field. Throw an error with a message to show it under the field."
+          },
+          {
+            "name": "joinLabel",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Your email\""
+          },
+          {
+            "name": "joined",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"You are on the list.\""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Small print, on the last line above the name."
+          },
+          {
+            "name": "sink",
+            "type": "number",
+            "required": false,
+            "description": "How far the letters rest below the edge, from 0 to 1.",
+            "default": "0.42"
+          },
+          {
+            "name": "reach",
+            "type": "number",
+            "required": false,
+            "description": "How far from the pointer letters still rise, in widths of the footer.",
+            "default": "0.22"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRightIcon, CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface SignOffProps extends Omit<React.ComponentProps<\"footer\">, \"title\"> {\n  /** Set across the whole width at the bottom. Short names look best. */\n  name: string;\n  /** One or two sentences at the top. */\n  title?: React.ReactNode;\n  groups: { label: string; links: { label: string; href: string }[] }[];\n  /** Shows an email field. Throw an error with a message to show it under the field. */\n  onJoin?: (email: string) => void | Promise<void>;\n  joinLabel?: string;\n  joined?: string;\n  /** Small print, on the last line above the name. */\n  children?: React.ReactNode;\n  /** How far the letters rest below the edge, from 0 to 1. */\n  sink?: number;\n  /** How far from the pointer letters still rise, in widths of the footer. */\n  reach?: number;\n}\n\n/** Footer that ends on your name. The letters stand half hidden and rise to meet the pointer. */\nexport function SignOff({ name, title, groups, onJoin, joinLabel = \"Your email\", joined = \"You are on the list.\", children, sink = 0.42, reach = 0.22, className, ...props }: SignOffProps) {\n  return (\n    <footer className={cn(\"@container/foot w-full overflow-clip\", className)} {...props}>\n      <div className=\"grid gap-10 @3xl/foot:grid-cols-[1.4fr_2fr] @3xl/foot:gap-16\">\n        <div>\n          {title && <p className=\"max-w-sm text-2xl font-semibold tracking-tight text-balance\">{title}</p>}\n          {onJoin && <Join {...{ onJoin, joinLabel, joined }} />}\n        </div>\n        <nav aria-label=\"Footer\" className=\"grid grid-cols-2 gap-x-6 gap-y-8 text-sm @xl/foot:grid-cols-3\">\n          {groups.map((group) => (\n            <div key={group.label}>\n              <p className=\"pb-1.5 text-muted-foreground\">{group.label}</p>\n              <ul>\n                {group.links.map((link) => (\n                  <li key={link.label}>\n                    <a href={link.href} className=\"group inline-flex min-h-11 items-center rounded-md font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 @3xl/foot:min-h-9\">\n                      <span className=\"bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-[0_100%] bg-no-repeat transition-[background-size] duration-300 ease-out group-hover:bg-size-[100%_1px] motion-reduce:transition-none\">{link.label}</span>\n                    </a>\n                  </li>\n                ))}\n              </ul>\n            </div>\n          ))}\n        </nav>\n      </div>\n      {children && <div className=\"mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground\">{children}</div>}\n      <Name {...{ name, sink, reach }} />\n    </footer>\n  );\n}\n\nfunction Name({ name, sink, reach }: Required<Pick<SignOffProps, \"name\" | \"sink\" | \"reach\">>) {\n  const stage = React.useRef<HTMLDivElement>(null);\n  const word = React.useRef<HTMLSpanElement>(null);\n  // Size of the type as a share of the width. A guess first, then measured in the font you really use.\n  const [fit, setFit] = React.useState(100 / (name.length * 0.6));\n  const letters = [...name];\n\n  React.useLayoutEffect(() => {\n    let live = true;\n    const measure = () => {\n      if (!live || !word.current || !stage.current) return;\n      const now = parseFloat(getComputedStyle(word.current).fontSize);\n      const share = word.current.getBoundingClientRect().width / now;\n      if (share) setFit(100 / share);\n    };\n    measure();\n    void document.fonts?.ready.then(measure);\n    return () => {\n      live = false;\n    };\n  }, [name]);\n\n  React.useEffect(() => {\n    const node = stage.current!;\n    const spans = [...word.current!.children] as HTMLElement[];\n    const lift = (x: number | null) => {\n      const box = node.getBoundingClientRect();\n      for (const span of spans) {\n        const middle = span.offsetLeft + span.offsetWidth / 2;\n        const near = x === null ? 0 : Math.max(0, 1 - Math.abs(x - box.left - middle) / (box.width * reach));\n        // Eased, so the tallest letter has shoulders instead of a peak.\n        span.style.setProperty(\"--up\", String(near * near * (3 - 2 * near)));\n      }\n    };\n    const move = (event: PointerEvent) => event.pointerType === \"mouse\" && lift(event.clientX);\n    const leave = () => lift(null);\n    node.addEventListener(\"pointermove\", move);\n    node.addEventListener(\"pointerleave\", leave);\n    // Without a mouse the name stands up letter by letter as it scrolls into view.\n    const watch = new IntersectionObserver(([entry]) => entry.isIntersecting && spans.forEach((span) => span.style.setProperty(\"--up\", \"1\")), { threshold: 0.5 });\n    if (window.matchMedia(\"(hover: none)\").matches) watch.observe(node);\n    return () => {\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerleave\", leave);\n      watch.disconnect();\n    };\n  }, [name, reach]);\n\n  return (\n    <div ref={stage} aria-hidden className=\"@container/name mt-10 overflow-clip select-none\">\n      <span\n        ref={word}\n        className=\"relative inline-block font-semibold tracking-[-0.04em] whitespace-pre\"\n        // A line exactly as tall as the capitals, with the room for the part that hides.\n        style={{ fontSize: `${fit}cqw`, lineHeight: 0.86, \"--sink\": sink } as React.CSSProperties}\n      >\n        {letters.map((letter, i) => (\n          <span\n            key={i}\n            className=\"inline-block translate-y-[calc((1-var(--up,0))*var(--sink)*100%)] transition-[translate] duration-500 ease-[cubic-bezier(0.2,1.3,0.4,1)] motion-reduce:transition-none\"\n            style={{ transitionDelay: `${i * 12}ms` }}\n          >\n            {letter}\n          </span>\n        ))}\n      </span>\n    </div>\n  );\n}\n\nfunction Join({ onJoin, joinLabel, joined }: Required<Pick<SignOffProps, \"onJoin\" | \"joinLabel\" | \"joined\">>) {\n  const id = React.useId();\n  const [state, setState] = React.useState<\"idle\" | \"busy\" | \"done\">(\"idle\");\n  const [error, setError] = React.useState(\"\");\n  const submit = async (event: React.FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    const field = event.currentTarget.elements.namedItem(\"email\") as HTMLInputElement;\n    if (!field.value.trim() || field.validity.typeMismatch) {\n      setError(\"Check the address, something is missing.\");\n      return field.focus();\n    }\n    setError(\"\");\n    setState(\"busy\");\n    try {\n      await onJoin(field.value.trim());\n      setState(\"done\");\n    } catch (reason) {\n      setError(reason instanceof Error ? reason.message : \"That did not work. Try again.\");\n      setState(\"idle\");\n    }\n  };\n  return (\n    <div className=\"mt-6 max-w-sm\">\n      {state !== \"done\" && (\n        <form noValidate onSubmit={submit} className=\"relative\">\n          <input\n            name=\"email\"\n            type=\"email\"\n            autoComplete=\"email\"\n            placeholder={joinLabel}\n            aria-label={joinLabel}\n            aria-invalid={!!error}\n            aria-describedby={error ? `${id}error` : undefined}\n            onChange={() => error && setError(\"\")}\n            className=\"h-12 w-full rounded-full border border-input bg-transparent pr-14 pl-5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive\"\n          />\n          <button type=\"submit\" aria-label=\"Join\" aria-busy={state === \"busy\"} className=\"absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-full bg-primary text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 aria-busy:opacity-60\">\n            <ArrowRightIcon size={18} />\n          </button>\n        </form>\n      )}\n      <p aria-live=\"polite\" className=\"min-h-6 text-sm\">\n        {state === \"done\" ? (\n          <span className=\"flex h-12 items-center gap-2 font-medium\">\n            <CheckIcon size={18} /> {joined}\n          </span>\n        ) : (\n          error && (\n            <span id={`${id}error`} className=\"block pt-2 pl-5 text-destructive\">\n              {error}\n            </span>\n          )\n        )}\n      </p>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { SignOff } from \"@/components/ui/sign-off\";\n\nconst groups = [\n  { label: \"Bakery\", links: [{ label: \"Today's loaves\", href: \"#loaves\" }, { label: \"Order for Saturday\", href: \"#order\" }, { label: \"Classes\", href: \"#classes\" }] },\n  { label: \"Find us\", links: [{ label: \"Harbor street\", href: \"#harbor\" }, { label: \"Sunday market\", href: \"#market\" }] },\n  { label: \"Say hello\", links: [{ label: \"Write to us\", href: \"#write\" }, { label: \"Work here\", href: \"#work\" }] },\n];\n\nconst join = () => new Promise<void>((done) => setTimeout(done, 600));\n\nexport default function SignOffDemo() {\n  return (\n    <div className=\"flex min-h-svh flex-col justify-end\">\n      <SignOff name=\"Kneadful\" title=\"One letter a month, when the ovens are cooling.\" groups={groups} onJoin={join} joinLabel=\"Your email\" className=\"border-t bg-card px-5 pt-12 text-card-foreground md:px-10 md:pt-16\" data-kit-props>\n        <span>Open from six, sold out by two.</span>\n        <a href=\"#privacy\" className=\"flex min-h-11 items-center underline-offset-4 hover:underline\">\n          Privacy\n        </a>\n      </SignOff>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -5329,6 +5958,156 @@
       "id": "original"
     }
   },
+  "stay-picker": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "atLeast",
+        "type": "range",
+        "min": 0,
+        "max": 7,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "prop": "weekStart",
+        "type": "range",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "prop": "locale",
+        "type": "select",
+        "options": [
+          "en-US",
+          "vi-VN",
+          "ja-JP",
+          "de-DE"
+        ],
+        "default": "en-US"
+      }
+    ],
+    "spots": {
+      "atLeast": [
+        2007,
+        2008
+      ],
+      "weekStart": [
+        2024,
+        2025
+      ],
+      "locale": [
+        2038,
+        2045
+      ]
+    },
+    "groups": [
+      {
+        "name": "StayRange",
+        "props": [
+          {
+            "name": "from",
+            "type": "Date",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "to",
+            "type": "Date",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "StayPickerProps",
+        "props": [
+          {
+            "name": "value",
+            "type": "StayRange | null",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "StayRange | null",
+            "required": false,
+            "description": "",
+            "default": "null"
+          },
+          {
+            "name": "onChange",
+            "type": "(range: StayRange | null) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultMonth",
+            "type": "Date",
+            "required": false,
+            "description": "The month to open on. Default is the month of the range, or this month."
+          },
+          {
+            "name": "months",
+            "type": "1 | 2",
+            "required": false,
+            "description": "Months side by side when there is room. A narrow space always shows one.",
+            "default": "2"
+          },
+          {
+            "name": "blocked",
+            "type": "(day: Date) => boolean",
+            "required": false,
+            "description": "Days nobody can pick. A range never runs across one."
+          },
+          {
+            "name": "note",
+            "type": "(day: Date) => string | undefined",
+            "required": false,
+            "description": "A few characters under each day, such as a price."
+          },
+          {
+            "name": "atLeast",
+            "type": "number",
+            "required": false,
+            "description": "Shortest stay. Use 0 to allow a single day.",
+            "default": "1"
+          },
+          {
+            "name": "weekStart",
+            "type": "number",
+            "required": false,
+            "description": "First day of the week, 0 for Sunday.",
+            "default": "1"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"en-US\""
+          },
+          {
+            "name": "unit",
+            "type": "[string, string]",
+            "required": false,
+            "description": "What a stay is counted in, one and many.",
+            "default": "[\"night\", \"nights\"]"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronLeftIcon, ChevronRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface StayRange {\n  from: Date;\n  to: Date;\n}\n\nexport interface StayPickerProps extends Omit<React.ComponentProps<\"div\">, \"value\" | \"defaultValue\" | \"onChange\"> {\n  value?: StayRange | null;\n  defaultValue?: StayRange | null;\n  onChange?: (range: StayRange | null) => void;\n  /** The month to open on. Default is the month of the range, or this month. */\n  defaultMonth?: Date;\n  /** Months side by side when there is room. A narrow space always shows one. */\n  months?: 1 | 2;\n  /** Days nobody can pick. A range never runs across one. */\n  blocked?: (day: Date) => boolean;\n  /** A few characters under each day, such as a price. */\n  note?: (day: Date) => string | undefined;\n  /** Shortest stay. Use 0 to allow a single day. */\n  atLeast?: number;\n  /** First day of the week, 0 for Sunday. */\n  weekStart?: number;\n  locale?: string;\n  /** What a stay is counted in, one and many. */\n  unit?: [string, string];\n}\n\nconst day = (year: number, month: number, date: number) => new Date(year, month, date);\nconst add = (from: Date, days: number) => day(from.getFullYear(), from.getMonth(), from.getDate() + days);\nconst between = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 864e5);\nconst same = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();\nconst id = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;\nconst parse = (text: string) => day(...(text.split(\"-\").map(Number) as [number, number, number]));\n\nconst never = () => () => {};\nconst now = () => new Date().toDateString();\n\n/** A date range you draw with one stroke. Drag across the days, or drag either end to change your mind. */\nexport function StayPicker({\n  ref,\n  value: controlled,\n  defaultValue = null,\n  onChange,\n  defaultMonth,\n  months = 2,\n  blocked,\n  note,\n  atLeast = 1,\n  weekStart = 1,\n  locale = \"en-US\",\n  unit = [\"night\", \"nights\"],\n  className,\n  ...props\n}: StayPickerProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [inner, setInner] = React.useState(defaultValue);\n  const value = controlled === undefined ? inner : controlled;\n  // The server cannot know what day it is for the reader, so today is marked after the page loads.\n  const today = React.useSyncExternalStore(never, now, () => null);\n  const [shown, setShown] = React.useState(defaultMonth ?? value?.from ?? null);\n  const month = shown ?? (today ? new Date(today) : null);\n  const first = month && day(month.getFullYear(), month.getMonth(), 1);\n\n  /** The end that stays put, and the end that follows the pointer. */\n  const [draft, setDraft] = React.useState<{ fixed: Date; loose: Date } | null>(null);\n  const [drawing, setDrawing] = React.useState(false);\n  const press = React.useRef<{ start: Date; moved: boolean; fresh: boolean } | null>(null);\n  const [way, setWay] = React.useState(0);\n  const [focus, setFocus] = React.useState<Date | null>(null);\n  const jump = React.useRef(false);\n\n  const range = draft ? (draft.fixed <= draft.loose ? { from: draft.fixed, to: draft.loose } : { from: draft.loose, to: draft.fixed }) : value;\n\n  /** As far as the range can go toward a day before something is in the way. */\n  const reach = (from: Date, to: Date) => {\n    const step = to > from ? 1 : -1;\n    let at = from;\n    while (!same(at, to) && !blocked?.(add(at, step))) at = add(at, step);\n    return at;\n  };\n  const commit = (fixed: Date, loose: Date) => {\n    if (Math.abs(between(fixed, loose)) < atLeast) return setDraft({ fixed, loose });\n    const next = fixed <= loose ? { from: fixed, to: loose } : { from: loose, to: fixed };\n    setDraft(null);\n    setInner(next);\n    onChange?.(next);\n  };\n  const pick = (date: Date) => {\n    if (blocked?.(date)) return;\n    if (draft) commit(draft.fixed, reach(draft.fixed, date));\n    else setDraft({ fixed: date, loose: date });\n  };\n  const clear = () => {\n    setDraft(null);\n    setInner(null);\n    onChange?.(null);\n  };\n  const turn = (by: number, base = first) => {\n    if (!base) return;\n    setWay(by);\n    setShown(day(base.getFullYear(), base.getMonth() + by, 1));\n  };\n\n  const dayAt = (event: React.PointerEvent) => {\n    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(\"[data-day]\");\n    return cell && root.current?.contains(cell) ? parse(cell.dataset.day!) : null;\n  };\n  const down = (event: React.PointerEvent) => {\n    const date = dayAt(event);\n    if (!date || event.button !== 0 || blocked?.(date)) return;\n    const end = !draft && value ? (same(date, value.from) ? value.to : same(date, value.to) ? value.from : null) : null;\n    // A finger scrolls the page unless it starts on one of the two ends.\n    if (event.pointerType === \"touch\" && !end) return;\n    press.current = { start: date, moved: false, fresh: !draft && !end };\n    setDrawing(true);\n    if (end) setDraft({ fixed: end, loose: date });\n    else if (!draft) setDraft({ fixed: date, loose: date });\n    else setDraft({ fixed: draft.fixed, loose: reach(draft.fixed, date) });\n    if (event.pointerType === \"touch\") (event.target as HTMLElement).setPointerCapture?.(event.pointerId);\n  };\n  const move = (event: React.PointerEvent) => {\n    if (!draft || (event.pointerType === \"touch\" && !press.current)) return;\n    const date = dayAt(event);\n    if (!date) return;\n    if (press.current && !same(date, press.current.start)) press.current.moved = true;\n    const loose = reach(draft.fixed, date);\n    if (!same(loose, draft.loose)) setDraft({ ...draft, loose });\n  };\n  const up = React.useEffectEvent(() => {\n    const was = press.current;\n    if (!was || !draft) return;\n    press.current = null;\n    setDrawing(false);\n    if (was.moved) commit(draft.fixed, draft.loose);\n    // A press without a drag on a fresh day, or on an end, starts a new range from there.\n    else if (was.fresh || same(was.start, value?.from) || same(was.start, value?.to)) setDraft({ fixed: was.start, loose: was.start });\n    else commit(draft.fixed, draft.loose);\n  });\n  React.useEffect(() => {\n    if (!drawing) return;\n    const finish = () => up();\n    window.addEventListener(\"pointerup\", finish);\n    window.addEventListener(\"pointercancel\", finish);\n    return () => {\n      window.removeEventListener(\"pointerup\", finish);\n      window.removeEventListener(\"pointercancel\", finish);\n    };\n  }, [drawing]);\n\n  // After a key press the focus follows, also into a month that was not on screen.\n  React.useEffect(() => {\n    if (!jump.current || !focus) return;\n    jump.current = false;\n    const cells = root.current?.querySelectorAll<HTMLElement>(`[data-day=\"${id(focus)}\"]`);\n    [...(cells ?? [])].find((cell) => cell.checkVisibility())?.focus();\n  }, [focus, shown]);\n\n  const keys = (event: React.KeyboardEvent) => {\n    const cell = (event.target as HTMLElement).closest<HTMLElement>(\"[data-day]\");\n    if (event.key === \"Escape\" && draft) {\n      event.preventDefault();\n      event.stopPropagation();\n      return setDraft(null);\n    }\n    if (!cell || !first) return;\n    const at = parse(cell.dataset.day!);\n    const column = (at.getDay() - weekStart + 7) % 7;\n    const monthOn = (by: number) => {\n      const last = day(at.getFullYear(), at.getMonth() + by + 1, 0).getDate();\n      return day(at.getFullYear(), at.getMonth() + by, Math.min(at.getDate(), last));\n    };\n    const steps: Record<string, () => Date> = { ArrowLeft: () => add(at, -1), ArrowRight: () => add(at, 1), ArrowUp: () => add(at, -7), ArrowDown: () => add(at, 7), Home: () => add(at, -column), End: () => add(at, 6 - column), PageUp: () => monthOn(-1), PageDown: () => monthOn(1) };\n    const to = steps[event.key]?.();\n    if (!to) return;\n    event.preventDefault();\n    jump.current = true;\n    setFocus(to);\n    if (draft) setDraft({ ...draft, loose: reach(draft.fixed, to) });\n    const visible = [...root.current!.querySelectorAll<HTMLElement>(`[data-day=\"${id(to)}\"]`)].some((other) => other.checkVisibility());\n    if (!visible) {\n      setWay(to > at ? 1 : -1);\n      setShown(day(to.getFullYear(), to.getMonth(), 1));\n    }\n  };\n\n  const long = new Intl.DateTimeFormat(locale, { weekday: \"short\", month: \"short\", day: \"numeric\" });\n  const full = new Intl.DateTimeFormat(locale, { weekday: \"long\", year: \"numeric\", month: \"long\", day: \"numeric\" });\n  const length = range ? between(range.from, range.to) : 0;\n  const waiting = !!draft && length < Math.max(1, atLeast);\n  const grids = first ? Array.from({ length: months }, (_, i) => day(first.getFullYear(), first.getMonth() + i, 1)) : [day(2027, 0, 1)];\n  const inView = (date?: Date | null) => !!date && grids.some((grid) => grid.getMonth() === date.getMonth() && grid.getFullYear() === date.getFullYear());\n  const entry = inView(focus) ? focus! : inView(range?.from) ? range!.from : today && inView(new Date(today)) ? new Date(today) : grids[0];\n\n  return (\n    <div ref={root} className={cn(\"@container/stay w-full select-none\", !first && \"invisible\", className)} {...props}>\n      <div className={cn(\"relative grid gap-x-10\", months === 2 && \"@xl/stay:grid-cols-2\")} onPointerDown={down} onPointerMove={move} onPointerLeave={() => !drawing && draft && setDraft({ ...draft, loose: draft.fixed })} onKeyDown={keys}>\n        {grids.map((grid, i) => (\n          <Month\n            key={`${id(grid)}`}\n            {...{ grid, range, today, blocked, note, locale, weekStart, full, entry, way }}\n            pending={waiting}\n            hidden={i > 0}\n            onPick={pick}\n            onFocusDay={setFocus}\n          />\n        ))}\n        {[-1, 1].map((by) => (\n          <button\n            key={by}\n            type=\"button\"\n            aria-label={by < 0 ? \"Month before\" : \"Month after\"}\n            onClick={() => turn(by)}\n            className={cn(\"absolute top-0 grid size-11 place-items-center rounded-full outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\", by < 0 ? \"left-0\" : \"right-0\")}\n          >\n            {by < 0 ? <ChevronLeftIcon size={18} /> : <ChevronRightIcon size={18} />}\n          </button>\n        ))}\n      </div>\n      <div className=\"mt-3 flex min-h-11 items-center justify-between gap-4 text-sm\">\n        <p aria-live=\"polite\">\n          {!range ? (\n            <span className=\"text-muted-foreground\">Pick the first day</span>\n          ) : waiting ? (\n            <>\n              <span className=\"font-medium\">{long.format(draft!.fixed)}</span> <span className=\"text-muted-foreground\">until when?</span>\n            </>\n          ) : (\n            <>\n              <span className=\"font-medium tabular-nums\">\n                {length} {length === 1 ? unit[0] : unit[1]}\n              </span>{\" \"}\n              <span className=\"text-muted-foreground\">\n                {long.format(range.from)} – {long.format(range.to)}\n              </span>\n            </>\n          )}\n        </p>\n        {range && (\n          <button type=\"button\" onClick={clear} className=\"-mr-3 h-11 shrink-0 rounded-full px-3 font-medium outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n            Clear\n          </button>\n        )}\n      </div>\n    </div>\n  );\n}\n\ninterface MonthProps extends Pick<StayPickerProps, \"blocked\" | \"note\"> {\n  grid: Date;\n  range: StayRange | null;\n  today: string | null;\n  locale: string;\n  weekStart: number;\n  full: Intl.DateTimeFormat;\n  entry: Date;\n  way: number;\n  pending: boolean;\n  hidden: boolean;\n  onPick: (day: Date) => void;\n  onFocusDay: (day: Date) => void;\n}\n\nfunction Month({ grid, range, today, blocked, note, locale, weekStart, full, entry, way, pending, hidden, onPick, onFocusDay }: MonthProps) {\n  const title = new Intl.DateTimeFormat(locale, { month: \"long\", year: \"numeric\" }).format(grid);\n  const week = new Intl.DateTimeFormat(locale, { weekday: \"short\" });\n  const weekLong = new Intl.DateTimeFormat(locale, { weekday: \"long\" });\n  const lead = (grid.getDay() - weekStart + 7) % 7;\n  const count = day(grid.getFullYear(), grid.getMonth() + 1, 0).getDate();\n  // Always six rows, so turning the page never makes the layout jump.\n  const rows = Array.from({ length: 6 }, (_, r) => Array.from({ length: 7 }, (_, c) => (r * 7 + c >= lead && r * 7 + c < lead + count ? add(grid, r * 7 + c - lead) : null)));\n\n  return (\n    <div className={cn(\"overflow-hidden\", hidden && \"hidden @xl/stay:block\")}>\n      <p className=\"grid h-11 place-items-center font-semibold\" aria-live={hidden ? undefined : \"polite\"}>\n        {title}\n      </p>\n      <div\n        role=\"grid\"\n        aria-label={title}\n        style={{ \"--from\": `${way * 28}px` } as React.CSSProperties}\n        className=\"mt-1 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none starting:translate-x-(--from) starting:opacity-0\"\n      >\n        <div role=\"row\" className=\"grid grid-cols-7\">\n          {Array.from({ length: 7 }, (_, c) => (\n            <span key={c} role=\"columnheader\" aria-label={weekLong.format(day(2023, 0, 1 + weekStart + c))} className=\"grid h-8 place-items-center text-xs text-muted-foreground\">\n              {week.format(day(2023, 0, 1 + weekStart + c))}\n            </span>\n          ))}\n        </div>\n        {rows.map((row, r) => {\n          const inside = row.map((date) => !!date && !!range && date >= range.from && date <= range.to);\n          const start = inside.indexOf(true);\n          const stop = inside.lastIndexOf(true);\n          return (\n            <div key={r} role=\"row\" className=\"relative isolate my-0.5 grid h-12 grid-cols-7\">\n              {start >= 0 && (\n                <span\n                  aria-hidden\n                  className={cn(\n                    \"absolute inset-y-0 -z-10 bg-accent transition-[left,right] duration-150 ease-out motion-reduce:transition-none\",\n                    same(row[start], range!.from) ? \"rounded-l-2xl\" : \"rounded-l-md\",\n                    same(row[stop], range!.to) ? \"rounded-r-2xl\" : \"rounded-r-md\",\n                  )}\n                  style={{ left: `${(start / 7) * 100}%`, right: `${((6 - stop) / 7) * 100}%` }}\n                />\n              )}\n              {row.map((date, c) => {\n                if (!date) return <span key={c} role=\"gridcell\" />;\n                const off = !!blocked?.(date);\n                const end = same(date, range?.from) || same(date, range?.to);\n                const text = note?.(date);\n                return (\n                  <span key={c} role=\"gridcell\" aria-selected={inside[c]} className=\"grid\">\n                    <button\n                      type=\"button\"\n                      data-day={id(date)}\n                      tabIndex={same(date, entry) ? 0 : -1}\n                      aria-disabled={off || undefined}\n                      aria-current={date.toDateString() === today ? \"date\" : undefined}\n                      aria-label={`${full.format(date)}${off ? \", not free\" : text ? `, ${text}` : \"\"}`}\n                      onFocus={() => onFocusDay(date)}\n                      // Pointers are handled by the grid. This is for keys, screen readers and taps.\n                      onClick={(event) => (event.detail === 0 || (event.nativeEvent as PointerEvent).pointerType === \"touch\") && onPick(date)}\n                      className={cn(\n                        \"relative flex flex-col items-center justify-center rounded-2xl text-sm leading-tight tabular-nums outline-none focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50\",\n                        off ? \"cursor-not-allowed text-muted-foreground line-through\" : !end && \"hover:bg-foreground/8\",\n                        end && \"cursor-grab touch-none bg-primary font-semibold text-primary-foreground active:cursor-grabbing\",\n                        end && pending && \"ring-3 ring-ring/40\",\n                        date.toDateString() === today && \"after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-current\",\n                      )}\n                    >\n                      {date.getDate()}\n                      {text && !off && <span className={cn(\"text-[0.6875rem] font-normal\", end ? \"text-primary-foreground\" : \"text-muted-foreground\")}>{text}</span>}\n                    </button>\n                  </span>\n                );\n              })}\n            </div>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { StayPicker, type StayRange } from \"@/components/ui/stay-picker\";\n\nconst price = (day: Date) => ([5, 6].includes(day.getDay()) ? 128 : 94) + (day.getMonth() === 5 ? 16 : 0);\nconst taken = (day: Date) => day.getMonth() === 4 && [18, 19, 20].includes(day.getDate());\n\nexport default function StayPickerDemo() {\n  const [stay, setStay] = React.useState<StayRange | null>({ from: new Date(2027, 4, 6), to: new Date(2027, 4, 11) });\n  let total = 0;\n  if (stay) for (const day = new Date(stay.from); day < stay.to; day.setDate(day.getDate() + 1)) total += price(day);\n\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-5\">\n      <div className=\"w-full max-w-3xl\">\n        <div className=\"mb-6 flex items-end justify-between gap-4\">\n          <div>\n            <h2 className=\"text-2xl font-semibold tracking-tight\">Cabin by the lake</h2>\n            <p className=\"mt-1 text-sm text-muted-foreground\">Draw your stay across the days.</p>\n          </div>\n          <p className=\"text-right text-2xl font-semibold tracking-tight\">{stay ? `€${total.toLocaleString(\"en-US\")}` : \"€0\"}</p>\n        </div>\n        <StayPicker value={stay} onChange={setStay} blocked={taken} note={(day) => `€${price(day)}`} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "steady-stream": {
     "dependencies": [],
     "kitUses": [],
@@ -5897,6 +6676,81 @@
       "id": "original"
     }
   },
+  "theme-wipe": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "wipe",
+        "type": "select",
+        "options": [
+          "circle",
+          "blind",
+          "corner"
+        ],
+        "default": "circle"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 2000,
+        "step": 50,
+        "default": 600,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "wipe": [
+        1469,
+        1477
+      ],
+      "duration": [
+        1490,
+        1493
+      ]
+    },
+    "groups": [
+      {
+        "name": "ThemeWipeProps",
+        "props": [
+          {
+            "name": "dark",
+            "type": "boolean",
+            "required": false,
+            "description": "Whether it is dark now. Leave out to read and write the `dark` class on the page."
+          },
+          {
+            "name": "onChange",
+            "type": "(dark: boolean) => void",
+            "required": false,
+            "description": "Runs while the page changes. With next-themes, call `setTheme` here."
+          },
+          {
+            "name": "wipe",
+            "type": "\"circle\" | \"blind\" | \"corner\"",
+            "required": false,
+            "description": "How the new theme comes in.",
+            "default": "\"circle\""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the new theme to cover the page.",
+            "default": "600"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { flushSync } from \"react-dom\";\nimport { MoonIcon, SunIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ThemeWipeProps extends Omit<React.ComponentProps<\"button\">, \"onChange\"> {\n  /** Whether it is dark now. Leave out to read and write the `dark` class on the page. */\n  dark?: boolean;\n  /** Runs while the page changes. With next-themes, call `setTheme` here. */\n  onChange?: (dark: boolean) => void;\n  /** How the new theme comes in. */\n  wipe?: \"circle\" | \"blind\" | \"corner\";\n  /** Milliseconds for the new theme to cover the page. */\n  duration?: number;\n}\n\nconst watch = (tell: () => void) => {\n  const observer = new MutationObserver(tell);\n  observer.observe(document.documentElement, { attributeFilter: [\"class\"] });\n  return () => observer.disconnect();\n};\nconst isDark = () => document.documentElement.classList.contains(\"dark\");\n\nconst paths = {\n  circle: (x: number, y: number) => {\n    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));\n    return [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`];\n  },\n  blind: () => [\"inset(0 0 100% 0)\", \"inset(0 0 0% 0)\"],\n  corner: () => [\"polygon(100% 0, 100% 0, 100% 0)\", \"polygon(100% 0, -110% 0, 100% 210%)\"],\n};\n\n/** Dark mode button. The new theme spreads over the page from the button itself. */\nexport function ThemeWipe({ ref, dark: controlled, onChange, wipe = \"circle\", duration = 600, className, onClick, ...props }: ThemeWipeProps) {\n  const button = React.useRef<HTMLButtonElement>(null);\n  React.useImperativeHandle(ref, () => button.current!);\n  const onPage = React.useSyncExternalStore(watch, isDark, () => false);\n  const dark = controlled ?? onPage;\n\n  const change = () => {\n    if (controlled === undefined) document.documentElement.classList.toggle(\"dark\", !dark);\n    onChange?.(!dark);\n  };\n  const press = () => {\n    const calm = matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    // Without the View Transitions API the theme simply changes.\n    if (calm || !document.startViewTransition) return change();\n    const { left, top, width, height } = button.current!.getBoundingClientRect();\n    const still = document.createElement(\"style\");\n    still.textContent = \"::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){z-index:1}*,*::before,*::after{transition:none!important}\";\n    document.head.append(still);\n    const sweep = document.startViewTransition(() => flushSync(change));\n    sweep.ready\n      .then(() => {\n        const [from, to] = paths[wipe](left + width / 2, top + height / 2);\n        document.documentElement.animate({ clipPath: [from, to] }, { duration, easing: \"cubic-bezier(0.5, 0, 0.2, 1)\", fill: \"both\", pseudoElement: \"::view-transition-new(root)\" });\n      })\n      .catch(() => {});\n    sweep.finished.finally(() => still.remove());\n  };\n\n  return (\n    <button\n      ref={button}\n      type=\"button\"\n      role=\"switch\"\n      aria-checked={dark}\n      aria-label=\"Dark mode\"\n      onClick={(event) => {\n        onClick?.(event);\n        if (!event.defaultPrevented) press();\n      }}\n      className={cn(\"relative grid size-11 place-items-center overflow-hidden rounded-full border bg-background text-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\", className)}\n      {...props}\n    >\n      {/* Both follow the class on the page, so the right one shows before React wakes up. */}\n      <SunIcon size={20} className={cn(\"absolute transition-[rotate,scale,opacity] duration-500 motion-reduce:transition-none\", controlled === undefined ? \"dark:scale-50 dark:-rotate-90 dark:opacity-0\" : dark && \"scale-50 -rotate-90 opacity-0\")} />\n      <MoonIcon size={20} className={cn(\"absolute transition-[rotate,scale,opacity] duration-500 motion-reduce:transition-none\", controlled === undefined ? \"scale-50 rotate-90 opacity-0 dark:scale-100 dark:rotate-0 dark:opacity-100\" : !dark && \"scale-50 rotate-90 opacity-0\")} />\n    </button>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { ThemeWipe } from \"@/components/ui/theme-wipe\";\n\nexport default function ThemeWipeDemo() {\n  return (\n    <div className=\"flex min-h-svh flex-col bg-background p-5 text-foreground md:p-8\">\n      <header className=\"mx-auto flex w-full max-w-2xl items-center justify-between\">\n        <span className=\"font-semibold\">Night reader</span>\n        <ThemeWipe data-kit-props />\n      </header>\n      <article className=\"mx-auto mt-10 w-full max-w-2xl\">\n        <h2 className=\"text-3xl font-semibold tracking-tight text-balance\">How swifts sleep in the air</h2>\n        <p className=\"mt-3 max-w-prose leading-7 text-pretty text-muted-foreground\">A swift can stay up for ten months. At dusk it climbs to about two thousand meters, then glides down slowly with half of its brain at rest.</p>\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\" alt=\"\" className=\"mt-7 aspect-[2/1] w-full rounded-2xl object-cover\" />\n      </article>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "thinking-steps": {
     "dependencies": [
       "@healing-icons/react"
@@ -6438,6 +7292,128 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { CopyChip } from \"@/components/ui/copy-chip\";\nimport { DitherSky } from \"@/components/ui/dither-sky\";\nimport { TearTicket } from \"@/components/ui/tear-ticket\";\n\nexport interface WaitlistPageProps extends Omit<React.ComponentProps<\"main\">, \"children\" | \"title\"> {\n  /** Name of your product. */\n  brand: string;\n  title: string;\n  text: string;\n  /** What the ticket promises, such as a date. */\n  promise?: string;\n  /** Text on the button. */\n  action?: string;\n  /** Saves the address and gives back their place in line, and a link to share. */\n  onJoin: (email: string) => Promise<{ place: number; link: string }>;\n  /** Sky colors, from the top down to the light. */\n  colors?: string[];\n}\n\n/** A page for something that is not out yet. People leave an address and get a ticket with their place in line. */\nexport function WaitlistPage({ brand, title, text, promise = \"Early access\", action = \"Save my place\", onJoin, colors, className, ...props }: WaitlistPageProps) {\n  const id = React.useId();\n  const [email, setEmail] = React.useState(\"\");\n  const [state, setState] = React.useState<\"idle\" | \"busy\" | \"wrong\" | \"failed\">(\"idle\");\n  const [pass, setPass] = React.useState<{ place: number; link: string } | null>(null);\n  const ticket = React.useRef<HTMLDivElement>(null);\n  const problem = state === \"wrong\" ? \"That address looks unfinished. Check the part after @.\" : state === \"failed\" ? \"We could not save it just now. Your address is still here, so try again.\" : \"\";\n\n  React.useEffect(() => {\n    if (pass) ticket.current?.focus({ preventScroll: true });\n  }, [pass]);\n\n  const join = async (event: React.FormEvent) => {\n    event.preventDefault();\n    if (state === \"busy\") return;\n    if (!/^\\S+@\\S+\\.\\S{2,}$/.test(email.trim())) return setState(\"wrong\");\n    setState(\"busy\");\n    try {\n      setPass(await onJoin(email.trim()));\n      setState(\"idle\");\n    } catch {\n      setState(\"failed\");\n    }\n  };\n\n  return (\n    <main className={cn(\"grid min-h-svh grid-cols-1 bg-background text-foreground lg:grid-cols-2\", className)} {...props}>\n      <div className=\"flex flex-col px-6 py-6 md:px-12 md:py-10\">\n        <p className=\"text-lg font-semibold tracking-tight\">{brand}</p>\n        <div className=\"my-auto max-w-md py-14\">\n          <h1 className=\"text-5xl font-semibold tracking-tighter text-balance md:text-6xl\">{title}</h1>\n          <p className=\"mt-5 text-lg text-pretty text-muted-foreground\">{text}</p>\n          {pass ? (\n            <div className=\"mt-9 transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0\">\n              <p className=\"mb-3 font-medium\">Every friend who joins moves you up ten places.</p>\n              <CopyChip value={pass.link} className=\"w-full\" />\n            </div>\n          ) : (\n            <form noValidate onSubmit={join} className=\"mt-9\">\n              <label htmlFor={id} className=\"mb-2 block text-sm font-medium\">\n                Your email\n              </label>\n              <div className={cn(\"flex rounded-full border border-input p-1.5 focus-within:ring-3 focus-within:ring-ring/50\", problem && \"border-destructive\")}>\n                <input\n                  id={id}\n                  type=\"email\"\n                  autoComplete=\"email\"\n                  placeholder=\"you@example.com\"\n                  value={email}\n                  aria-invalid={state === \"wrong\"}\n                  aria-describedby={`${id}note`}\n                  onChange={(event) => {\n                    setEmail(event.target.value);\n                    if (state !== \"busy\") setState(\"idle\");\n                  }}\n                  className=\"min-w-0 flex-1 bg-transparent px-4 text-base outline-none placeholder:text-muted-foreground\"\n                />\n                <button type=\"submit\" aria-disabled={state === \"busy\"} className=\"flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring aria-disabled:opacity-70\">\n                  <span className=\"max-sm:sr-only\">{state === \"busy\" ? \"Saving\" : action}</span>\n                  <ArrowRightIcon size={18} />\n                </button>\n              </div>\n              <p id={`${id}note`} role={problem ? \"alert\" : undefined} className={cn(\"mt-3 min-h-10 text-sm\", problem ? \"text-foreground\" : \"text-muted-foreground\")}>\n                {problem || \"One letter when it opens. Nothing else, ever.\"}\n              </p>\n            </form>\n          )}\n        </div>\n      </div>\n      <DitherSky colors={colors} className=\"flex min-h-[26rem] items-center justify-center p-6 lg:m-3 lg:rounded-3xl\">\n        {pass && (\n          <div ref={ticket} tabIndex={-1} className=\"w-full max-w-xs outline-none transition-[translate,rotate,opacity] duration-900 ease-[cubic-bezier(0.2,1.1,0.3,1)] motion-reduce:transition-none starting:translate-y-40 starting:rotate-6 starting:opacity-0\">\n            <TearTicket\n              paperClassName=\"bg-white text-neutral-900\"\n              stub={\n                <span className=\"flex items-baseline justify-between px-6 pt-6 pb-5 text-sm\">\n                  <span className=\"font-medium\">Keep this half</span>\n                  <span className=\"font-mono\">No. {String(pass.place).padStart(4, \"0\")}</span>\n                </span>\n              }\n            >\n              <div className=\"px-6 pt-6 pb-8\">\n                <p className=\"text-sm\">{brand}</p>\n                <p className=\"mt-8 text-sm\">Your place in line</p>\n                <p className=\"text-6xl font-semibold tracking-tighter\">{pass.place.toLocaleString(\"en-US\")}</p>\n                <p className=\"mt-6 font-medium\">{promise}</p>\n              </div>\n            </TearTicket>\n          </div>\n        )}\n      </DitherSky>\n    </main>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport { WaitlistPage } from \"@/components/ui/waitlist-page\";\n\n// Stands in for your server.\nconst join = () => new Promise<{ place: number; link: string }>((done) => setTimeout(() => done({ place: 318, link: \"https://longway.example/with/you-318\" }), 700));\n\nexport default function WaitlistPageDemo() {\n  return (\n    <WaitlistPage\n      brand=\"Longway\"\n      title=\"The slow way home is almost ready\"\n      text=\"Longway finds the prettier train. It adds twenty minutes on purpose and tells you which side to sit on.\"\n      promise=\"Opens in spring\"\n      onJoin={join}\n      data-kit-props\n    />\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "word-of-mouth": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "marker",
+        "type": "palette",
+        "default": "Honey",
+        "options": {
+          "Honey": "#f59e0b",
+          "Leaf": "#22c55e",
+          "Sky": "#0ea5e9",
+          "Berry": "#d946ef"
+        }
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 0,
+        "max": 1200,
+        "step": 20,
+        "default": 500,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "marker": [
+        1045,
+        1054
+      ],
+      "duration": [
+        1067,
+        1070
+      ]
+    },
+    "groups": [
+      {
+        "name": "WordOfMouthQuote",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "required": false,
+            "description": "Who they are, such as a job or a town."
+          },
+          {
+            "name": "photo",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "about",
+            "type": "{ [topic: string]: string | undefined }",
+            "required": true,
+            "description": "Topic to the exact words in `text` that speak about it."
+          }
+        ]
+      },
+      {
+        "name": "WordOfMouthProps",
+        "props": [
+          {
+            "name": "title",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "quotes",
+            "type": "WordOfMouthQuote[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "defaultTopic",
+            "type": "string",
+            "required": false,
+            "description": "Topic to start on. Leave out to show everything."
+          },
+          {
+            "name": "allLabel",
+            "type": "string",
+            "required": false,
+            "description": "Word for the button that shows them all.",
+            "default": "\"Everything\""
+          },
+          {
+            "name": "marker",
+            "type": "string",
+            "required": false,
+            "description": "Any CSS color for the marker. Text stays readable on about a third of it.",
+            "default": "\"#f59e0b\""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the quotes to change places.",
+            "default": "500"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WordOfMouthQuote {\n  text: string;\n  name: string;\n  /** Who they are, such as a job or a town. */\n  role?: string;\n  photo?: string;\n  /** Topic to the exact words in `text` that speak about it. */\n  about: { [topic: string]: string | undefined };\n}\n\nexport interface WordOfMouthProps extends Omit<React.ComponentProps<\"section\">, \"title\"> {\n  title: React.ReactNode;\n  quotes: WordOfMouthQuote[];\n  /** Topic to start on. Leave out to show everything. */\n  defaultTopic?: string;\n  /** Word for the button that shows them all. */\n  allLabel?: string;\n  /** Any CSS color for the marker. Text stays readable on about a third of it. */\n  marker?: string;\n  /** Milliseconds for the quotes to change places. */\n  duration?: number;\n}\n\n/** Testimonials people can question. Pick a topic: quotes about it come first, with the words that matter marked. */\nexport function WordOfMouth({ title, quotes, defaultTopic, allLabel = \"Everything\", marker = \"#f59e0b\", duration = 500, className, style, ...props }: WordOfMouthProps) {\n  const [topic, setTopic] = React.useState<string | null>(defaultTopic ?? null);\n  const list = React.useRef<HTMLUListElement>(null);\n  const before = React.useRef<Map<Element, DOMRect> | null>(null);\n  const topics = React.useMemo(() => [...new Set(quotes.flatMap((quote) => Object.keys(quote.about)))], [quotes]);\n  const order = topic ? [...quotes].sort((a, b) => Number(topic in b.about) - Number(topic in a.about)) : quotes;\n\n  const ask = (next: string | null) => {\n    before.current = new Map([...list.current!.children].map((item) => [item, item.getBoundingClientRect()]));\n    setTopic(next);\n  };\n\n  // Every quote slides from where it was to where it is now.\n  React.useLayoutEffect(() => {\n    const was = before.current;\n    before.current = null;\n    if (!was || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    for (const [item, from] of was) {\n      const to = item.getBoundingClientRect();\n      const [x, y] = [from.left - to.left, from.top - to.top];\n      if (x || y) item.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: \"none\" }], { duration, easing: \"cubic-bezier(0.3, 0.9, 0.2, 1)\" });\n    }\n  }, [topic, duration]);\n\n  return (\n    <section className={cn(\"@container/quotes w-full\", className)} style={{ \"--ink\": `color-mix(in oklab, ${marker} 32%, transparent)`, ...style } as React.CSSProperties} {...props}>\n      <h2 className=\"text-3xl font-semibold tracking-tight text-balance @3xl/quotes:text-4xl\">{title}</h2>\n      <div role=\"group\" aria-label=\"Topic\" className=\"mt-6 flex flex-wrap gap-1.5\">\n        {[null, ...topics].map((name) => {\n          const count = name ? quotes.filter((quote) => name in quote.about).length : quotes.length;\n          return (\n            <button\n              key={name ?? \"\"}\n              type=\"button\"\n              aria-pressed={topic === name}\n              onClick={() => topic !== name && ask(name)}\n              className=\"flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground\"\n            >\n              {name ?? allLabel}\n              <span className=\"opacity-75\">{count}</span>\n            </button>\n          );\n        })}\n      </div>\n      <ul ref={list} className=\"mt-6 columns-1 gap-4 @2xl/quotes:columns-2 @5xl/quotes:columns-3\">\n        {order.map((quote) => {\n          const words = topic ? quote.about[topic] : undefined;\n          const at = words ? quote.text.indexOf(words) : -1;\n          return (\n            <li key={quote.name} className=\"mb-4 break-inside-avoid\">\n              <figure className={cn(\"rounded-2xl border bg-card p-5 text-card-foreground transition-colors duration-300 motion-reduce:transition-none\", topic && at < 0 && \"border-transparent bg-transparent text-muted-foreground\")}>\n                <blockquote className={cn(\"leading-7 text-pretty transition-colors duration-300 motion-reduce:transition-none\", at >= 0 && \"text-muted-foreground\")}>\n                  {at < 0 ? (\n                    quote.text\n                  ) : (\n                    <>\n                      {quote.text.slice(0, at)}\n                      <mark key={topic} className=\"bg-transparent bg-[linear-gradient(var(--ink),var(--ink))] bg-size-[100%_100%] bg-no-repeat box-decoration-clone px-0.5 font-medium text-foreground transition-[background-size] delay-200 duration-600 ease-out motion-reduce:transition-none starting:bg-size-[0%_100%]\">\n                        {words}\n                      </mark>\n                      {quote.text.slice(at + words!.length)}\n                    </>\n                  )}\n                </blockquote>\n                <figcaption className=\"mt-4 flex items-center gap-3 text-sm\">\n                  {quote.photo ? (\n                    <img src={quote.photo} alt=\"\" className=\"size-10 rounded-full object-cover\" />\n                  ) : (\n                    <span aria-hidden className=\"grid size-10 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground\">\n                      {quote.name[0]}\n                    </span>\n                  )}\n                  <span>\n                    <span className=\"block font-medium\">{quote.name}</span>\n                    {quote.role && <span className=\"block text-muted-foreground\">{quote.role}</span>}\n                  </span>\n                </figcaption>\n              </figure>\n            </li>\n          );\n        })}\n      </ul>\n    </section>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { WordOfMouth } from \"@/components/ui/word-of-mouth\";\n\nconst quotes = [\n  {\n    text: \"I brought in my grandfather's bike in two bags. They called me on day three with a list and a price, and it was the price I paid. It rides like it is 1974.\",\n    name: \"Hạnh Vũ\",\n    role: \"Rides a blue Peugeot\",\n    about: { Price: \"it was the price I paid\", Repairs: \"It rides like it is 1974\" },\n  },\n  {\n    text: \"Flat tire, ten past six, already closed. Someone came back out and fixed it on the pavement.\",\n    name: \"Jonas Keller\",\n    role: \"Commutes from Altona\",\n    about: { People: \"Someone came back out and fixed it on the pavement\", Repairs: \"fixed it on the pavement\" },\n  },\n  {\n    text: \"They talked me out of the expensive wheels. Who does that?\",\n    name: \"Rosa Lind\",\n    role: \"Weekend rider\",\n    about: { Price: \"They talked me out of the expensive wheels\", People: \"Who does that?\" },\n  },\n  {\n    text: \"My daughter got to true her own wheel. It took an hour longer and she has not stopped talking about it.\",\n    name: \"Minh Trần\",\n    role: \"Father of two riders\",\n    about: { People: \"My daughter got to true her own wheel\" },\n  },\n  {\n    text: \"The winter check costs less than one tank of gas. New cables, clean chain, brakes that stop.\",\n    name: \"Aino Saar\",\n    role: \"Rides all year\",\n    about: { Price: \"costs less than one tank of gas\", Repairs: \"New cables, clean chain, brakes that stop\" },\n  },\n  {\n    text: \"Good coffee too. I am not sure it is legal to like a repair shop this much.\",\n    name: \"Tomás Rey\",\n    role: \"Lives next door\",\n    about: { People: \"Good coffee too\" },\n  },\n];\n\nexport default function WordOfMouthDemo() {\n  return (\n    <div className=\"mx-auto max-w-6xl px-5 py-10 md:px-10 md:py-16\">\n      <WordOfMouth title=\"What riders say about the shop\" quotes={quotes} data-kit-props />\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }

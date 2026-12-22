@@ -1,0 +1,19 @@
+{
+  "slug": "range-hills",
+  "title": "Range Hills",
+  "kind": "price range slider with histogram",
+  "description": "Two-ended filter that shows what is left. Bars outside the range sink, the count follows, and exact numbers can be typed.",
+  "category": "forms",
+  "tags": ["range slider", "dual slider", "histogram", "filter", "price filter", "min max"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 480,
+  "controls": [
+    { "prop": "bars", "type": "range", "min": 12, "max": 60, "step": 2, "default": 40 },
+    { "prop": "height", "type": "range", "min": 40, "max": 180, "step": 4, "default": 96, "unit": "px" },
+    { "prop": "rest", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.3 }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "word-of-mouth",
+  "title": "Word of Mouth",
+  "kind": "testimonials section",
+  "description": "Testimonials people can question. Pick a topic and quotes about it come first, with the words that matter marked.",
+  "category": "blocks",
+  "tags": ["testimonials", "quotes", "reviews", "social proof", "masonry", "filter", "landing page"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1080,
+  "controls": [
+    { "prop": "marker", "type": "palette", "default": "Honey", "options": { "Honey": "#f59e0b", "Leaf": "#22c55e", "Sky": "#0ea5e9", "Berry": "#d946ef" } },
+    { "prop": "duration", "type": "range", "min": 0, "max": 1200, "step": 20, "default": 500, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

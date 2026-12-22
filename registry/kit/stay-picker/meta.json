@@ -1,0 +1,19 @@
+{
+  "slug": "stay-picker",
+  "title": "Stay Picker",
+  "kind": "date range picker",
+  "description": "Date range you draw with one stroke. Drag across the days, pull either end to change it, and see a price under each night.",
+  "category": "forms",
+  "tags": ["date picker", "calendar", "date range", "booking", "availability", "check in", "check out"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 860,
+  "controls": [
+    { "prop": "atLeast", "type": "range", "min": 0, "max": 7, "step": 1, "default": 1 },
+    { "prop": "weekStart", "type": "range", "min": 0, "max": 6, "step": 1, "default": 1 },
+    { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "ja-JP", "de-DE"], "default": "en-US" }
+  ],
+  "source": { "id": "original" }
+}

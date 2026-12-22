@@ -212,6 +212,25 @@
     "tile": 560
   },
   {
+    "slug": "feature-loop",
+    "title": "Feature Loop",
+    "kind": "feature section with autoplay tabs",
+    "description": "Features that take turns on one stage. It waits while someone looks closer and stops for good once they choose.",
+    "category": "blocks",
+    "tags": [
+      "features",
+      "feature section",
+      "tabs",
+      "autoplay",
+      "product tour",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1080
+  },
+  {
     "slug": "file-drop",
     "title": "File Drop",
     "kind": "file upload dropzone",
@@ -229,6 +248,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 560
+  },
+  {
+    "slug": "fold-sidebar",
+    "title": "Fold Sidebar",
+    "kind": "collapsible sidebar",
+    "description": "App sidebar you fold by dragging its edge. Icons never move, counts turn into dots, and phones get a drawer.",
+    "category": "navigation",
+    "tags": [
+      "sidebar",
+      "collapsible",
+      "resizable",
+      "app shell",
+      "side navigation",
+      "drawer",
+      "dashboard layout"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 900
   },
   {
     "slug": "glide-tooltip",
@@ -443,6 +482,26 @@
     "tile": 640
   },
   {
+    "slug": "mega-nav",
+    "title": "Mega Nav",
+    "kind": "navbar with mega menu",
+    "description": "Site header with one panel that glides between menus and shows a picture of what you point at. Full screen menu on phones.",
+    "category": "navigation",
+    "tags": [
+      "navbar",
+      "header",
+      "mega menu",
+      "navigation menu",
+      "dropdown",
+      "mobile menu",
+      "hamburger"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 860
+  },
+  {
     "slug": "mesh-drift",
     "title": "Mesh Drift",
     "kind": "animated mesh gradient",
@@ -618,6 +677,25 @@
     "tile": 640
   },
   {
+    "slug": "range-hills",
+    "title": "Range Hills",
+    "kind": "price range slider with histogram",
+    "description": "Two-ended filter that shows what is left. Bars outside the range sink, the count follows, and exact numbers can be typed.",
+    "category": "forms",
+    "tags": [
+      "range slider",
+      "dual slider",
+      "histogram",
+      "filter",
+      "price filter",
+      "min max"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 480
+  },
+  {
     "slug": "rating-input",
     "title": "Rating Input",
     "kind": "star rating input",
@@ -735,6 +813,25 @@
     "tile": 1100
   },
   {
+    "slug": "sign-off",
+    "title": "Sign Off",
+    "kind": "footer section",
+    "description": "Footer that ends on your name, fitted to the full width. The letters stand half hidden and rise to meet the pointer.",
+    "category": "blocks",
+    "tags": [
+      "footer",
+      "newsletter",
+      "big text",
+      "wordmark",
+      "links",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 960
+  },
+  {
     "slug": "skeleton-swap",
     "title": "Skeleton Swap",
     "kind": "loading skeleton",
@@ -849,6 +946,26 @@
     "tile": 660
   },
   {
+    "slug": "stay-picker",
+    "title": "Stay Picker",
+    "kind": "date range picker",
+    "description": "Date range you draw with one stroke. Drag across the days, pull either end to change it, and see a price under each night.",
+    "category": "forms",
+    "tags": [
+      "date picker",
+      "calendar",
+      "date range",
+      "booking",
+      "availability",
+      "check in",
+      "check out"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 860
+  },
+  {
     "slug": "steady-stream",
     "title": "Steady Stream",
     "kind": "streaming text for AI chat",
@@ -961,6 +1078,25 @@
     "tile": 700
   },
   {
+    "slug": "theme-wipe",
+    "title": "Theme Wipe",
+    "kind": "dark mode toggle",
+    "description": "Dark mode button whose new theme spreads over the page from the button itself. Works alone or with next-themes.",
+    "category": "buttons",
+    "tags": [
+      "dark mode",
+      "theme switcher",
+      "light mode",
+      "view transitions",
+      "next-themes",
+      "toggle"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
     "slug": "thinking-steps",
     "title": "Thinking Steps",
     "kind": "AI reasoning steps",
@@ -1055,6 +1191,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 1200
+  },
+  {
+    "slug": "word-of-mouth",
+    "title": "Word of Mouth",
+    "kind": "testimonials section",
+    "description": "Testimonials people can question. Pick a topic and quotes about it come first, with the words that matter marked.",
+    "category": "blocks",
+    "tags": [
+      "testimonials",
+      "quotes",
+      "reviews",
+      "social proof",
+      "masonry",
+      "filter",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1080
   },
   {
     "slug": "word-reveal",
