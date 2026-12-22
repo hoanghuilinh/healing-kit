@@ -63,6 +63,8 @@ void main() {
     float fb = float(b);
     if (fb >= uLeaves * 4.) break;
     vec2 root = vec2(room * (.62 - fb * .3), .66 + hash(fb) * .06);
+    // Most of the wall is out of reach of this branch.
+    if (lit < .01 || distance(p, root) > 1.05) continue;
     float way = -2.35 + fb * .16 + sin(uTime * .5 + fb * 1.7) * .035;
     for (int i = 0; i < 11; i++) {
       float along = float(i) / 10.;
@@ -97,7 +99,7 @@ export function WindowLight({ colors = DEFAULT_COLORS, panes = "tall", leaves = 
 
   React.useEffect(() => {
     if (!host.current) return;
-    shader.current = createShader(host.current, FRAGMENT, 0.75);
+    shader.current = createShader(host.current, FRAGMENT, 0.4);
     return () => shader.current?.destroy();
   }, []);
 
