@@ -1,0 +1,19 @@
+{
+  "slug": "one-question",
+  "title": "One Question",
+  "kind": "multi step form",
+  "description": "Asks one thing at a time. Answer with letters and Enter, then check every answer before it is sent.",
+  "category": "forms",
+  "tags": ["form", "wizard", "survey", "questionnaire", "onboarding", "steps", "keyboard"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 720,
+  "controls": [
+    { "prop": "checkTitle", "type": "text", "default": "Is this right?" },
+    { "prop": "sendLabel", "type": "text", "default": "Send" }
+  ],
+  "source": { "id": "original" }
+}

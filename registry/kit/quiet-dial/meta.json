@@ -1,0 +1,18 @@
+{
+  "slug": "quiet-dial",
+  "title": "Quiet Dial",
+  "kind": "gauge chart",
+  "description": "Gauge made of ticks that says in a word whether the reading is good. A mark on the rim shows the goal.",
+  "category": "data",
+  "tags": ["gauge", "meter", "dial", "sensor", "kpi", "health", "chart"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 860,
+  "controls": [
+    { "prop": "ticks", "type": "range", "min": 21, "max": 81, "step": 4, "default": 53 }
+  ],
+  "source": { "id": "original" }
+}

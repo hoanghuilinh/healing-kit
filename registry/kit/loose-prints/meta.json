@@ -1,0 +1,20 @@
+{
+  "slug": "loose-prints",
+  "title": "Loose Prints",
+  "kind": "cursor image trail",
+  "description": "The pointer lays pictures down like prints on a table. When it stops, they slide back to the edges.",
+  "category": "media",
+  "tags": ["image trail", "cursor", "pointer", "gallery", "hero", "photos", "hover effect"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 900,
+  "controls": [
+    { "prop": "spacing", "type": "range", "min": 40, "max": 200, "step": 10, "default": 90 },
+    { "prop": "size", "type": "range", "min": 100, "max": 320, "step": 10, "default": 190 },
+    { "prop": "tilt", "type": "range", "min": 0, "max": 25, "step": 1, "default": 9 }
+  ],
+  "source": { "id": "original" }
+}

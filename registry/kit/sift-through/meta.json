@@ -1,0 +1,18 @@
+{
+  "slug": "sift-through",
+  "title": "Sift Through",
+  "kind": "filter builder",
+  "description": "Filters you type the way you would say them, such as “under 90” or “not tent”. Each one says what it would leave.",
+  "category": "data",
+  "tags": ["filter", "search", "query", "table", "chips", "combobox", "faceted search"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 720,
+  "controls": [
+    { "prop": "placeholder", "type": "text", "default": "Filter, for example “under 90”" }
+  ],
+  "source": { "id": "original" }
+}

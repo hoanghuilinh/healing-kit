@@ -128,3 +128,11 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Vùng `role="status"` nằm trong nút làm hỏng tên của nút; đặt nó bên cạnh, trong `sr-only`.
 - Đếm ngược khi người dùng giảm chuyển động: số chỉ đổi mỗi phút.
 - Ảnh dither hay pixel nén lossy vừa nặng vừa vỡ khối. Chụp đúng cỡ (dpr 1) rồi nén webp lossless: 153 KB còn 12 KB, LCP trang chủ từ 3,1 s còn 1,2 s. Bật bằng `dots: true` trong `scripts/thumbs.mjs`.
+
+## Từ lô 17
+
+- `querySelector("a, b, c")` trả phần tử đứng trước trong trang, không phải theo thứ tự ưu tiên của danh sách. Muốn ưu tiên thì gọi từng cái nối bằng `??`.
+- Trong shader, bẻ toạ độ để cong hàng loạt ngọn cỏ thì độ dốc của phép bẻ phải nhỏ hơn 1, nếu không hình gập lại thành chữ U. Tác động mạnh ở một chỗ (đè cỏ) thì tính riêng cho từng ngọn.
+- Chữ `muted-foreground` trên nền `secondary` ở theme sáng chỉ đạt 4,34:1. Trên nền đó dùng `text-secondary-foreground/75`.
+- Bộ lọc số: ghi "at least" và "at most" vì hai chữ này nói rõ có tính cả số đó; gợi ý không làm đổi kết quả thì xếp cuối.
+- Website: Next có sẵn một phần tử `role="alert"` (route announcer), nên test tìm `alert` phải giới hạn trong form.

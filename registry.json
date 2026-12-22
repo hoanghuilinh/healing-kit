@@ -489,6 +489,24 @@
       ]
     },
     {
+      "name": "four-takes",
+      "type": "registry:ui",
+      "title": "Four Takes",
+      "description": "Pictures from a model come into focus as they are made. Look at one up close, keep it, or ask for more like it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/four-takes/four-takes.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "full-plate",
       "type": "registry:ui",
       "title": "Full Plate",
@@ -768,6 +786,21 @@
       ]
     },
     {
+      "name": "loose-prints",
+      "type": "registry:ui",
+      "title": "Loose Prints",
+      "description": "The pointer lays pictures down like prints on a table. When it stops, they slide back to the edges.",
+      "files": [
+        {
+          "path": "registry/kit/loose-prints/loose-prints.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "margin-note",
       "type": "registry:ui",
       "title": "Margin Note",
@@ -967,6 +1000,24 @@
       ]
     },
     {
+      "name": "one-question",
+      "type": "registry:ui",
+      "title": "One Question",
+      "description": "Asks one thing at a time. Answer with letters and Enter, then check every answer before it is sent.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-question/one-question.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "open-frame",
       "type": "registry:ui",
       "title": "Open Frame",
@@ -1119,6 +1170,24 @@
       ]
     },
     {
+      "name": "postmarked",
+      "type": "registry:ui",
+      "title": "Postmarked",
+      "description": "Newsletter sign up as a postcard. Write your email on the line, and the card gets its postmark.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/postmarked/postmarked.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "pricing-fit",
       "type": "registry:ui",
       "title": "Pricing Fit",
@@ -1170,6 +1239,21 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "quiet-dial",
+      "type": "registry:ui",
+      "title": "Quiet Dial",
+      "description": "Gauge made of ticks that says in a word whether the reading is good. A mark on the rim shows the goal.",
+      "files": [
+        {
+          "path": "registry/kit/quiet-dial/quiet-dial.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1270,6 +1354,24 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "room-left",
+      "type": "registry:ui",
+      "title": "Room Left",
+      "description": "A small ring shows how full the conversation is. Open it to see what takes the space, and clear some.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/room-left/room-left.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {
@@ -1406,6 +1508,24 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "sift-through",
+      "type": "registry:ui",
+      "title": "Sift Through",
+      "description": "Filters you type the way you would say them, such as “under 90” or “not tent”. Each one says what it would leave.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sift-through/sift-through.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1846,6 +1966,21 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "tall-grass",
+      "type": "registry:ui",
+      "title": "Tall Grass",
+      "description": "A field at the end of the day. Wind runs through it in gusts, and the grass parts around the pointer.",
+      "files": [
+        {
+          "path": "registry/kit/tall-grass/tall-grass.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {

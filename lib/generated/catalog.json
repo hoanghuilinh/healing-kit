@@ -578,6 +578,27 @@
     "tile": 480
   },
   {
+    "slug": "four-takes",
+    "title": "Four Takes",
+    "kind": "AI image generation grid",
+    "description": "Pictures from a model come into focus as they are made. Look at one up close, keep it, or ask for more like it.",
+    "category": "ai",
+    "tags": [
+      "image generation",
+      "gallery",
+      "progress",
+      "variations",
+      "prompt",
+      "loading",
+      "zoom"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 720
+  },
+  {
     "slug": "full-plate",
     "title": "Full Plate",
     "kind": "multi select dropdown",
@@ -905,6 +926,27 @@
     "tile": 640
   },
   {
+    "slug": "loose-prints",
+    "title": "Loose Prints",
+    "kind": "cursor image trail",
+    "description": "The pointer lays pictures down like prints on a table. When it stops, they slide back to the edges.",
+    "category": "media",
+    "tags": [
+      "image trail",
+      "cursor",
+      "pointer",
+      "gallery",
+      "hero",
+      "photos",
+      "hover effect"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 900
+  },
+  {
     "slug": "margin-note",
     "title": "Margin Note",
     "kind": "text highlighter with notes",
@@ -1152,6 +1194,27 @@
     "tile": 480
   },
   {
+    "slug": "one-question",
+    "title": "One Question",
+    "kind": "multi step form",
+    "description": "Asks one thing at a time. Answer with letters and Enter, then check every answer before it is sent.",
+    "category": "forms",
+    "tags": [
+      "form",
+      "wizard",
+      "survey",
+      "questionnaire",
+      "onboarding",
+      "steps",
+      "keyboard"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 720
+  },
+  {
     "slug": "open-frame",
     "title": "Open Frame",
     "kind": "photo gallery with lightbox",
@@ -1340,6 +1403,27 @@
     "tile": 1200
   },
   {
+    "slug": "postmarked",
+    "title": "Postmarked",
+    "kind": "newsletter signup section",
+    "description": "Newsletter sign up as a postcard. Write your email on the line, and the card gets its postmark.",
+    "category": "blocks",
+    "tags": [
+      "newsletter",
+      "email",
+      "subscribe",
+      "form",
+      "postcard",
+      "stamp",
+      "cta"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 1000
+  },
+  {
     "slug": "pricing-fit",
     "title": "Pricing Fit",
     "kind": "pricing section with slider",
@@ -1398,6 +1482,27 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 720
+  },
+  {
+    "slug": "quiet-dial",
+    "title": "Quiet Dial",
+    "kind": "gauge chart",
+    "description": "Gauge made of ticks that says in a word whether the reading is good. A mark on the rim shows the goal.",
+    "category": "data",
+    "tags": [
+      "gauge",
+      "meter",
+      "dial",
+      "sensor",
+      "kpi",
+      "health",
+      "chart"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 860
   },
   {
     "slug": "rainy-pane",
@@ -1520,6 +1625,27 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 1000
+  },
+  {
+    "slug": "room-left",
+    "title": "Room Left",
+    "kind": "AI context window meter",
+    "description": "A small ring shows how full the conversation is. Open it to see what takes the space, and clear some.",
+    "category": "ai",
+    "tags": [
+      "context window",
+      "tokens",
+      "usage",
+      "meter",
+      "progress ring",
+      "chat",
+      "popover"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 720
   },
   {
     "slug": "route-line",
@@ -1687,6 +1813,27 @@
     "addedAt": "2026-12-22",
     "batch": 6,
     "tile": 1100
+  },
+  {
+    "slug": "sift-through",
+    "title": "Sift Through",
+    "kind": "filter builder",
+    "description": "Filters you type the way you would say them, such as “under 90” or “not tent”. Each one says what it would leave.",
+    "category": "data",
+    "tags": [
+      "filter",
+      "search",
+      "query",
+      "table",
+      "chips",
+      "combobox",
+      "faceted search"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 720
   },
   {
     "slug": "sign-in-page",
@@ -2194,6 +2341,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 520
+  },
+  {
+    "slug": "tall-grass",
+    "title": "Tall Grass",
+    "kind": "grass field background",
+    "description": "A field at the end of the day. Wind runs through it in gusts, and the grass parts around the pointer.",
+    "category": "backgrounds",
+    "tags": [
+      "grass",
+      "field",
+      "wind",
+      "nature",
+      "shader",
+      "animated background",
+      "hero"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 17,
+    "tile": 900
   },
   {
     "slug": "tear-ticket",

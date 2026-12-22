@@ -1,0 +1,20 @@
+{
+  "slug": "postmarked",
+  "title": "Postmarked",
+  "kind": "newsletter signup section",
+  "description": "Newsletter sign up as a postcard. Write your email on the line, and the card gets its postmark.",
+  "category": "blocks",
+  "tags": ["newsletter", "email", "subscribe", "form", "postcard", "stamp", "cta"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 1000,
+  "controls": [
+    { "prop": "place", "type": "text", "default": "Healing Kit" },
+    { "prop": "paper", "type": "select", "options": ["#f6efe1", "#e7eee6", "#f4e3dc", "#e4e9f1"], "default": "#f6efe1" },
+    { "prop": "ink", "type": "select", "options": ["#b4342a", "#1f3f8f", "#2b2620"], "default": "#b4342a" }
+  ],
+  "source": { "id": "original" }
+}

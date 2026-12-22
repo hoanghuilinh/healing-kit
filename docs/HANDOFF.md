@@ -16,18 +16,19 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 13 xong: Fair Slice, Near Hand, Margin Note, Side by Side, Wrong Turn Page, Thumb Bar, Slide Over, Soft Press.
 - Lô 14 xong: Sing Along, Pull Near, Face Stack, Shelf Card, Clock Hands, Day Log, Nothing Yet, Long Talk.
 - Lô 15 xong: Small Cinema (video), Measure Up (bar chart), Write Over (sửa chữ tại chỗ), Full Plate (multi-select), Way Back (breadcrumb), Step Inside (hero), Through Letters (chữ cắt ảnh), Right Size (chọn model AI).
-- Lô 16 xong: Rainy Pane (nền mưa), Lamp Lit (card viền sáng), Dots Left (countdown), Small Print (cookie banner), Line by Line (code block), Slide Tray (carousel), Dear You (form liên hệ), Inbox Page (hộp thư). Tổng 128 component `stable`.
+- Lô 16 xong: Rainy Pane (nền mưa), Lamp Lit (card viền sáng), Dots Left (countdown), Small Print (cookie banner), Line by Line (code block), Slide Tray (carousel), Dear You (form liên hệ), Inbox Page (hộp thư).
+- Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter). Tổng 136 component `stable`.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 8 bộ theo việc đang làm, một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 98 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 106 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 17: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 18: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
