@@ -1,0 +1,18 @@
+{
+  "slug": "lane-board",
+  "title": "Lane Board",
+  "kind": "drag and drop kanban board",
+  "description": "Cards you carry between lanes with a mouse, a finger, the arrow keys or a menu. A lane with a limit refuses more when it is full.",
+  "category": "data",
+  "tags": ["kanban", "drag and drop", "board", "sortable", "tasks", "columns", "WIP limit", "trello"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 900,
+  "controls": [
+    { "prop": "lean", "type": "range", "min": 0, "max": 12, "step": 1, "default": 4, "unit": "°" },
+    { "prop": "duration", "type": "range", "min": 0, "max": 800, "step": 20, "default": 260, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

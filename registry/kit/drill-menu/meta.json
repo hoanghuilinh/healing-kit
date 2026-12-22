@@ -1,0 +1,19 @@
+{
+  "slug": "drill-menu",
+  "title": "Drill Menu",
+  "kind": "nested dropdown menu",
+  "description": "Menu whose levels slide inside one panel. Nothing flies out sideways, each row shows its current choice, and it works under a thumb.",
+  "category": "overlays",
+  "tags": ["dropdown", "menu", "submenu", "nested menu", "account menu", "settings", "drill down"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 560,
+  "controls": [
+    { "prop": "width", "type": "range", "min": 220, "max": 380, "step": 4, "default": 288, "unit": "px" },
+    { "prop": "duration", "type": "range", "min": 0, "max": 900, "step": 20, "default": 300, "unit": "ms" },
+    { "prop": "align", "type": "select", "options": ["start", "center", "end"], "default": "start" }
+  ],
+  "source": { "id": "original" }
+}

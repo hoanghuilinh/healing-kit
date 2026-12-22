@@ -94,6 +94,7 @@ const catalog = slugs.map((slug) => {
   for (const name of lostRefs(tree)) problems.push(`${slug}: ${name} giữ ref riêng trên thẻ nhận {...props}. Tách ref ra rồi dùng useImperativeHandle`);
   const spots = {};
   for (const control of meta.controls ?? []) {
+    if (!["range", "switch", "text", "select", "palette"].includes(control.type)) problems.push(`${slug}: "${control.prop}" có kiểu "${control.type}" mà trang chưa vẽ được`);
     const spot = findDefault(source, tree, control.prop);
     if (!spot) problems.push(`${slug}: không thấy giá trị mặc định của "${control.prop}" trong code`);
     else {
@@ -109,7 +110,7 @@ const catalog = slugs.map((slug) => {
   if (lost) problems.push(`${slug}: demo dùng type ${lost[0]}, mà đoạn Usage đưa cho người dùng không import type này`);
   if (!demo.includes("{...props}")) problems.push(`${slug}: demo thiếu {...props}`);
   const used = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
-  const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && p !== "react").map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();
+  const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && !["react", "react-dom"].includes(p)).map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();
   if (JSON.stringify(packages) !== JSON.stringify([...(meta.dependencies ?? [])].sort())) problems.push(`${slug}: dependencies trong meta khác import thật (${packages.join(", ") || "không có"})`);
   const kitUses = used.filter((p) => p.startsWith("@/components/ui/")).map((p) => p.split("/").at(-1));
   return { ...meta, file, source, demo, spots, groups, kitUses };

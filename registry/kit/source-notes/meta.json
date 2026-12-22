@@ -1,0 +1,18 @@
+{
+  "slug": "source-notes",
+  "title": "Source Notes",
+  "kind": "AI citations and sources",
+  "description": "Answer with numbered sources. Press a mark to read the passage, or a source to see every line it backs.",
+  "category": "ai",
+  "tags": ["citations", "sources", "references", "footnotes", "chat", "RAG", "answer", "grounding"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "flag", "type": "switch", "default": true },
+    { "prop": "heading", "type": "text", "default": "Sources" }
+  ],
+  "source": { "id": "original" }
+}

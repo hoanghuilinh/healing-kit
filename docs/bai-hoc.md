@@ -39,3 +39,10 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Class `scale-x-0` của Tailwind dùng thuộc tính `scale`, không phải `transform`: đặt `style.transform` bằng JavaScript thì hai cái nhân vào nhau, kết quả vẫn là 0.
 - `text-decoration` của thẻ cha vẽ đè lên thẻ con: màu trong suốt sẽ bị chồng đậm dần, phải dùng màu đặc.
 - React StrictMode dựng effect hai lần: hiệu ứng "chạy một lần lúc mở" phải đặt lại mốc khi dọn, nếu không ở máy dev sẽ không thấy gì.
+
+## Lớp nổi và kéo thả
+- Lớp nổi mở sẵn trong demo sẽ tự lấy focus, và focus trong iframe là lấy luôn bàn phím của trang chứa. Thử bằng cách xem `document.activeElement` của trang ngoài.
+- Đừng trộn `transitionDuration` inline với class `transition-none`: React báo xung đột và giảm chuyển động mất tác dụng. Truyền thời lượng qua biến CSS.
+- Lớp tối của tour khoét lỗ bằng `clip-path: path(evenodd, ...)` thì phần trong lỗ nhận được cú bấm; dùng `box-shadow` khổng lồ hay `mask` thì không chặn được cú bấm ở ngoài.
+- Kéo thả phải có đủ bốn đường: chuột, ngón tay (từ tay nắm, để vẫn cuộn được trang), phím mũi tên, và một menu "Move to".
+- Thêm kiểu thông số mới trong `meta.json` thì `components/site/knobs.tsx` phải vẽ được; `generate` nay báo lỗi khi gặp kiểu lạ.

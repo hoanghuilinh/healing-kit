@@ -154,6 +154,40 @@
       ]
     },
     {
+      "name": "draft-review",
+      "type": "registry:ui",
+      "title": "Draft Review",
+      "description": "Suggested edits shown inside the text. Press any change to flip it back to your own words.",
+      "files": [
+        {
+          "path": "registry/kit/draft-review/draft-review.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "drill-menu",
+      "type": "registry:ui",
+      "title": "Drill Menu",
+      "description": "Menu whose levels slide inside one panel. Nothing flies out sideways, each row shows its current choice, and it works under a thumb.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/drill-menu/drill-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "file-drop",
       "type": "registry:ui",
       "title": "File Drop",
@@ -169,6 +203,25 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "glide-tooltip",
+      "type": "registry:ui",
+      "title": "Glide Tooltip",
+      "description": "One label that glides along a row of buttons, shows the shortcut as real keys, and lets a finger hold and slide to read them all.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/glide-tooltip/glide-tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {
@@ -237,6 +290,46 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "lane-board",
+      "type": "registry:ui",
+      "title": "Lane Board",
+      "description": "Cards you carry between lanes with a mouse, a finger, the arrow keys or a menu. A lane with a limit refuses more when it is full.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/lane-board/lane-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "ledger-table",
+      "type": "registry:ui",
+      "title": "Ledger Table",
+      "description": "Table that adds itself up. Rows travel when you sort, totals follow the rows you pick, and it folds into two lines on a phone.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/ledger-table/ledger-table.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -587,6 +680,25 @@
       ]
     },
     {
+      "name": "source-notes",
+      "type": "registry:ui",
+      "title": "Source Notes",
+      "description": "Answer with numbered sources. Press a mark to read the passage, or a source to see every line it backs.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/source-notes/source-notes.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "split-action",
       "type": "registry:ui",
       "title": "Split Action",
@@ -603,6 +715,24 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "spot-tour",
+      "type": "registry:ui",
+      "title": "Spot Tour",
+      "description": "Guided tour that walks a light from one thing to the next. What is in the light still works, so people learn by doing.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/spot-tour/spot-tour.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {
@@ -778,6 +908,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "voice-pebble",
+      "type": "registry:ui",
+      "title": "Voice Pebble",
+      "description": "Voice button for an assistant. Rings of sound travel in while you talk and out when it answers, so you always know whose turn it is.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/voice-pebble/voice-pebble.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {

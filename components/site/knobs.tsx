@@ -57,7 +57,7 @@ export function Knob({ control, value, onChange }: { control: Control; value: Va
             {control.type === "palette" ? (
               <span className="block size-11 overflow-hidden rounded-full border-3 border-transparent p-0.5 outline-offset-2 peer-checked:border-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
                 <span className="flex size-full overflow-hidden rounded-full">
-                  {control.options[option].map((color, i) => (
+                  {[control.options[option]].flat().map((color, i) => (
                     <span key={i} className="flex-1" style={{ background: color }} />
                   ))}
                 </span>

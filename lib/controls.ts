@@ -3,7 +3,7 @@ export type Control =
   | { prop: string; type: "switch"; default: boolean }
   | { prop: string; type: "select"; options: string[]; default: string }
   | { prop: string; type: "text"; default: string }
-  | { prop: string; type: "palette"; options: Record<string, string[]>; default: string };
+  | { prop: string; type: "palette"; options: Record<string, string | string[]>; default: string };
 export type Value = number | boolean | string;
 
 /** Đọc thông số từ URL. Giá trị lạ hoặc ngoài khoảng thì về mặc định. */
