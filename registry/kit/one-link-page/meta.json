@@ -1,0 +1,16 @@
+{
+  "slug": "one-link-page",
+  "title": "One Link Page",
+  "kind": "link in bio page",
+  "description": "The page behind the one link you put everywhere. Everything you do is a tile, the page takes on the color of the one you rest on, and a friend can scan it from your phone.",
+  "category": "pages",
+  "tags": ["link in bio", "bento", "profile", "links", "personal page", "creator", "landing page"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 1100,
+  "controls": [],
+  "source": { "id": "original" }
+}

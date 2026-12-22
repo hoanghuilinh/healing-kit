@@ -7,6 +7,7 @@
     ["marquee", "Names of people who already use it"],
     ["bento-wall", "What it does, at a glance"],
     ["feature-loop", "How it works, one thing at a time"],
+    ["dry-run", "Or as commands, if that is who it is for"],
     ["word-of-mouth", "What others say about it"],
     ["pricing-fit", "The price, without a call to sales"],
     ["answer-list", "The questions that come before paying"],
@@ -23,8 +24,10 @@
     ["sift-through", "And a way to find one thing in it"],
     ["measure-up", "How this month compares with the last"],
     ["river-delta", "Where it all comes from, and where it goes"],
+    ["moving-boxes", "What takes up the most room, and what is in it"],
     ["quiet-dial", "One number, and whether it is fine"],
     ["small-world", "Where everyone is, and what time it is there"],
+    ["card-on-file", "The card for next month"],
     ["news-tray", "What happened while they were away"],
     ["toast-stack", "A short answer after every action"],
     ["settings-page", "Where people go when something is off"]
@@ -78,9 +81,11 @@
     ["radio-check", "A list of links that answers when pointed at"],
     ["compare-slider", "Before and after"],
     ["route-line", "Where you have been"],
+    ["full-circle", "A stamp in the corner that turns as they scroll"],
     ["pull-near", "A button worth reaching for"],
     ["theme-wipe", "Day and night"],
-    ["dear-you", "A letter instead of a form"]
+    ["dear-you", "A letter instead of a form"],
+    ["one-link-page", "One link for every place that only takes one"]
   ] },
   { "slug": "reading", "title": "A place to read", "line": "Blogs, docs and long stories, for people who read to the end.", "cover": ["article-page", "small-cinema", "margin-note"], "items": [
     ["article-page", "The article"],
@@ -88,6 +93,7 @@
     ["way-back", "Where this page lives"],
     ["reading-trail", "What is in it, and how far along you are"],
     ["link-peek", "A look at a link without leaving"],
+    ["pass-it-on", "For the friend who has to read this"],
     ["margin-note", "Highlights and notes"],
     ["line-by-line", "Code with someone explaining it"],
     ["copy-chip", "A command to take along"],
@@ -103,6 +109,7 @@
     ["stack-deck", "One thing at a time, with a swipe"],
     ["peek-sheet", "More, without leaving the map"],
     ["day-log", "What happened, day by day"],
+    ["story-time", "And in pictures, one tap at a time"],
     ["one-question", "A long form, one thumb at a time"],
     ["slide-over", "A yes that cannot happen in a pocket"],
     ["hold-to-confirm", "A delete that takes a second"],

@@ -1,0 +1,18 @@
+{
+  "slug": "pass-it-on",
+  "title": "Pass It On",
+  "kind": "share button",
+  "description": "Opens the card the other person will get. Copy the link, let a phone scan it, or drag the card straight into a chat. On a phone it opens the share sheet people already know.",
+  "category": "buttons",
+  "tags": ["share", "copy link", "qr code", "social", "send", "popover", "drag and drop"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 860,
+  "controls": [
+    { "prop": "native", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

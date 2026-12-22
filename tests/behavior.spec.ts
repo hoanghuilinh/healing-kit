@@ -2335,3 +2335,275 @@ test("river-delta: rê thì hiện phần của nó, bấm thì giữ, mũi tên
   await expect(page.getByText("210 kg, 48% of Wheat")).toBeVisible();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(22);
 });
+
+test("full-circle: khép kín đúng một vòng, rê vào thì đứng lại, cuộn thì lăn theo", async ({ page }) => {
+  await open(page, "full-circle", 1100);
+  const badge = page.getByRole("link", { name: "Go to the prints" }).locator("..");
+  // Chữ cuối phải chạm đúng chỗ chữ đầu bắt đầu.
+  const gap = await badge.locator("svg").first().evaluate((svg) => {
+    const text = svg.querySelector("textPath")!;
+    const [start, end] = [text.getStartPositionOfChar(0), text.getEndPositionOfChar(text.getNumberOfChars() - 1)];
+    return Math.hypot(start.x - end.x, start.y - end.y);
+  });
+  expect(gap).toBeLessThan(2);
+  const rate = () => badge.locator("svg").first().evaluate((svg) => svg.getAnimations()[0].playbackRate);
+  await expect.poll(rate).toBe(1);
+  await badge.hover();
+  await expect.poll(rate).toBe(0);
+  await page.mouse.move(100, 600);
+  await expect.poll(rate).toBe(1);
+  const rolled = () => badge.locator("svg").first().evaluate((svg) => parseFloat(svg.parentElement!.style.rotate || "0"));
+  expect(await rolled()).toBe(0);
+  await page.mouse.wheel(0, 88);
+  // Cuộn đúng một bán kính thì bánh xe lăn đúng một radian.
+  await expect.poll(rolled).toBeCloseTo(57.3, 0);
+});
+
+test("pass-it-on: chép đúng địa chỉ, hiện mã, kéo thẻ đi thì mang theo link, bị chặn chép thì chọn sẵn", async ({ page }) => {
+  await open(page, "pass-it-on");
+  const trigger = page.getByRole("button", { name: /^Share/ });
+  await trigger.click();
+  const card = page.getByRole("dialog", { name: /^Share / });
+  await expect(card).toBeVisible();
+  const address = (await card.getByRole("link", { name: "Email" }).getAttribute("href"))!;
+  await card.getByRole("button", { name: "Copy link" }).click();
+  await expect(card.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^https:\/\//);
+  expect(decodeURIComponent(address)).toContain(copied);
+  const cargo = await card.locator("[draggable=true]").evaluate((node) => {
+    const dataTransfer = new DataTransfer();
+    node.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }));
+    return ["text/uri-list", "text/plain", "text/html"].map((type) => dataTransfer.getData(type));
+  });
+  expect(cargo[0]).toBe(copied);
+  expect(cargo[1]).toBe(copied);
+  expect(cargo[2]).toContain(`<a href="${copied}">`);
+  await card.getByRole("button", { name: "Code" }).click();
+  await expect(card.getByRole("img", { name: `Code for ${copied}` })).toBeVisible();
+  await expect(card.locator("[draggable=true]")).not.toBeInViewport();
+  // Trình duyệt không cho chép: quay về thẻ, địa chỉ được chọn sẵn.
+  await page.evaluate(() => (navigator.clipboard.writeText = () => Promise.reject(new Error("no"))));
+  await expect(card.getByRole("button", { name: "Copy link" })).toBeVisible({ timeout: 6000 });
+  await card.getByRole("button", { name: "Copy link" }).click();
+  await expect(card.getByText("Copying is blocked here.")).toBeVisible();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(copied);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("pass-it-on: trên điện thoại thì mở bảng chia sẻ của máy, máy từ chối thì mới mở thẻ", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const sent: unknown[] = [];
+    Object.assign(window, { sent, refuse: false });
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      sent.push(data);
+      if ((window as unknown as { refuse: boolean }).refuse) throw new DOMException("no", "NotAllowedError");
+    };
+  });
+  await page.goto("/preview/pass-it-on");
+  const trigger = page.getByRole("button", { name: /^Share/ });
+  await trigger.tap();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { sent: { url: string }[] }).sent.length)).toBe(1);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.evaluate(() => Object.assign(window, { refuse: true }));
+  await trigger.tap();
+  await expect(page.getByRole("dialog", { name: /^Share / })).toBeVisible();
+  await context.close();
+});
+
+test("card-on-file: gõ một mạch là qua từng ô, thẻ lật khi tới mã, cất vào túi rồi lấy ra", async ({ page }) => {
+  await open(page, "card-on-file");
+  const number = page.getByRole("textbox", { name: "Card number" });
+  const save = page.getByRole("button", { name: "Save card" });
+  await number.focus();
+  await page.keyboard.type("4242424242424242");
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+  await expect(page.getByText("Visa", { exact: true })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Name" })).toBeFocused();
+  await page.keyboard.type("Mira Oduya");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("433");
+  await expect(page.getByRole("textbox", { name: "Expires" })).toHaveValue("04 / 33");
+  const code = page.getByRole("textbox", { name: "Security code" });
+  await expect(code).toBeFocused();
+  await expect(save).toBeDisabled();
+  await page.keyboard.type("123");
+  await expect(save).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Visa ending in 4242")).toBeVisible();
+  const change = page.getByRole("button", { name: "Change" });
+  await expect(change).toBeFocused();
+  await change.click();
+  await expect(number).toBeFocused();
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+});
+
+test("card-on-file: báo đúng lỗi, sửa giữa số thì con trỏ ở yên, dán số kiểu Nhật được, Amex có bốn số ở mặt trước", async ({ page }) => {
+  await open(page, "card-on-file");
+  const number = page.getByRole("textbox", { name: "Card number" });
+  const note = page.getByRole("group", { name: "Card details" }).getByRole("status");
+  await number.focus();
+  // Hai số cuối đổi chỗ cho nhau.
+  await page.keyboard.type("4242424242424224");
+  await expect(number).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(note).toHaveText("One digit is off in this number.");
+  await expect(number).toHaveAttribute("aria-invalid", "true");
+  await number.focus();
+  await number.evaluate((input: HTMLInputElement) => input.setSelectionRange(5, 5));
+  await page.keyboard.press("Backspace");
+  await expect(number).toHaveValue("4244 2424 2424 224");
+  expect(await number.evaluate((input: HTMLInputElement) => input.selectionStart)).toBe(3);
+  await expect(note).toHaveText("");
+  await number.fill("３７８２８２２４６３１０００５");
+  await expect(number).toHaveValue("3782 822463 10005");
+  await expect(page.getByText("Amex", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Expires" }).fill("01/2020");
+  await page.getByRole("textbox", { name: "Code" }).focus();
+  await expect(note).toHaveText("This card has run out.");
+  await page.keyboard.type("12345");
+  await expect(page.getByRole("textbox", { name: "Code" })).toHaveValue("1234");
+  await expect(page.getByRole("button", { name: "Save card" })).toBeDisabled();
+  // Ô trống mà bấm xoá thì về ô trước.
+  await page.getByRole("textbox", { name: "Name" }).focus();
+  await page.keyboard.press("Backspace");
+  await expect(number).toBeFocused();
+});
+
+test("story-time: chạm thì qua ảnh, giữ thì dừng, vuốt thì qua người khác, bàn phím đi được và không bị hối", async ({ page }) => {
+  await open(page, "story-time", 900);
+  const bar = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.playState);
+  const lasts = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.effect?.getTiming().duration);
+  await expect.poll(async () => (await tune(page, { seconds: 60 }), lasts())).toBe(60000);
+  const now = page.getByRole("region", { name: "Stories" }).locator("p.sr-only");
+  const place = (await page.getByRole("article", { name: "The kiln" }).boundingBox())!;
+  const [x, y] = [place.x + place.width * 0.7, place.y + place.height * 0.5];
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await page.mouse.click(x, y);
+  await expect(now).toHaveText(/^The kiln, 2 of 3/);
+  await page.mouse.click(place.x + 40, y);
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await expect.poll(bar).toBe("running");
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect.poll(bar).toBe("paused");
+  await page.mouse.up();
+  await expect.poll(bar).toBe("running");
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await page.mouse.down();
+  await page.mouse.move(x - 180, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(now).toHaveText(/^North trail, 1 of 3/);
+  await page.getByRole("button", { name: "Before: The kiln" }).click();
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  // Đi lùi quá người đầu tiên thì tới người cuối cùng.
+  await page.getByRole("button", { name: "Before: Paper shop" }).click();
+  await expect(now).toHaveText(/^Paper shop, 1 of 2/);
+  await page.keyboard.press("ArrowRight");
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/);
+  await expect.poll(bar).toBe("paused");
+  await page.keyboard.press("ArrowRight");
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+});
+
+test("story-time: hết giờ thì tự qua, không lặp thì dừng ở ảnh cuối", async ({ page }) => {
+  await open(page, "story-time", 900);
+  const lasts = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.effect?.getTiming().duration);
+  await expect.poll(async () => (await tune(page, { seconds: 0.3, loop: false }), lasts())).toBe(300);
+  const now = page.getByRole("region", { name: "Stories" }).locator("p.sr-only");
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/, { timeout: 15000 });
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/);
+});
+
+test("moving-boxes: mở một hộp thì số bên trong hiện ra, Escape quay lại đúng hộp đó", async ({ page }) => {
+  await open(page, "moving-boxes", 1100);
+  const live = page.locator("[data-role=box]");
+  await expect(live).toHaveCount(6);
+  const work = page.getByRole("button", { name: /^Work, 1,790 hours/ });
+  await work.hover();
+  await expect(page.locator("figcaption")).toContainText("Work 1,790 hours, 20%");
+  await work.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("figcaption")).toContainText("1,790 hours");
+  await expect(page.getByRole("button", { name: "Back to Where a year goes" })).toBeFocused();
+  await expect(live).toHaveCount(4);
+  const frame = (await page.locator("figure > div").boundingBox())!;
+  // Bốn hộp con lấp kín khung khi đã đứng yên.
+  await expect
+    .poll(async () => {
+      let area = 0;
+      for (const box of await live.all()) {
+        const { width, height } = (await box.boundingBox())!;
+        area += width * height;
+      }
+      return area / (frame.width * frame.height);
+    })
+    .toBeGreaterThan(0.96);
+  await expect(live.filter({ hasText: "Meetings, 410 hours, 23%" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(live).toHaveCount(6);
+  await expect(work).toBeFocused();
+});
+
+test("curtain-call: có màu ở trên, chữ nằm chỗ trống, con trỏ tới đâu rèm vén ra tới đó", async ({ page }) => {
+  await open(page, "curtain-call", 1000);
+  await expect(page.locator("canvas")).toBeVisible();
+  const sky = { x: 0, y: 40, width: 1000, height: 320 };
+  await expect.poll(() => tinted(page, sky), { timeout: 10000 }).toBeGreaterThan(0.2);
+  const title = (await page.getByRole("heading", { level: 2 }).boundingBox())!;
+  expect(await tinted(page, { x: title.x, y: title.y + title.height - 60, width: title.width, height: 60 })).toBeLessThan(0.02);
+});
+
+test("dry-run: gõ phím nào cũng ra đúng lệnh, Enter thì chạy, bỏ đi thì tự chạy tiếp, chép được", async ({ page }) => {
+  await open(page, "dry-run");
+  const seen = page.getByRole("region", { name: "Example run" }).locator("[role=group] > [aria-hidden]");
+  const keys = page.getByRole("group", { name: /^Type along/ });
+  await keys.focus();
+  await page.getByRole("button", { name: "Run it again" }).click();
+  await keys.focus();
+  await page.keyboard.type("qwertyuiopasdfghjklzxcvbnm", { delay: 15 });
+  await expect(seen).toHaveText("$npm create sourdoughEnter");
+  await page.keyboard.press("Backspace");
+  await expect(seen).toHaveText("$npm create sourdoug");
+  await page.waitForTimeout(600);
+  await expect(seen).toHaveText("$npm create sourdoug");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(seen).toContainText("Found all three.");
+  await expect(seen).toContainText("Starter is awake");
+  // Rời bàn phím thì máy tự gõ nốt.
+  await page.getByRole("button", { name: "Copy the commands" }).click();
+  await expect(page.getByRole("region", { name: "Example run" }).getByRole("status")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm create sourdough\nnpm run bake -- --crust dark");
+  await expect(seen).toContainText("Let it cool", { timeout: 15000 });
+});
+
+test("one-link-page: nền ngả theo màu của ô đang rê, chia sẻ đúng trang, mã quét nằm trọn trong ô", async ({ page }) => {
+  await open(page, "one-link-page", 1100);
+  const main = page.getByRole("main");
+  const paint = () => main.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const before = await paint();
+  await page.getByRole("link", { name: /^Saturday class/ }).hover();
+  await expect.poll(paint).not.toBe(before);
+  await page.mouse.move(5, 5);
+  await expect.poll(paint).toBe(before);
+  const code = main.getByRole("img", { name: "Code for Halfday Pottery" });
+  await code.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      code.evaluate((node) => {
+        const [inner, outer] = [node.getBoundingClientRect(), node.closest("li")!.getBoundingClientRect()];
+        return inner.bottom <= outer.bottom + 1 && inner.right <= outer.right + 1 && Math.abs(outer.width - outer.height) < 1;
+      }),
+    )
+    .toBe(true);
+  await main.getByRole("button", { name: "Share" }).click();
+  await expect(page.getByRole("dialog", { name: "Share Halfday Pottery" })).toContainText("https://halfday.example/");
+});

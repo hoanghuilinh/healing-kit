@@ -161,3 +161,15 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Shader nặng ở lần vẽ đầu tiên, và trang phải đứng chờ lúc canvas được gắn vào. Cho vẽ vài bức ở hậu trường (canvas chưa gắn vào trang), hỏi card đồ hoạ xong chưa bằng `fenceSync`, xong mới gắn. Loose Ink từ 70 lên 93 điểm Lighthouse, thời gian chặn trang từ 7,1 giây xuống 0,3 giây; 9 nền dùng chung helper đều từ 92 trở lên.
 - Cũng nhờ vậy mà đo được máy có theo kịp không trước khi trang kịp giật: vẽ một điểm ảnh để biết độ trễ gốc, rồi so với cả bức. Chậm thì giữ hình tĩnh, vừa đủ sức thì bớt nửa số pixel.
 - Đọc `film.mjs` hay ảnh tự chụp mà ra màu nền trơn: chưa chắc shader hỏng, có thể máy đang bận nên hình chưa tới. Chụp riêng từng trang trước khi kết luận.
+
+## Từ lô 20
+
+- Phần tử phóng to từ chỗ này sang chỗ khác phải là cùng một thẻ từ đầu tới cuối. Đổi `button` thành `div` giữa chừng là React gắn thẻ mới, chuyển động mất.
+- Bố cục phụ thuộc hình dạng khung (treemap): đừng vẽ theo một cỡ đoán trước rồi sửa. Trên điện thoại mọi thứ nhảy chỗ lúc mở trang, CLS 0,115. Giấu bằng `invisible` tới khi đo xong, chữ vẫn có sẵn trong HTML.
+- Hình vuông đang xoay thò bốn góc ra ngoài khung tròn, đủ làm trang điện thoại cuộn ngang. Bọc trong khung tròn có `overflow-clip`.
+- Placeholder mờ bằng `opacity` khiến Chrome vẽ lại chữ thêm một lần sau khi trang đã yên. Dùng màu có độ trong (`placeholder:text-current/80`).
+- Ô nhập số tự chèn khoảng trắng: con trỏ phải đứng sau đúng chữ số cũ, bấm xoá phải ăn vào chữ số chứ không ăn vào khoảng trắng. Bộ gõ đang ghép chữ thì chờ `compositionend`. Số full-width (`４２`) đưa về số thường bằng `normalize("NFKC")`.
+- Tên prop trùng thuộc tính HTML (`part`, `title`) thì TypeScript báo lỗi TS2430. Đổi tên, hoặc `Omit`.
+- `getComputedTextLength()` không tính `textLength` như mắt thấy. Kiểm tra vòng chữ khép kín thì đo khoảng cách từ cuối chữ cuối tới đầu chữ đầu.
+- Hàm gọi lúc render mà bên trong tạo ra handler có đọc `ref` thì React Compiler báo lỗi. Để handler ở ngoài, gom vào một object rồi trải ra từng ô.
+- Quay chậm chuyển động CSS để soát: dùng `Animation.setPlaybackRate` qua CDP. Đồng hồ giả của Playwright chỉ điều khiển được JavaScript.

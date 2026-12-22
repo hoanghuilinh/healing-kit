@@ -124,6 +124,27 @@
     "tile": 420
   },
   {
+    "slug": "card-on-file",
+    "title": "Card on File",
+    "kind": "credit card form",
+    "description": "A payment form in the shape of the card. Type where the digits are, it groups them, spots a typo and turns over for the code. Once saved, the card slides into a pocket.",
+    "category": "forms",
+    "tags": [
+      "payment",
+      "credit card",
+      "checkout",
+      "card number",
+      "cvc",
+      "expiry",
+      "billing"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 640
+  },
+  {
     "slug": "checkout-page",
     "title": "Checkout Page",
     "kind": "checkout template",
@@ -309,6 +330,27 @@
     "tile": 520
   },
   {
+    "slug": "curtain-call",
+    "title": "Curtain Call",
+    "kind": "aurora background",
+    "description": "Northern lights that hang in folds, like a curtain. They sway on their own, and open wherever the pointer goes. Works on dark pages and on white ones.",
+    "category": "backgrounds",
+    "tags": [
+      "aurora",
+      "northern lights",
+      "gradient",
+      "curtain",
+      "shader",
+      "hero",
+      "interactive background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 1000
+  },
+  {
     "slug": "day-log",
     "title": "Day Log",
     "kind": "activity timeline",
@@ -453,6 +495,28 @@
     "addedAt": "2026-12-22",
     "batch": 7,
     "tile": 560
+  },
+  {
+    "slug": "dry-run",
+    "title": "Dry Run",
+    "kind": "animated terminal",
+    "description": "A terminal that shows how it goes: it types, waits and answers. Take the keyboard at any point, and whatever you press, the right command comes out.",
+    "category": "blocks",
+    "tags": [
+      "terminal",
+      "command line",
+      "cli",
+      "code",
+      "typing",
+      "install",
+      "developer",
+      "console"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 820
   },
   {
     "slug": "face-stack",
@@ -682,6 +746,27 @@
     "addedAt": "2026-12-22",
     "batch": 17,
     "tile": 720
+  },
+  {
+    "slug": "full-circle",
+    "title": "Full Circle",
+    "kind": "rotating circular text",
+    "description": "Words in a ring that always closes without a gap. It turns slowly, rolls with the page like a wheel on a road, and comes to rest while you read it.",
+    "category": "text",
+    "tags": [
+      "circular text",
+      "spinning badge",
+      "text on a path",
+      "sticker",
+      "seal",
+      "scroll",
+      "rotate"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 860
   },
   {
     "slug": "full-plate",
@@ -1240,6 +1325,28 @@
     "tile": 800
   },
   {
+    "slug": "moving-boxes",
+    "title": "Moving Boxes",
+    "kind": "treemap",
+    "description": "What a whole is made of, as boxes inside boxes. Open one and it grows to fill the frame, with everything it holds, and the way back shrinks it into place again.",
+    "category": "data",
+    "tags": [
+      "treemap",
+      "chart",
+      "hierarchy",
+      "drill down",
+      "budget",
+      "disk usage",
+      "proportions",
+      "zoom"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 1000
+  },
+  {
     "slug": "near-hand",
     "title": "Near Hand",
     "kind": "right click context menu",
@@ -1342,6 +1449,27 @@
     "addedAt": "2026-12-22",
     "batch": 1,
     "tile": 480
+  },
+  {
+    "slug": "one-link-page",
+    "title": "One Link Page",
+    "kind": "link in bio page",
+    "description": "The page behind the one link you put everywhere. Everything you do is a tile, the page takes on the color of the one you rest on, and a friend can scan it from your phone.",
+    "category": "pages",
+    "tags": [
+      "link in bio",
+      "bento",
+      "profile",
+      "links",
+      "personal page",
+      "creator",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 1100
   },
   {
     "slug": "one-question",
@@ -1510,6 +1638,27 @@
     "addedAt": "2026-12-22",
     "batch": 11,
     "tile": 1000
+  },
+  {
+    "slug": "pass-it-on",
+    "title": "Pass It On",
+    "kind": "share button",
+    "description": "Opens the card the other person will get. Copy the link, let a phone scan it, or drag the card straight into a chat. On a phone it opens the share sheet people already know.",
+    "category": "buttons",
+    "tags": [
+      "share",
+      "copy link",
+      "qr code",
+      "social",
+      "send",
+      "popover",
+      "drag and drop"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 860
   },
   {
     "slug": "peek-sheet",
@@ -2580,6 +2729,27 @@
     "addedAt": "2026-12-22",
     "batch": 11,
     "tile": 800
+  },
+  {
+    "slug": "story-time",
+    "title": "Story Time",
+    "kind": "stories viewer",
+    "description": "Tap for the next picture, hold to stop time, swipe for the next person. Neighbors wait at the edges, and everyone picks up where you left them.",
+    "category": "media",
+    "tags": [
+      "stories",
+      "carousel",
+      "slideshow",
+      "instagram",
+      "full screen",
+      "swipe",
+      "gallery"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 20,
+    "tile": 1040
   },
   {
     "slug": "strong-word",

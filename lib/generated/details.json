@@ -815,6 +815,124 @@
       "id": "original"
     }
   },
+  "card-on-file": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "saved",
+        "type": "switch",
+        "default": false
+      }
+    ],
+    "spots": {
+      "saved": [
+        4523,
+        4528
+      ]
+    },
+    "groups": [
+      {
+        "name": "CardDetails",
+        "props": [
+          {
+            "name": "number",
+            "type": "string",
+            "required": true,
+            "description": "Digits only."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "required": true,
+            "description": "Two digits each."
+          },
+          {
+            "name": "year",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "brand",
+            "type": "string",
+            "required": true,
+            "description": "Such as Visa. Empty while it could still be anything."
+          }
+        ]
+      },
+      {
+        "name": "CardOnFileProps",
+        "props": [
+          {
+            "name": "onCardChange",
+            "type": "(card: CardDetails, complete: boolean) => void",
+            "required": false,
+            "description": "Runs with every change. `complete` turns true once every part checks out. Hand the card to your payment provider, not to your own server: the fields have no name on purpose."
+          },
+          {
+            "name": "saved",
+            "type": "boolean",
+            "required": false,
+            "description": "Slides the card into its pocket, with just enough showing to know which one it is.",
+            "default": "false"
+          },
+          {
+            "name": "onEdit",
+            "type": "() => void",
+            "required": false,
+            "description": "Runs when someone wants the card back out."
+          },
+          {
+            "name": "known",
+            "type": "{ brand: string; last: string; until: string; name?: string }",
+            "required": false,
+            "description": "A card you already know from an earlier visit, to show in the pocket."
+          },
+          {
+            "name": "issuer",
+            "type": "string",
+            "required": false,
+            "description": "Words in the corner of the card, such as your name or the name of a bank.",
+            "default": "\"\""
+          },
+          {
+            "name": "face",
+            "type": "string",
+            "required": false,
+            "description": "Background of the card: a color, a gradient or a picture.",
+            "default": "\"radial-gradient(circle at 88% 118%, #1d6b66 0 46%, transparent 46.3%), #0f3d3e\""
+          },
+          {
+            "name": "ink",
+            "type": "string",
+            "required": false,
+            "description": "Color of what is printed on it.",
+            "default": "\"#ffffff\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { flushSync } from \"react-dom\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CardDetails {\n  /** Digits only. */\n  number: string;\n  name: string;\n  /** Two digits each. */\n  month: string;\n  year: string;\n  code: string;\n  /** Such as Visa. Empty while it could still be anything. */\n  brand: string;\n}\n\nexport interface CardOnFileProps extends Omit<React.ComponentProps<\"fieldset\">, \"children\"> {\n  /** Runs with every change. `complete` turns true once every part checks out. Hand the card to your payment provider, not to your own server: the fields have no name on purpose. */\n  onCardChange?: (card: CardDetails, complete: boolean) => void;\n  /** Slides the card into its pocket, with just enough showing to know which one it is. */\n  saved?: boolean;\n  /** Runs when someone wants the card back out. */\n  onEdit?: () => void;\n  /** A card you already know from an earlier visit, to show in the pocket. */\n  known?: { brand: string; last: string; until: string; name?: string };\n  /** Words in the corner of the card, such as your name or the name of a bank. */\n  issuer?: string;\n  /** Background of the card: a color, a gradient or a picture. */\n  face?: string;\n  /** Color of what is printed on it. */\n  ink?: string;\n}\n\ntype Part = \"number\" | \"name\" | \"expiry\" | \"code\";\n\n// How each network starts its numbers, and how it groups them on the card.\nconst networks: [brand: string, starts: RegExp, groups: number[], least: number][] = [\n  [\"Amex\", /^3[47]/, [4, 6, 5], 15],\n  [\"Diners Club\", /^3(0[0-5]|[68])/, [4, 6, 4], 14],\n  [\"JCB\", /^35/, [4, 4, 4, 4], 16],\n  [\"UnionPay\", /^62/, [4, 4, 4, 4, 3], 16],\n  [\"Discover\", /^6(011|4[4-9]|5)/, [4, 4, 4, 4], 16],\n  [\"Mastercard\", /^(5[1-5]|2(22[1-9]|2[3-9]|[3-6]|7[01]|720))/, [4, 4, 4, 4], 16],\n  [\"Visa\", /^4/, [4, 4, 4, 4], 16],\n];\nconst network = (number: string) => networks.find(([, starts]) => starts.test(number)) ?? ([\"\", /^/, [4, 4, 4, 4], 16] as (typeof networks)[number]);\nconst digits = (text: string) => text.normalize(\"NFKC\").replace(/\\D/g, \"\");\n\n/** Every second digit counts double. A wrong digit, or two that swapped places, breaks the sum. */\nconst adds = (number: string) => [...number].reverse().reduce((sum, one, i) => sum + (i % 2 ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][+one] : +one), 0) % 10 === 0;\n\nconst shape = (part: Part, raw: string, before: string) => {\n  if (part === \"name\") return raw;\n  let all = digits(raw);\n  if (part === \"code\") return all.slice(0, 4);\n  if (part === \"number\") {\n    const groups = network(all)[2];\n    let at = 0;\n    return groups.map((size) => all.slice(at, (at += size))).filter(Boolean).join(\" \");\n  }\n  // A browser may fill in 04/2029 or 2029-04.\n  if (all.length === 6) all = all.startsWith(\"20\") ? all.slice(4) + all.slice(2, 4) : all.slice(0, 2) + all.slice(4);\n  // Nobody has to type the zero of 04.\n  if (/^[2-9]/.test(all) || +all.slice(0, 2) > 12 || /^1\\s*\\//.test(raw)) all = `0${all}`;\n  all = all.slice(0, 4);\n  return all.length > 2 || (all.length === 2 && raw.length > before.length) ? `${all.slice(0, 2)} / ${all.slice(2)}` : all;\n};\n\nconst check = (part: Part, value: string, number: string) => {\n  const all = digits(value);\n  const [brand, , , least] = network(digits(number));\n  if (part === \"name\") return value.trim() ? \"\" : \"Write the name as it is on the card.\";\n  if (part === \"number\") return all.length < least ? \"This number is too short.\" : brand !== \"UnionPay\" && !adds(all) ? \"One digit is off in this number.\" : \"\";\n  if (part === \"code\") return all.length < (brand === \"Amex\" ? 4 : 3) ? (brand === \"Amex\" ? \"Four digits, on the front.\" : \"Three digits, on the back.\") : \"\";\n  if (all.length < 4 || !+all.slice(0, 2)) return \"Two digits for the month, two for the year.\";\n  const today = new Date();\n  return 2000 + +all.slice(2) + +all.slice(0, 2) / 12 < today.getFullYear() + (today.getMonth() + 1) / 12 - 0.001 ? \"This card has run out.\" : \"\";\n};\n\nconst order: Part[] = [\"number\", \"name\", \"expiry\", \"code\"];\nconst box =\n  \"w-full min-w-0 rounded-lg bg-transparent outline-none transition-[background-color,box-shadow] placeholder:text-current/80 hover:bg-current/8 focus:bg-current/14 focus:shadow-[0_0_0_2px_currentColor] aria-invalid:bg-white aria-invalid:text-red-700\";\n\n/** A payment form in the shape of the card itself. You type where the digits are, and it turns over when it is time for the code. */\nexport function CardOnFile({ ref, onCardChange, saved = false, onEdit, known, issuer = \"\", face = \"radial-gradient(circle at 88% 118%, #1d6b66 0 46%, transparent 46.3%), #0f3d3e\", ink = \"#ffffff\", className, ...props }: CardOnFileProps) {\n  const root = React.useRef<HTMLFieldSetElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const body = React.useRef<HTMLDivElement>(null);\n  const edit = React.useRef<HTMLButtonElement>(null);\n  const [card, setCard] = React.useState<Record<Part, string>>({ number: \"\", name: \"\", expiry: \"\", code: \"\" });\n  const [wrong, setWrong] = React.useState<{ part: Part; text: string } | null>(null);\n  const [turned, setTurned] = React.useState(false);\n  const id = React.useId();\n\n  const number = digits(card.number);\n  const [brand, , groups] = network(number);\n  const front = brand === \"Amex\";\n  const back = turned && !saved;\n  const kept = number ? { brand: brand || \"Card\", last: number.slice(-4), until: card.expiry, name: card.name } : known;\n\n  React.useEffect(() => {\n    // Saved with the Enter key: the field is out of reach now, so the focus moves on with the card.\n    if (saved && root.current?.contains(document.activeElement)) edit.current?.focus({ preventScroll: true });\n  }, [saved]);\n\n  const go = (part: Part) => root.current?.querySelector<HTMLInputElement>(`[data-part=${part}]`)?.focus();\n  const turn = (to: boolean) => {\n    if (to === turned) return;\n    setTurned(to);\n    // It backs away a little as it turns, so its near edge never leaves the frame.\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    body.current?.animate([{ scale: 1, easing: \"ease-out\" }, { scale: 0.87, offset: 0.37, easing: \"ease-in-out\" }, { scale: 1 }], { duration: 640 });\n  };\n\n  const write = (event: React.SyntheticEvent<HTMLInputElement>) => {\n    const input = event.currentTarget;\n    const part = input.dataset.part as Part;\n    // A keyboard that is still putting the characters together gets to finish first.\n    if (part !== \"name\" && (event.nativeEvent as InputEvent).isComposing) return setCard({ ...card, [part]: input.value });\n    const caret = input.selectionStart ?? input.value.length;\n    const end = caret >= input.value.length;\n    const text = shape(part, input.value, card[part]);\n    // Spaces come and go, the caret stays behind the same digit.\n    let at = end ? text.length : part === \"name\" ? caret : 0;\n    if (!end && part !== \"name\") for (let left = digits(input.value.slice(0, caret)).length; left > 0 && at < text.length; at++) if (/\\d/.test(text[at])) left--;\n    const next = { ...card, [part]: text };\n    flushSync(() => {\n      setCard(next);\n      if (wrong?.part === part) setWrong(null);\n    });\n    input.setSelectionRange(at, at);\n\n    const all = digits(next.number);\n    const [name, , sizes] = network(all);\n    onCardChange?.(\n      { number: all, name: next.name.trim(), month: next.expiry.slice(0, 2), year: next.expiry.slice(5), code: next.code.slice(0, name === \"Amex\" ? 4 : 3), brand: name },\n      order.every((one) => !check(one, next[one], next.number)),\n    );\n    // On to the next part once this one is full, but only for someone typing at its end.\n    const full = part === \"number\" ? all.length === sizes.reduce((a, b) => a + b, 0) : part === \"expiry\" && text.length === 7;\n    const to = order[order.indexOf(part) + 1];\n    if (full && end && text.length > card[part].length && !check(part, text, next.number) && !next[to]) go(to);\n  };\n  const press = (event: React.KeyboardEvent<HTMLInputElement>) => {\n    const input = event.currentTarget;\n    const part = input.dataset.part as Part;\n    const at = input.selectionStart ?? 0;\n    if (at !== input.selectionEnd || (event.key !== \"Backspace\" && event.key !== \"Delete\")) return;\n    if (event.key === \"Backspace\" && !input.value) {\n      const before = order[order.indexOf(part) - 1];\n      if (before) event.preventDefault();\n      return before && go(before);\n    }\n    if (part === \"name\") return;\n    // Step over the gap, so the key always takes a digit with it.\n    let to = at;\n    if (event.key === \"Backspace\") while (to > 1 && /\\D/.test(input.value[to - 1])) to--;\n    else while (to < input.value.length && /\\D/.test(input.value[to])) to++;\n    if (to !== at) input.setSelectionRange(to, to);\n  };\n  const enter = (event: React.FocusEvent<HTMLInputElement>) => turn(event.currentTarget.dataset.part === \"code\" && !front);\n  const leave = (event: React.FocusEvent<HTMLInputElement>) => {\n    const part = event.currentTarget.dataset.part as Part;\n    if (part === \"code\") turn(false);\n    const text = card[part] && check(part, card[part], card.number);\n    if (text) setWrong({ part, text });\n  };\n  const on = { onChange: write, onCompositionEnd: write, onKeyDown: press, onFocus: enter, onBlur: leave };\n  const field = (part: Part) => ({\n    id: `${id}-${part}`,\n    \"data-part\": part,\n    value: part === \"code\" ? card.code.slice(0, front ? 4 : 3) : card[part],\n    \"aria-invalid\": wrong?.part === part || undefined,\n    \"aria-describedby\": wrong?.part === part ? `${id}-note` : undefined,\n  });\n\n  const code = (\n    <input\n      {...on}\n      {...field(\"code\")}\n      inputMode=\"numeric\"\n      autoComplete=\"cc-csc\"\n      placeholder={front ? \"1234\" : \"123\"}\n      className={front ? cn(box, \"h-8 px-2 text-right tabular-nums\") : \"h-full w-18 rounded-lg bg-white px-3 text-center text-lg font-medium tracking-widest text-neutral-950 tabular-nums outline-none placeholder:text-neutral-500 focus:shadow-[0_0_0_3px_#f59e0b] aria-invalid:text-red-700\"}\n    />\n  );\n  const label = \"block px-2 pb-0.5 text-xs opacity-80\";\n  const side = \"absolute inset-0 overflow-clip rounded-[inherit] backface-hidden [-webkit-backface-visibility:hidden]\";\n\n  return (\n    <fieldset ref={root} className={cn(\"@container w-full max-w-100 min-w-0\", className)} {...props}>\n      <legend className=\"sr-only\">Card details</legend>\n      <div className=\"relative aspect-[1.586] w-full overflow-clip rounded-3xl perspective-[1800px]\">\n        <div ref={body} inert={saved} className=\"absolute inset-0 rounded-[inherit] transform-3d\">\n          <div\n            className={cn(\"absolute inset-0 rounded-[inherit] transition-transform duration-640 ease-[cubic-bezier(0.45,0,0.2,1)] transform-3d motion-reduce:transition-none\", saved && \"translate-y-[3%] scale-[.93] delay-150\")}\n            style={{ transform: back ? \"rotateY(180deg)\" : undefined, color: ink }}\n          >\n            <div className={cn(side, \"flex flex-col justify-between p-[5cqw]\")} style={{ background: face, backgroundSize: \"cover\" }}>\n              <div className=\"flex items-center gap-3 px-2\">\n                <span aria-hidden className=\"h-7 w-9.5 rounded-md bg-linear-to-br from-amber-100 via-amber-300 to-amber-500\" />\n                <span className=\"truncate text-sm font-medium\">{issuer}</span>\n                <span key={saved ? \"saved\" : brand} className=\"ml-auto shrink-0 text-lg font-semibold tracking-tight italic transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0\">\n                  {saved ? `•••• ${kept?.last ?? \"\"}` : brand}\n                </span>\n              </div>\n              <div>\n                <label htmlFor={`${id}-number`} className={label}>\n                  Card number\n                </label>\n                <input {...on} {...field(\"number\")} inputMode=\"numeric\" autoComplete=\"cc-number\" placeholder={groups.slice(0, 4).map((size) => \"0\".repeat(size)).join(\" \")} className={cn(box, \"h-11 px-2 text-[clamp(1.25rem,6.5cqw,1.625rem)] tracking-wide tabular-nums\")} />\n              </div>\n              <div className=\"flex items-end gap-1\">\n                <div className=\"min-w-0 flex-1\">\n                  <label htmlFor={`${id}-name`} className={label}>\n                    Name\n                  </label>\n                  <input {...on} {...field(\"name\")} autoComplete=\"cc-name\" spellCheck={false} placeholder=\"As printed\" className={cn(box, \"h-8 px-2\")} />\n                </div>\n                <div className=\"w-20\">\n                  <label htmlFor={`${id}-expiry`} className={label}>\n                    Expires\n                  </label>\n                  <input {...on} {...field(\"expiry\")} inputMode=\"numeric\" autoComplete=\"cc-exp\" placeholder=\"MM / YY\" className={cn(box, \"h-8 px-2 tabular-nums\")} />\n                </div>\n                <div className=\"w-14 text-right\">\n                  {front ? (\n                    <>\n                      <label htmlFor={`${id}-code`} className={label}>\n                        Code\n                      </label>\n                      {code}\n                    </>\n                  ) : (\n                    // Tab goes to the real field on the back. This is how a pointer gets there.\n                    <span aria-hidden onPointerDown={(event) => (event.preventDefault(), go(\"code\"))} className=\"block cursor-pointer rounded-lg hover:bg-current/8\">\n                      <span className={label}>Code</span>\n                      <span className=\"flex h-8 items-center justify-end gap-1 px-2\">\n                        {[0, 1, 2].map((i) => (\n                          <span key={i} className={cn(\"size-2 rounded-full bg-current transition-opacity\", card.code.length <= i && \"opacity-40\")} />\n                        ))}\n                      </span>\n                    </span>\n                  )}\n                </div>\n              </div>\n            </div>\n            <div className={cn(side, \"rotate-y-180\")} style={{ background: face, backgroundSize: \"cover\" }}>\n              <span aria-hidden className=\"absolute inset-x-0 top-[11%] h-[21%] bg-neutral-950\" />\n              {!front && (\n                <div className=\"absolute inset-x-[6cqw] top-[43%]\">\n                  <label htmlFor={`${id}-code`} className=\"block text-right text-sm\">\n                    Security code\n                  </label>\n                  <div className=\"mt-1.5 flex h-12 justify-end rounded-xl bg-[repeating-linear-gradient(-45deg,#e7e5e4_0_5px,#f5f5f4_5px_10px)] p-1.5\">{code}</div>\n                  <p className=\"mt-2.5 text-sm opacity-90\">The last three digits by the signature.</p>\n                </div>\n              )}\n            </div>\n          </div>\n        </div>\n        <div\n          inert={!saved}\n          className={cn(\"absolute inset-x-0 bottom-0 flex h-[66%] flex-col justify-end drop-shadow-[0_-1px_3px_rgb(0_0_0/.2)] transition-transform duration-600 ease-[cubic-bezier(0.3,1.15,0.4,1)] motion-reduce:transition-none\", saved ? \"delay-250\" : \"translate-y-[120%]\")}\n        >\n          <div className=\"flex h-full items-end gap-4 bg-secondary p-5 text-secondary-foreground [mask:radial-gradient(4.5rem_2.1rem_at_50%_0,#0000_98%,#000)]\">\n            <div className=\"min-w-0 flex-1\">\n              <p className=\"flex items-center gap-1.5 font-semibold\">\n                <CheckIcon size={18} className=\"shrink-0\" /> {kept ? `${kept.brand} ending in ${kept.last}` : \"Card on file\"}\n              </p>\n              {kept && <p className=\"mt-0.5 truncate text-sm opacity-80\">{[kept.name, kept.until && `until ${kept.until}`].filter(Boolean).join(\", \")}</p>}\n            </div>\n            <button\n              ref={edit}\n              type=\"button\"\n              onClick={() => {\n                // The card has to be out of the pocket before anyone can type on it.\n                flushSync(() => onEdit?.());\n                go(\"number\");\n              }}\n              className=\"h-11 shrink-0 rounded-full bg-background px-5 text-sm font-medium text-foreground outline-offset-2 outline-ring focus-visible:outline-3\"\n            >\n              Change\n            </button>\n          </div>\n        </div>\n      </div>\n      <p id={`${id}-note`} role=\"status\" className=\"mt-2.5 min-h-5 px-2 text-sm text-destructive\">\n        {wrong && !saved ? wrong.text : \"\"}\n      </p>\n    </fieldset>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { CardOnFile } from \"@/components/ui/card-on-file\";\n\nexport default function CardOnFileDemo() {\n  const [ready, setReady] = React.useState(false);\n  const [saved, setSaved] = React.useState(false);\n  return (\n    <div className=\"grid min-h-svh place-items-center px-5 py-10\">\n      <form\n        className=\"w-full max-w-100\"\n        onSubmit={(event) => {\n          event.preventDefault();\n          if (ready) setSaved(true);\n        }}\n      >\n        <h2 className=\"mb-5 text-3xl font-semibold tracking-tight\">{saved ? \"All set for Friday\" : \"Which card should we use?\"}</h2>\n        <CardOnFile issuer=\"Harbor Bikes\" known={{ brand: \"Visa\", last: \"4242\", until: \"04 / 29\", name: \"Mira Oduya\" }} saved={saved} onEdit={() => setSaved(false)} onCardChange={(_, complete) => setReady(complete)} data-kit-props />\n        <button disabled={!ready} aria-disabled={saved} className=\"mt-1 h-13 w-full rounded-full bg-primary font-medium text-primary-foreground outline-offset-2 outline-ring focus-visible:outline-3 disabled:bg-secondary disabled:text-secondary-foreground/75 aria-disabled:bg-secondary aria-disabled:text-secondary-foreground/75\">\n          {saved ? \"Saved\" : \"Save card\"}\n        </button>\n        <p className=\"mt-3 text-center text-sm text-muted-foreground\">24 € a month, and the first bill is on Friday.</p>\n      </form>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "checkout-page": {
     "dependencies": [
       "@healing-icons/react"
@@ -1897,6 +2015,137 @@
       "id": "original"
     }
   },
+  "curtain-call": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "colors",
+        "type": "palette",
+        "default": "Northern",
+        "options": {
+          "Northern": [
+            "#5df0b0",
+            "#1fa6a0",
+            "#5b62d6"
+          ],
+          "Opening night": [
+            "#ffb27a",
+            "#e2394b",
+            "#7a1f4d"
+          ],
+          "Matinee": [
+            "#ffe08a",
+            "#f58a3c",
+            "#d8527c"
+          ],
+          "Frost": [
+            "#e6fbff",
+            "#6fb7e8",
+            "#3f64c9"
+          ]
+        }
+      },
+      {
+        "prop": "folds",
+        "type": "range",
+        "min": 3,
+        "max": 14,
+        "step": 0.5,
+        "default": 7
+      },
+      {
+        "prop": "tall",
+        "type": "range",
+        "min": 0.2,
+        "max": 1,
+        "step": 0.02,
+        "default": 0.62
+      },
+      {
+        "prop": "speed",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 0.1,
+        "default": 1
+      },
+      {
+        "prop": "opens",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "colors": [
+        579,
+        612
+      ],
+      "folds": [
+        3028,
+        3029
+      ],
+      "tall": [
+        3038,
+        3042
+      ],
+      "speed": [
+        3052,
+        3053
+      ],
+      "opens": [
+        3063,
+        3067
+      ]
+    },
+    "groups": [
+      {
+        "name": "CurtainCallProps",
+        "props": [
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "Three hex colors, from the hem up: the bright edge, the cloth, and where it fades out.",
+            "default": "[\"#5df0b0\", \"#1fa6a0\", \"#5b62d6\"]"
+          },
+          {
+            "name": "folds",
+            "type": "number",
+            "required": false,
+            "description": "How many folds hang next to each other.",
+            "default": "7"
+          },
+          {
+            "name": "tall",
+            "type": "number",
+            "required": false,
+            "description": "How far up the light reaches, as a share of the height.",
+            "default": "0.62"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "description": "How fast it sways. 0 holds it still.",
+            "default": "1"
+          },
+          {
+            "name": "opens",
+            "type": "boolean",
+            "required": false,
+            "description": "The curtain opens where the pointer is.",
+            "default": "true"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CurtainCallProps extends React.ComponentProps<\"div\"> {\n  /** Three hex colors, from the hem up: the bright edge, the cloth, and where it fades out. */\n  colors?: string[];\n  /** How many folds hang next to each other. */\n  folds?: number;\n  /** How far up the light reaches, as a share of the height. */\n  tall?: number;\n  /** How fast it sways. 0 holds it still. */\n  speed?: number;\n  /** The curtain opens where the pointer is. */\n  opens?: boolean;\n}\n\nconst DEFAULT_COLORS = [\"#5df0b0\", \"#1fa6a0\", \"#5b62d6\"];\n\nconst FRAGMENT = `\nuniform vec3 uColors[3];\nuniform vec2 uPart;\nuniform float uFolds, uTall;\n\nfloat hash(float n) { return fract(sin(n * 91.17) * 43758.5); }\nfloat noise(float x) {\n  float i = floor(x), f = fract(x);\n  return mix(hash(i), hash(i + 1.), f * f * (3. - 2. * f));\n}\n// Where a thread of the cloth ends up on screen. Folded far enough, threads pass each other, and that is what makes it look like cloth.\nfloat hang(float s, float t, float l) {\n  float x = s + 1.15 / uFolds * sin(s * uFolds + t * 5. + l * 2.4) + .5 / uFolds * sin(s * uFolds * 2.3 - t * 7.3 + l) + .16 / uFolds * sin(s * uFolds * 5.3 + t * 11.);\n  float d = x - uPart.x;\n  return x + d * uPart.y * exp(-d * d * 18.) * 2.6;\n}\nvoid main() {\n  float wide = uSize.x / uSize.y;\n  vec2 p = gl_FragCoord.xy / uSize.y;\n  vec3 sum = vec3(0.);\n  float lit = 0.;\n  for (int l = 0; l < 2; l++) {\n    float far = float(l), t = uTime * (.055 - .02 * far) + far * 9.;\n    float each = (wide + .8) / 60., s = -.4;\n    float before = hang(s, t, far);\n    for (int i = 0; i < 60; i++) {\n      s += each;\n      float x = hang(s, t, far);\n      float reach = max(abs(x - before), .007);\n      float off = (p.x - (x + before) * .5) / reach;\n      before = x;\n      if (abs(off) > 2.2) continue;\n      // The hem swings with the folds: what comes toward you hangs lower.\n      float hem = .33 + .12 * far + .1 * sin(s * 1.9 + t * 3. + far) - .035 * cos(s * uFolds + t * 5. + far * 2.4);\n      float h = (p.y - hem) / (uTall * (.75 + .5 * noise(s * 2.6 + t * 2. + far * 7.)));\n      if (h < -.05 || h > 1.6) continue;\n      float thread = .62 + .76 * noise(s * 46. + t * 12.);\n      // The light gathers where the cloth turns, and once more along the hem.\n      float glow = pow(each / reach, .72) * exp(-off * off * 1.3) * smoothstep(-.03, .02, h) * (exp(-h * h * 3.2) + .8 * exp(-h * h * 400.)) * thread * (1. - .5 * far);\n      vec3 tint = mix(mix(uColors[0], uColors[1], smoothstep(0., .3, h)), uColors[2], smoothstep(.22, .95, h));\n      sum += tint * glow;\n      lit += glow;\n    }\n  }\n  float a = 1. - exp(-lit * .55);\n  a += (hash(gl_FragCoord.x * .731 + gl_FragCoord.y * 1.317) - .5) / 200.;\n  a = clamp(a, 0., 1.);\n  color = vec4(sum / max(lit, .001) * a, a);\n}`;\n\n/** Northern lights, hanging in folds like a curtain. They sway on their own, and open where the pointer goes. */\nexport function CurtainCall({ ref, colors = DEFAULT_COLORS, folds = 7, tall = 0.62, speed = 1, opens = true, className, children, ...props }: CurtainCallProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const stage = React.useRef<HTMLDivElement>(null);\n  const shader = React.useRef<ReturnType<typeof createShader>>(null);\n  const gap = React.useRef({ x: 0.5, wide: 0, to: 0.5, open: 0, frame: 0 });\n\n  const paint = React.useEffectEvent(() => {\n    const { x, wide } = gap.current;\n    shader.current?.set({ \"uColors[0]\": colors.slice(0, 3).flatMap(hexToRgb), uFolds: folds, uTall: tall, uPart: [x, wide] }, speed);\n  });\n  React.useEffect(() => {\n    shader.current = createShader(stage.current!, FRAGMENT, 0.5, 30);\n    paint();\n    return () => {\n      shader.current?.destroy();\n      shader.current = null;\n    };\n  }, []);\n  React.useEffect(() => paint(), [colors, folds, tall, speed]);\n\n  React.useEffect(() => {\n    const node = host.current!;\n    const now = gap.current;\n    if (!opens) return;\n    let last = 0;\n    const step = (time: number) => {\n      const by = Math.min(64, time - last) / 1000;\n      last = time;\n      now.x += (now.to - now.x) * (1 - Math.exp(-by * 5));\n      now.wide += (now.open - now.wide) * (1 - Math.exp(-by * 3));\n      const rest = Math.abs(now.to - now.x) < 0.001 && Math.abs(now.open - now.wide) < 0.002;\n      now.frame = rest ? 0 : requestAnimationFrame(step);\n      paint();\n    };\n    const go = () => {\n      if (now.frame || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n      last = performance.now();\n      now.frame = requestAnimationFrame(step);\n    };\n    const move = (event: PointerEvent) => {\n      const box = node.getBoundingClientRect();\n      now.to = (event.clientX - box.left) / box.height;\n      // It opens where the pointer comes in, not where it was last time.\n      if (now.wide < 0.02) now.x = now.to;\n      now.open = 1;\n      go();\n    };\n    const leave = () => {\n      now.open = 0;\n      go();\n    };\n    node.addEventListener(\"pointermove\", move);\n    node.addEventListener(\"pointerdown\", move);\n    node.addEventListener(\"pointerleave\", leave);\n    node.addEventListener(\"pointercancel\", leave);\n    return () => {\n      cancelAnimationFrame(now.frame);\n      Object.assign(now, { frame: 0, open: 0, wide: 0 });\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerdown\", move);\n      node.removeEventListener(\"pointerleave\", leave);\n      node.removeEventListener(\"pointercancel\", leave);\n    };\n  }, [opens]);\n\n  return (\n    <div ref={host} className={cn(\"relative isolate overflow-hidden\", className)} {...props}>\n      <div ref={stage} aria-hidden className=\"absolute inset-0 -z-10\" />\n      {children}\n    </div>\n  );\n}\n\n/* shader helper */\ntype Uniforms = Record<string, number | number[]>;\n\n/**\n * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,\n * draws a single frame under reduced motion, and returns null without WebGL2.\n * The first pictures are made off stage, so the page never waits for the graphics card. They also\n * tell how fast the device is: one too slow to keep up holds a still picture, and the page stays smooth.\n * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.\n * `fps` caps the pictures per second. Something that moves slowly looks the same at 30, for half the work.\n */\nfunction createShader(host: HTMLElement, fragment: string, density?: number, fps = 60) {\n  const canvas = document.createElement(\"canvas\");\n  canvas.style.cssText = \"position:absolute;top:0;left:0\";\n  const gl = canvas.getContext(\"webgl2\", { antialias: false, alpha: true, premultipliedAlpha: true });\n  if (!gl) return null;\n\n  const program = gl.createProgram();\n  for (const [type, source] of [\n    [gl.VERTEX_SHADER, \"#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}\"],\n    [gl.FRAGMENT_SHADER, `#version 300 es\\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\\n${fragment}`],\n  ] as const) {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, source);\n    gl.compileShader(shader);\n    gl.attachShader(program, shader);\n  }\n  gl.linkProgram(program);\n\n  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  let uniforms: Uniforms = {};\n  let speed = 1;\n  let time = 0;\n  let last = 0;\n  let frame = 0;\n  let ready = false;\n  let visible = true;\n  let stale = false;\n  let slow = false;\n  let soft = 1;\n  let retry = true;\n  let gaps: number[] | null = [];\n  let wait: ReturnType<typeof setTimeout> | undefined;\n\n  /** Waits for the graphics card, one frame at a time. The page carries on in the meantime. */\n  const until = (done: () => boolean) =>\n    new Promise<void>((resolve) => {\n      const look = () => {\n        if (gl.isContextLost()) return;\n        if (done()) resolve();\n        else frame = requestAnimationFrame(look);\n      };\n      frame = requestAnimationFrame(look);\n    });\n  /** Draws off stage, and tells how many milliseconds went by until it was done. */\n  const rehearse = async (pixel: boolean, many = 1) => {\n    const asked = performance.now();\n    fit(pixel);\n    for (let i = 1; i < many; i++) draw();\n    const answer = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;\n    gl.flush();\n    await until(() => gl.getSyncParameter(answer, gl.SYNC_STATUS) === gl.SIGNALED);\n    return performance.now() - asked;\n  };\n  const start = async () => {\n    const parallel = gl.getExtension(\"KHR_parallel_shader_compile\");\n    await until(() => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));\n    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;\n    gl.useProgram(program);\n    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n    const position = gl.getAttribLocation(program, \"p\");\n    gl.enableVertexAttribArray(position);\n    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);\n\n    // One pixel gets the shader ready, and one more tells how long an answer takes on this device at all.\n    await rehearse(true);\n    const least = await rehearse(true);\n    // A picture that takes much longer is asked for again, because a busy page looks the same as a slow device.\n    // One that comes right away is asked for four times over, to tell three milliseconds from ten.\n    const many = (await rehearse(false)) - least > 25 ? 1 : 4;\n    const each = ((await rehearse(false, many)) - least) / many;\n    slow = many === 1 && each > 25;\n    // A device that only just keeps up gets half the pixels.\n    if (each > 6 && !slow) soft = 0.7;\n    ready = true;\n    host.append(canvas);\n    if (stale || soft < 1) fit();\n    sync();\n  };\n\n  // Asking where a uniform lives makes the page wait for the graphics card, so each is asked once.\n  const places = new Map<string, WebGLUniformLocation | null>();\n  const place = (name: string) => {\n    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));\n    return places.get(name)!;\n  };\n\n  const draw = () => {\n    stale = false;\n    gl.uniform1f(place(\"uTime\"), time);\n    gl.uniform2f(place(\"uSize\"), canvas.width, canvas.height);\n    for (const [name, value] of Object.entries(uniforms)) {\n      const at = place(name);\n      if (typeof value === \"number\") gl.uniform1f(at, value);\n      else if (value.length === 2) gl.uniform2fv(at, value);\n      else gl.uniform3fv(at, value);\n    }\n    gl.drawArrays(gl.TRIANGLES, 0, 3);\n  };\n  const tick = (now: number) => {\n    if (fps < 60 && now - last < 1000 / fps - 5) {\n      frame = requestAnimationFrame(tick);\n      return;\n    }\n    // Watch the first dozen frames as well: if most of them come two beats late, it stops here.\n    if (gaps) {\n      slow = gaps.push(now - last) > 6 && gaps.filter((gap) => gap > 1000 / fps + 33).length > 6;\n      if (slow || gaps.length === 12) gaps = null;\n      if (slow) return void (frame = 0);\n    }\n    time += Math.min(now - last, 64) * 0.001 * speed;\n    last = now;\n    draw();\n    frame = requestAnimationFrame(tick);\n  };\n  const sync = () => {\n    if (!ready) return;\n    cancelAnimationFrame(frame);\n    frame = 0;\n    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    } else if (stale) fit();\n  };\n\n  const fit = (pixel = false) => {\n    const per = (density ?? Math.min(window.devicePixelRatio, 1.5)) * soft;\n    canvas.width = pixel ? 1 : Math.max(1, Math.ceil(host.clientWidth * per));\n    canvas.height = pixel ? 1 : Math.max(1, Math.ceil(host.clientHeight * per));\n    canvas.style.width = `${canvas.width / per}px`;\n    canvas.style.height = `${canvas.height / per}px`;\n    gl.viewport(0, 0, canvas.width, canvas.height);\n    draw();\n  };\n  const resize = new ResizeObserver(() => {\n    stale = true;\n    if (ready) fit();\n  });\n  const seen = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting;\n    // A busy page can make it look slow. It gets one more try the next time it comes into view.\n    if (!visible && slow && retry) [slow, retry, gaps] = [false, false, []];\n    sync();\n  });\n  start();\n  resize.observe(host);\n  seen.observe(host);\n  still.addEventListener(\"change\", sync);\n  document.addEventListener(\"visibilitychange\", sync);\n\n  return {\n    /** The shader's own clock, in seconds. */\n    now: () => time,\n    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {\n      const wasStill = speed <= 0;\n      uniforms = next;\n      speed = nextSpeed;\n      stale = true;\n      if (nextDensity !== density) {\n        density = nextDensity;\n        if (ready) fit();\n      }\n      if (wasStill !== speed <= 0) sync();\n      else if (frame) return; // The next picture has it.\n      else if (!slow) draw();\n      else\n        wait ??= setTimeout(() => {\n          wait = undefined;\n          draw();\n        }, 120);\n    },\n    destroy() {\n      clearTimeout(wait);\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", sync);\n      document.removeEventListener(\"visibilitychange\", sync);\n      gl.getExtension(\"WEBGL_lose_context\")?.loseContext();\n      canvas.remove();\n    },\n  };\n}\n\nfunction hexToRgb(hex: string) {\n  const value = hex.replace(\"#\", \"\");\n  const full = value.length === 3 ? value.replace(/./g, \"$&$&\") : value;\n  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);\n}\n",
+    "usage": "import { CurtainCall } from \"@/components/ui/curtain-call\";\n\nexport default function CurtainCallDemo() {\n  return (\n    <CurtainCall className=\"flex min-h-svh flex-col justify-end p-6 md:p-14\" data-kit-props>\n      <h2 className=\"max-w-[12ch] text-[clamp(2.5rem,8vw,6rem)] leading-[0.95] font-semibold tracking-[-0.045em]\">Nobody sold tickets for this</h2>\n    </CurtainCall>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "day-log": {
     "dependencies": [],
     "kitUses": [],
@@ -2787,6 +3036,102 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Menu } from \"@base-ui/react/menu\";\nimport { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DrillMenuItem {\n  label: string;\n  icon?: React.ReactNode;\n  /** The current choice, shown at the end of the row. */\n  value?: string;\n  /** More items behind this one. */\n  items?: DrillMenuItem[];\n  /** Makes the row a choice that is on or off. */\n  checked?: boolean;\n  disabled?: boolean;\n  /** For actions that delete or leave. */\n  danger?: boolean;\n  /** Draws a line above the row. */\n  divide?: boolean;\n  onSelect?: () => void;\n  /** What the menu does after the row is picked. Default is \"close\", or \"stay\" for a row with `checked`. */\n  then?: \"close\" | \"back\" | \"stay\";\n}\n\nexport interface DrillMenuProps extends Omit<React.ComponentProps<typeof Menu.Root>, \"children\"> {\n  /** A button. */\n  trigger: React.ReactElement;\n  items: DrillMenuItem[];\n  side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n  align?: \"start\" | \"center\" | \"end\";\n  /** Width of the menu, in pixels. */\n  width?: number;\n  /** Milliseconds to slide between levels. */\n  duration?: number;\n  /** Where the menu is added to the page. Default is the end of the body. */\n  container?: React.ComponentProps<typeof Menu.Portal>[\"container\"];\n  className?: string;\n}\n\nconst EASE = \"cubic-bezier(0.3, 0.9, 0.2, 1)\";\n\n/** A menu with levels that slide inside one panel, so nothing flies out sideways and it works under a thumb. */\nexport function DrillMenu({ trigger, items, side = \"bottom\", align = \"start\", width = 288, duration = 300, container, className, onOpenChangeComplete, ...props }: DrillMenuProps) {\n  const [path, setPath] = React.useState<number[]>([]);\n\n  return (\n    <Menu.Root\n      onOpenChangeComplete={(open) => {\n        if (!open) setPath([]);\n        onOpenChangeComplete?.(open);\n      }}\n      {...props}\n    >\n      <Menu.Trigger render={trigger} />\n      <Menu.Portal container={container}>\n        <Menu.Positioner side={side} align={align} sideOffset={8} collisionPadding={12} className=\"z-50\">\n          <Menu.Popup\n            className={cn(\n              \"max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) overflow-hidden rounded-2xl border bg-popover text-sm text-popover-foreground shadow-xl outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none\",\n              className,\n            )}\n            style={{ width }}\n          >\n            <Levels items={items} path={path} setPath={setPath} duration={duration} />\n          </Menu.Popup>\n        </Menu.Positioner>\n      </Menu.Portal>\n    </Menu.Root>\n  );\n}\n\nfunction Levels({ items, path, setPath, duration }: { items: DrillMenuItem[]; path: number[]; setPath: (path: number[]) => void; duration: number }) {\n  const frame = React.useRef<HTMLDivElement>(null);\n  const page = React.useRef<HTMLDivElement>(null);\n  const leaving = React.useRef<HTMLDivElement>(null);\n  const trip = React.useRef<{ height: number; focus: number | null } | null>(null);\n  const parents = path.map((_, i) => path.slice(0, i + 1).reduce<DrillMenuItem>((at, n) => at.items![n], { label: \"\", items }));\n  const here = parents.at(-1);\n  const level = here?.items ?? items;\n  const key = path.join(\".\");\n  const depth = React.useRef(0);\n\n  /** Moves one level. `focus` is the row to land on, or null to leave the pointer alone. */\n  const go = (next: number[], focus: number | null) => {\n    if (!frame.current || !page.current || !leaving.current) return;\n    trip.current = { height: frame.current.offsetHeight, focus };\n    // The old level leaves as a still copy, so only one real level is ever in the menu.\n    leaving.current.replaceChildren(page.current.cloneNode(true));\n    setPath(next);\n  };\n\n  React.useLayoutEffect(() => {\n    const way = path.length > depth.current ? 1 : -1;\n    depth.current = path.length;\n    const from = trip.current;\n    trip.current = null;\n    if (!from || !frame.current || !page.current || !leaving.current) return;\n    const copy = leaving.current;\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) copy.replaceChildren();\n    else {\n      const timing = { duration, easing: EASE };\n      const across = frame.current.offsetWidth;\n      frame.current.animate([{ height: `${from.height}px` }, { height: `${frame.current.offsetHeight}px` }], timing);\n      page.current.animate([{ transform: `translateX(${across * way}px)` }, { transform: \"none\" }], timing);\n      // The level below moves less than the one on top, like two sheets of paper.\n      copy.animate([{ transform: \"none\", opacity: 1 }, { transform: `translateX(${-across * way}px)`, opacity: 0 }], timing).onfinish = () => copy.replaceChildren();\n    }\n    const home = page.current.closest<HTMLElement>(\"[role=menu]\");\n    home?.focus({ preventScroll: true });\n    if (from.focus === null) return;\n    // A frame later the menu knows its new rows, and its highlight lands on the right one.\n    const row = page.current.querySelectorAll<HTMLElement>(\"[data-level-row]\")[from.focus];\n    const land = requestAnimationFrame(() => row?.focus());\n    return () => cancelAnimationFrame(land);\n  }, [key, path, duration]);\n\n  const back = (byKey: boolean) => go(path.slice(0, -1), byKey ? path.at(-1)! : null);\n  const row = \"flex min-h-11 w-full cursor-default items-center gap-3 rounded-xl px-3 py-2 text-left outline-none select-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground\";\n\n  return (\n    <div\n      ref={frame}\n      className=\"relative overflow-hidden\"\n      onKeyDown={(event) => {\n        if (event.key !== \"ArrowLeft\" && event.key !== \"ArrowRight\") return;\n        const at = Number((event.target as HTMLElement).closest<HTMLElement>(\"[data-level-row]\")?.dataset.levelRow ?? -1);\n        if (event.key === \"ArrowRight\" && level[at]?.items && !level[at].disabled) go([...path, at], 0);\n        else if (event.key === \"ArrowLeft\" && path.length) back(true);\n        else return;\n        event.preventDefault();\n        event.stopPropagation();\n      }}\n    >\n      <div ref={leaving} aria-hidden inert className=\"pointer-events-none absolute inset-x-0 top-0\" />\n      <div ref={page} key={key} className=\"relative max-h-[min(28rem,var(--available-height))] overflow-y-auto overscroll-contain p-1.5\">\n        {here && (\n          <Menu.Item closeOnClick={false} label=\"\" onClick={(event) => back(event.detail === 0)} aria-label={`Back from ${here.label}`} className={cn(row, \"mb-1 font-semibold\")}>\n            <ChevronLeftIcon size={18} className=\"-ml-0.5 text-muted-foreground\" />\n            {here.label}\n          </Menu.Item>\n        )}\n        <Menu.Group aria-label={here?.label}>\n          {level.map((item, i) => {\n            const shared = {\n              \"data-level-row\": i,\n              disabled: item.disabled,\n              className: cn(row, item.danger && \"text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive\"),\n            };\n            const body = (\n              <>\n                {item.icon && <span className={cn(\"shrink-0\", !item.danger && \"text-muted-foreground\")}>{item.icon}</span>}\n                <span className=\"min-w-0 flex-1 truncate\">{item.label}</span>\n                {item.value && <span className=\"max-w-[45%] truncate text-muted-foreground\">{item.value}</span>}\n              </>\n            );\n            const after = item.then ?? (item.checked === undefined ? \"close\" : \"stay\");\n            const pick = (byKey: boolean) => {\n              item.onSelect?.();\n              if (after === \"back\" && path.length) back(byKey);\n            };\n            return (\n              <React.Fragment key={`${key}/${item.label}`}>\n                {item.divide && <Menu.Separator className=\"mx-3 my-1.5 h-px bg-border\" />}\n                {item.items ? (\n                  <Menu.Item {...shared} closeOnClick={false} aria-haspopup=\"menu\" onClick={(event) => go([...path, i], event.detail === 0 ? 0 : null)}>\n                    {body}\n                    <ChevronRightIcon size={16} className=\"-mr-0.5 shrink-0 text-muted-foreground\" />\n                  </Menu.Item>\n                ) : item.checked === undefined ? (\n                  <Menu.Item {...shared} closeOnClick={after === \"close\"} onClick={(event) => pick(event.detail === 0)}>\n                    {body}\n                  </Menu.Item>\n                ) : (\n                  <Menu.CheckboxItem {...shared} checked={item.checked} closeOnClick={after === \"close\"} onClick={(event) => pick(event.detail === 0)}>\n                    {body}\n                    <CheckIcon size={18} className={cn(\"shrink-0 transition-[opacity,scale] duration-150 motion-reduce:transition-none\", !item.checked && \"scale-50 opacity-0\")} />\n                  </Menu.CheckboxItem>\n                )}\n              </React.Fragment>\n            );\n          })}\n        </Menu.Group>\n      </div>\n    </div>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowDoorOutIcon, BellIcon, LanguageIcon, MoonIcon, TextSizeIcon, UserIcon } from \"@healing-icons/react\";\n\nimport { DrillMenu, type DrillMenuItem } from \"@/components/ui/drill-menu\";\n\nexport default function DrillMenuDemo() {\n  const [set, setSet] = React.useState({ Theme: \"Dark\", \"Text size\": \"Medium\", Language: \"Tiếng Việt\" });\n  const page = React.useRef<HTMLDivElement>(null);\n  const [told, setTold] = React.useState([\"Replies\", \"Invoices\"]);\n\n  const choice = (name: keyof typeof set, icon: React.ReactNode, options: string[]): DrillMenuItem => ({\n    label: name,\n    icon,\n    value: set[name],\n    items: options.map((option) => ({ label: option, checked: set[name] === option, then: \"back\", onSelect: () => setSet({ ...set, [name]: option }) })),\n  });\n  const items: DrillMenuItem[] = [\n    { label: \"Your profile\", icon: <UserIcon size={19} /> },\n    choice(\"Theme\", <MoonIcon size={19} />, [\"Light\", \"Dark\", \"Same as the system\"]),\n    choice(\"Text size\", <TextSizeIcon size={19} />, [\"Small\", \"Medium\", \"Large\"]),\n    choice(\"Language\", <LanguageIcon size={19} />, [\"English\", \"Tiếng Việt\", \"日本語\", \"Português\", \"Eesti\"]),\n    {\n      label: \"Notifications\",\n      icon: <BellIcon size={19} />,\n      value: told.length ? `${told.length} on` : \"Off\",\n      items: [\"Replies\", \"Mentions\", \"Invoices\", \"Weekly summary\"].map((name) => ({\n        label: name,\n        checked: told.includes(name),\n        onSelect: () => setTold(told.includes(name) ? told.filter((item) => item !== name) : [...told, name]),\n      })),\n    },\n    { label: \"Sign out\", icon: <ArrowDoorOutIcon size={19} />, danger: true, divide: true },\n  ];\n\n  return (\n    <div ref={page} className=\"flex min-h-svh justify-center p-5 pt-[9svh]\">\n      <div className=\"w-72\">\n        <DrillMenu\n          items={items}\n          defaultOpen\n          container={page}\n          trigger={\n            <button type=\"button\" className=\"flex h-14 w-full items-center gap-3 rounded-2xl border bg-card px-3 text-left text-sm text-card-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n              <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\" alt=\"\" className=\"size-9 rounded-full object-cover\" />\n              <span>\n                <span className=\"block font-semibold\">Trang Lê</span>\n                <span className=\"block text-muted-foreground\">Studio Orla</span>\n              </span>\n            </button>\n          }\n          data-kit-props\n        />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "dry-run": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 0.3,
+        "max": 3,
+        "step": 0.1,
+        "default": 1
+      }
+    ],
+    "spots": {
+      "pace": [
+        1369,
+        1370
+      ]
+    },
+    "groups": [
+      {
+        "name": "DryRunLine",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "tone",
+            "type": "\"plain\" | \"soft\" | \"good\" | \"warn\"",
+            "required": false,
+            "description": "",
+            "default": "\"plain\""
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "required": false,
+            "description": "Fills a bar for this long before the line is there."
+          }
+        ]
+      },
+      {
+        "name": "DryRunTurn",
+        "props": [
+          {
+            "name": "run",
+            "type": "string",
+            "required": true,
+            "description": "What gets typed."
+          },
+          {
+            "name": "out",
+            "type": "(string | DryRunLine)[]",
+            "required": false,
+            "description": "What comes back, line by line.",
+            "default": "[]"
+          }
+        ]
+      },
+      {
+        "name": "DryRunProps",
+        "props": [
+          {
+            "name": "turns",
+            "type": "DryRunTurn[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": "Goes in the bar, such as the folder it runs in.",
+            "default": "\"~\""
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "How fast it types. 1 is someone who has done this before.",
+            "default": "1"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRotateAnticlockwiseIcon, CheckIcon, CopyIcon, TerminalIcon, TriangleWarningIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DryRunLine {\n  text: string;\n  tone?: \"plain\" | \"soft\" | \"good\" | \"warn\";\n  /** Fills a bar for this long before the line is there. */\n  seconds?: number;\n}\n\nexport interface DryRunTurn {\n  /** What gets typed. */\n  run: string;\n  /** What comes back, line by line. */\n  out?: (string | DryRunLine)[];\n}\n\nexport interface DryRunProps extends Omit<React.ComponentProps<\"section\">, \"children\" | \"title\"> {\n  turns: DryRunTurn[];\n  /** Goes in the bar, such as the folder it runs in. */\n  title?: string;\n  /** How fast it types. 1 is someone who has done this before. */\n  pace?: number;\n}\n\ntype Spot = { turn: number; typed: number; ran: boolean; lines: number };\nconst START: Spot = { turn: 0, typed: 0, ran: false, lines: 0 };\n\nconst query = \"(prefers-reduced-motion: reduce)\";\nconst onCalm = (tell: () => void) => {\n  const media = window.matchMedia(query);\n  media.addEventListener(\"change\", tell);\n  return () => media.removeEventListener(\"change\", tell);\n};\n\n/** A terminal that shows how it goes. Watch it, or take the keyboard: whatever you press, the right command comes out. */\nexport function DryRun({ ref, turns, title = \"~\", pace = 1, \"aria-label\": label = \"Example run\", className, ...props }: DryRunProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [at, setAt] = React.useState(START);\n  const [seen, setSeen] = React.useState(false);\n  // Somebody has the keyboard. It waits for them now.\n  const [mine, setMine] = React.useState(false);\n  const [copied, setCopied] = React.useState<\"\" | \"done\" | \"failed\">(\"\");\n  const calm = React.useSyncExternalStore(onCalm, () => window.matchMedia(query).matches, () => false);\n\n  const spot = calm ? { ...START, turn: turns.length } : at;\n  const now = turns[spot.turn];\n  const out = (now?.out ?? []).map((one) => (typeof one === \"string\" ? { text: one } : one));\n  const typing = Boolean(now) && !spot.ran;\n  const over = !now;\n\n  const next = (from: Spot): Spot => {\n    if (!now) return from;\n    if (from.typed < now.run.length) return { ...from, typed: from.typed + 1 };\n    if (!from.ran) return { ...from, ran: true };\n    if (from.lines < out.length) return { ...from, lines: from.lines + 1 };\n    return { ...START, turn: from.turn + 1 };\n  };\n  const beat = React.useEffectEvent(() => {\n    if (!now) return 0;\n    const speed = Math.max(0.1, pace);\n    // Fingers are not a metronome: a space takes longer, and so does a key in the far corner.\n    if (at.typed < now.run.length) return (now.run[at.typed] === \" \" ? 110 : 34 + (now.run.charCodeAt(at.typed) % 7) * 9 + (at.typed ? 0 : 500)) / speed;\n    if (!at.ran) return 420 / speed;\n    if (at.lines < out.length) return (out[at.lines].seconds ?? 0.12) * 1000;\n    return 300;\n  });\n  const go = React.useEffectEvent(() => setAt(next(at)));\n\n  React.useEffect(() => {\n    if (!seen || calm || over || (mine && typing)) return;\n    const timer = setTimeout(() => go(), beat());\n    return () => clearTimeout(timer);\n  }, [at, seen, calm, over, mine, typing]);\n  React.useEffect(() => {\n    if (!mine) return;\n    // Nobody typing for a while: it carries on by itself.\n    const timer = setTimeout(() => setMine(false), 7000);\n    return () => clearTimeout(timer);\n  }, [mine, at]);\n  React.useEffect(() => {\n    if (!copied) return;\n    const timer = setTimeout(() => setCopied(\"\"), 1800);\n    return () => clearTimeout(timer);\n  }, [copied]);\n  React.useEffect(() => {\n    let near = false;\n    const look = () => setSeen(near && !document.hidden);\n    const watch = new IntersectionObserver(([entry]) => ((near = entry.isIntersecting), look()), { threshold: 0.4 });\n    watch.observe(root.current!);\n    document.addEventListener(\"visibilitychange\", look);\n    return () => {\n      watch.disconnect();\n      document.removeEventListener(\"visibilitychange\", look);\n    };\n  }, []);\n\n  const strike = (keys: number) => {\n    if (calm) return;\n    setMine(true);\n    if (over) return setAt(START);\n    if (typing) setAt({ ...at, typed: Math.max(0, Math.min(now.run.length, at.typed + keys)) });\n  };\n  const enter = () => {\n    if (calm) return;\n    setMine(true);\n    if (over) setAt(START);\n    else if (typing) setAt(at.typed < now.run.length ? { ...at, typed: now.run.length } : { ...at, ran: true });\n  };\n\n  const line = ({ text, tone = \"plain\" }: DryRunLine) => (\n    <span className={cn(\"flex gap-2\", tone === \"soft\" && \"text-neutral-400\", tone === \"good\" && \"text-emerald-300\", tone === \"warn\" && \"text-amber-300\")}>\n      {tone === \"good\" && <CheckIcon size={16} className=\"mt-[.35em] shrink-0\" />}\n      {tone === \"warn\" && <TriangleWarningIcon size={16} className=\"mt-[.35em] shrink-0\" />}\n      <span className=\"min-w-0 wrap-anywhere\">{text}</span>\n    </span>\n  );\n  const prompt = <span className=\"mr-[1ch] text-amber-300 select-none\">$</span>;\n  const button = \"grid size-11 shrink-0 place-items-center rounded-full text-neutral-300 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-3 focus-visible:ring-white/70\";\n\n  return (\n    <section ref={root} aria-label={label} className={cn(\"w-full overflow-clip rounded-3xl bg-neutral-950 text-neutral-100 dark:bg-neutral-900\", className)} {...props}>\n      <div className=\"flex items-center gap-2 py-1.5 pr-2 pl-5 text-sm text-neutral-400\">\n        <TerminalIcon size={18} className=\"shrink-0\" />\n        <span className=\"min-w-0 flex-1 truncate\">{copied === \"failed\" ? \"Copying is blocked here, so select it by hand\" : title}</span>\n        <button\n          type=\"button\"\n          aria-label=\"Copy the commands\"\n          onClick={() =>\n            navigator.clipboard.writeText(turns.map((one) => one.run).join(\"\\n\")).then(\n              () => setCopied(\"done\"),\n              () => setCopied(\"failed\"),\n            )\n          }\n          className={button}\n        >\n          {copied === \"done\" ? <CheckIcon size={19} className=\"text-emerald-300\" /> : <CopyIcon size={19} />}\n        </button>\n        <button type=\"button\" aria-label=\"Run it again\" onClick={() => (setMine(false), setAt(START))} className={cn(button, \"motion-reduce:hidden\")}>\n          <ArrowRotateAnticlockwiseIcon size={19} />\n        </button>\n        <span role=\"status\" className=\"sr-only\">\n          {copied === \"done\" ? \"Copied\" : copied === \"failed\" ? \"Copying is blocked here, so select it by hand\" : \"\"}\n        </span>\n      </div>\n      <div\n        role=\"group\"\n        aria-label=\"Type along: any key will do\"\n        tabIndex={0}\n        onBlur={() => setMine(false)}\n        onPointerUp={(event) => {\n          // No keyboard under a finger, so each tap is a few keys, and the last one is Enter.\n          if (event.pointerType === \"touch\") (typing && at.typed === now.run.length ? enter : () => strike(5))();\n        }}\n        onKeyDown={(event) => {\n          if (event.metaKey || event.ctrlKey || event.altKey) return;\n          if (event.key !== \"Enter\" && event.key !== \"Backspace\" && event.key.length > 1) return;\n          event.preventDefault();\n          if (event.key === \"Enter\") enter();\n          else strike(event.key === \"Backspace\" ? -1 : now && now.run.length > 26 ? 2 : 1);\n        }}\n        className=\"mx-1.5 grid cursor-text rounded-2xl px-3.5 pt-1 pb-5 font-mono text-[.9375rem] leading-7 outline-none focus-visible:ring-3 focus-visible:ring-white/70 focus-visible:ring-inset sm:text-base sm:leading-7.5\"\n      >\n        {/* The whole run, there from the start: it keeps the height, and it is what a screen reader gets. */}\n        <div className=\"pointer-events-none col-start-1 row-start-1 opacity-0 select-none\">\n          {turns.map(({ run, out = [] }, i) => (\n            <div key={i} className=\"mb-3\">\n              <p className=\"wrap-anywhere\">$ {run}</p>\n              {out.map((one, k) => (\n                <div key={k}>{line(typeof one === \"string\" ? { text: one } : one)}</div>\n              ))}\n            </div>\n          ))}\n          <p aria-hidden>$</p>\n        </div>\n        <div aria-hidden className=\"col-start-1 row-start-1\">\n          {turns.slice(0, spot.turn + 1).map(({ run, out = [] }, i) => {\n            const here = i === spot.turn;\n            const lines = out.map((one) => (typeof one === \"string\" ? { text: one } : one));\n            return (\n              <div key={i} className=\"mb-3\">\n                <p className=\"wrap-anywhere\">\n                  {prompt}\n                  {here ? run.slice(0, spot.typed) : run}\n                  {here && !spot.ran && <span className={cn(\"ml-px inline-block h-[1.15em] w-[.55em] translate-y-[.2em] rounded-[2px]\", mine ? \"bg-amber-300\" : \"bg-neutral-100\", (mine || !spot.typed) && \"animate-pulse\")} />}\n                  {here && mine && !spot.ran && spot.typed === run.length && <span className=\"ml-3 text-neutral-400\">Enter</span>}\n                </p>\n                {(here ? lines.slice(0, spot.lines) : lines).map((one, k) => (\n                  <div key={k}>{line(one)}</div>\n                ))}\n                {here && spot.ran && lines[spot.lines]?.seconds && (\n                  <span key={spot.lines} className=\"flex h-[1.875rem] items-center\">\n                    <Bar seconds={lines[spot.lines].seconds!} running={seen} />\n                  </span>\n                )}\n              </div>\n            );\n          })}\n          {over && (\n            <p>\n              {prompt}\n              <span className=\"inline-block h-[1.15em] w-[.55em] translate-y-[.2em] rounded-[2px] bg-neutral-100\" />\n            </p>\n          )}\n        </div>\n      </div>\n    </section>\n  );\n}\n\n/** Twenty-four cells that fill one after the other, the way terminals have always done it. */\nfunction Bar({ seconds, running }: { seconds: number; running: boolean }) {\n  const cells = React.useRef<HTMLSpanElement>(null);\n  const fill = React.useRef<Animation>(null);\n  React.useEffect(() => {\n    fill.current = cells.current!.animate({ clipPath: [\"inset(0 100% 0 0)\", \"inset(0 0 0 0)\"] }, { duration: seconds * 1000, easing: \"steps(24)\", fill: \"both\" });\n    return () => fill.current?.cancel();\n  }, [seconds]);\n  React.useEffect(() => {\n    if (running) fill.current?.play();\n    else fill.current?.pause();\n  }, [running]);\n  const row = \"flex h-3.5 w-full max-w-72 gap-[3px] [&>i]:flex-1 [&>i]:rounded-[2px]\";\n  return (\n    <span className=\"relative block w-full max-w-72\">\n      <span className={cn(row, \"[&>i]:bg-neutral-700\")}>{Array.from({ length: 24 }, (_, i) => <i key={i} />)}</span>\n      <span ref={cells} className={cn(row, \"absolute inset-0 [&>i]:bg-amber-300\")}>{Array.from({ length: 24 }, (_, i) => <i key={i} />)}</span>\n    </span>\n  );\n}\n",
+    "usage": "import { DryRun } from \"@/components/ui/dry-run\";\n\nconst turns = [\n  { run: \"npm create sourdough\", out: [\"Flour, water, salt. Found all three.\", { text: \"Starter is awake\", tone: \"good\" as const, seconds: 1.4 }] },\n  { run: \"npm run bake -- --crust dark\", out: [{ text: \"Oven at 240 degrees\", tone: \"good\" as const, seconds: 0.9 }, { text: \"One loaf, 42 minutes\", tone: \"good\" as const, seconds: 2 }, { text: \"Let it cool before you cut it. Really.\", tone: \"warn\" as const }] },\n];\n\nexport default function DryRunDemo() {\n  return (\n    <div className=\"mx-auto grid min-h-svh w-full max-w-3xl content-center gap-6 px-5 py-10 sm:px-8\">\n      <h2 className=\"text-4xl leading-none font-semibold tracking-tight text-balance sm:text-6xl\">Bread, from the command line</h2>\n      <DryRun title=\"~/kitchen\" turns={turns} data-kit-props />\n      <p className=\"text-muted-foreground\">\n        <span className=\"pointer-coarse:hidden\">Click into it and press any keys.</span>\n        <span className=\"hidden pointer-coarse:inline\">Keep tapping it to type along.</span> It knows what you mean.\n      </p>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -4066,6 +4411,115 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRotateClockwiseIcon, DownloadIcon, LayersPlusIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface Take {\n  id: string;\n  /** The picture so far. It is shown out of focus until it is done. */\n  src?: string;\n  alt: string;\n  /** From 0 to 1. */\n  progress: number;\n}\n\nexport interface FourTakesProps extends Omit<React.ComponentProps<\"section\">, \"children\"> {\n  /** What was asked for. */\n  prompt: string;\n  takes: Take[];\n  /** Width divided by height of the pictures. */\n  ratio?: number;\n  onKeep?: (id: string) => void;\n  /** Makes more in the direction of this one. */\n  onMore?: (id: string) => void;\n  /** Starts over with the same prompt. */\n  onAgain?: () => void;\n}\n\n/** Pictures from a model, coming into focus as they are made. Look at one up close, keep it, or ask for more like it. */\nexport function FourTakes({ prompt, takes, ratio = 4 / 3, onKeep, onMore, onAgain, className, ...props }: FourTakesProps) {\n  const grid = React.useRef<HTMLDivElement>(null);\n  const boxes = React.useRef<Map<string, DOMRect>>(new Map());\n  const [near, setNear] = React.useState<string | null>(null);\n  const done = takes.filter((take) => take.progress >= 1).length;\n  const close = takes.find((take) => take.id === near && take.progress >= 1);\n\n  const look = (id: string | null) => {\n    boxes.current = new Map(Array.from(grid.current!.querySelectorAll<HTMLElement>(\"[data-take]\"), (tile) => [tile.dataset.take!, tile.getBoundingClientRect()]));\n    setNear(id);\n  };\n\n  // Every picture travels from where it was to where it is now.\n  React.useLayoutEffect(() => {\n    if (!boxes.current.size || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    for (const tile of grid.current!.querySelectorAll<HTMLElement>(\"[data-take]\")) {\n      const [was, is] = [boxes.current.get(tile.dataset.take!), tile.getBoundingClientRect()];\n      if (!was || !is.width) continue;\n      tile.animate([{ transform: `translate(${was.left - is.left}px, ${was.top - is.top}px) scale(${was.width / is.width}, ${was.height / is.height})` }, { transform: \"none\" }], { duration: 420, easing: \"cubic-bezier(.2,.85,.25,1)\" });\n    }\n    boxes.current.clear();\n  }, [near]);\n\n  return (\n    <section\n      aria-label={prompt}\n      className={cn(\"w-full max-w-xl\", className)}\n      onKeyDown={(event) => {\n        if (!close) return;\n        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];\n        const ready = takes.filter((take) => take.progress >= 1);\n        if (step) look(ready[(ready.indexOf(close) + step + ready.length) % ready.length].id);\n        else if (event.key === \"Escape\") look(null);\n        else return;\n        event.preventDefault();\n      }}\n      {...props}\n    >\n      <div className=\"mb-4 flex items-start justify-between gap-4\">\n        <div className=\"min-w-0\">\n          <p className=\"font-medium text-pretty\">{prompt}</p>\n          <p role=\"status\" className=\"mt-0.5 text-sm text-muted-foreground\">\n            {done === takes.length ? `${done} takes, all done` : `${done} of ${takes.length} done`}\n          </p>\n        </div>\n        {onAgain && (\n          <button type=\"button\" onClick={() => { setNear(null); onAgain(); }} className=\"-mt-1.5 inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n            <ArrowRotateClockwiseIcon size={17} /> Again\n          </button>\n        )}\n      </div>\n\n      <div ref={grid} className=\"grid gap-2\" style={{ gridTemplateColumns: close ? `repeat(${Math.max(1, takes.length - 1)}, minmax(0, 1fr))` : \"repeat(2, minmax(0, 1fr))\" }}>\n        {takes.map((take, i) => {\n          const ready = take.progress >= 1;\n          const mine = close?.id === take.id;\n          const left = 1 - Math.min(1, take.progress);\n          return (\n            <div key={take.id} data-take={take.id} className={cn(\"group relative origin-top-left overflow-hidden rounded-xl bg-muted\", mine && \"order-first col-span-full\")} style={{ aspectRatio: ratio }}>\n              {take.src && (\n                <img\n                  src={take.src}\n                  alt={ready ? take.alt : \"\"}\n                  draggable={false}\n                  className=\"absolute inset-0 size-full object-cover transition-[filter,scale,opacity] duration-700 ease-out motion-reduce:transition-none\"\n                  style={{ filter: ready ? \"none\" : `blur(${(4 + left * 34).toFixed(1)}px) saturate(${(1 + left * 0.5).toFixed(2)})`, scale: ready ? 1 : 1.15 + left * 0.25, opacity: Math.min(1, 0.25 + take.progress * 1.2) }}\n                />\n              )}\n              {ready ? (\n                <button type=\"button\" aria-pressed={mine} aria-label={`Take ${i + 1}: ${take.alt}`} onClick={() => look(mine ? null : take.id)} className={cn(\"absolute inset-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset\", mine ? \"cursor-zoom-out\" : \"cursor-zoom-in\")} />\n              ) : (\n                <span role=\"progressbar\" aria-label={`Take ${i + 1}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(take.progress * 100)} className=\"absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white\">\n                  {take.progress > 0 ? `${Math.round(take.progress * 100)}%` : \"Waiting\"}\n                </span>\n              )}\n              {mine && (\n                <button type=\"button\" aria-label=\"Back to all takes\" onClick={() => look(null)} className=\"absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-black/55 text-white outline-none hover:bg-black/75 focus-visible:ring-3 focus-visible:ring-white\">\n                  <XmarkIcon size={18} />\n                </button>\n              )}\n              {mine && (\n                <div className=\"absolute inset-x-3 bottom-3 flex flex-wrap gap-2 transition-opacity duration-300 starting:opacity-0\">\n                  {onKeep && (\n                    <button type=\"button\" onClick={() => onKeep(take.id)} className=\"inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-black outline-none hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60\">\n                      <DownloadIcon size={17} /> Keep it\n                    </button>\n                  )}\n                  {onMore && (\n                    <button type=\"button\" onClick={() => { look(null); onMore(take.id); }} className=\"inline-flex h-11 items-center gap-2 rounded-full bg-black/55 px-5 text-sm font-medium text-white outline-none hover:bg-black/75 focus-visible:ring-3 focus-visible:ring-white\">\n                      <LayersPlusIcon size={17} /> More like this\n                    </button>\n                  )}\n                </div>\n              )}\n            </div>\n          );\n        })}\n      </div>\n    </section>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { FourTakes, type Take } from \"@/components/ui/four-takes\";\n\nconst views = [\n  [\"dunes\", \"Sand dunes with long shadows\"],\n  [\"tide\", \"The sea with a low sun\"],\n  [\"night\", \"City windows after dark\"],\n  [\"ridges\", \"Five ridges in the haze\"],\n];\n\nexport default function FourTakesDemo() {\n  const [round, setRound] = React.useState(0);\n  const [time, setTime] = React.useState(0);\n  const [kept, setKept] = React.useState(\"\");\n\n  // In a real app the progress comes from your model.\n  React.useEffect(() => {\n    const start = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? 0 : Date.now();\n    const timer = setInterval(() => {\n      setTime(Date.now() - start);\n      if (Date.now() - start > 6000) clearInterval(timer);\n    }, 220);\n    return () => clearInterval(timer);\n  }, [round]);\n\n  const takes: Take[] = views.map(([name, alt], i) => ({ id: name, src: `https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/${name}.webp`, alt, progress: Math.min(1, Math.max(0, (time - i * 420) / (2100 + i * 700))) }));\n  const again = () => {\n    setTime(0);\n    setKept(\"\");\n    setRound(round + 1);\n  };\n  return (\n    <div className=\"flex min-h-svh flex-col items-center justify-center p-5\">\n      <FourTakes prompt=\"The view from a slow train, early evening\" takes={takes} onAgain={again} onMore={again} onKeep={setKept} data-kit-props />\n      <p role=\"status\" className=\"mt-4 h-5 text-sm text-muted-foreground\">{kept && \"Kept. It is in your pictures now.\"}</p>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "full-circle": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 110,
+        "max": 260,
+        "step": 2,
+        "default": 176,
+        "unit": "px"
+      },
+      {
+        "prop": "letters",
+        "type": "range",
+        "min": 10,
+        "max": 26,
+        "step": 1,
+        "default": 14,
+        "unit": "px"
+      },
+      {
+        "prop": "turn",
+        "type": "range",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "default": 24,
+        "unit": "s"
+      },
+      {
+        "prop": "roll",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "size": [
+        1125,
+        1128
+      ],
+      "letters": [
+        1140,
+        1142
+      ],
+      "turn": [
+        1151,
+        1153
+      ],
+      "roll": [
+        1162,
+        1166
+      ]
+    },
+    "groups": [
+      {
+        "name": "FullCircleProps",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "What goes around. It repeats as often as it fits, and always closes without a gap."
+          },
+          {
+            "name": "between",
+            "type": "string",
+            "required": false,
+            "description": "Goes between the end of the text and its next start.",
+            "default": "\" • \""
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Pixels from edge to edge.",
+            "default": "176"
+          },
+          {
+            "name": "letters",
+            "type": "number",
+            "required": false,
+            "description": "Size of the letters, in pixels.",
+            "default": "14"
+          },
+          {
+            "name": "turn",
+            "type": "number",
+            "required": false,
+            "description": "Seconds for one slow turn. 0 leaves it standing until the page moves.",
+            "default": "24"
+          },
+          {
+            "name": "roll",
+            "type": "boolean",
+            "required": false,
+            "description": "Rolls with the page, the way a wheel would: one full turn for every circumference you scroll.",
+            "default": "true"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FullCircleProps extends React.ComponentProps<\"div\"> {\n  /** What goes around. It repeats as often as it fits, and always closes without a gap. */\n  text: string;\n  /** Goes between the end of the text and its next start. */\n  between?: string;\n  /** Pixels from edge to edge. */\n  size?: number;\n  /** Size of the letters, in pixels. */\n  letters?: number;\n  /** Seconds for one slow turn. 0 leaves it standing until the page moves. */\n  turn?: number;\n  /** Rolls with the page, the way a wheel would: one full turn for every circumference you scroll. */\n  roll?: boolean;\n}\n\n/** Roughly how wide a letter is, in ems. The ring takes up what is left over by spacing the letters. */\nconst width = (text: string) => [...text].reduce((sum, one) => sum + (/[ilj.,'’:;|!·•]/.test(one) ? 0.28 : /[\\sftrI1()-]/.test(one) ? 0.36 : /[mwMW@]/.test(one) ? 0.88 : /[A-Z0-9]/.test(one) ? 0.68 : 0.56), 0);\n\n/** Words set in a ring, around whatever you put in the middle. */\nexport function FullCircle({ ref, text, between = \" • \", size = 176, letters = 14, turn = 24, roll = true, className, style, children, ...props }: FullCircleProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const ring = React.useRef<SVGSVGElement>(null);\n  const path = React.useId();\n\n  // Everything inside is drawn at its real size, so a bigger ring has room for more words, not for bigger ones.\n  const radius = size / 2 - letters * 1.35;\n  const around = 2 * Math.PI * radius;\n  const once = text + between;\n  const times = Math.max(1, Math.round(around / (width(once) * letters * 1.06)));\n\n  React.useEffect(() => {\n    const [node, wheel] = [root.current!, ring.current!];\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const slow = turn ? wheel.animate({ rotate: [\"0deg\", \"360deg\"] }, { duration: turn * 1000, iterations: Infinity }) : null;\n    let [seen, over, frame, rate, last] = [false, false, 0, 1, 0];\n\n    // It comes to rest while you read it, and picks up again when you leave.\n    const ease = (now: number) => {\n      const to = over ? 0 : 1;\n      rate += (to - rate) * (1 - Math.exp(-Math.min(64, now - last) / 220));\n      last = now;\n      if (Math.abs(to - rate) < 0.01) rate = to;\n      if (slow) slow.playbackRate = rate;\n      frame = rate === to ? 0 : requestAnimationFrame(ease);\n    };\n    const sync = () => {\n      if (!slow) return;\n      if (calm.matches) slow.cancel();\n      else if (seen && !document.hidden) slow.play();\n      else slow.pause();\n    };\n    const hover = (event: Event) => {\n      over = event.type === \"pointerenter\" || event.type === \"focusin\";\n      if (frame || !slow) return;\n      last = performance.now();\n      frame = requestAnimationFrame(ease);\n    };\n    const watch = new IntersectionObserver(([entry]) => {\n      seen = entry.isIntersecting;\n      sync();\n    });\n    watch.observe(node);\n\n    const tops = new WeakMap<Node, number>();\n    let angle = 0;\n    const scroll = (event: Event) => {\n      const at = event.target as Node;\n      if (!at.contains(node)) return;\n      const top = at instanceof Element ? at.scrollTop : window.scrollY;\n      const by = top - (tops.get(at) ?? top);\n      tops.set(at, top);\n      if (!roll || calm.matches || !seen) return;\n      angle += (by / (size / 2)) * (180 / Math.PI);\n      wheel.parentElement!.style.rotate = `${angle.toFixed(2)}deg`;\n    };\n    tops.set(document, window.scrollY);\n    const events = [\"pointerenter\", \"pointerleave\", \"focusin\", \"focusout\"];\n    events.forEach((name) => node.addEventListener(name, hover));\n    // Caught on the way down, so it works in any box that scrolls and not only on the page itself.\n    document.addEventListener(\"scroll\", scroll, { capture: true, passive: true });\n    document.addEventListener(\"visibilitychange\", sync);\n    calm.addEventListener(\"change\", sync);\n    return () => {\n      cancelAnimationFrame(frame);\n      slow?.cancel();\n      watch.disconnect();\n      events.forEach((name) => node.removeEventListener(name, hover));\n      document.removeEventListener(\"scroll\", scroll, { capture: true });\n      document.removeEventListener(\"visibilitychange\", sync);\n      calm.removeEventListener(\"change\", sync);\n    };\n  }, [turn, roll, size]);\n\n  return (\n    <div ref={root} className={cn(\"relative grid shrink-0 place-items-center rounded-full font-medium\", className)} style={{ width: size, height: size, ...style }} {...props}>\n      <span className=\"sr-only\">{text}</span>\n      {/* The corners of a turning square would stick out and make the page scroll sideways, so the round one clips them. */}\n      <span aria-hidden className=\"pointer-events-none absolute inset-0 overflow-clip rounded-full select-none\">\n        <span className=\"absolute inset-0\">\n          <svg ref={ring} viewBox={`0 0 ${size} ${size}`} className=\"size-full fill-current\" style={{ fontSize: letters }}>\n            <path id={path} fill=\"none\" d={`M${size / 2} ${size / 2 - radius}a${radius} ${radius} 0 1 1 0 ${radius * 2}a${radius} ${radius} 0 1 1 0 ${-radius * 2}`} />\n            <text textLength={around}>\n              <textPath href={`#${path}`} textLength={around} xmlSpace=\"preserve\">\n                {once.repeat(times)}\n              </textPath>\n            </text>\n          </svg>\n        </span>\n      </span>\n      {children}\n    </div>\n  );\n}\n",
+    "usage": "import { ArrowDownIcon } from \"@healing-icons/react\";\n\nimport { FullCircle } from \"@/components/ui/full-circle\";\n\nconst prints = [\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", name: \"Dunes\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\", name: \"Petals\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\", name: \"Arches\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\", name: \"Stones\" },\n];\n\nexport default function FullCircleDemo() {\n  return (\n    <div className=\"mx-auto w-full max-w-5xl px-5 py-8 sm:px-10 sm:py-12\">\n      <h2 className=\"max-w-2xl text-5xl leading-none font-semibold tracking-tight text-balance sm:text-7xl\">Paper you will want to frame</h2>\n      <div className=\"relative mt-8 sm:mt-12\">\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\" alt=\"Mountain ridges, one behind the other\" className=\"aspect-4/5 w-full rounded-3xl object-cover sm:aspect-2/1\" />\n        <FullCircle text=\"Open from Thursday\" className=\"absolute! right-4 -bottom-10 bg-amber-300 text-neutral-950 sm:-top-20 sm:right-10 sm:bottom-auto\" data-kit-props>\n          <a href=\"#prints\" aria-label=\"Go to the prints\" className=\"grid size-16 place-items-center rounded-full outline-neutral-950 transition-[scale] hover:scale-115 focus-visible:outline-3 motion-reduce:transition-none\">\n            <ArrowDownIcon size={30} />\n          </a>\n        </FullCircle>\n      </div>\n      <ul id=\"prints\" className=\"mt-10 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-14 sm:gap-x-8\">\n        {prints.map(({ src, name }) => (\n          <li key={name}>\n            <img src={src} alt=\"\" className=\"aspect-4/5 w-full rounded-2xl object-cover\" />\n            <h3 className=\"mt-3 text-lg font-medium\">{name}</h3>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -7265,6 +7719,123 @@
       "id": "original"
     }
   },
+  "moving-boxes": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 4,
+        "unit": "px"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 1600,
+        "step": 20,
+        "default": 620,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "gap": [
+        3301,
+        3302
+      ],
+      "duration": [
+        3315,
+        3318
+      ]
+    },
+    "groups": [
+      {
+        "name": "Box",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "required": false,
+            "description": "Leave it out for a box with parts: it weighs as much as they do together."
+          },
+          {
+            "name": "parts",
+            "type": "Box[]",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "MovingBoxesProps",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "What all of it together is called."
+          },
+          {
+            "name": "boxes",
+            "type": "Box[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "required": false,
+            "description": "",
+            "default": "(value) => value.toLocaleString(\"en-US\")"
+          },
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "One for each of the first boxes. What is inside a box keeps its color.",
+            "default": "[\"#7d7a75\", \"#00958c\", \"#ee6832\", \"#4f74d9\", \"#b4508e\", \"#cf8d0c\"]"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Pixels between the boxes.",
+            "default": "4"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds to move in or out.",
+            "default": "620"
+          },
+          {
+            "name": "onOpen",
+            "type": "(path: string[]) => void",
+            "required": false,
+            "description": "Runs with the names on the way to the open box, from the outside in."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { flushSync } from \"react-dom\";\nimport { ArrowLeftIcon, PlusIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface Box {\n  name: string;\n  /** Leave it out for a box with parts: it weighs as much as they do together. */\n  value?: number;\n  parts?: Box[];\n}\n\nexport interface MovingBoxesProps extends Omit<React.ComponentProps<\"figure\">, \"children\" | \"title\"> {\n  /** What all of it together is called. */\n  title: string;\n  boxes: Box[];\n  format?: (value: number) => string;\n  /** One for each of the first boxes. What is inside a box keeps its color. */\n  colors?: string[];\n  /** Pixels between the boxes. */\n  gap?: number;\n  /** Milliseconds to move in or out. */\n  duration?: number;\n  /** Runs with the names on the way to the open box, from the outside in. */\n  onOpen?: (path: string[]) => void;\n}\n\nconst DEFAULT_COLORS = [\"#7d7a75\", \"#00958c\", \"#ee6832\", \"#4f74d9\", \"#b4508e\", \"#cf8d0c\"];\n\ntype Rect = { x: number; y: number; w: number; h: number };\ntype Node = { id: string; name: string; value: number; color: string; rank: number; parts: Node[] };\n\nconst weigh = (box: Box): number => (box.parts?.length ? box.parts.reduce((sum, one) => sum + weigh(one), 0) : (box.value ?? 0));\n\n/** Fills a rectangle with boxes as close to square as they get. Each row goes along the shorter side, and closes as soon as one more box would make it worse. */\nfunction pack(nodes: Node[], area: Rect): Rect[] {\n  const total = nodes.reduce((sum, one) => sum + one.value, 0);\n  if (!total) return nodes.map(() => ({ ...area, w: 0, h: 0 }));\n  let { x, y, w, h } = area;\n  const scale = (w * h) / total;\n  const out: Rect[] = [];\n  for (let from = 0; from < nodes.length; ) {\n    const side = Math.max(1, Math.min(w, h));\n    const worst = (to: number) => {\n      const row = nodes.slice(from, to).map((one) => one.value * scale);\n      const deep = row.reduce((a, b) => a + b, 0) / side;\n      return Math.max(...row.map((one) => Math.max((deep * deep) / one, one / (deep * deep))));\n    };\n    let to = from + 1;\n    while (to < nodes.length && worst(to + 1) <= worst(to)) to++;\n    const row = nodes.slice(from, to).map((one) => one.value * scale);\n    const deep = row.reduce((a, b) => a + b, 0) / side;\n    let along = 0;\n    for (const one of row) {\n      const long = deep ? one / deep : 0;\n      out.push(w < h ? { x: x + along, y, w: long, h: deep } : { x, y: y + along, w: deep, h: long });\n      along += long;\n    }\n    if (w < h) [y, h] = [y + deep, h - deep];\n    else [x, w] = [x + deep, w - deep];\n    from = to;\n  }\n  return out;\n}\n\nconst PAD = 14;\n/** Size of the words on a box, in pixels, or 0 when they would not fit. */\nconst lettering = (name: string, value: string, { w, h }: Rect) => {\n  const size = Math.min(30, Math.sqrt(w * h) / 9, (w - PAD * 2) / (Math.max(name.length * 0.56, value.length * 0.5) + 0.2));\n  const small = Math.max(13, size);\n  return (w - PAD * 2) / (name.length * 0.56 + 0.2) >= 13 && h > small * 1.3 + PAD ? small : 0;\n};\n\n/** What a whole is made of, as boxes inside boxes. Open one and it grows to fill the frame, with everything it holds. */\nexport function MovingBoxes({ title, boxes, format = (value) => value.toLocaleString(\"en-US\"), colors = DEFAULT_COLORS, gap = 4, duration = 620, onOpen, className, ...props }: MovingBoxesProps) {\n  const frame = React.useRef<HTMLDivElement>(null);\n  const [{ w, h, known }, setSize] = React.useState({ w: 960, h: 560, known: false });\n  const [open, setOpen] = React.useState<string[]>([]);\n  const [over, setOver] = React.useState(\"\");\n\n  React.useEffect(() => {\n    const watch = new ResizeObserver(([entry]) => {\n      const { width, height } = entry.contentRect;\n      if (width && height) setSize({ w: width, h: height, known: true });\n    });\n    watch.observe(frame.current!);\n    return () => watch.disconnect();\n  }, []);\n\n  // The biggest first, on every level.\n  const root = React.useMemo(() => {\n    const plant = (all: Box[], parent: string, color: string): Node[] =>\n      all\n        .map((box, i) => ({ box, value: weigh(box), color: color || (colors[i] ?? \"#7d7a75\") }))\n        .sort((a, b) => b.value - a.value)\n        .map(({ box, value, color }, rank) => {\n          const id = `${parent}/${box.name}`;\n          return { id, name: box.name, value, color, rank, parts: plant(box.parts ?? [], id, color) };\n        });\n    const parts = plant(boxes, \"\", \"\");\n    return { id: \"\", name: title, value: parts.reduce((sum, one) => sum + one.value, 0), color: \"\", rank: 0, parts };\n  }, [boxes, title, colors]);\n\n  // The way from everything to the open box.\n  const path = [root as Node];\n  for (const name of open) {\n    const next = path[path.length - 1].parts.find((one) => one.name === name);\n    if (next) path.push(next);\n  }\n  const here = path[path.length - 1];\n\n  const spots = new Map<string, { node: Node; rect: Rect; role: \"box\" | \"hint\" | \"gone\" | \"ground\"; level: number }>();\n  const whole = { x: 0, y: 0, w, h };\n  path.forEach((node, level) => {\n    if (level) {\n      // Whatever is there already makes way: it moves by as much as the open box grows.\n      const from = spots.get(node.id)!.rect;\n      const [sx, sy] = [w / Math.max(1, from.w), h / Math.max(1, from.h)];\n      spots.forEach((spot) => {\n        const r = spot.rect;\n        spot.rect = { x: (r.x - from.x) * sx, y: (r.y - from.y) * sy, w: r.w * sx, h: r.h * sy };\n        spot.role = spot.node === node || spot.role === \"ground\" ? \"ground\" : \"gone\";\n      });\n    }\n    pack(node.parts, whole).forEach((rect, i) => {\n      const box = node.parts[i];\n      spots.set(box.id, { node: box, rect, role: \"box\", level });\n      // A look at what is inside, below its name.\n      const size = lettering(box.name, format(box.value), rect);\n      const top = size ? (size + Math.max(13, size * 0.68)) * 1.25 + PAD + 8 : PAD;\n      const inner = { x: rect.x + PAD - 2, y: rect.y + top, w: rect.w - PAD * 2 + 4, h: rect.h - top - PAD + 2 };\n      const room = inner.w > 40 && inner.h > 28 ? inner : { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2, w: 0, h: 0 };\n      pack(box.parts, room).forEach((spot, k) => spots.set(box.parts[k].id, { node: box.parts[k], rect: spot, role: \"hint\", level: level + 1 }));\n    });\n  });\n  // Everything there is stays on the page, in the same order, so each box can find its way.\n  const all: Node[] = [];\n  const gather = (node: Node) => node.parts.forEach((one) => (all.push(one), gather(one)));\n  gather(root);\n\n  const go = (names: string[], keyboard: boolean) => {\n    const back = names.length < open.length;\n    const left = path[names.length + 1]?.id;\n    flushSync(() => {\n      setOpen(names);\n      setOver(\"\");\n    });\n    onOpen?.(names);\n    // The box that was pressed is the floor now, so a keyboard goes on from the way back, and lands on the same box on return.\n    if (keyboard) (back ? frame.current?.querySelector<HTMLElement>(`[data-id=\"${CSS.escape(left ?? \"\")}\"]`) : frame.current?.previousElementSibling?.querySelector<HTMLElement>(\"button\"))?.focus();\n  };\n  const shown = here.parts.find((one) => one.id === over);\n  const share = (value: number, of: number) => `${of ? Math.max(1, Math.round((value / of) * 100)) : 0}%`;\n\n  return (\n    <figure\n      onKeyDown={(event) => {\n        if (event.key !== \"Escape\" || !open.length) return;\n        event.stopPropagation();\n        go(open.slice(0, -1), true);\n      }}\n      className={cn(\"w-full\", className)}\n      {...props}\n    >\n      <figcaption className=\"mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2\">\n        <div className=\"flex min-w-0 items-center gap-3\">\n          {open.length > 0 && (\n            <button\n              type=\"button\"\n              aria-label={`Back to ${path[path.length - 2].name}`}\n              onClick={(event) => go(open.slice(0, -1), !event.detail)}\n              className=\"grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground outline-offset-2 outline-ring transition-[scale,opacity] hover:bg-accent focus-visible:outline-3 active:scale-95 motion-reduce:transition-none starting:scale-50 starting:opacity-0\"\n            >\n              <ArrowLeftIcon size={20} />\n            </button>\n          )}\n          <div aria-live=\"polite\" className=\"min-w-0\">\n            <p key={here.id} className=\"truncate text-3xl font-semibold tracking-tight transition-[opacity,translate] duration-400 motion-reduce:transition-none starting:translate-x-4 starting:opacity-0\">\n              {here.name}\n            </p>\n          </div>\n        </div>\n        <p aria-hidden className=\"text-right text-muted-foreground\">\n          <span className=\"font-medium text-foreground\">{shown ? shown.name : format(here.value)}</span> {shown ? `${format(shown.value)}, ${share(shown.value, here.value)}` : open.length ? `${share(here.value, root.value)} of all` : \"in all\"}\n        </p>\n      </figcaption>\n      <div ref={frame} onPointerLeave={() => setOver(\"\")} className=\"relative aspect-3/4 w-full overflow-clip rounded-3xl sm:aspect-12/7\" style={{ \"--time\": `${duration}ms` } as React.CSSProperties}>\n        {/* Which box goes where depends on the shape of the frame, so nothing shows before that is known. */}\n        <div key={String(known)} className={cn(\"absolute inset-0\", !known && \"invisible\")}>\n          {all.map((node) => {\n            const spot = spots.get(node.id);\n            if (!spot) return null;\n            const { rect, role, level } = spot;\n            const live = role === \"box\";\n            const more = node.parts.length > 0;\n            const text = format(node.value);\n            const size = live ? lettering(node.name, text, rect) : 0;\n            // The same element from start to end, whatever part it plays, or it could not travel.\n            const Tag = more ? \"button\" : \"div\";\n            // A box inside another is a shade off, so its edge shows. Behind an open one there is only a hint of its color.\n            const strength = role === \"ground\" ? 22 : 64 - Math.min(5, level ? node.rank : 0) * 6 - (role === \"hint\" ? 14 : 0);\n            const edge = role === \"ground\" ? 0 : role === \"hint\" ? 3 : gap;\n            return (\n              <Tag\n                key={node.id}\n                data-id={node.id}\n                data-role={role}\n                {...(Tag === \"button\" && { type: \"button\" as const, onClick: (event: React.MouseEvent) => go([...path.slice(1).map((one) => one.name), node.name], !event.detail) })}\n                inert={!live}\n                onPointerEnter={live ? () => setOver(node.id) : undefined}\n                onFocus={live ? () => setOver(node.id) : undefined}\n                onBlur={live ? () => setOver(\"\") : undefined}\n                className={cn(\n                  \"group/box absolute overflow-clip text-left text-foreground outline-none transition-[left,top,width,height,opacity,background-color,border-radius] duration-(--time) ease-[cubic-bezier(0.45,0,0.1,1)] motion-reduce:transition-none starting:opacity-0\",\n                  Tag === \"button\" && \"cursor-pointer hover:brightness-106 focus-visible:z-10 focus-visible:inset-ring-3 focus-visible:inset-ring-foreground dark:hover:brightness-125\",\n                )}\n                style={{\n                  left: `calc(${(rect.x / w) * 100}% + ${edge / 2}px)`,\n                  top: `calc(${(rect.y / h) * 100}% + ${edge / 2}px)`,\n                  width: `max(0px, calc(${(rect.w / w) * 100}% - ${edge}px))`,\n                  height: `max(0px, calc(${(rect.h / h) * 100}% - ${edge}px))`,\n                  borderRadius: role === \"hint\" ? 7 : role === \"ground\" ? 0 : Math.min(16, rect.w / 6, rect.h / 6),\n                  opacity: role === \"gone\" ? 0 : 1,\n                  backgroundColor: `color-mix(in oklab, ${node.color} ${strength}%, var(--background))`,\n                }}\n              >\n                {live && (\n                  <span key={open.join(\"/\")} className=\"absolute inset-0 transition-opacity delay-(--late) duration-300 [--late:calc(var(--time)*.45)] motion-reduce:transition-none starting:opacity-0\" style={{ padding: PAD - gap / 2 }}>\n                    {size > 0 && (\n                      <span aria-hidden className=\"block leading-tight\" style={{ fontSize: size }}>\n                        <span className=\"block truncate font-semibold tracking-tight\">{node.name}</span>\n                        {rect.h > size * 2.5 + PAD && <span className=\"block truncate text-[max(13px,.68em)] opacity-85\">{text}</span>}\n                      </span>\n                    )}\n                    <span className=\"sr-only\">\n                      {node.name}, {text}, {share(node.value, here.value)}\n                    </span>\n                    {more && rect.w > 90 && rect.h > 70 && (\n                      <PlusIcon size={18} className=\"absolute top-3 right-3 opacity-60 transition-[opacity,rotate] duration-300 group-hover/box:rotate-90 group-hover/box:opacity-100 motion-reduce:transition-none\" />\n                    )}\n                  </span>\n                )}\n              </Tag>\n            );\n          })}\n        </div>\n      </div>\n    </figure>\n  );\n}\n",
+    "usage": "import { MovingBoxes } from \"@/components/ui/moving-boxes\";\n\nconst year = [\n  { name: \"Asleep\", parts: [{ name: \"Nights\", value: 2590 }, { name: \"Naps\", value: 185 }] },\n  { name: \"Work\", parts: [{ name: \"Making things\", value: 720 }, { name: \"Meetings\", value: 410 }, { name: \"Messages\", value: 380 }, { name: \"Waiting for things\", value: 280 }] },\n  { name: \"Home\", parts: [{ name: \"Eating\", value: 420 }, { name: \"Cooking\", value: 330 }, { name: \"Cleaning\", value: 240 }, { name: \"Fixing\", value: 120 }, { name: \"Plants\", value: 110 }, { name: \"Laundry\", value: 90 }] },\n  { name: \"People\", parts: [{ name: \"Family\", value: 480 }, { name: \"Friends\", value: 410 }, { name: \"Phone calls\", value: 130 }, { name: \"Neighbors\", value: 100 }] },\n  { name: \"Screens\", parts: [{ name: \"Films\", value: 460 }, { name: \"Scrolling\", value: 330 }, { name: \"Games\", value: 115 }] },\n  { name: \"Outside\", parts: [{ name: \"Trains\", value: 250 }, { name: \"Walks\", value: 170 }, { name: \"The library\", value: 170 }, { name: \"The bike\", value: 100 }, { name: \"Running\", value: 95 }, { name: \"Swimming\", value: 75 }] },\n];\n\nexport default function MovingBoxesDemo() {\n  return (\n    <div className=\"mx-auto grid min-h-svh w-full max-w-5xl content-center px-5 py-8 sm:px-8\">\n      <MovingBoxes title=\"Where a year goes\" boxes={year} format={(hours) => `${hours.toLocaleString(\"en-US\")} hours`} data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "near-hand": {
     "dependencies": [
       "@base-ui/react",
@@ -7840,6 +8411,118 @@
         "Quay đường ngắn nhất, 9 sang 10 không tua ngược",
         "Trình đọc màn hình chỉ đọc giá trị cuối"
       ]
+    }
+  },
+  "one-link-page": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [
+      "pass-it-on",
+      "point-here"
+    ],
+    "controls": [],
+    "spots": {},
+    "groups": [
+      {
+        "name": "LinkTile",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": "Small text under it."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "image",
+            "type": "string",
+            "required": false,
+            "description": "Fills the tile. The text on it turns white."
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "description": "Color of the tile. Behind a picture it still colors the page when someone rests on it."
+          },
+          {
+            "name": "ink",
+            "type": "string",
+            "required": false,
+            "description": "Color of the text on it."
+          },
+          {
+            "name": "size",
+            "type": "\"small\" | \"wide\" | \"big\"",
+            "required": false,
+            "description": "Two across is wide, and two by two is big."
+          }
+        ]
+      },
+      {
+        "name": "OneLinkPageProps",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "line",
+            "type": "string",
+            "required": true,
+            "description": "Who you are, in one line."
+          },
+          {
+            "name": "face",
+            "type": "string",
+            "required": false,
+            "description": "Your picture, or a mark."
+          },
+          {
+            "name": "tiles",
+            "type": "LinkTile[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "address",
+            "type": "string",
+            "required": false,
+            "description": "Address of this page. With it come a share button and a code to scan."
+          },
+          {
+            "name": "onVisit",
+            "type": "(tile: LinkTile) => void",
+            "required": false,
+            "description": "Runs when a tile is opened, to count what people come for."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowUpRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { PassItOn } from \"@/components/ui/pass-it-on\";\nimport { PointHere } from \"@/components/ui/point-here\";\n\nexport interface LinkTile {\n  title: string;\n  /** Small text under it. */\n  note?: string;\n  href: string;\n  /** Fills the tile. The text on it turns white. */\n  image?: string;\n  icon?: React.ReactNode;\n  /** Color of the tile. Behind a picture it still colors the page when someone rests on it. */\n  color?: string;\n  /** Color of the text on it. */\n  ink?: string;\n  /** Two across is wide, and two by two is big. */\n  size?: \"small\" | \"wide\" | \"big\";\n}\n\nexport interface OneLinkPageProps extends Omit<React.ComponentProps<\"main\">, \"children\"> {\n  name: string;\n  /** Who you are, in one line. */\n  line: string;\n  /** Your picture, or a mark. */\n  face?: string;\n  tiles: LinkTile[];\n  /** Address of this page. With it come a share button and a code to scan. */\n  address?: string;\n  /** Runs when a tile is opened, to count what people come for. */\n  onVisit?: (tile: LinkTile) => void;\n}\n\n/** The one link you put everywhere. Everything you do is a tile, and the page takes on the color of the one you rest on. */\nexport function OneLinkPage({ name, line, face, tiles, address, onVisit, className, style, ...props }: OneLinkPageProps) {\n  const [tint, setTint] = React.useState(\"transparent\");\n  const cell = \"transition-[translate,rotate] duration-700 ease-[cubic-bezier(0.2,1.1,0.3,1)] motion-reduce:transition-none starting:translate-y-16 starting:rotate-4\";\n  return (\n    <main\n      className={cn(\"min-h-svh bg-background text-foreground transition-[background-color] duration-700 motion-reduce:transition-none\", className)}\n      style={{ backgroundColor: `color-mix(in oklab, ${tint} 16%, var(--background))`, ...style }}\n      {...props}\n    >\n      <div className=\"@container mx-auto w-full max-w-5xl px-5 py-8 [--cell:calc((100cqw-var(--gap))/2)] [--gap:0.75rem] sm:px-8 sm:py-12 sm:[--cell:calc((100cqw-3*var(--gap))/4)] sm:[--gap:1rem]\">\n        <header className=\"flex flex-wrap items-center gap-x-6 gap-y-4\">\n          {face && <img src={face} alt=\"\" className=\"size-18 rounded-full object-cover sm:size-28\" />}\n          <div className=\"min-w-0 flex-1 basis-full max-sm:order-1 sm:basis-60\">\n            <h1 className=\"text-4xl leading-none font-semibold tracking-tight text-balance sm:text-6xl\">{name}</h1>\n            <p className=\"mt-2.5 text-lg leading-6.5 text-pretty text-foreground/75\">{line}</p>\n          </div>\n          {address && <PassItOn title={name} href={address} image={tiles.find((one) => one.image)?.image} text={line} className=\"ml-auto\" />}\n        </header>\n        <ul className=\"mt-8 grid auto-rows-(--cell) grid-flow-dense grid-cols-2 gap-(--gap) sm:mt-12 sm:grid-cols-4\">\n          {tiles.map((tile, i) => {\n            const { title, note, href, image, icon, color = \"var(--secondary)\", ink, size = \"small\" } = tile;\n            return (\n              <li key={href + title} className={cn(cell, size !== \"small\" && \"col-span-2\", size === \"big\" && \"row-span-2\")} style={{ transitionDelay: `${i * 45}ms` }}>\n                <a\n                  href={href}\n                  onClick={() => onVisit?.(tile)}\n                  onPointerEnter={() => setTint(color)}\n                  onPointerLeave={() => setTint(\"transparent\")}\n                  onFocus={() => setTint(color)}\n                  onBlur={() => setTint(\"transparent\")}\n                  className=\"group relative isolate flex size-full flex-col justify-between overflow-clip rounded-[1.75rem] p-4 outline-offset-3 outline-ring transition-[scale] duration-300 focus-visible:outline-3 active:scale-98 motion-reduce:transition-none sm:p-5\"\n                  style={{ backgroundColor: color, color: image ? \"#fff\" : (ink ?? \"var(--secondary-foreground)\") }}\n                >\n                  {image && (\n                    <>\n                      <img src={image} alt=\"\" className=\"absolute inset-0 -z-10 size-full object-cover transition-[scale] duration-900 ease-out group-hover:scale-105 motion-reduce:transition-none\" />\n                      {/* The shade under the words is a darker cut of the tile's own color, so the picture never turns grey. */}\n                      <span className=\"absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-(--shade) from-20% to-transparent\" style={{ \"--shade\": `color-mix(in srgb, color-mix(in oklab, ${color} 34%, #000) 84%, transparent)` } as React.CSSProperties} />\n                    </>\n                  )}\n                  <span className=\"flex items-start justify-between\">\n                    <span className=\"[&>svg]:size-7 sm:[&>svg]:size-8\">{icon}</span>\n                    <span className={cn(\"grid size-7 place-items-center rounded-full\", image && \"bg-black/40\")}>\n                      <ArrowUpRightIcon size={18} className=\"transition-[translate] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none\" />\n                    </span>\n                  </span>\n                  <span>\n                    <span className={cn(\"block font-semibold tracking-tight text-balance\", size === \"big\" ? \"text-3xl leading-8 sm:text-4xl sm:leading-10\" : size === \"wide\" ? \"text-2xl leading-7\" : \"text-lg leading-5.5 sm:text-xl sm:leading-6\")}>{title}</span>\n                    {note && <span className=\"mt-1 block text-sm leading-4.5 text-pretty opacity-90\">{note}</span>}\n                  </span>\n                </a>\n              </li>\n            );\n          })}\n          {address && (\n            <li className={cn(cell, \"relative\")} style={{ transitionDelay: `${tiles.length * 45}ms` }}>\n              <PointHere value={address} label={`Code for ${name}`} paper=\"#f4ead8\" ink=\"#1c1917\" className=\"size-full overflow-clip rounded-[1.75rem]\" />\n            </li>\n          )}\n        </ul>\n        {address && <p className=\"mt-5 text-center text-sm text-foreground/75\">Let a friend point a phone at the code, and the page is theirs too.</p>}\n      </div>\n    </main>\n  );\n}\n",
+    "usage": "import { CalendarIcon, EnvelopeIcon, LocationIcon, MusicNoteIcon, PaperPlaneIcon } from \"@healing-icons/react\";\n\nimport { OneLinkPage, type LinkTile } from \"@/components/ui/one-link-page\";\n\nconst tiles: LinkTile[] = [\n  { title: \"The green one is back\", note: \"Twelve of them, no two alike\", href: \"#shop\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", color: \"#e8b98a\", size: \"big\" },\n  { title: \"Saturday class\", note: \"At ten, clay included\", href: \"#class\", icon: <CalendarIcon />, color: \"#ee7a52\", ink: \"#1c1917\" },\n  { title: \"Quay 4\", note: \"Tuesday to Saturday\", href: \"#visit\", icon: <LocationIcon />, color: \"#f3d08a\", ink: \"#1c1917\" },\n  { title: \"What plays while we work\", note: \"41 songs, in no order\", href: \"#music\", icon: <MusicNoteIcon />, color: \"#0f4a49\", ink: \"#ffffff\", size: \"wide\" },\n  { title: \"Cups\", note: \"They fit your hand\", href: \"#cups\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\", color: \"#4f8b8d\" },\n  { title: \"A letter, four times a year\", href: \"#letter\", icon: <EnvelopeIcon />, color: \"#cfdcd3\", ink: \"#1c1917\" },\n  { title: \"Two hundred ways to be red\", note: \"Our glaze tests, all of them\", href: \"#glaze\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/silk.webp\", color: \"#c4543c\", size: \"wide\" },\n  { title: \"Shapes for small hands\", note: \"Classes from age six\", href: \"#kids\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\", color: \"#2b5c93\", size: \"wide\" },\n  { title: \"Write to us\", note: \"Somebody reads it\", href: \"#write\", icon: <PaperPlaneIcon />, color: \"#23284a\", ink: \"#ffffff\" },\n];\n\nexport default function OneLinkPageDemo() {\n  return <OneLinkPage name=\"Halfday Pottery\" line=\"Two people, one kiln, and a shop by the water.\" face=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\" address=\"https://halfday.example\" tiles={tiles} data-kit-props />;\n}\n",
+    "origin": {
+      "id": "original"
     }
   },
   "one-question": {
@@ -8840,6 +9523,107 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface PaperValleyProps extends React.ComponentProps<\"section\"> {\n  /** Four colors: sky, sun, the furthest hill and the nearest one. */\n  colors?: string[];\n  /** Sheets of paper, from 3 to 8. */\n  sheets?: number;\n  /** How far the sheets drift apart as you scroll. */\n  depth?: number;\n  /** Any number. Each one cuts a different valley. */\n  seed?: number;\n  /** Little trees along the ridges. */\n  trees?: boolean;\n}\n\nconst DEFAULT_COLORS = [\"#f6dcc0\", \"#f08a5b\", \"#e3b49c\", \"#1f3d3b\"];\nconst [WIDE, TALL] = [1600, 520];\n\n/** Same number in, same number out, so the server and the browser cut the same hills. */\nconst pick = (n: number) => {\n  const x = Math.sin(n * 127.1) * 43758.5453;\n  return x - Math.floor(x);\n};\n\nfunction cut(seed: number, i: number, count: number, trees: boolean) {\n  const near = i / (count - 1);\n  const base = 120 + near * 285;\n  const swing = 74 - near * 26;\n  const [a, b, c] = [pick(seed + i * 3.1) * 6.28, pick(seed + i * 5.7) * 6.28, pick(seed + i * 7.3) * 6.28];\n  const ridge = (x: number) => base - swing * Math.sin(x * 0.0031 * (1.25 - near * 0.4) + a) - swing * 0.45 * Math.sin(x * 0.0083 + b) - swing * 0.1 * Math.sin(x * 0.027 + c);\n  let path = `M0 ${TALL}V${ridge(0).toFixed(1)}`;\n  for (let x = 20; x <= WIDE; x += 20) path += `L${x} ${ridge(x).toFixed(1)}`;\n  path += `V${TALL}Z`;\n  if (!trees || near < 0.3) return path;\n  // Trees stand in groups. Alone they look like fence posts.\n  const groups = 3 + Math.round(pick(seed + i) * 2);\n  for (let g = 0; g < groups; g++) {\n    const middle = pick(seed + i * 11 + g * 3.3) * WIDE;\n    const many = 3 + Math.floor(pick(seed + g * 9.1 + i) * 5);\n    for (let n = 0; n < many; n++) {\n      const x = middle + (n - many / 2) * (15 + near * 15) + pick(seed + n * 2.7 + g) * 10;\n      const h = (30 + pick(seed + n * 4.9 + g * 7 + i) * 34) * (0.5 + near * 0.9);\n      const y = ridge(x) + 5;\n      path += `M${(x - h * 0.24).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y - h).toFixed(1)}L${(x + h * 0.24).toFixed(1)} ${y.toFixed(1)}Z`;\n    }\n  }\n  return path;\n}\n\n/** A valley cut from sheets of paper. Your words stand among the hills, and set behind them as you scroll. */\nexport function PaperValley({ ref, colors = DEFAULT_COLORS, sheets = 6, depth = 1, seed = 4, trees = true, className, style, children, ...props }: PaperValleyProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [sky, sun, far, near] = colors;\n  const count = Math.max(3, Math.min(8, Math.round(sheets)));\n\n  React.useEffect(() => {\n    const node = root.current!;\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const parts = [...node.querySelectorAll<HTMLElement>(\"[data-far]\")];\n    const lean = { now: 0, goal: 0 };\n    let frame = 0;\n    let seen = false;\n    const paint = () => {\n      frame = 0;\n      const height = node.offsetHeight;\n      const gone = Math.min(height, Math.max(0, -node.getBoundingClientRect().top));\n      lean.now += (lean.goal - lean.now) * 0.09;\n      for (const part of parts) {\n        const away = Number(part.dataset.far);\n        const [x, y] = calm.matches ? [0, 0] : [lean.now * (1 - away) * -26, gone * away * 0.9 * depth];\n        part.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;\n      }\n      if (Math.abs(lean.goal - lean.now) > 0.002) ask();\n    };\n    const ask = () => {\n      if (seen) frame ||= requestAnimationFrame(paint);\n    };\n    const point = (event: PointerEvent) => {\n      if (event.pointerType !== \"mouse\" || calm.matches) return;\n      lean.goal = ((event.clientX - node.getBoundingClientRect().left) / node.offsetWidth) * 2 - 1;\n      ask();\n    };\n    const leave = () => {\n      lean.goal = 0;\n      ask();\n    };\n    const watch = new IntersectionObserver(([entry]) => {\n      seen = entry.isIntersecting;\n      ask();\n    });\n    watch.observe(node);\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    window.addEventListener(\"resize\", ask);\n    calm.addEventListener(\"change\", ask);\n    node.addEventListener(\"pointermove\", point);\n    node.addEventListener(\"pointerleave\", leave);\n    return () => {\n      cancelAnimationFrame(frame);\n      watch.disconnect();\n      window.removeEventListener(\"scroll\", ask);\n      window.removeEventListener(\"resize\", ask);\n      calm.removeEventListener(\"change\", ask);\n      node.removeEventListener(\"pointermove\", point);\n      node.removeEventListener(\"pointerleave\", leave);\n    };\n  }, [depth, count]);\n\n  const rise = \"motion-safe:animate-[paper-rise_1.1s_cubic-bezier(0.2,0.9,0.3,1)_backwards]\";\n  return (\n    <section ref={root} className={cn(\"relative isolate overflow-clip\", className)} style={{ background: `linear-gradient(${sky} 30%, color-mix(in oklab, ${sky} 70%, ${sun}))`, ...style }} {...props}>\n      <style href=\"paper-valley\" precedence=\"default\">\n        {`@keyframes paper-rise { from { transform: translateY(38%); } }`}\n      </style>\n      <div aria-hidden data-far=\"0.95\" className=\"absolute inset-0 -z-10\">\n        <span className={cn(\"absolute top-[36%] left-[60%] md:top-[26%] md:left-[70%] size-[clamp(6rem,17vmin,11rem)] rounded-full\", rise)} style={{ background: sun, boxShadow: `0 0 0 1.6rem color-mix(in oklab, ${sun} 16%, transparent), 0 0 0 4rem color-mix(in oklab, ${sun} 9%, transparent)` }} />\n      </div>\n      <div data-far=\"0.86\" className=\"relative\">\n        {children}\n      </div>\n      {Array.from({ length: count }, (_, i) => {\n        const close = i / (count - 1);\n        return (\n          <div\n            key={i}\n            aria-hidden\n            data-far={(0.5 * (1 - close)).toFixed(3)}\n            // The furthest sheet stands behind the words. The rest are in front of them.\n            className={cn(\"pointer-events-none absolute -inset-x-10 bottom-0 h-[56%] will-change-transform\", i === 0 && \"-z-10\")}\n          >\n            <svg viewBox={`0 0 ${WIDE} ${TALL}`} preserveAspectRatio=\"xMidYMax slice\" className={cn(\"size-full overflow-visible\", rise)} style={{ animationDelay: `${i * 70}ms`, filter: `drop-shadow(0 -2px 5px color-mix(in oklab, ${near} 34%, transparent))` }}>\n              <path d={cut(seed, i, count, trees)} style={{ fill: `color-mix(in oklab, ${near} ${Math.round(close ** 1.15 * 100)}%, ${far})` }} />\n            </svg>\n          </div>\n        );\n      })}\n    </section>\n  );\n}\n",
     "usage": "import { PaperValley } from \"@/components/ui/paper-valley\";\n\nexport default function PaperValleyDemo() {\n  return (\n    <div className=\"bg-background\">\n      <PaperValley className=\"h-svh min-h-120 text-[#1f3d3b]\" data-kit-props>\n        <div className=\"px-6 pt-[7svh] text-center\">\n          <h2 className=\"mx-auto max-w-[11ch] text-[clamp(2.75rem,min(8.5vw,12svh),6.5rem)] leading-[0.95] font-semibold tracking-[-0.045em]\">Walk home the long way</h2>\n          <p className=\"mx-auto mt-5 max-w-[34ch] text-lg leading-7\">Four days, three huts, and a valley that keeps getting deeper.</p>\n        </div>\n      </PaperValley>\n      <div className=\"mx-auto grid max-w-4xl gap-10 px-6 py-24 md:grid-cols-3\">\n        {[\n          [\"Day one\", \"Up through the larches to the first hut. Soup at seven.\"],\n          [\"Day two\", \"The ridge. Start early, the clouds come at noon.\"],\n          [\"Day three\", \"Down to the river, shoes off, feet in.\"],\n        ].map(([title, text]) => (\n          <div key={title}>\n            <h3 className=\"text-xl font-semibold tracking-tight\">{title}</h3>\n            <p className=\"mt-2 leading-7 text-muted-foreground\">{text}</p>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "pass-it-on": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [
+      "point-here"
+    ],
+    "controls": [
+      {
+        "prop": "native",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "native": [
+        1551,
+        1555
+      ]
+    },
+    "groups": [
+      {
+        "name": "PassItOnPlace",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "(link: string, title: string) => string",
+            "required": true,
+            "description": "Where the press leads, made from the link and the title."
+          }
+        ]
+      },
+      {
+        "name": "PassItOnProps",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Name of the page, as people will see it."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": "What to share. Leave it out for the page people are on."
+          },
+          {
+            "name": "image",
+            "type": "string",
+            "required": false,
+            "description": "Picture of the page."
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": false,
+            "description": "A line of your own, for emails and for the share sheet of a phone."
+          },
+          {
+            "name": "places",
+            "type": "PassItOnPlace[]",
+            "required": false,
+            "description": "More ways to send it, next to email and the code.",
+            "default": "[]"
+          },
+          {
+            "name": "native",
+            "type": "boolean",
+            "required": false,
+            "description": "On a phone, open the share sheet people already know.",
+            "default": "true"
+          },
+          {
+            "name": "onPass",
+            "type": "(way: string) => void",
+            "required": false,
+            "description": "Runs each time it is sent, with the way it went."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover } from \"@base-ui/react/popover\";\nimport { CheckIcon, CopyIcon, EnvelopeIcon, GripDotsIcon, QrcodeIcon, ShareRight3Icon } from \"@healing-icons/react\";\n\nimport { PointHere } from \"@/components/ui/point-here\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface PassItOnPlace {\n  name: string;\n  icon: React.ReactNode;\n  /** Where the press leads, made from the link and the title. */\n  href: (link: string, title: string) => string;\n}\n\nexport interface PassItOnProps extends Omit<React.ComponentProps<\"button\">, \"title\"> {\n  /** Name of the page, as people will see it. */\n  title: string;\n  /** What to share. Leave it out for the page people are on. */\n  href?: string;\n  /** Picture of the page. */\n  image?: string;\n  /** A line of your own, for emails and for the share sheet of a phone. */\n  text?: string;\n  /** More ways to send it, next to email and the code. */\n  places?: PassItOnPlace[];\n  /** On a phone, open the share sheet people already know. */\n  native?: boolean;\n  /** Runs each time it is sent, with the way it went. */\n  onPass?: (way: string) => void;\n}\n\nconst tile = \"flex h-17 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-accent\";\n\n/** A share button. It opens the card the other person will get: copy it, scan it, or drag it straight into a chat. */\nexport function PassItOn({ title, href, image, text, places = [], native = true, onPass, children = \"Share\", className, ...props }: PassItOnProps) {\n  const [open, setOpen] = React.useState(false);\n  const [link, setLink] = React.useState(\"\");\n  const [code, setCode] = React.useState(false);\n  const [state, setState] = React.useState<\"idle\" | \"done\" | \"failed\">(\"idle\");\n  const card = React.useRef<HTMLDivElement>(null);\n  const copy = React.useRef<HTMLButtonElement>(null);\n  const twin = React.useRef<HTMLDivElement>(null);\n  const address = React.useRef<HTMLParagraphElement>(null);\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const change = async (next: boolean) => {\n    if (!next) return setOpen(false);\n    const url = new URL(href ?? location.href, location.href).href;\n    setLink(url);\n    setCode(false);\n    setState(\"idle\");\n    const data = { title, text, url };\n    if (native && window.matchMedia(\"(pointer: coarse)\").matches && navigator.canShare?.(data)) {\n      try {\n        await navigator.share(data);\n        return onPass?.(\"phone\");\n      } catch (error) {\n        // Closing the sheet is an answer too. Anything else gets the card.\n        if ((error as Error).name === \"AbortError\") return;\n      }\n    }\n    setOpen(true);\n  };\n\n  const take = async () => {\n    clearTimeout(timer.current);\n    try {\n      await navigator.clipboard.writeText(link);\n    } catch {\n      setCode(false);\n      setState(\"failed\");\n      // The browser said no, so have it ready for a copy by hand.\n      if (address.current) getSelection()?.selectAllChildren(address.current);\n      return;\n    }\n    setState(\"done\");\n    onPass?.(\"copy\");\n    timer.current = setTimeout(() => setState(\"idle\"), 2200);\n    const [from, to, ghost] = [card.current, copy.current, twin.current];\n    if (!from || !to || !ghost || code || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    // A second card leaves the first one and lands in the button: that is what a copy is.\n    const [a, b] = [from.getBoundingClientRect(), to.getBoundingClientRect()];\n    const down = b.top + b.height / 2 - (a.top + a.height / 2);\n    ghost.style.height = `${from.offsetHeight}px`;\n    ghost.animate(\n      [\n        { opacity: 1, transform: \"none\" },\n        { opacity: 1, transform: `translateY(${down * 0.3}px) rotate(-3deg) scale(.86)`, offset: 0.4, easing: \"cubic-bezier(.5,0,.8,.4)\" },\n        { opacity: 0.2, transform: `translateY(${down}px) rotate(0deg) scale(.12)` },\n      ],\n      { duration: 520, easing: \"cubic-bezier(.2,.7,.3,1)\" },\n    );\n  };\n\n  const drag = (event: React.DragEvent) => {\n    const tag = document.createElement(\"a\");\n    tag.href = link;\n    tag.textContent = title;\n    event.dataTransfer.effectAllowed = \"copyLink\";\n    event.dataTransfer.setData(\"text/uri-list\", link);\n    event.dataTransfer.setData(\"text/html\", tag.outerHTML);\n    event.dataTransfer.setData(\"text/plain\", link);\n  };\n\n  const face = (\n    <>\n      {image && <img src={image} alt=\"\" draggable={false} className=\"aspect-video w-full object-cover\" />}\n      <div className=\"px-4 pt-3 pb-3.5\">\n        <p className=\"leading-5.5 font-semibold text-balance\">{title}</p>\n        <p ref={address} className=\"mt-0.5 truncate text-sm text-secondary-foreground/75 select-text\">\n          {link}\n        </p>\n      </div>\n    </>\n  );\n  const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent([text, link].filter(Boolean).join(\"\\n\\n\"))}`;\n\n  return (\n    <Popover.Root open={open} onOpenChange={(next) => void change(next)}>\n      <Popover.Trigger\n        className={cn(\"inline-flex h-12 items-center gap-2.5 rounded-full bg-primary px-6 font-medium text-primary-foreground outline-offset-2 outline-ring transition-[scale] focus-visible:outline-3 active:scale-97 motion-reduce:transition-none\", className)}\n        {...props}\n      >\n        <ShareRight3Icon size={19} />\n        {children}\n      </Popover.Trigger>\n      <Popover.Portal>\n        <Popover.Positioner sideOffset={10} collisionPadding={12} className=\"z-50\">\n          <Popover.Popup className=\"relative w-80 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-3xl border bg-popover p-2 text-popover-foreground shadow-xl outline-none transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.25,1.3,0.45,1)] data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-150 data-ending-style:ease-in data-starting-style:-translate-y-2 data-starting-style:scale-90 data-starting-style:opacity-0 motion-reduce:transition-none\">\n            <Popover.Title className=\"sr-only\">Share {title}</Popover.Title>\n            <div className=\"grid transition-[grid-template-rows] duration-450 ease-[cubic-bezier(0.3,0,0,1)] motion-reduce:transition-none\" style={{ gridTemplateRows: code ? \"0fr 1fr\" : \"1fr 0fr\" }}>\n              <div inert={code} className={cn(\"min-h-0 overflow-clip rounded-2xl transition-opacity duration-300 motion-reduce:transition-none\", code && \"opacity-0\")}>\n                <div ref={card} draggable onDragStart={drag} onDragEnd={(event) => event.dataTransfer.dropEffect !== \"none\" && onPass?.(\"drag\")} className=\"group relative cursor-grab overflow-clip rounded-2xl bg-secondary text-secondary-foreground active:cursor-grabbing\">\n                  {face}\n                  <span className=\"pointer-events-none absolute top-2 right-2 hidden h-8 items-center gap-1 rounded-full bg-neutral-950/70 pr-3 pl-2 text-xs font-medium text-white backdrop-blur-sm pointer-fine:flex\">\n                    <GripDotsIcon size={16} /> Drag it anywhere\n                  </span>\n                </div>\n              </div>\n              <div inert={!code} className={cn(\"min-h-0 overflow-clip rounded-2xl transition-opacity duration-300 motion-reduce:transition-none\", !code && \"opacity-0\")}>\n                <PointHere value={link} label={`Code for ${link}`} className=\"w-full\" />\n              </div>\n            </div>\n            {/* The copy that flies. It is only ever seen on the way. */}\n            <div ref={twin} aria-hidden className=\"pointer-events-none absolute inset-x-2 top-2 overflow-clip rounded-2xl bg-secondary text-secondary-foreground opacity-0 shadow-lg\">\n              {image ? <img src={image} alt=\"\" className=\"size-full object-cover\" /> : null}\n            </div>\n            <button\n              ref={copy}\n              type=\"button\"\n              onClick={take}\n              className=\"relative mt-2 grid h-12 w-full place-items-center overflow-clip rounded-2xl bg-primary font-medium text-primary-foreground outline-offset-2 outline-ring focus-visible:outline-3 [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span]:transition-[translate,opacity] [&>span]:duration-300 motion-reduce:[&>span]:transition-none\"\n            >\n              <span aria-hidden={state === \"done\"} className={cn(state === \"done\" && \"-translate-y-6 opacity-0\")}>\n                <CopyIcon size={18} /> Copy link\n              </span>\n              <span aria-hidden className={cn(state === \"done\" ? \"delay-200\" : \"translate-y-6 opacity-0\")}>\n                <CheckIcon size={18} /> Copied\n              </span>\n            </button>\n            <p role=\"status\" className={cn(\"text-center text-sm text-muted-foreground\", state === \"failed\" ? \"px-3 pt-3 pb-1\" : \"sr-only\")}>\n              {state === \"done\" ? \"Copied\" : state === \"failed\" ? \"Copying is blocked here. The address is selected, so copy it by hand.\" : \"\"}\n            </p>\n            <div className=\"mt-1 grid auto-cols-fr grid-flow-col gap-1\">\n              <a href={mail} onClick={() => onPass?.(\"email\")} className={tile}>\n                <EnvelopeIcon size={21} /> Email\n              </a>\n              {places.map((place) => (\n                <a key={place.name} href={place.href(link, title)} target=\"_blank\" rel=\"noreferrer\" onClick={() => onPass?.(place.name)} className={tile}>\n                  {place.icon} {place.name}\n                </a>\n              ))}\n              <button type=\"button\" aria-pressed={code} onClick={() => setCode(!code)} className={tile}>\n                <QrcodeIcon size={21} /> Code\n              </button>\n            </div>\n          </Popover.Popup>\n        </Popover.Positioner>\n      </Popover.Portal>\n    </Popover.Root>\n  );\n}\n",
+    "usage": "import { ChatBubbleIcon } from \"@healing-icons/react\";\n\nimport { PassItOn } from \"@/components/ui/pass-it-on\";\n\nconst places = [{ name: \"Message\", icon: <ChatBubbleIcon size={21} />, href: (link: string) => `sms:?&body=${encodeURIComponent(link)}` }];\n\nexport default function PassItOnDemo() {\n  return (\n    <div className=\"mx-auto w-full max-w-5xl px-5 py-8 sm:px-10 sm:py-12\">\n      <div className=\"flex flex-wrap items-end justify-between gap-6\">\n        <div>\n          <p className=\"text-muted-foreground\">Sunday, 6:50 in the morning</p>\n          <h2 className=\"mt-1 text-5xl leading-none font-semibold tracking-tight sm:text-6xl\">Walk out to the island</h2>\n        </div>\n        <PassItOn title=\"Walk out to the island, Sunday at 6:50\" href=\"https://tidewalk.example/sunday\" image=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" text=\"Are you up for this one?\" places={places} data-kit-props />\n      </div>\n      <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" alt=\"The sun low over calm water\" className=\"mt-8 aspect-4/3 w-full rounded-3xl object-cover sm:aspect-2/1\" />\n      <p className=\"mt-6 max-w-xl text-lg text-pretty\">Twice a month the sea pulls back far enough to walk across. It takes fifty minutes, and you have three hours before the water returns.</p>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -14770,6 +15554,105 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface StillWaterProps extends React.ComponentProps<\"div\"> {\n  /** Three hex colors: the sky far away, the sky overhead, and the light. */\n  colors?: string[];\n  /** Drops of rain in ten seconds. 0 leaves the water to you. */\n  rain?: number;\n  /** How restless the surface is on its own. */\n  breeze?: number;\n  /** Where the light stands, from 0 on the left to 1 on the right. */\n  light?: number;\n}\n\nconst DEFAULT_COLORS = [\"#e9a184\", \"#23425f\", \"#ffe9c4\"];\nconst DROPS = 10;\n\nconst FRAGMENT = `\nuniform vec3 uColors[3];\nuniform vec3 uDrops[${DROPS}];\nuniform float uBreeze, uLight;\n\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }\nfloat noise(vec2 p) {\n  vec2 i = floor(p), f = fract(p);\n  f = f * f * (3. - 2. * f);\n  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);\n}\nconst float SHORE = .8;\n// Lays the picture flat, so what is closer to the shore is further away.\nvec2 floorAt(vec2 uv) {\n  float far = 1. / (SHORE + .13 - uv.y);\n  return vec2((uv.x - .5) * uSize.x / uSize.y * far, far) * 1.5;\n}\n// Everything above the shore. \"up\" is the height over the horizon.\nvec3 scene(float x, float up) {\n  float wide = uSize.x / uSize.y;\n  vec3 c = mix(uColors[0], uColors[1], smoothstep(.0, .66, up));\n  float cloud = noise(vec2(x * wide * 1.7 + uTime * .01, up * 9.)) * .6 + noise(vec2(x * wide * 4. + uTime * .016, up * 21.)) * .4;\n  c = mix(c, mix(uColors[0], uColors[2], .35), smoothstep(.5, .85, cloud) * .55 * smoothstep(.7, .1, up));\n  float d = length(vec2((x - uLight) * wide, up - .1));\n  c += uColors[2] * .3 * exp(-d * 5.);\n  c = mix(c, uColors[2], smoothstep(.042, .039, d));\n  // Two rows of hills on the other side.\n  float back = .035 + .05 * noise(vec2(x * wide * 2.2 + 3., 1.)) + .012 * noise(vec2(x * wide * 9., 4.));\n  float front = .012 + .03 * noise(vec2(x * wide * 3.4 + 20., 7.)) + .008 * noise(vec2(x * wide * 40., 9.));\n  c = mix(c, mix(uColors[0], uColors[1], .55), smoothstep(.0015, -.0015, up - back));\n  return mix(c, uColors[1] * .62, smoothstep(.0015, -.0015, up - front));\n}\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / uSize;\n  float t = uTime;\n  if (uv.y > SHORE) {\n    color = vec4(scene(uv.x, uv.y - SHORE), 1.);\n    return;\n  }\n  vec2 p = floorAt(uv);\n  float down = SHORE - uv.y;\n  vec2 slope = vec2(0);\n  // Waves of many sizes, each turned a little from the last.\n  vec2 dir = vec2(.42, .91);\n  float size = 5.;\n  float tall = .07;\n  vec2 drift = vec2(noise(p * .8), noise(p * .8 + 37.)) * 5.;\n  for (int i = 0; i < 6; i++) {\n    slope += dir * cos(dot(p, dir) * size + dot(drift, dir) + t * (.6 + float(i) * .3)) * tall;\n    dir = mat2(.75, .66, -.66, .75) * dir;\n    size *= 1.62;\n    tall *= .92;\n  }\n  slope *= uBreeze;\n  float crest = 0.;\n  for (int i = 0; i < ${DROPS}; i++) {\n    float age = t - uDrops[i].z;\n    if (uDrops[i].z < -50. || age < 0. || age > 7.) continue;\n    vec2 to = p - floorAt(uDrops[i].xy);\n    float r = length(to);\n    float front = age * .42;\n    float wide = .08 + age * .06;\n    float ring = exp(-pow((r - front + wide * .6) / wide, 2.)) * exp(-age * .5);\n    float wave = cos((r - front) * 34.) * ring;\n    slope += to / max(r, .02) * wave;\n    crest += wave * ring;\n  }\n  // The mirror. Close to you it shows the sky overhead, and a small slope moves the picture a lot.\n  float up = abs(down + slope.y * (.09 + down * .4));\n  float x = uv.x + slope.x * (.01 + down * .1);\n  vec3 c = scene(x, up);\n  c *= mix(vec3(1.), uColors[1] + .45, .1);\n  c = mix(c, uColors[1] * .8, .36 * down);\n  c += uColors[2] * max(crest, 0.) * .2;\n  color = vec4(c + (hash(gl_FragCoord.xy) - .5) / 128., 1.);\n}`;\n\n/** Quiet water at the end of the day. Touch it, or move across it, and the rings run through the reflection. */\nexport function StillWater({ ref, colors = DEFAULT_COLORS, rain = 3, breeze = 0.6, light = 0.68, className, style, children, onPointerDown, onPointerMove, ...props }: StillWaterProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const stage = React.useRef<HTMLDivElement>(null);\n  const shader = React.useRef<ReturnType<typeof createShader>>(null);\n  const drops = React.useRef<number[]>(Array(DROPS * 3).fill(-99));\n  const trail = React.useRef({ x: 0, y: 0 });\n\n  const look = () => ({ \"uColors[0]\": colors.slice(0, 3).flatMap(hexToRgb), \"uDrops[0]\": drops.current, uBreeze: breeze, uLight: light });\n  const paint = React.useEffectEvent(() => shader.current?.set(look()));\n  const add = (at?: readonly [number, number]) => {\n    if (!at || !shader.current) return;\n    drops.current = [...drops.current.slice(3), ...at, shader.current.now()];\n    shader.current.set(look());\n  };\n  const drop = React.useEffectEvent(add);\n\n  React.useEffect(() => {\n    shader.current = createShader(stage.current!, FRAGMENT, 0.75);\n    paint();\n    return () => {\n      shader.current?.destroy();\n      shader.current = null;\n    };\n  }, []);\n  React.useEffect(() => paint(), [colors, breeze, light]);\n\n  React.useEffect(() => {\n    if (!rain) return;\n    let clock: ReturnType<typeof setTimeout>;\n    let seen = false;\n    const fall = () => {\n      clock = setTimeout(\n        () => {\n          if (seen && !document.hidden) drop([0.05 + Math.random() * 0.9, 0.08 + Math.random() * 0.62]);\n          fall();\n        },\n        (10000 / rain) * (0.4 + Math.random() * 1.2),\n      );\n    };\n    const watch = new IntersectionObserver(([entry]) => (seen = entry.isIntersecting));\n    watch.observe(host.current!);\n    fall();\n    return () => {\n      clearTimeout(clock);\n      watch.disconnect();\n    };\n  }, [rain]);\n\n  const touch = (event: React.PointerEvent, far: number) => {\n    const box = host.current!.getBoundingClientRect();\n    if (Math.hypot(event.clientX - trail.current.x, event.clientY - trail.current.y) < far) return;\n    trail.current = { x: event.clientX, y: event.clientY };\n    // Above the shore there is no water.\n    const y = 1 - (event.clientY - box.top) / box.height;\n    return y < 0.79 ? ([(event.clientX - box.left) / box.width, y] as const) : undefined;\n  };\n  return (\n    <div\n      ref={host}\n      className={cn(\"relative isolate overflow-hidden\", className)}\n      style={{ background: `linear-gradient(${colors[1]} -60%, ${colors[0]} 20%, ${colors[1]} 90%)`, ...style }}\n      onPointerDown={(event) => {\n        onPointerDown?.(event);\n        add(touch(event, 0));\n      }}\n      onPointerMove={(event) => {\n        onPointerMove?.(event);\n        if (event.pointerType === \"mouse\") add(touch(event, 90));\n      }}\n      {...props}\n    >\n      <div ref={stage} aria-hidden className=\"absolute inset-0 -z-10\" />\n      {children}\n    </div>\n  );\n}\n\n/* shader helper */\ntype Uniforms = Record<string, number | number[]>;\n\n/**\n * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,\n * draws a single frame under reduced motion, and returns null without WebGL2.\n * The first pictures are made off stage, so the page never waits for the graphics card. They also\n * tell how fast the device is: one too slow to keep up holds a still picture, and the page stays smooth.\n * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.\n * `fps` caps the pictures per second. Something that moves slowly looks the same at 30, for half the work.\n */\nfunction createShader(host: HTMLElement, fragment: string, density?: number, fps = 60) {\n  const canvas = document.createElement(\"canvas\");\n  canvas.style.cssText = \"position:absolute;top:0;left:0\";\n  const gl = canvas.getContext(\"webgl2\", { antialias: false, alpha: true, premultipliedAlpha: true });\n  if (!gl) return null;\n\n  const program = gl.createProgram();\n  for (const [type, source] of [\n    [gl.VERTEX_SHADER, \"#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}\"],\n    [gl.FRAGMENT_SHADER, `#version 300 es\\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\\n${fragment}`],\n  ] as const) {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, source);\n    gl.compileShader(shader);\n    gl.attachShader(program, shader);\n  }\n  gl.linkProgram(program);\n\n  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  let uniforms: Uniforms = {};\n  let speed = 1;\n  let time = 0;\n  let last = 0;\n  let frame = 0;\n  let ready = false;\n  let visible = true;\n  let stale = false;\n  let slow = false;\n  let soft = 1;\n  let retry = true;\n  let gaps: number[] | null = [];\n  let wait: ReturnType<typeof setTimeout> | undefined;\n\n  /** Waits for the graphics card, one frame at a time. The page carries on in the meantime. */\n  const until = (done: () => boolean) =>\n    new Promise<void>((resolve) => {\n      const look = () => {\n        if (gl.isContextLost()) return;\n        if (done()) resolve();\n        else frame = requestAnimationFrame(look);\n      };\n      frame = requestAnimationFrame(look);\n    });\n  /** Draws off stage, and tells how many milliseconds went by until it was done. */\n  const rehearse = async (pixel: boolean, many = 1) => {\n    const asked = performance.now();\n    fit(pixel);\n    for (let i = 1; i < many; i++) draw();\n    const answer = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;\n    gl.flush();\n    await until(() => gl.getSyncParameter(answer, gl.SYNC_STATUS) === gl.SIGNALED);\n    return performance.now() - asked;\n  };\n  const start = async () => {\n    const parallel = gl.getExtension(\"KHR_parallel_shader_compile\");\n    await until(() => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));\n    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;\n    gl.useProgram(program);\n    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n    const position = gl.getAttribLocation(program, \"p\");\n    gl.enableVertexAttribArray(position);\n    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);\n\n    // One pixel gets the shader ready, and one more tells how long an answer takes on this device at all.\n    await rehearse(true);\n    const least = await rehearse(true);\n    // A picture that takes much longer is asked for again, because a busy page looks the same as a slow device.\n    // One that comes right away is asked for four times over, to tell three milliseconds from ten.\n    const many = (await rehearse(false)) - least > 25 ? 1 : 4;\n    const each = ((await rehearse(false, many)) - least) / many;\n    slow = many === 1 && each > 25;\n    // A device that only just keeps up gets half the pixels.\n    if (each > 6 && !slow) soft = 0.7;\n    ready = true;\n    host.append(canvas);\n    if (stale || soft < 1) fit();\n    sync();\n  };\n\n  // Asking where a uniform lives makes the page wait for the graphics card, so each is asked once.\n  const places = new Map<string, WebGLUniformLocation | null>();\n  const place = (name: string) => {\n    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));\n    return places.get(name)!;\n  };\n\n  const draw = () => {\n    stale = false;\n    gl.uniform1f(place(\"uTime\"), time);\n    gl.uniform2f(place(\"uSize\"), canvas.width, canvas.height);\n    for (const [name, value] of Object.entries(uniforms)) {\n      const at = place(name);\n      if (typeof value === \"number\") gl.uniform1f(at, value);\n      else if (value.length === 2) gl.uniform2fv(at, value);\n      else gl.uniform3fv(at, value);\n    }\n    gl.drawArrays(gl.TRIANGLES, 0, 3);\n  };\n  const tick = (now: number) => {\n    if (fps < 60 && now - last < 1000 / fps - 5) {\n      frame = requestAnimationFrame(tick);\n      return;\n    }\n    // Watch the first dozen frames as well: if most of them come two beats late, it stops here.\n    if (gaps) {\n      slow = gaps.push(now - last) > 6 && gaps.filter((gap) => gap > 1000 / fps + 33).length > 6;\n      if (slow || gaps.length === 12) gaps = null;\n      if (slow) return void (frame = 0);\n    }\n    time += Math.min(now - last, 64) * 0.001 * speed;\n    last = now;\n    draw();\n    frame = requestAnimationFrame(tick);\n  };\n  const sync = () => {\n    if (!ready) return;\n    cancelAnimationFrame(frame);\n    frame = 0;\n    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    } else if (stale) fit();\n  };\n\n  const fit = (pixel = false) => {\n    const per = (density ?? Math.min(window.devicePixelRatio, 1.5)) * soft;\n    canvas.width = pixel ? 1 : Math.max(1, Math.ceil(host.clientWidth * per));\n    canvas.height = pixel ? 1 : Math.max(1, Math.ceil(host.clientHeight * per));\n    canvas.style.width = `${canvas.width / per}px`;\n    canvas.style.height = `${canvas.height / per}px`;\n    gl.viewport(0, 0, canvas.width, canvas.height);\n    draw();\n  };\n  const resize = new ResizeObserver(() => {\n    stale = true;\n    if (ready) fit();\n  });\n  const seen = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting;\n    // A busy page can make it look slow. It gets one more try the next time it comes into view.\n    if (!visible && slow && retry) [slow, retry, gaps] = [false, false, []];\n    sync();\n  });\n  start();\n  resize.observe(host);\n  seen.observe(host);\n  still.addEventListener(\"change\", sync);\n  document.addEventListener(\"visibilitychange\", sync);\n\n  return {\n    /** The shader's own clock, in seconds. */\n    now: () => time,\n    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {\n      const wasStill = speed <= 0;\n      uniforms = next;\n      speed = nextSpeed;\n      stale = true;\n      if (nextDensity !== density) {\n        density = nextDensity;\n        if (ready) fit();\n      }\n      if (wasStill !== speed <= 0) sync();\n      else if (frame) return; // The next picture has it.\n      else if (!slow) draw();\n      else\n        wait ??= setTimeout(() => {\n          wait = undefined;\n          draw();\n        }, 120);\n    },\n    destroy() {\n      clearTimeout(wait);\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", sync);\n      document.removeEventListener(\"visibilitychange\", sync);\n      gl.getExtension(\"WEBGL_lose_context\")?.loseContext();\n      canvas.remove();\n    },\n  };\n}\n\nfunction hexToRgb(hex: string) {\n  const value = hex.replace(\"#\", \"\");\n  const full = value.length === 3 ? value.replace(/./g, \"$&$&\") : value;\n  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);\n}\n",
     "usage": "import { StillWater } from \"@/components/ui/still-water\";\n\nexport default function StillWaterDemo() {\n  return (\n    <StillWater className=\"flex min-h-svh flex-col justify-end p-6 text-white md:p-14\" data-kit-props>\n      <h2 className=\"max-w-[12ch] text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.04em]\">The lake is open until dark</h2>\n      <p className=\"mt-5 max-w-[36ch] text-lg leading-7\">Boats go out at six. Bring something warm for the way back.</p>\n    </StillWater>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "story-time": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "seconds",
+        "type": "range",
+        "min": 2,
+        "max": 12,
+        "step": 0.5,
+        "default": 5,
+        "unit": "s"
+      },
+      {
+        "prop": "loop",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "seconds": [
+        933,
+        934
+      ],
+      "loop": [
+        943,
+        947
+      ]
+    },
+    "groups": [
+      {
+        "name": "Story",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "face",
+            "type": "string",
+            "required": false,
+            "description": "Small round picture of whoever tells it."
+          },
+          {
+            "name": "when",
+            "type": "string",
+            "required": false,
+            "description": "Small text next to the name, such as \"2 h\"."
+          },
+          {
+            "name": "frames",
+            "type": "{ src: string; alt: string; text?: React.ReactNode }[]",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "StoryTimeProps",
+        "props": [
+          {
+            "name": "stories",
+            "type": "Story[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "required": false,
+            "description": "Seconds each picture stays.",
+            "default": "5"
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "required": false,
+            "description": "Starts over after the last one.",
+            "default": "true"
+          },
+          {
+            "name": "onSee",
+            "type": "(story: Story, frame: number) => void",
+            "required": false,
+            "description": "Runs each time a picture comes up."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronLeftIcon, ChevronRightIcon, MediaPauseIcon, MediaPlayIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface Story {\n  name: string;\n  /** Small round picture of whoever tells it. */\n  face?: string;\n  /** Small text next to the name, such as \"2 h\". */\n  when?: string;\n  frames: { src: string; alt: string; text?: React.ReactNode }[];\n}\n\nexport interface StoryTimeProps extends Omit<React.ComponentProps<\"section\">, \"children\"> {\n  stories: Story[];\n  /** Seconds each picture stays. */\n  seconds?: number;\n  /** Starts over after the last one. */\n  loop?: boolean;\n  /** Runs each time a picture comes up. */\n  onSee?: (story: Story, frame: number) => void;\n}\n\n/** Stories, the way thumbs already know them: tap for the next picture, hold to stop time, swipe for the next person. */\nexport function StoryTime({ ref, stories, seconds = 5, loop = true, onSee, \"aria-label\": label = \"Stories\", className, ...props }: StoryTimeProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const stage = React.useRef<HTMLDivElement>(null);\n  const count = stories.length;\n  const round = loop && count > 1;\n\n  // Seats are numbered without end, so going around never has to run back through everyone.\n  const [seat, setSeat] = React.useState(0);\n  // Every seat remembers where it was, so coming back picks up at the same picture.\n  const [places, setPlaces] = React.useState<Record<number, number>>({});\n  const [runs, setRuns] = React.useState(0);\n  const [stopped, setStopped] = React.useState(false);\n  const [held, setHeld] = React.useState(false);\n  const [away, setAway] = React.useState(true);\n  // Someone going through it with a keyboard gets all the time they need.\n  const [keys, setKeys] = React.useState(false);\n  const [asked, setAsked] = React.useState(false);\n  const of = (at: number) => stories[((at % count) + count) % count];\n  const story = of(seat);\n  const frame = places[seat] ?? 0;\n  const running = !stopped && !held && !away && !keys;\n\n  const move = (to: number) => {\n    const next = round ? to : Math.max(0, Math.min(count - 1, to));\n    stage.current?.style.setProperty(\"--at\", String(next));\n    if (next === seat) return false;\n    setSeat(next);\n    return true;\n  };\n  const step = (by: 1 | -1, user = true) => {\n    setAsked(user);\n    if (story.frames[frame + by]) return setPlaces({ ...places, [seat]: frame + by });\n    // Someone who has told everything starts from the top the next time around.\n    if (by > 0) setPlaces({ ...places, [seat]: 0 });\n    if (move(seat + by)) return;\n    if (loop || by < 0) return setRuns(runs + 1);\n    setPlaces({ ...places, [seat]: frame });\n    setStopped(true);\n  };\n  const done = React.useEffectEvent(() => step(1, false));\n  const see = React.useEffectEvent(() => onSee?.(story, frame));\n\n  const film = React.useRef<Animation[]>([]);\n  React.useEffect(() => {\n    see();\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const card = stage.current?.querySelector(\"[data-on]\");\n    const bar = card?.querySelector(\"[data-bar]\")?.animate({ transform: [\"scaleX(0)\", \"scaleX(1)\"] }, { duration: seconds * 1000, fill: \"both\" });\n    // The camera leans in a little for as long as the picture is up.\n    const lens = card?.querySelector(\"[data-shot]\")?.animate({ scale: [1, 1.07] }, { duration: seconds * 1000 + 600, fill: \"both\" });\n    if (!bar) return;\n    bar.onfinish = () => done();\n    film.current = [bar, lens!];\n    film.current.forEach((one) => one.pause());\n    return () => film.current.forEach((one) => one.cancel());\n  }, [seat, frame, seconds, runs]);\n  React.useEffect(() => {\n    film.current.forEach((one) => (running ? one.playState !== \"finished\" && one.play() : one.pause()));\n  }, [running, seat, frame, seconds, runs]);\n  React.useEffect(() => {\n    let near = false;\n    const look = () => setAway(!near || document.hidden);\n    const watch = new IntersectionObserver(([entry]) => ((near = entry.isIntersecting), look()), { threshold: 0.3 });\n    watch.observe(root.current!);\n    document.addEventListener(\"visibilitychange\", look);\n    return () => {\n      watch.disconnect();\n      document.removeEventListener(\"visibilitychange\", look);\n    };\n  }, []);\n\n  const touch = React.useRef({ id: -1, x: 0, time: 0, moved: false, long: false, timer: undefined as ReturnType<typeof setTimeout> | undefined });\n  React.useEffect(() => {\n    const now = touch.current;\n    return () => clearTimeout(now.timer);\n  }, []);\n  const release = (event: React.PointerEvent, gone = false) => {\n    const now = touch.current;\n    if (now.id !== event.pointerId) return;\n    clearTimeout(now.timer);\n    now.id = -1;\n    setHeld(false);\n    if (!now.moved) return;\n    delete stage.current!.dataset.drag;\n    const by = (event.clientX - now.x) / stage.current!.offsetWidth;\n    const fast = Math.abs(by) / Math.max(0.05, (event.timeStamp - now.time) / 1000) > 0.9;\n    move(gone || Math.abs(by) < (fast ? 0.06 : 0.35) ? seat : seat - Math.sign(by));\n  };\n\n  const seats = [];\n  for (let at = seat - 3; at <= seat + 3; at++) if (round || (at >= 0 && at < count)) seats.push(at);\n  const side = \"absolute inset-y-0 z-10 hidden w-[calc(50%-var(--card)/2)] items-center text-foreground transition-opacity duration-250 outline-none group-data-held/root:opacity-0 focus-visible:[&>span]:ring-3 focus-visible:[&>span]:ring-ring @2xl:flex\";\n  const knob = \"grid size-12 place-items-center rounded-full bg-background/90 shadow-lg backdrop-blur-sm transition-[scale] group-hover/side:scale-108 motion-reduce:transition-none\";\n\n  return (\n    <section\n      ref={root}\n      aria-label={label}\n      data-held={held || undefined}\n      onKeyDown={(event) => {\n        setKeys(true);\n        if (event.key !== \"ArrowLeft\" && event.key !== \"ArrowRight\") return;\n        event.preventDefault();\n        step(event.key === \"ArrowRight\" ? 1 : -1);\n      }}\n      onFocus={(event) => setKeys(event.target.matches(\":focus-visible\"))}\n      onBlur={() => setKeys(false)}\n      className={cn(\"group/root @container relative w-full overflow-clip [--card:min(84cqw,21rem)]\", className)}\n      {...props}\n    >\n      <div\n        ref={stage}\n        className=\"group/stage relative mx-auto aspect-9/16 w-(--card) touch-pan-y select-none\"\n        style={{ \"--at\": seat } as React.CSSProperties}\n        onPointerDown={(event) => {\n          if (event.button || touch.current.id >= 0 || (event.target as Element).closest(\"[data-own]\")) return;\n          const now = touch.current;\n          clearTimeout(now.timer);\n          Object.assign(now, { id: event.pointerId, x: event.clientX, time: event.timeStamp, moved: false, long: false });\n          now.timer = setTimeout(() => {\n            now.long = true;\n            setHeld(true);\n          }, 200);\n        }}\n        onPointerMove={(event) => {\n          const now = touch.current;\n          if (now.id !== event.pointerId || count < 2) return;\n          const by = event.clientX - now.x;\n          if (!now.moved && Math.abs(by) > 9) {\n            now.moved = true;\n            now.x = event.clientX;\n            clearTimeout(now.timer);\n            setHeld(true);\n            event.currentTarget.setPointerCapture(event.pointerId);\n            event.currentTarget.dataset.drag = \"\";\n          }\n          if (!now.moved) return;\n          let share = (event.clientX - now.x) / event.currentTarget.offsetWidth;\n          // With nobody left on that side it only gives a little.\n          if (!round && ((share > 0 && seat === 0) || (share < 0 && seat === count - 1))) share *= 0.2;\n          event.currentTarget.style.setProperty(\"--at\", String(seat - Math.max(-1, Math.min(1, share))));\n        }}\n        onPointerUp={(event) => release(event)}\n        onPointerCancel={(event) => release(event, true)}\n        onClickCapture={(event) => {\n          const now = touch.current;\n          // The end of a hold or a swipe is not a tap.\n          if (event.detail && (now.moved || now.long)) event.stopPropagation();\n          Object.assign(now, { moved: false, long: false });\n        }}\n        onContextMenu={(event) => held && event.preventDefault()}\n      >\n        {seats.map((at) => {\n          const { name, face, when, frames } = of(at);\n          const on = at === seat;\n          const now = Math.min(places[at] ?? 0, frames.length - 1);\n          return (\n            <article\n              key={at}\n              inert={!on}\n              data-on={on || undefined}\n              aria-label={name}\n              className=\"absolute inset-0 [transform:translateX(calc(var(--d)*101%))_scale(calc(1_-_var(--a)*.14))] overflow-clip rounded-3xl bg-neutral-900 text-white transition-transform duration-500 ease-[cubic-bezier(0.25,0.9,0.3,1)] group-data-drag/stage:transition-none motion-reduce:transition-none [&_[data-fade]]:transition-opacity [&_[data-fade]]:duration-400 group-data-drag/stage:[&_[data-fade]]:transition-none\"\n              // How far this seat is from the one in the middle, and the same without its sign.\n              style={{ \"--d\": `calc(${at} - var(--at))`, \"--a\": \"min(1, max(var(--d), -1 * var(--d)))\" } as React.CSSProperties}\n            >\n              {frames.map(({ src, alt }, i) => {\n                // The next picture is already there when it is asked for.\n                if (i !== now && !(on && i === now + 1)) return null;\n                return <img key={i} src={src} alt={i === now ? alt : \"\"} data-shot={i === now ? \"\" : undefined} draggable={false} className={cn(\"absolute inset-0 size-full object-cover\", i !== now && \"invisible\")} />;\n              })}\n              <div data-fade=\"\" className=\"absolute inset-0 opacity-[calc(1-var(--a))]\">\n                <div className=\"absolute inset-0 transition-opacity duration-250 group-data-held/root:opacity-0\">\n                  <div className=\"absolute inset-x-0 top-0 bg-linear-to-b from-black/60 to-transparent px-3.5 pt-3 pb-12\">\n                    <div aria-hidden className=\"flex gap-1\">\n                      {frames.map((_, i) => (\n                        <span key={i} className=\"h-0.75 flex-1 overflow-clip rounded-full bg-white/40\">\n                          <span data-bar={i === now ? \"\" : undefined} className={cn(\"block size-full origin-left rounded-full bg-white\", i > now && \"scale-x-0\")} />\n                        </span>\n                      ))}\n                    </div>\n                    <div className=\"mt-3 flex items-center gap-2.5 pr-12\">\n                      {face && <img src={face} alt=\"\" draggable={false} className=\"size-9 rounded-full object-cover ring-2 ring-white/80\" />}\n                      <p className=\"truncate font-semibold\">{name}</p>\n                      {when && <span className=\"text-sm opacity-85\">{when}</span>}\n                    </div>\n                  </div>\n                  {frames[now].text && (\n                    <div className=\"absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/45 to-transparent px-5 pt-20 pb-6\">\n                      <p key={now} className=\"text-2xl leading-7.5 font-semibold tracking-tight text-balance transition-[opacity,translate] duration-400 motion-reduce:transition-none starting:translate-y-2 starting:opacity-0\">\n                        {frames[now].text}\n                      </p>\n                    </div>\n                  )}\n                </div>\n              </div>\n              <div aria-hidden data-fade=\"\" className=\"pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-3 bg-black/50 opacity-(--a)\">\n                {face && <img src={face} alt=\"\" draggable={false} className=\"size-20 rounded-full object-cover ring-3 ring-white\" />}\n                <span className=\"text-lg font-semibold\">{name}</span>\n              </div>\n            </article>\n          );\n        })}\n        <button type=\"button\" aria-label=\"Back\" onClick={() => step(-1)} className=\"absolute inset-y-0 left-0 w-[34%] cursor-pointer rounded-l-3xl outline-none focus-visible:ring-3 focus-visible:ring-white focus-visible:ring-inset\" />\n        <button type=\"button\" aria-label=\"Next\" onClick={() => step(1)} className=\"absolute inset-y-0 right-0 w-[66%] cursor-pointer rounded-r-3xl outline-none focus-visible:ring-3 focus-visible:ring-white focus-visible:ring-inset\" />\n        <button\n          type=\"button\"\n          data-own=\"\"\n          aria-label={stopped ? \"Play\" : \"Pause\"}\n          onClick={() => setStopped(!stopped)}\n          className=\"absolute top-5.5 right-2 grid size-11 place-items-center rounded-full text-white transition-opacity duration-250 outline-none group-data-held/root:opacity-0 focus-visible:ring-3 focus-visible:ring-white motion-reduce:hidden\"\n        >\n          {stopped ? <MediaPlayIcon size={22} /> : <MediaPauseIcon size={22} />}\n        </button>\n      </div>\n      {count > 1 && (\n        <>\n          <button type=\"button\" aria-label={`Before: ${of(seat - 1).name}`} hidden={!round && seat === 0} onClick={() => move(seat - 1)} className={cn(side, \"group/side left-0 justify-end pr-3 hidden:hidden\")}>\n            <span className={knob}>\n              <ChevronLeftIcon size={22} />\n            </span>\n          </button>\n          <button type=\"button\" aria-label={`After: ${of(seat + 1).name}`} hidden={!round && seat === count - 1} onClick={() => move(seat + 1)} className={cn(side, \"group/side right-0 pl-3 hidden:hidden\")}>\n            <span className={knob}>\n              <ChevronRightIcon size={22} />\n            </span>\n          </button>\n        </>\n      )}\n      <p aria-live={asked ? \"polite\" : \"off\"} className=\"sr-only\">\n        {story.name}, {frame + 1} of {story.frames.length}: {story.frames[frame].alt}\n      </p>\n    </section>\n  );\n}\n",
+    "usage": "import { StoryTime } from \"@/components/ui/story-time\";\n\nconst stories = [\n  {\n    name: \"The kiln\",\n    face: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\",\n    when: \"2 h\",\n    frames: [\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", alt: \"A dark green vase with one branch in it\", text: \"First one out this morning, and it did not crack\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\", alt: \"A white mug on an orange plate\", text: \"Second coffee, third batch\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\", alt: \"Five smooth stones, balanced\", text: \"Everything on this shelf is a glaze test\" },\n    ],\n  },\n  {\n    name: \"North trail\",\n    face: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\",\n    when: \"5 h\",\n    frames: [\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\", alt: \"Ridges in the morning mist\", text: \"Above the clouds before breakfast\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", alt: \"Sand dunes with sharp ripples\", text: \"Day four. Still sand.\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\", alt: \"The moon over a field of flowers\", text: \"Camp, ten minutes to midnight\" },\n    ],\n  },\n  {\n    name: \"Old town\",\n    face: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\",\n    when: \"8 h\",\n    frames: [\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\", alt: \"An orange arch with the sea behind it\", text: \"Found the door with the view\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", alt: \"The sun low over the sea\", text: \"Last boat back, nobody in a hurry\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\", alt: \"Lit windows in the evening\", text: \"Everyone is home\" },\n    ],\n  },\n  {\n    name: \"Paper shop\",\n    face: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\",\n    when: \"1 d\",\n    frames: [\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\", alt: \"A flower cut from red paper\", text: \"Forty petals, one pair of scissors\" },\n      { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\", alt: \"A cone, a ball and a blue cube\", text: \"New shapes for the window\" },\n    ],\n  },\n];\n\nexport default function StoryTimeDemo() {\n  return (\n    <div className=\"grid min-h-svh items-center py-6\">\n      <StoryTime stories={stories} data-kit-props />\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }

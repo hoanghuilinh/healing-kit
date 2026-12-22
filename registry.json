@@ -111,6 +111,24 @@
       ]
     },
     {
+      "name": "card-on-file",
+      "type": "registry:ui",
+      "title": "Card on File",
+      "description": "A payment form in the shape of the card. Type where the digits are, it groups them, spots a typo and turns over for the code. Once saved, the card slides into a pocket.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/card-on-file/card-on-file.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "checkout-page",
       "type": "registry:ui",
       "title": "Checkout Page",
@@ -271,6 +289,21 @@
       ]
     },
     {
+      "name": "curtain-call",
+      "type": "registry:ui",
+      "title": "Curtain Call",
+      "description": "Northern lights that hang in folds, like a curtain. They sway on their own, and open wherever the pointer goes. Works on dark pages and on white ones.",
+      "files": [
+        {
+          "path": "registry/kit/curtain-call/curtain-call.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "day-log",
       "type": "registry:ui",
       "title": "Day Log",
@@ -380,6 +413,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "dry-run",
+      "type": "registry:ui",
+      "title": "Dry Run",
+      "description": "A terminal that shows how it goes: it types, waits and answers. Take the keyboard at any point, and whatever you press, the right command comes out.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/dry-run/dry-run.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -570,6 +621,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "full-circle",
+      "type": "registry:ui",
+      "title": "Full Circle",
+      "description": "Words in a ring that always closes without a gap. It turns slowly, rolls with the page like a wheel on a road, and comes to rest while you read it.",
+      "files": [
+        {
+          "path": "registry/kit/full-circle/full-circle.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1034,6 +1100,24 @@
       ]
     },
     {
+      "name": "moving-boxes",
+      "type": "registry:ui",
+      "title": "Moving Boxes",
+      "description": "What a whole is made of, as boxes inside boxes. Open one and it grows to fill the frame, with everything it holds, and the way back shrinks it into place again.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/moving-boxes/moving-boxes.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "near-hand",
       "type": "registry:ui",
       "title": "Near Hand",
@@ -1114,6 +1198,28 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "one-link-page",
+      "type": "registry:ui",
+      "title": "One Link Page",
+      "description": "The page behind the one link you put everywhere. Everything you do is a tile, the page takes on the color of the one you rest on, and a friend can scan it from your phone.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/pass-it-on",
+        "hoanghuilinh/healing-kit/point-here"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-link-page/one-link-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     },
     {
@@ -1244,6 +1350,28 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "pass-it-on",
+      "type": "registry:ui",
+      "title": "Pass It On",
+      "description": "Opens the card the other person will get. Copy the link, let a phone scan it, or drag the card straight into a chat. On a phone it opens the share sheet people already know.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/point-here"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/pass-it-on/pass-it-on.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -2128,6 +2256,24 @@
       ],
       "categories": [
         "backgrounds"
+      ]
+    },
+    {
+      "name": "story-time",
+      "type": "registry:ui",
+      "title": "Story Time",
+      "description": "Tap for the next picture, hold to stop time, swipe for the next person. Neighbors wait at the edges, and everyone picks up where you left them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/story-time/story-time.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
