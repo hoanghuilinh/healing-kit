@@ -288,14 +288,18 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
 
     // One pixel gets the shader ready, and one more tells how long an answer takes on this device at all.
     await rehearse(true);
-    const least = await rehearse(true);
-    // A picture that takes much longer is asked for again, because a busy page looks the same as a slow device.
-    // One that comes right away is asked for four times over, to tell three milliseconds from ten.
-    const many = (await rehearse(false)) - least > 25 ? 1 : 4;
-    const each = ((await rehearse(false, many)) - least) / many;
-    slow = many === 1 && each > 25;
-    // A device that only just keeps up gets half the pixels.
-    if (each > 6 && !slow) soft = 0.7;
+    const least = still.matches ? 0 : await rehearse(true);
+    const first = await rehearse(false);
+    // Under reduced motion that one picture is all there is, so there is no speed to find out about.
+    if (!still.matches) {
+      // A picture that takes much longer is asked for again, because a busy page looks the same as a slow device.
+      // One that comes right away is asked for four times over, to tell three milliseconds from ten.
+      const many = first - least > 25 ? 1 : 4;
+      const each = ((await rehearse(false, many)) - least) / many;
+      slow = many === 1 && each > 25;
+      // A device that only just keeps up gets half the pixels.
+      if (each > 6 && !slow) soft = 0.7;
+    }
     ready = true;
     host.append(canvas);
     if (stale || soft < 1) fit();
