@@ -1,0 +1,21 @@
+{
+  "slug": "soft-press",
+  "title": "Soft Press",
+  "kind": "variable font hover effect",
+  "description": "Headline that swells under the pointer. Letters get heavier, push their neighbors aside, and settle slowly.",
+  "category": "text",
+  "tags": ["variable font", "weight", "hover text", "headline", "interactive type", "hero"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 900,
+  "controls": [
+    { "prop": "from", "type": "range", "min": 200, "max": 900, "step": 50, "default": 300 },
+    { "prop": "to", "type": "range", "min": 200, "max": 900, "step": 50, "default": 900 },
+    { "prop": "reach", "type": "range", "min": 60, "max": 420, "step": 10, "default": 190, "unit": "px" },
+    { "prop": "swell", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

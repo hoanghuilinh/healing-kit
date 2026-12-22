@@ -31,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "jsqr": "^1.4.0",
     "serve": "^14.2.8",
     "shadcn": "^4.24.1",
     "shiki": "4.8.0",

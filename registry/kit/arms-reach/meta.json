@@ -1,0 +1,20 @@
+{
+  "slug": "arms-reach",
+  "title": "Arm's Reach",
+  "kind": "floating action button",
+  "description": "One round button with the things people add most. Tap and choose, or press, slide up and let go, all in one move of the thumb.",
+  "category": "buttons",
+  "tags": ["fab", "speed dial", "floating button", "menu", "mobile", "thumb", "gesture"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 520,
+  "controls": [
+    { "prop": "gap", "type": "range", "min": 4, "max": 28, "step": 2, "default": 10, "unit": "px" },
+    { "prop": "stagger", "type": "range", "min": 0, "max": 120, "step": 4, "default": 28, "unit": "ms" },
+    { "prop": "label", "type": "text", "default": "Add" }
+  ],
+  "source": { "id": "original" }
+}

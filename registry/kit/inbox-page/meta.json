@@ -1,0 +1,16 @@
+{
+  "slug": "inbox-page",
+  "title": "Inbox Page",
+  "kind": "email inbox template",
+  "description": "Mail page with a list, a letter and a quick reply. J, K, E and S do most of the work, and archiving can be undone.",
+  "category": "pages",
+  "tags": ["email", "mail client", "messages", "master detail", "keyboard shortcuts", "app template"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 1200,
+  "controls": [],
+  "source": { "id": "original" }
+}

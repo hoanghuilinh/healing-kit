@@ -63,7 +63,7 @@ export function TearTicket({ children, stub, after, torn, onTear, pull = 90, hol
         <button
           type="button"
           disabled={off}
-          onClick={() => !start.current.moved && rip()}
+          onClick={(event) => (event.detail === 0 || !start.current.moved) && rip()}
           onPointerDown={(event) => {
             if (event.button) return;
             const box = event.currentTarget.getBoundingClientRect();

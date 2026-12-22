@@ -1,0 +1,21 @@
+{
+  "slug": "full-circle",
+  "title": "Full Circle",
+  "kind": "rotating circular text",
+  "description": "Words in a ring that always closes without a gap. It turns slowly, rolls with the page like a wheel on a road, and comes to rest while you read it.",
+  "category": "text",
+  "tags": ["circular text", "spinning badge", "text on a path", "sticker", "seal", "scroll", "rotate"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 860,
+  "controls": [
+    { "prop": "size", "type": "range", "min": 110, "max": 260, "step": 2, "default": 176, "unit": "px" },
+    { "prop": "letters", "type": "range", "min": 10, "max": 26, "step": 1, "default": 14, "unit": "px" },
+    { "prop": "turn", "type": "range", "min": 0, "max": 60, "step": 1, "default": 24, "unit": "s" },
+    { "prop": "roll", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

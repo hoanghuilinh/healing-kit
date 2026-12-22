@@ -1,0 +1,19 @@
+{
+  "slug": "write-over",
+  "title": "Write Over",
+  "kind": "inline text editor",
+  "description": "Text you change where it stands. It keeps its size and place, saves when you leave, and can be undone.",
+  "category": "forms",
+  "tags": ["inline edit", "editable text", "click to edit", "rename", "title", "undo", "autosave"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 640,
+  "controls": [
+    { "prop": "multiline", "type": "switch", "default": false },
+    { "prop": "undoFor", "type": "range", "min": 2, "max": 20, "step": 1, "default": 6, "unit": "s" }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,21 @@
+{
+  "slug": "ask-first",
+  "title": "Ask First",
+  "kind": "AI tool approval",
+  "description": "The assistant asks before it acts, shows exactly what will happen, and leaves a receipt for every answer.",
+  "category": "ai",
+  "tags": ["human in the loop", "permission", "tool call", "agent", "confirm action", "approve", "deny"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 560,
+  "controls": [
+    { "prop": "name", "type": "text", "default": "Assistant" },
+    { "prop": "allowLabel", "type": "text", "default": "Allow once" },
+    { "prop": "denyLabel", "type": "text", "default": "Don't" },
+    { "prop": "guard", "type": "range", "min": 0, "max": 2000, "step": 100, "default": 700 }
+  ],
+  "source": { "id": "original" }
+}

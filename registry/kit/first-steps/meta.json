@@ -1,0 +1,18 @@
+{
+  "slug": "first-steps",
+  "title": "First Steps",
+  "kind": "onboarding checklist",
+  "description": "A short list to get someone started. The next step is always the open one, and it folds itself up at the end.",
+  "category": "feedback",
+  "tags": ["onboarding", "checklist", "getting started", "progress", "setup guide", "tasks", "accordion"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 560,
+  "controls": [
+    { "prop": "finish", "type": "text", "default": "All set" }
+  ],
+  "source": { "id": "original" }
+}

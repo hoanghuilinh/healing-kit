@@ -1,0 +1,21 @@
+{
+  "slug": "flip-board",
+  "title": "Flip Board",
+  "kind": "split-flap text animation",
+  "description": "Departure board for headlines and live numbers. Every tile falls through a few letters before it lands.",
+  "category": "text",
+  "tags": ["split flap", "flip clock", "departure board", "text animation", "airport", "retro", "counter"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "tile": 860,
+  "controls": [
+    { "prop": "flips", "type": "range", "min": 1, "max": 20, "step": 1, "default": 6 },
+    { "prop": "pace", "type": "range", "min": 40, "max": 240, "step": 10, "default": 80, "unit": "ms" },
+    { "prop": "every", "type": "range", "min": 0, "max": 12, "step": 1, "default": 5, "unit": "s" },
+    { "prop": "size", "type": "range", "min": 32, "max": 80, "step": 2, "default": 64, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

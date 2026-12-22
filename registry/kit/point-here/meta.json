@@ -1,0 +1,19 @@
+{
+  "slug": "point-here",
+  "title": "Point Here",
+  "kind": "QR code generator",
+  "description": "A code for phone cameras with marks that flow together, room for a logo, and a file to print. Pressing it opens the link too.",
+  "category": "media",
+  "tags": ["qr code", "scan", "share", "link", "print", "ticket", "svg", "download"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 860,
+  "controls": [
+    { "prop": "round", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.9 },
+    { "prop": "level", "type": "select", "options": ["L", "M", "Q", "H"], "default": "M" }
+  ],
+  "source": { "id": "original" }
+}

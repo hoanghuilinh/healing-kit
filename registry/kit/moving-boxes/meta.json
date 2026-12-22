@@ -1,0 +1,19 @@
+{
+  "slug": "moving-boxes",
+  "title": "Moving Boxes",
+  "kind": "treemap",
+  "description": "What a whole is made of, as boxes inside boxes. Open one and it grows to fill the frame, with everything it holds, and the way back shrinks it into place again.",
+  "category": "data",
+  "tags": ["treemap", "chart", "hierarchy", "drill down", "budget", "disk usage", "proportions", "zoom"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 1000,
+  "controls": [
+    { "prop": "gap", "type": "range", "min": 0, "max": 12, "step": 1, "default": 4, "unit": "px" },
+    { "prop": "duration", "type": "range", "min": 200, "max": 1600, "step": 20, "default": 620, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

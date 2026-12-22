@@ -1,0 +1,18 @@
+{
+  "slug": "full-plate",
+  "title": "Full Plate",
+  "kind": "multi select dropdown",
+  "description": "Pick several from a searchable list. The field stays one line high, and what does not fit becomes a number.",
+  "category": "forms",
+  "tags": ["multiselect", "combobox", "dropdown", "checkbox list", "filter", "chips", "search"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 560,
+  "controls": [
+    { "prop": "max", "type": "range", "min": 1, "max": 99, "step": 1, "default": 99 }
+  ],
+  "source": { "id": "original" }
+}

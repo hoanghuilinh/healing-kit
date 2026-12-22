@@ -1,0 +1,19 @@
+{
+  "slug": "fold-sidebar",
+  "title": "Fold Sidebar",
+  "kind": "collapsible sidebar",
+  "description": "App sidebar you fold by dragging its edge. Icons never move, counts turn into dots, and phones get a drawer.",
+  "category": "navigation",
+  "tags": ["sidebar", "collapsible", "resizable", "app shell", "side navigation", "drawer", "dashboard layout"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 8,
+  "tile": 900,
+  "controls": [
+    { "prop": "width", "type": "range", "min": 200, "max": 340, "step": 4, "default": 248, "unit": "px" },
+    { "prop": "defaultOpen", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

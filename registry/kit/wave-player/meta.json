@@ -1,0 +1,19 @@
+{
+  "slug": "wave-player",
+  "title": "Wave Player",
+  "kind": "audio player with waveform",
+  "description": "Audio player that draws the real shape of the sound. Drag the wave to scrub, change speed, and only one plays at a time.",
+  "category": "media",
+  "tags": ["audio player", "waveform", "music", "podcast", "voice message", "scrub", "sound"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "tile": 640,
+  "controls": [
+    { "prop": "bar", "type": "range", "min": 4, "max": 14, "step": 1, "default": 5, "unit": "px" },
+    { "prop": "height", "type": "range", "min": 32, "max": 120, "step": 4, "default": 56, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

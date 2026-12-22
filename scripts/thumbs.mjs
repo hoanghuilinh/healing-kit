@@ -15,25 +15,53 @@ const jobs = [
   .filter((job) => !only.length || only.includes(job.slug))
   .flatMap((job) => ["light", "dark"].map((theme) => ({ ...job, theme })));
 // Component cần bấm hoặc cần thêm thời gian mới lộ ra điều đáng xem.
-const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 }, "open-wide": { scroll: 500, wait: 300 }, "route-line": { scroll: 330, wait: 1200 }, "portfolio-page": { scroll: 330, wait: 300 }, "save-status": { fill: "Bread: the dark rye, sliced.\nAsk Hạnh about the long table.\nTwo candles, one spare.", wait: 2800 }, "glide-tooltip": { hover: "[aria-label='Highlight in yellow']", wait: 900 }, "source-notes": { hover: "[aria-label^='Source 1']", wait: 700 }, "ledger-table": { press: ["[aria-label='Pick Oak shelves']", "[aria-label='Pick Café counter']"] }, "voice-pebble": { wait: 1900 } };
+// `dots`: hình bằng chấm vuông, ít màu. Chụp đúng cỡ và nén không mất dữ liệu thì vừa nét vừa nhẹ hơn mười lần nén thường.
+const SPECIAL = { "pass-it-on": { press: "button" }, "card-on-file": { fill: "5555 5555 5555 4444", wait: 500 }, "story-time": { wait: 1400 }, "dry-run": { wait: 7600 }, "curtain-call": { wait: 3000 }, "loose-ink": { wait: 2600 }, "quicksilver": { hover: "button", at: { x: 70, y: 26 }, wait: 700 }, "radio-check": { hover: "h2 > span", wait: 330 }, "out-of-step": { props: { settle: 9000 }, scroll: 430, wait: 200 }, "heads-up": { drag: ["[aria-label='Peel it off']", -300, 0], wait: 200 }, "small-island": { press: ["text=Start 2:00", "[data-pill]"] }, "finish-my-line": { wait: 900 }, "river-delta": { wait: 900 }, "small-world": { press: "text=Ama", wait: 2600 }, "low-tide": { scroll: 330, wait: 900 }, "way-up": { scroll: 900, wait: 500 }, "whole-wall": { press: "button", wait: 1200 }, "arms-reach": { press: "[aria-haspopup=menu]", wait: 500 }, "fine-sand": { hover: "h2", at: { x: 330, y: 60 }, wait: 3000 }, "postmarked": { fill: "mai@example.com", key: "Enter", wait: 1600 }, "four-takes": { wait: 2300 }, "room-left": { press: "[aria-haspopup=dialog]" }, "quiet-dial": { wait: 1200 }, "sift-through": { press: "input" }, "dither-sky": { dots: true }, "inbox-page": { press: "[data-row=chairs]" }, "small-print": { press: "[aria-expanded]" }, "lamp-lit": { hover: "li:nth-child(2)", at: { x: 60, y: 175 }, wait: 700 }, "slide-tray": { press: "[aria-label='Next slide']" }, "rainy-pane": { wait: 2500 }, "full-plate": { press: "[role=combobox]" }, "right-size": { press: "button" }, "write-over": { hover: "textarea" }, "small-cinema": { press: "[aria-label=Captions]" }, "way-back": { press: "[aria-label='Inside Rivers']" }, "face-stack": { hover: "button", wait: 600 }, "nothing-yet": { hover: "button", wait: 700 }, "pull-near": { hover: "a", at: { x: 190, y: 70 }, wait: 700 }, "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 }, "open-wide": { scroll: 500, wait: 300 }, "route-line": { scroll: 330, wait: 1200 }, "portfolio-page": { scroll: 330, wait: 300 }, "save-status": { fill: "Bread: the dark rye, sliced.\nAsk Hạnh about the long table.\nTwo candles, one spare.", wait: 2800 }, "glide-tooltip": { hover: "[aria-label='Highlight in yellow']", wait: 900 }, "source-notes": { hover: "[aria-label^='Source 1']", wait: 700 }, "ledger-table": { press: ["[aria-label='Pick Oak shelves']", "[aria-label='Pick Café counter']"] }, "voice-pebble": { wait: 1900 }, "mega-nav": { press: "button" }, "word-of-mouth": { press: "[aria-pressed=false]" }, "sign-off": { hover: "footer [aria-hidden] > span > span:nth-child(3)", wait: 700 }, "unfold-card": { drag: ["button", 0, 215] }, "turn-over": { drag: ["img", -95, 0], wait: 200 }, "wave-player": { press: "[role=slider]" }, "near-hand": { press: "li:nth-child(2) button", wait: 500 }, "slide-over": { drag: ["button", 170, 0], wait: 100 }, "link-peek": { hover: "a", wait: 900 }, "ask-first": { wait: 900 }, "pile-up": { scroll: 620, wait: 300 }, "strong-word": { press: "text=Write one for me" }, "signed-here": { sign: true, wait: 1400 }, "still-water": { hover: "h2", at: { x: 520, y: 20 }, wait: 1300 }, "second-draft": { wait: 3700 }, "open-hand": { hover: "[aria-label='Stone river']", wait: 600 }, "first-steps": { press: "[aria-label='Done: Add a photo of the table']" }, "follow-through": { press: "button", wait: 0 }, "small-cheer": { press: ["button", "button", "button", "button", "button"] }, "needle-field": { hover: "h2", at: { x: -90, y: -70 }, wait: 900 } };
 for (const dir of ["public/thumbs/small", "public/thumbs/wall/small"]) mkdirSync(dir, { recursive: true });
 
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 async function shoot({ slug, width, height, dir, theme }) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1000 / width });
-  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press || SPECIAL[slug]?.scroll || SPECIAL[slug]?.hover ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: SPECIAL[slug]?.dots ? 1 : 1000 / width });
+  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press || SPECIAL[slug]?.scroll || SPECIAL[slug]?.hover || SPECIAL[slug]?.drag || SPECIAL[slug]?.sign || SPECIAL[slug]?.key ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800); // trước khi ô tự cuộn, sau khi hiệu ứng vào đã yên
-  const { press, hover, scroll, fill, wait = 0 } = SPECIAL[slug] ?? {};
+  const { props, press, hover, at, drag, sign, scroll, fill, key, wait = 0 } = SPECIAL[slug] ?? {};
+  if (props) {
+    await page.evaluate((next) => window.postMessage({ kit: "props", props: next }, location.origin), props);
+    await page.waitForTimeout(300);
+  }
   if (scroll) await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scroll);
-  if (fill) await page.locator("textarea").fill(fill);
+  if (fill) await page.locator("textarea, input").first().fill(fill);
+  if (key) await page.keyboard.press(key);
   for (const one of [press ?? []].flat()) await page.locator(one).first().click();
   if (hover) await page.locator(hover).first().hover();
+  if (at) {
+    const box = await page.locator(hover).first().boundingBox();
+    await page.mouse.move(box.x + at.x, box.y + at.y);
+  }
+  if (sign) {
+    const box = await page.locator("svg[role=img]").first().boundingBox();
+    const at = (t) => [box.x + box.width * (0.09 + t * 0.7), box.y + box.height * (0.56 - Math.sin(t * 15) * 0.3 * (1 - t * 0.6) - t * 0.06 + Math.cos(t * 33) * 0.08)];
+    await page.mouse.move(...at(0));
+    await page.mouse.down();
+    for (let i = 1; i <= 80; i++) await page.mouse.move(...at(i / 80));
+    await page.mouse.up();
+  }
+  if (drag) {
+    const box = await page.locator(drag[0]).first().boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down(); // giữ nguyên tay khi chụp
+    await page.mouse.move(x + drag[1], y + drag[2], { steps: 12 });
+  }
   await page.waitForTimeout(press ? 1000 : wait);
   const file = `${dir}/${slug}-${theme}`;
   await page.screenshot({ path: `${file}.png` });
-  execFileSync("convert", [`${file}.png`, "-quality", "80", "-define", "webp:method=6", `${file}.webp`]);
-  execFileSync("convert", [`${file}.png`, "-resize", "640x", "-quality", "78", "-define", "webp:method=6", `${dir}/small/${slug}-${theme}.webp`]);
+  if (SPECIAL[slug]?.dots) for (const out of [`${file}.webp`, `${dir}/small/${slug}-${theme}.webp`]) execFileSync("convert", [`${file}.png`, "-define", "webp:lossless=true", "-define", "webp:method=6", out]);
+  else {
+    execFileSync("convert", [`${file}.png`, "-quality", "80", "-define", "webp:method=6", `${file}.webp`]);
+    execFileSync("convert", [`${file}.png`, "-resize", "640x", "-quality", "78", "-define", "webp:method=6", `${dir}/small/${slug}-${theme}.webp`]);
+  }
   execFileSync("rm", [`${file}.png`]);
   await page.close();
 }

@@ -1,0 +1,20 @@
+{
+  "slug": "way-up",
+  "title": "Way Up",
+  "kind": "back to top button with progress",
+  "description": "Takes you to the top of a long page and says how many minutes are left. Once up there, it offers to bring you back to your place.",
+  "category": "scroll",
+  "tags": ["back to top", "scroll to top", "reading progress", "progress ring", "reading time", "article", "blog"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 860,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 0, "max": 400, "step": 20, "default": 220, "unit": "wpm" },
+    { "prop": "after", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "default": 0.8 },
+    { "prop": "label", "type": "text", "default": "Back to the top" }
+  ],
+  "source": { "id": "original" }
+}

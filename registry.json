@@ -22,6 +22,62 @@
       ]
     },
     {
+      "name": "arms-reach",
+      "type": "registry:ui",
+      "title": "Arm's Reach",
+      "description": "One round button with the things people add most. Tap and choose, or press, slide up and let go, all in one move of the thumb.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/arms-reach/arms-reach.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "article-page",
+      "type": "registry:ui",
+      "title": "Article Page",
+      "description": "Full page for a story: a wide opening, one good column, notes in the margin, audio, and something to read next.",
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/reading-trail",
+        "hoanghuilinh/healing-kit/small-cheer",
+        "hoanghuilinh/healing-kit/wave-player"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/article-page/article-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "ask-first",
+      "type": "registry:ui",
+      "title": "Ask First",
+      "description": "The assistant asks before it acts, shows exactly what will happen, and leaves a receipt for every answer.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/ask-first/ask-first.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "bento-wall",
       "type": "registry:ui",
       "title": "Bento Wall",
@@ -37,6 +93,97 @@
       ]
     },
     {
+      "name": "branch-tree",
+      "type": "registry:ui",
+      "title": "Branch Tree",
+      "description": "File tree that draws the branch to what you picked in ink. Drag to move, F2 to rename, type to jump.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/branch-tree/branch-tree.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "card-on-file",
+      "type": "registry:ui",
+      "title": "Card on File",
+      "description": "A payment form in the shape of the card. Type where the digits are, it groups them, spots a typo and turns over for the code. Once saved, the card slides into a pocket.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/card-on-file/card-on-file.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "checkout-page",
+      "type": "registry:ui",
+      "title": "Checkout Page",
+      "description": "Full checkout on one page. The bill sits beside it like a paper receipt and stays right while people change their mind.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/follow-through",
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/checkout-page/checkout-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "clear-pebble",
+      "type": "registry:ui",
+      "title": "Clear Pebble",
+      "description": "A surface of clear glass for things that float over pictures. What is behind it bends and splits into colors at the rim.",
+      "files": [
+        {
+          "path": "registry/kit/clear-pebble/clear-pebble.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "clock-hands",
+      "type": "registry:ui",
+      "title": "Clock Hands",
+      "description": "Pick a time by moving the hands of a clock, or type it. The face goes dark when the hour does.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/clock-hands/clock-hands.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "code-input",
       "type": "registry:ui",
       "title": "Code Input",
@@ -47,6 +194,24 @@
       "files": [
         {
           "path": "registry/kit/code-input/code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "color-field",
+      "type": "registry:ui",
+      "title": "Color Field",
+      "description": "OKLCH color picker drawn in the shape of what a screen can show, with a line where text on it becomes readable.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/color-field/color-field.tsx",
           "type": "registry:ui"
         }
       ],
@@ -124,6 +289,54 @@
       ]
     },
     {
+      "name": "curtain-call",
+      "type": "registry:ui",
+      "title": "Curtain Call",
+      "description": "Northern lights that hang in folds, like a curtain. They sway on their own, and open wherever the pointer goes. Works on dark pages and on white ones.",
+      "files": [
+        {
+          "path": "registry/kit/curtain-call/curtain-call.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "day-log",
+      "type": "registry:ui",
+      "title": "Day Log",
+      "description": "Activity feed where the space between two events is the time between them. Repeats fold into one line.",
+      "files": [
+        {
+          "path": "registry/kit/day-log/day-log.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "dear-you",
+      "type": "registry:ui",
+      "title": "Dear You",
+      "description": "Contact section written as a letter with gaps. People finish the sentence instead of filling in a form.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/dear-you/dear-you.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "dither-sky",
       "type": "registry:ui",
       "title": "Dither Sky",
@@ -151,6 +364,21 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "dots-left",
+      "type": "registry:ui",
+      "title": "Dots Left",
+      "description": "Countdown you can see from across the room. Every dot is an hour, a minute or a second, and they drop away one by one.",
+      "files": [
+        {
+          "path": "registry/kit/dots-left/dots-left.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -188,6 +416,75 @@
       ]
     },
     {
+      "name": "dry-run",
+      "type": "registry:ui",
+      "title": "Dry Run",
+      "description": "A terminal that shows how it goes: it types, waits and answers. Take the keyboard at any point, and whatever you press, the right command comes out.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/dry-run/dry-run.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
+      "name": "face-stack",
+      "type": "registry:ui",
+      "title": "Face Stack",
+      "description": "Row of faces that makes room for the one you point at. Press it to see everybody by name.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/face-stack/face-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "fair-slice",
+      "type": "registry:ui",
+      "title": "Fair Slice",
+      "description": "Donut chart you can redraw. Pull the border between two slices and what one loses the other gets.",
+      "files": [
+        {
+          "path": "registry/kit/fair-slice/fair-slice.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "feature-loop",
+      "type": "registry:ui",
+      "title": "Feature Loop",
+      "description": "Features that take turns on one stage. It waits while someone looks closer and stops for good once they choose.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/feature-loop/feature-loop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "file-drop",
       "type": "registry:ui",
       "title": "File Drop",
@@ -198,6 +495,161 @@
       "files": [
         {
           "path": "registry/kit/file-drop/file-drop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "fine-sand",
+      "type": "registry:ui",
+      "title": "Fine Sand",
+      "description": "Words made of loose grains. Your pointer brushes them aside, and between two lines the wind carries the sand across.",
+      "files": [
+        {
+          "path": "registry/kit/fine-sand/fine-sand.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "finish-my-line",
+      "type": "registry:ui",
+      "title": "Finish My Line",
+      "description": "A text field that quietly offers the rest of your sentence. Take it with Tab, take it word by word, or keep typing and it steps aside.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/finish-my-line/finish-my-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "first-steps",
+      "type": "registry:ui",
+      "title": "First Steps",
+      "description": "A short list to get someone started. The next step is always the open one, and it folds itself up at the end.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/first-steps/first-steps.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "flip-board",
+      "type": "registry:ui",
+      "title": "Flip Board",
+      "description": "Departure board for headlines and live numbers. Every tile falls through a few letters before it lands.",
+      "files": [
+        {
+          "path": "registry/kit/flip-board/flip-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "fold-sidebar",
+      "type": "registry:ui",
+      "title": "Fold Sidebar",
+      "description": "App sidebar you fold by dragging its edge. Icons never move, counts turn into dots, and phones get a drawer.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fold-sidebar/fold-sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "follow-through",
+      "type": "registry:ui",
+      "title": "Follow Through",
+      "description": "Button that waits for your promise, shows how it went, and offers another go when it fails. Focus stays put.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/follow-through/follow-through.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "four-takes",
+      "type": "registry:ui",
+      "title": "Four Takes",
+      "description": "Pictures from a model come into focus as they are made. Look at one up close, keep it, or ask for more like it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/four-takes/four-takes.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "full-circle",
+      "type": "registry:ui",
+      "title": "Full Circle",
+      "description": "Words in a ring that always closes without a gap. It turns slowly, rolls with the page like a wheel on a road, and comes to rest while you read it.",
+      "files": [
+        {
+          "path": "registry/kit/full-circle/full-circle.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "full-plate",
+      "type": "registry:ui",
+      "title": "Full Plate",
+      "description": "Pick several from a searchable list. The field stays one line high, and what does not fit becomes a number.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/full-plate/full-plate.tsx",
           "type": "registry:ui"
         }
       ],
@@ -222,6 +674,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "heads-up",
+      "type": "registry:ui",
+      "title": "Heads Up",
+      "description": "News on a strip of tape across the top of the page. Notes roll by one at a time, and you close it by peeling it off, with a click or by pulling the corner.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/heads-up/heads-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -270,6 +740,39 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "inbox-page",
+      "type": "registry:ui",
+      "title": "Inbox Page",
+      "description": "Mail page with a list, a letter and a quick reply. J, K, E and S do most of the work, and archiving can be undone.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/inbox-page/inbox-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "lamp-lit",
+      "type": "registry:ui",
+      "title": "Lamp Lit",
+      "description": "Cards that share one lamp. It follows the pointer and lights every edge it comes near, across the gaps too.",
+      "files": [
+        {
+          "path": "registry/kit/lamp-lit/lamp-lit.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -363,6 +866,142 @@
       ]
     },
     {
+      "name": "line-by-line",
+      "type": "registry:ui",
+      "title": "Line by Line",
+      "description": "Code that explains itself. Pick a note and its lines light up, or pick a line and find its note.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/line-by-line/line-by-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "link-peek",
+      "type": "registry:ui",
+      "title": "Link Peek",
+      "description": "A link that shows what is behind it. The card follows your pointer along the words and leans as it goes.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/link-peek/link-peek.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "long-exposure",
+      "type": "registry:ui",
+      "title": "Long Exposure",
+      "description": "A night sky as a camera sees it. Press and hold to leave the shutter open, and the stars draw circles.",
+      "files": [
+        {
+          "path": "registry/kit/long-exposure/long-exposure.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "long-talk",
+      "type": "registry:ui",
+      "title": "Long Talk",
+      "description": "Conversation that follows the answer while you are at the end, waits while you read, and lets you jump to any question.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/long-talk/long-talk.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "loose-ink",
+      "type": "registry:ui",
+      "title": "Loose Ink",
+      "description": "Ink in clear water. Drops fall, sink and curl on their own, two colors mix where they meet, and your pointer stirs it all.",
+      "files": [
+        {
+          "path": "registry/kit/loose-ink/loose-ink.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "loose-prints",
+      "type": "registry:ui",
+      "title": "Loose Prints",
+      "description": "The pointer lays pictures down like prints on a table. When it stops, they slide back to the edges.",
+      "files": [
+        {
+          "path": "registry/kit/loose-prints/loose-prints.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "low-tide",
+      "type": "registry:ui",
+      "title": "Low Tide",
+      "description": "A site header that pulls back to a small pill while you read, names the part you are in, and opens again when you scroll up or press it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/low-tide/low-tide.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "margin-note",
+      "type": "registry:ui",
+      "title": "Margin Note",
+      "description": "Text people can mark with a pen and write next to. Select some words and the tools come to them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/margin-note/margin-note.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "marker-sweep",
       "type": "registry:ui",
       "title": "Marker Sweep",
@@ -390,6 +1029,40 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "measure-up",
+      "type": "registry:ui",
+      "title": "Measure Up",
+      "description": "Bar chart you can hold a ruler to. Press a bar and the others show how much more or less they are.",
+      "files": [
+        {
+          "path": "registry/kit/measure-up/measure-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "mega-nav",
+      "type": "registry:ui",
+      "title": "Mega Nav",
+      "description": "Site header with one panel that glides between menus and shows a picture of what you point at. Full screen menu on phones.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/mega-nav/mega-nav.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
       ]
     },
     {
@@ -427,6 +1100,92 @@
       ]
     },
     {
+      "name": "moving-boxes",
+      "type": "registry:ui",
+      "title": "Moving Boxes",
+      "description": "What a whole is made of, as boxes inside boxes. Open one and it grows to fill the frame, with everything it holds, and the way back shrinks it into place again.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/moving-boxes/moving-boxes.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "near-hand",
+      "type": "registry:ui",
+      "title": "Near Hand",
+      "description": "Menu that opens where you right click or press and hold, with the usual actions in a row under your hand.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/near-hand/near-hand.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "needle-field",
+      "type": "registry:ui",
+      "title": "Needle Field",
+      "description": "A field of compass needles that drifts with a slow current, and turns to your pointer when it comes near.",
+      "files": [
+        {
+          "path": "registry/kit/needle-field/needle-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "news-tray",
+      "type": "registry:ui",
+      "title": "News Tray",
+      "description": "A bell with a tray of news. New things ring it, and a swipe or one button puts them away.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/news-tray/news-tray.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "nothing-yet",
+      "type": "registry:ui",
+      "title": "Nothing Yet",
+      "description": "Empty list that shows the outline of what will be in it. Reach for the button and the first one fills in.",
+      "files": [
+        {
+          "path": "registry/kit/nothing-yet/nothing-yet.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "number-roll",
       "type": "registry:ui",
       "title": "Number Roll",
@@ -439,6 +1198,80 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "one-link-page",
+      "type": "registry:ui",
+      "title": "One Link Page",
+      "description": "The page behind the one link you put everywhere. Everything you do is a tile, the page takes on the color of the one you rest on, and a friend can scan it from your phone.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/pass-it-on",
+        "hoanghuilinh/healing-kit/point-here"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-link-page/one-link-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "one-question",
+      "type": "registry:ui",
+      "title": "One Question",
+      "description": "Asks one thing at a time. Answer with letters and Enter, then check every answer before it is sent.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-question/one-question.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "open-frame",
+      "type": "registry:ui",
+      "title": "Open Frame",
+      "description": "A wall of uncropped photos in straight rows. Press one and it comes off the wall, pull it down to hang it back.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/open-frame/open-frame.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "open-hand",
+      "type": "registry:ui",
+      "title": "Open Hand",
+      "description": "Cards held in a hand. Run along them to look, and pull one out to pick it.",
+      "files": [
+        {
+          "path": "registry/kit/open-hand/open-hand.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -457,6 +1290,39 @@
       ]
     },
     {
+      "name": "out-of-step",
+      "type": "registry:ui",
+      "title": "Out of Step",
+      "description": "A photo grid whose columns each keep their own pace while you scroll. Stop, and they fall back in line one after the other.",
+      "files": [
+        {
+          "path": "registry/kit/out-of-step/out-of-step.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "page-dial",
+      "type": "registry:ui",
+      "title": "Page Dial",
+      "description": "Page numbers on a dial. Step with the arrows, spin it to go far, or type where you want to be.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/page-dial/page-dial.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "paper-pop",
       "type": "registry:ui",
       "title": "Paper Pop",
@@ -469,6 +1335,43 @@
       ],
       "categories": [
         "feedback"
+      ]
+    },
+    {
+      "name": "paper-valley",
+      "type": "registry:ui",
+      "title": "Paper Valley",
+      "description": "A valley cut from sheets of paper. Your headline stands among the hills and sets behind them as people scroll.",
+      "files": [
+        {
+          "path": "registry/kit/paper-valley/paper-valley.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "pass-it-on",
+      "type": "registry:ui",
+      "title": "Pass It On",
+      "description": "Opens the card the other person will get. Copy the link, let a phone scan it, or drag the card straight into a chat. On a phone it opens the share sheet people already know.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/point-here"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/pass-it-on/pass-it-on.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -491,6 +1394,36 @@
       ]
     },
     {
+      "name": "pile-up",
+      "type": "registry:ui",
+      "title": "Pile Up",
+      "description": "Sheets pile up as you scroll, each with its title still in sight. Press a title to go back to that sheet.",
+      "files": [
+        {
+          "path": "registry/kit/pile-up/pile-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "point-here",
+      "type": "registry:ui",
+      "title": "Point Here",
+      "description": "A code for phone cameras with marks that flow together, room for a logo, and a file to print. Pressing it opens the link too.",
+      "files": [
+        {
+          "path": "registry/kit/point-here/point-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "portfolio-page",
       "type": "registry:ui",
       "title": "Portfolio Page",
@@ -509,6 +1442,24 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "postmarked",
+      "type": "registry:ui",
+      "title": "Postmarked",
+      "description": "Newsletter sign up as a postcard. Write your email on the line, and the card gets its postmark.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/postmarked/postmarked.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -551,6 +1502,96 @@
       ]
     },
     {
+      "name": "pull-near",
+      "type": "registry:ui",
+      "title": "Pull Near",
+      "description": "Makes any button lean toward the pointer, stretch like dough, and wobble back when you leave.",
+      "files": [
+        {
+          "path": "registry/kit/pull-near/pull-near.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "quicksilver",
+      "type": "registry:ui",
+      "title": "Quicksilver",
+      "description": "A button made of liquid metal. It mirrors the light in the room, dents under your pointer, and sends out a ring when you press it.",
+      "files": [
+        {
+          "path": "registry/kit/quicksilver/quicksilver.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "quiet-dial",
+      "type": "registry:ui",
+      "title": "Quiet Dial",
+      "description": "Gauge made of ticks that says in a word whether the reading is good. A mark on the rim shows the goal.",
+      "files": [
+        {
+          "path": "registry/kit/quiet-dial/quiet-dial.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "radio-check",
+      "type": "registry:ui",
+      "title": "Radio Check",
+      "description": "Words that come in over a bad line and clear up letter by letter. The layout stays put, and screen readers only ever get the real text.",
+      "files": [
+        {
+          "path": "registry/kit/radio-check/radio-check.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "rainy-pane",
+      "type": "registry:ui",
+      "title": "Rainy Pane",
+      "description": "Rain on a window at night, with the street out of focus behind it. Wipe the glass with the pointer.",
+      "files": [
+        {
+          "path": "registry/kit/rainy-pane/rainy-pane.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "range-hills",
+      "type": "registry:ui",
+      "title": "Range Hills",
+      "description": "Two-ended filter that shows what is left. Bars outside the range sink, the count follows, and exact numbers can be typed.",
+      "files": [
+        {
+          "path": "registry/kit/range-hills/range-hills.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "rating-input",
       "type": "registry:ui",
       "title": "Rating Input",
@@ -581,6 +1622,76 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "right-size",
+      "type": "registry:ui",
+      "title": "Right Size",
+      "description": "Picks a model and how hard it should think, and says what that means in time and cost before you send.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/right-size/right-size.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "ring-gallery",
+      "type": "registry:ui",
+      "title": "Ring Gallery",
+      "description": "You stand inside a ring of pictures. Drag to spin it, let go and it settles on one, with its caption below.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/ring-gallery/ring-gallery.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "river-delta",
+      "type": "registry:ui",
+      "title": "River Delta",
+      "description": "Shows where things come from and where they end up. Colors mix where streams meet, and pointing at a place follows its share all the way through.",
+      "files": [
+        {
+          "path": "registry/kit/river-delta/river-delta.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "room-left",
+      "type": "registry:ui",
+      "title": "Room Left",
+      "description": "A small ring shows how full the conversation is. Open it to see what takes the space, and clear some.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/room-left/room-left.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {
@@ -632,6 +1743,79 @@
       ]
     },
     {
+      "name": "second-draft",
+      "type": "registry:ui",
+      "title": "Second Draft",
+      "description": "Text that types, thinks again, picks out one word and puts in a better one. Then it rests.",
+      "files": [
+        {
+          "path": "registry/kit/second-draft/second-draft.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:ui",
+      "title": "Settings Page",
+      "description": "Full settings page that keeps count. Every change is listed at the bottom, one tap from being taken back, until you save.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/follow-through",
+        "hoanghuilinh/healing-kit/hold-to-confirm"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/settings-page/settings-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "shelf-card",
+      "type": "registry:ui",
+      "title": "Shelf Card",
+      "description": "Product card you can look around by moving across the picture. The button becomes a counter once it is in the bag.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/shelf-card/shelf-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "side-by-side",
+      "type": "registry:ui",
+      "title": "Side by Side",
+      "description": "Comparison table that can hide everything the plans have in common. On a phone you pick which two to compare.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/side-by-side/side-by-side.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "side-scroll",
       "type": "registry:ui",
       "title": "Side Scroll",
@@ -639,6 +1823,96 @@
       "files": [
         {
           "path": "registry/kit/side-scroll/side-scroll.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "sift-through",
+      "type": "registry:ui",
+      "title": "Sift Through",
+      "description": "Filters you type the way you would say them, such as “under 90” or “not tent”. Each one says what it would leave.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sift-through/sift-through.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "sign-in-page",
+      "type": "registry:ui",
+      "title": "Sign In Page",
+      "description": "Full page to sign in: address first, then a code or a password. Every step says what happens next.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/code-input"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sign-in-page/sign-in-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "sign-off",
+      "type": "registry:ui",
+      "title": "Sign Off",
+      "description": "Footer that ends on your name, fitted to the full width. The letters stand half hidden and rise to meet the pointer.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sign-off/sign-off.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
+      "name": "signed-here",
+      "type": "registry:ui",
+      "title": "Signed Here",
+      "description": "A line to sign on. Ink thins as you speed up and dries a moment later. You get a clean SVG, or a typed name.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/signed-here/signed-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "sing-along",
+      "type": "registry:ui",
+      "title": "Sing Along",
+      "description": "Text you read by scrolling. A ball hops from word to word and each one inks in as it lands.",
+      "files": [
+        {
+          "path": "registry/kit/sing-along/sing-along.tsx",
           "type": "registry:ui"
         }
       ],
@@ -662,6 +1936,42 @@
       ]
     },
     {
+      "name": "slide-over",
+      "type": "registry:ui",
+      "title": "Slide Over",
+      "description": "Button you slide instead of tap. It waits for the work, says so when it fails, and works from the keyboard.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/slide-over/slide-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "slide-tray",
+      "type": "registry:ui",
+      "title": "Slide Tray",
+      "description": "Image carousel on real scrolling, so a finger, a wheel, a mouse or the keys all work. Pictures lag behind their frames.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/slide-tray/slide-tray.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "sliding-tabs",
       "type": "registry:ui",
       "title": "Sliding Tabs",
@@ -677,6 +1987,105 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "small-cheer",
+      "type": "registry:ui",
+      "title": "Small Cheer",
+      "description": "Like button for people who really mean it. Press again or hold it down until the ring is full, and take it back anytime.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/small-cheer/small-cheer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "small-cinema",
+      "type": "registry:ui",
+      "title": "Small Cinema",
+      "description": "Video player with chapters in the timeline and a moving preview. Hold the picture to go faster.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/small-cinema/small-cinema.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "small-island",
+      "type": "registry:ui",
+      "title": "Small Island",
+      "description": "One small island at the top of the screen for whatever is still going on: a timer, an upload, a call. It splits in two like a drop, and opens when you tap it.",
+      "files": [
+        {
+          "path": "registry/kit/small-island/small-island.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "small-print",
+      "type": "registry:ui",
+      "title": "Small Print",
+      "description": "Cookie banner that plays fair. Yes and no are the same size, every cookie is listed, and you can change your mind.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/small-print/small-print.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "small-world",
+      "type": "registry:ui",
+      "title": "Small World",
+      "description": "A dotted globe to turn by hand. The dark half is where it is night right now, and every place shows its own time.",
+      "files": [
+        {
+          "path": "registry/kit/small-world/small-world.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "soft-press",
+      "type": "registry:ui",
+      "title": "Soft Press",
+      "description": "Headline that swells under the pointer. Letters get heavier, push their neighbors aside, and settle slowly.",
+      "files": [
+        {
+          "path": "registry/kit/soft-press/soft-press.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -754,6 +2163,24 @@
       ]
     },
     {
+      "name": "stay-picker",
+      "type": "registry:ui",
+      "title": "Stay Picker",
+      "description": "Date range you draw with one stroke. Drag across the days, pull either end to change it, and see a price under each night.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/stay-picker/stay-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "steady-stream",
       "type": "registry:ui",
       "title": "Steady Stream",
@@ -766,6 +2193,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "step-inside",
+      "type": "registry:ui",
+      "title": "Step Inside",
+      "description": "Opening section with small pictures between the words. Point at one and it opens up behind the whole headline.",
+      "files": [
+        {
+          "path": "registry/kit/step-inside/step-inside.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -799,6 +2241,57 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "still-water",
+      "type": "registry:ui",
+      "title": "Still Water",
+      "description": "Quiet water that mirrors an evening sky. Rings run out from your pointer and bend the reflection.",
+      "files": [
+        {
+          "path": "registry/kit/still-water/still-water.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "story-time",
+      "type": "registry:ui",
+      "title": "Story Time",
+      "description": "Tap for the next picture, hold to stop time, swipe for the next person. Neighbors wait at the edges, and everyone picks up where you left them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/story-time/story-time.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "strong-word",
+      "type": "registry:ui",
+      "title": "Strong Word",
+      "description": "A post under each character shows how much it adds. Lazy ones stay flat, and one line says what would help.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/strong-word/strong-word.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
@@ -844,6 +2337,21 @@
       ]
     },
     {
+      "name": "tall-grass",
+      "type": "registry:ui",
+      "title": "Tall Grass",
+      "description": "A field at the end of the day. Wind runs through it in gusts, and the grass parts around the pointer.",
+      "files": [
+        {
+          "path": "registry/kit/tall-grass/tall-grass.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "tear-ticket",
       "type": "registry:ui",
       "title": "Tear Ticket",
@@ -856,6 +2364,24 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "theme-wipe",
+      "type": "registry:ui",
+      "title": "Theme Wipe",
+      "description": "Dark mode button whose new theme spreads over the page from the button itself. Works alone or with next-themes.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/theme-wipe/theme-wipe.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -874,6 +2400,36 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "through-letters",
+      "type": "registry:ui",
+      "title": "Through Letters",
+      "description": "Words cut out like windows. The view behind them moves with the pointer, and changes every few seconds.",
+      "files": [
+        {
+          "path": "registry/kit/through-letters/through-letters.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "thumb-bar",
+      "type": "registry:ui",
+      "title": "Thumb Bar",
+      "description": "Bottom bar for phones. Tap a tab or slide your thumb along until the right one is under it.",
+      "files": [
+        {
+          "path": "registry/kit/thumb-bar/thumb-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
       ]
     },
     {
@@ -908,6 +2464,60 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "true-crop",
+      "type": "registry:ui",
+      "title": "True Crop",
+      "description": "Crop by moving the picture under a fixed frame. The horizon can be set straight, and no empty corner ever shows.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/true-crop/true-crop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "turn-over",
+      "type": "registry:ui",
+      "title": "Turn Over",
+      "description": "Card with two sides that you turn by hand. It follows the finger, keeps its speed and lands flat.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/turn-over/turn-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "unfold-card",
+      "type": "registry:ui",
+      "title": "Unfold Card",
+      "description": "Card folded like a paper map. Press the edge or pull it down, and the panels unfold one crease at a time.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/unfold-card/unfold-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -952,6 +2562,125 @@
       ]
     },
     {
+      "name": "wave-player",
+      "type": "registry:ui",
+      "title": "Wave Player",
+      "description": "Audio player that draws the real shape of the sound. Drag the wave to scrub, change speed, and only one plays at a time.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wave-player/wave-player.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "way-back",
+      "type": "registry:ui",
+      "title": "Way Back",
+      "description": "Breadcrumb that also goes sideways. Each arrow opens what else is in there, and the middle folds when space runs out.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/way-back/way-back.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "way-up",
+      "type": "registry:ui",
+      "title": "Way Up",
+      "description": "Takes you to the top of a long page and says how many minutes are left. Once up there, it offers to bring you back to your place.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/way-up/way-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "week-grid",
+      "type": "registry:ui",
+      "title": "Week Grid",
+      "description": "Week calendar you can write on. Drag an empty spot to add, drag a card to move it, pull its edge to make it longer.",
+      "files": [
+        {
+          "path": "registry/kit/week-grid/week-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "whole-wall",
+      "type": "registry:ui",
+      "title": "Whole Wall",
+      "description": "A menu that takes the whole screen. The page you point at fills the wall behind the words, and the arrow keys walk through it.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/whole-wall/whole-wall.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "window-light",
+      "type": "registry:ui",
+      "title": "Window Light",
+      "description": "Sun through a window, falling on the wall behind your words, while leaves move in the wind outside.",
+      "files": [
+        {
+          "path": "registry/kit/window-light/window-light.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "word-of-mouth",
+      "type": "registry:ui",
+      "title": "Word of Mouth",
+      "description": "Testimonials people can question. Pick a topic and quotes about it come first, with the words that matter marked.",
+      "files": [
+        {
+          "path": "registry/kit/word-of-mouth/word-of-mouth.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "word-reveal",
       "type": "registry:ui",
       "title": "Word Reveal",
@@ -964,6 +2693,54 @@
       ],
       "categories": [
         "text"
+      ]
+    },
+    {
+      "name": "word-wheel",
+      "type": "registry:ui",
+      "title": "Word Wheel",
+      "description": "Words on a wheel inside your headline. The line makes room for each one, and it comes to rest by itself.",
+      "files": [
+        {
+          "path": "registry/kit/word-wheel/word-wheel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "write-over",
+      "type": "registry:ui",
+      "title": "Write Over",
+      "description": "Text you change where it stands. It keeps its size and place, saves when you leave, and can be undone.",
+      "files": [
+        {
+          "path": "registry/kit/write-over/write-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "wrong-turn-page",
+      "type": "registry:ui",
+      "title": "Wrong Turn Page",
+      "description": "404 page in the dark. Your pointer is the light, moths follow it, and the page you probably meant is already found.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wrong-turn-page/wrong-turn-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     }
   ]

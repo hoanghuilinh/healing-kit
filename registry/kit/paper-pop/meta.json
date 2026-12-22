@@ -9,6 +9,7 @@
   "engine": "canvas",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 6,
   "tile": 640,
   "controls": [
     { "prop": "colors", "type": "palette", "default": "Market", "options": {

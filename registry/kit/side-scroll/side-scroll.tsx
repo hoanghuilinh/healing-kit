@@ -32,14 +32,15 @@ export function SideScroll({ title, aside, children, gap = 20, speed = 1, progre
 
   React.useLayoutEffect(() => {
     const byHand = window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)");
+    const [line, scroller] = [row.current!, view.current!];
     const measure = () => {
-      const more = row.current!.scrollWidth - view.current!.clientWidth;
+      const more = line.scrollWidth - scroller.clientWidth;
       setExtra(byHand.matches || more <= 0 ? null : more);
     };
     measure();
     const resize = new ResizeObserver(measure);
-    resize.observe(view.current!);
-    for (const panel of row.current!.children) resize.observe(panel);
+    resize.observe(scroller);
+    for (const panel of line.children) resize.observe(panel);
     byHand.addEventListener("change", measure);
     return () => {
       resize.disconnect();

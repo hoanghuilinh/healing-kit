@@ -1,0 +1,16 @@
+{
+  "slug": "line-by-line",
+  "title": "Line by Line",
+  "kind": "code block with explanations",
+  "description": "Code that explains itself. Pick a note and its lines light up, or pick a line and find its note.",
+  "category": "data",
+  "tags": ["syntax highlighting", "copy code", "docs", "tutorial", "annotated code", "walkthrough"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 900,
+  "controls": [],
+  "source": { "id": "original" }
+}

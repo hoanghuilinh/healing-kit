@@ -103,28 +103,33 @@ function createPaper(host: HTMLElement) {
   let stay = 1.6;
 
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.032);
+    // Small steps, so paper falls the same way and just as fast on a slow screen.
+    const past = Math.min((now - last) / 1000, 0.5);
+    const steps = Math.ceil(past / 0.016);
+    const dt = past / steps;
     last = now;
     const scale = canvas.width / canvas.clientWidth || 1;
     pen.setTransform(scale, 0, 0, scale, 0, 0);
     pen.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     pieces = pieces.filter((piece) => piece.landed < stay + 0.6);
     for (const piece of pieces) {
-      if (piece.y < piece.floor || piece.vy < 0) {
-        // Paper is light: air stops the throw quickly, then it glides from side to side.
-        const drag = Math.exp(-3.1 * dt);
-        piece.vx = piece.vx * drag + Math.sin(piece.tilt * 0.6) * 95 * dt;
-        piece.vy = piece.vy * drag + 620 * piece.weight * dt;
-        piece.x += piece.vx * dt;
-        piece.y += piece.vy * dt;
-        piece.tilt += piece.roll * dt;
-        piece.turn += piece.spin * dt;
-      } else {
-        piece.y = piece.floor;
-        piece.landed += dt;
-        // Settles nearly flat, seen from the side.
-        piece.tilt += (Math.round((piece.tilt - 1.25) / Math.PI) * Math.PI + 1.25 - piece.tilt) * Math.min(1, dt * 10);
-        piece.turn += (Math.round(piece.turn / Math.PI) * Math.PI - piece.turn) * Math.min(1, dt * 10);
+      for (let i = 0; i < steps; i++) {
+        if (piece.y < piece.floor || piece.vy < 0) {
+          // Paper is light: air stops the throw quickly, then it glides from side to side.
+          const drag = Math.exp(-3.1 * dt);
+          piece.vx = piece.vx * drag + Math.sin(piece.tilt * 0.6) * 95 * dt;
+          piece.vy = piece.vy * drag + 620 * piece.weight * dt;
+          piece.x += piece.vx * dt;
+          piece.y += piece.vy * dt;
+          piece.tilt += piece.roll * dt;
+          piece.turn += piece.spin * dt;
+        } else {
+          piece.y = piece.floor;
+          piece.landed += dt;
+          // Settles nearly flat, seen from the side.
+          piece.tilt += (Math.round((piece.tilt - 1.25) / Math.PI) * Math.PI + 1.25 - piece.tilt) * Math.min(1, dt * 10);
+          piece.turn += (Math.round(piece.turn / Math.PI) * Math.PI - piece.turn) * Math.min(1, dt * 10);
+        }
       }
       const flat = Math.cos(piece.tilt);
       pen.save();

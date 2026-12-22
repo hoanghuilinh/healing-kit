@@ -1,0 +1,19 @@
+{
+  "slug": "branch-tree",
+  "title": "Branch Tree",
+  "kind": "file tree",
+  "description": "File tree that draws the branch to what you picked in ink. Drag to move, F2 to rename, type to jump.",
+  "category": "data",
+  "tags": ["file tree", "tree view", "folders", "explorer", "nested list", "drag and drop", "rename"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 420,
+  "controls": [
+    { "prop": "indent", "type": "range", "min": 14, "max": 36, "step": 1, "default": 20, "unit": "px" },
+    { "prop": "editable", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

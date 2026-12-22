@@ -1,0 +1,18 @@
+{
+  "slug": "card-on-file",
+  "title": "Card on File",
+  "kind": "credit card form",
+  "description": "A payment form in the shape of the card. Type where the digits are, it groups them, spots a typo and turns over for the code. Once saved, the card slides into a pocket.",
+  "category": "forms",
+  "tags": ["payment", "credit card", "checkout", "card number", "cvc", "expiry", "billing"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 640,
+  "controls": [
+    { "prop": "saved", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

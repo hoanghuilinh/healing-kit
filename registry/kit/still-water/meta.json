@@ -1,0 +1,25 @@
+{
+  "slug": "still-water",
+  "title": "Still Water",
+  "kind": "water ripple background",
+  "description": "Quiet water that mirrors an evening sky. Rings run out from your pointer and bend the reflection.",
+  "category": "backgrounds",
+  "tags": ["water ripple", "ripple effect", "lake", "reflection", "rain", "hero", "shader", "interactive background"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Evening", "options": {
+      "Evening": ["#e9a184", "#23425f", "#ffe9c4"],
+      "Moonrise": ["#4a6288", "#0b1424", "#f1f3ff"],
+      "First light": ["#c98f9c", "#3d4a78", "#fff0d8"],
+      "Pine lake": ["#8fae96", "#12342f", "#fbf6d0"]
+    } },
+    { "prop": "rain", "type": "range", "min": 0, "max": 30, "step": 1, "default": 3 },
+    { "prop": "breeze", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 0.6 },
+    { "prop": "light", "type": "range", "min": 0, "max": 1, "step": 0.02, "default": 0.68 }
+  ],
+  "source": { "id": "original" }
+}

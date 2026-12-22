@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+import sets from "../data/sets.json" with { type: "json" };
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 
-const pages = ["", "/components", "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`)];
+const pages = ["", "/components", "/sets", ...sets.map(({ slug }) => `/sets/${slug}`), "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`)];
 
 /** Đọc thẳng HTML tĩnh, đúng thứ máy tìm kiếm và ứng dụng chat nhận được. */
 const html = (path: string) => readFileSync(`out${path || "/index"}.html`, "utf8");

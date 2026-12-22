@@ -1,0 +1,20 @@
+{
+  "slug": "sign-off",
+  "title": "Sign Off",
+  "kind": "footer section",
+  "description": "Footer that ends on your name, fitted to the full width. The letters stand half hidden and rise to meet the pointer.",
+  "category": "blocks",
+  "tags": ["footer", "newsletter", "big text", "wordmark", "links", "landing page"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 8,
+  "tile": 960,
+  "controls": [
+    { "prop": "sink", "type": "range", "min": 0, "max": 0.8, "step": 0.02, "default": 0.42 },
+    { "prop": "reach", "type": "range", "min": 0.05, "max": 0.6, "step": 0.01, "default": 0.22 },
+    { "prop": "joinLabel", "type": "text", "default": "Your email" }
+  ],
+  "source": { "id": "original" }
+}

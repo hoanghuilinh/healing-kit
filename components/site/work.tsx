@@ -11,7 +11,7 @@ import { picture, whenIdle, whenStirred } from "./load";
 import type { StageReport } from "./preview-stage";
 import { useDark, useTaken } from "./use-url";
 
-export type TileEntry = Pick<Entry, "slug" | "title" | "description" | "engine" | "tile"> & { size: string };
+export type TileEntry = Pick<Entry, "slug" | "title" | "kind" | "engine" | "tile"> & { size: string };
 
 // Tối đa 6 tác phẩm chạy cùng lúc, trong đó 2 WebGL. Hết chỗ thì tác phẩm chờ và vẫn hiện ảnh.
 const running = new Map<symbol, boolean>();
@@ -121,7 +121,7 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
   return (
     <div ref={box} className={cn("relative cursor-pointer overflow-hidden rounded-[3px] bg-card shadow-work", className)} style={{ aspectRatio: `${width} / ${height}` }} onClick={() => router.push(`/components/${entry.slug}`)}>
       {(["light", "dark"] as const).map((theme) => (
-        <img key={theme} {...picture(still, entry.slug, theme)} sizes={sizes} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
+        <img key={theme} {...picture(still, entry.slug, theme)} sizes={sizes} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} fetchPriority={eager && theme === "light" ? "high" : undefined} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
       ))}
       {live && scale > 0 && (
         <iframe
@@ -148,7 +148,7 @@ export function Placard({ entry, as: Tag = "h3", describe = false }: { entry: Ti
             {entry.title}
           </Link>
         </Tag>
-        <p className="text-pretty text-muted-foreground">{describe ? entry.description : `${ENGINES[entry.engine]}, ${entry.size}`}</p>
+        <p className="text-pretty text-muted-foreground">{describe ? entry.kind[0].toUpperCase() + entry.kind.slice(1) : `${ENGINES[entry.engine]}, ${entry.size}`}</p>
       </div>
       {taken.has(entry.slug) && (
         <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-dot" role="img" aria-label="You have taken this one" title="You have taken this one" />

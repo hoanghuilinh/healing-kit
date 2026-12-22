@@ -1,0 +1,32 @@
+{
+  "slug": "tall-grass",
+  "title": "Tall Grass",
+  "kind": "grass field background",
+  "description": "A field at the end of the day. Wind runs through it in gusts, and the grass parts around the pointer.",
+  "category": "backgrounds",
+  "tags": ["grass", "field", "wind", "nature", "shader", "animated background", "hero"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 17,
+  "tile": 900,
+  "controls": [
+    {
+      "prop": "colors",
+      "type": "palette",
+      "default": "Late sun",
+      "options": {
+        "Late sun": ["#8fb3c9", "#ffd9a0", "#b98f4e", "#23301f"],
+        "Morning mist": ["#c9d8d6", "#f4efe2", "#9fb39a", "#2f4a3f"],
+        "Lavender": ["#a9b4e6", "#ffd3c4", "#9b7fc0", "#2c2350"],
+        "Barley": ["#6fa8d8", "#fdf0c8", "#e0b252", "#6b4316"]
+      }
+    },
+    { "prop": "wind", "type": "range", "min": 0, "max": 2.5, "step": 0.1, "default": 1 },
+    { "prop": "height", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "seeds", "type": "range", "min": 0, "max": 1, "step": 0.1, "default": 0.7 },
+    { "prop": "parts", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

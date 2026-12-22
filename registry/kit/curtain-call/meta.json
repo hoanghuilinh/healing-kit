@@ -1,0 +1,32 @@
+{
+  "slug": "curtain-call",
+  "title": "Curtain Call",
+  "kind": "aurora background",
+  "description": "Northern lights that hang in folds, like a curtain. They sway on their own, and open wherever the pointer goes. Works on dark pages and on white ones.",
+  "category": "backgrounds",
+  "tags": ["aurora", "northern lights", "gradient", "curtain", "shader", "hero", "interactive background"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 20,
+  "tile": 1000,
+  "controls": [
+    {
+      "prop": "colors",
+      "type": "palette",
+      "default": "Northern",
+      "options": {
+        "Northern": ["#5df0b0", "#1fa6a0", "#5b62d6"],
+        "Opening night": ["#ffb27a", "#e2394b", "#7a1f4d"],
+        "Matinee": ["#ffe08a", "#f58a3c", "#d8527c"],
+        "Frost": ["#e6fbff", "#6fb7e8", "#3f64c9"]
+      }
+    },
+    { "prop": "folds", "type": "range", "min": 3, "max": 14, "step": 0.5, "default": 7 },
+    { "prop": "tall", "type": "range", "min": 0.2, "max": 1, "step": 0.02, "default": 0.62 },
+    { "prop": "speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "opens", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

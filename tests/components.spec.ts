@@ -11,7 +11,7 @@ function errors(page: Page) {
   return list;
 }
 
-for (const { slug } of catalog) {
+for (const { slug, engine } of catalog) {
   test.describe(slug, () => {
     for (const theme of ["light", "dark"] as const) {
       test(`axe, ${theme}`, async ({ page }) => {
@@ -35,6 +35,11 @@ for (const { slug } of catalog) {
         await page.evaluate(() => window.postMessage({ kit: "replay" }, location.origin));
         await page.waitForTimeout(80);
       }
+      // Nằm trong một tab đóng rồi mở lại: khung rộng 0 một lúc, không được vỡ.
+      for (const display of ["none", ""]) {
+        await page.locator(".stage").evaluate((node: HTMLElement, value) => (node.style.display = value), display);
+        await page.waitForTimeout(100);
+      }
       await expect(page.locator(".stage")).not.toBeEmpty();
       expect(list).toEqual([]);
     });
@@ -42,7 +47,11 @@ for (const { slug } of catalog) {
     test("giảm chuyển động thì đứng yên", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 800, height: 600 });
+      // Địa cầu và đảo nhỏ đếm theo giờ thật, đúng lúc sang số thì ảnh đổi. Giữ nguyên giờ để chỉ đo chuyển động.
+      if (["small-world", "small-island"].includes(slug)) await page.clock.setFixedTime(new Date());
       await page.goto(`/preview/${slug}`);
+      // Nền WebGL chỉ gắn vào trang khi đã vẽ xong. Máy không có card đồ hoạ thì lâu hơn 700ms, chụp sớm là chụp khung trống.
+      if (engine === "webgl") await page.locator(".stage canvas").first().waitFor();
       await page.waitForTimeout(700);
       const first = await page.screenshot({ caret: "hide" });
       await page.waitForTimeout(500);

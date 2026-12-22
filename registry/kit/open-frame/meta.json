@@ -1,0 +1,20 @@
+{
+  "slug": "open-frame",
+  "title": "Open Frame",
+  "kind": "photo gallery with lightbox",
+  "description": "A wall of uncropped photos in straight rows. Press one and it comes off the wall, pull it down to hang it back.",
+  "category": "media",
+  "tags": ["lightbox", "gallery", "masonry", "justified grid", "photo viewer", "swipe", "zoom image"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 900,
+  "controls": [
+    { "prop": "row", "type": "range", "min": 100, "max": 400, "step": 10, "default": 220 },
+    { "prop": "gap", "type": "range", "min": 0, "max": 32, "step": 2, "default": 8 },
+    { "prop": "duration", "type": "range", "min": 150, "max": 900, "step": 30, "default": 380 }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,20 @@
+{
+  "slug": "pile-up",
+  "title": "Pile Up",
+  "kind": "stacking cards on scroll",
+  "description": "Sheets pile up as you scroll, each with its title still in sight. Press a title to go back to that sheet.",
+  "category": "scroll",
+  "tags": ["stacking cards", "sticky cards", "scroll stack", "sections", "folder tabs", "program", "schedule"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 900,
+  "controls": [
+    { "prop": "edge", "type": "range", "min": 48, "max": 96, "step": 4, "default": 64 },
+    { "prop": "shrink", "type": "range", "min": 0, "max": 0.06, "step": 0.005, "default": 0.025 },
+    { "prop": "gap", "type": "range", "min": 0, "max": 300, "step": 12, "default": 96 }
+  ],
+  "source": { "id": "original" }
+}

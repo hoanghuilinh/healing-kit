@@ -1,6 +1,6 @@
 // Vẽ ảnh chia sẻ 1200x630 cho trang chủ và từng component, kèm favicon. Cần server đang chạy và ảnh lưới đã chụp.
 // node scripts/og.mjs [slug...]   (BASE=http://localhost:3100). "site" là ảnh trang chủ, "icon" là favicon.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
@@ -22,6 +22,10 @@ const pages = catalog.filter((c) => c.status === "stable" && wanted(c.slug)).map
   name: c.slug,
   html: words(c.title, up(c.kind) + " for React", 72) + frame(`/thumbs/${c.slug}-light.webp`, "right:64px;top:75px;width:640px;height:480px") + brand,
 }));
+for (const set of JSON.parse(readFileSync("data/sets.json", "utf8")).filter((s) => wanted(`set-${s.slug}`))) {
+  const at = ["right:200px;top:60px;width:470px;height:352px", "right:56px;top:300px;width:330px;height:247px", "right:440px;top:386px;width:240px;height:180px"];
+  pages.push({ name: `set-${set.slug}`, html: words(set.title, `${set.items.length} React components, one command`, 66) + set.cover.map((slug, i) => frame(`/thumbs/${slug}-light.webp`, at[i])).join("") + brand });
+}
 if (wanted("site")) {
   const at = { "dither-sky": [500, -12, 430], "tear-ticket": [962, -58, 290], "image-accordion": [500, 298, 430], "stack-deck": [962, 328, 290], "studio-dashboard": [500, 582, 430] };
   const frames = Object.entries(at).map(([slug, [left, top, width]]) => {

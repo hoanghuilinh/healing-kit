@@ -1,0 +1,19 @@
+{
+  "slug": "nothing-yet",
+  "title": "Nothing Yet",
+  "kind": "empty state",
+  "description": "Empty list that shows the outline of what will be in it. Reach for the button and the first one fills in.",
+  "category": "feedback",
+  "tags": ["empty", "no data", "zero state", "first use", "placeholder", "onboarding", "list"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 14,
+  "tile": 600,
+  "controls": [
+    { "prop": "rows", "type": "range", "min": 1, "max": 5, "step": 1, "default": 3 },
+    { "prop": "title", "type": "text", "default": "Nothing here yet" }
+  ],
+  "source": { "id": "original" }
+}

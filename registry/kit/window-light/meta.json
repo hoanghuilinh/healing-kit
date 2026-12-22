@@ -1,0 +1,27 @@
+{
+  "slug": "window-light",
+  "title": "Window Light",
+  "kind": "sunlight shadow background",
+  "description": "Sun through a window, falling on the wall behind your words, while leaves move in the wind outside.",
+  "category": "backgrounds",
+  "tags": ["sunlight", "shadow overlay", "leaves", "window", "hero", "shader", "animated background", "calm"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Plaster", "options": {
+      "Plaster": ["#cdbfae", "#fff3dc"],
+      "Late sun": ["#d29a78", "#ffdfae"],
+      "Sage": ["#b3bfae", "#f3f8e4"],
+      "Moon": ["#0e1626", "#33476a"]
+    } },
+    { "prop": "panes", "type": "select", "options": ["tall", "wide", "none"], "default": "tall" },
+    { "prop": "leaves", "type": "range", "min": 0, "max": 1, "step": 0.25, "default": 0.75 },
+    { "prop": "blur", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "wind", "type": "range", "min": 0, "max": 4, "step": 0.25, "default": 1 },
+    { "prop": "lean", "type": "range", "min": -1, "max": 1, "step": 0.05, "default": 0.5 }
+  ],
+  "source": { "id": "original" }
+}

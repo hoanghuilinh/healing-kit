@@ -1,0 +1,20 @@
+{
+  "slug": "radio-check",
+  "title": "Radio Check",
+  "kind": "text scramble effect",
+  "description": "Words that come in over a bad line and clear up letter by letter. The layout stays put, and screen readers only ever get the real text.",
+  "category": "text",
+  "tags": ["scramble", "decode", "hacker text", "glitch", "hover effect", "reveal", "animation"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 720,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 200, "max": 3000, "step": 50, "default": 900, "unit": "ms" },
+    { "prop": "order", "type": "select", "options": ["start", "center", "random"], "default": "start" },
+    { "prop": "on", "type": "select", "options": ["both", "view", "hover"], "default": "both" }
+  ],
+  "source": { "id": "original" }
+}

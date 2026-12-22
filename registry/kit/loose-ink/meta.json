@@ -1,0 +1,33 @@
+{
+  "slug": "loose-ink",
+  "title": "Loose Ink",
+  "kind": "fluid simulation background",
+  "description": "Ink in clear water. Drops fall, sink and curl on their own, two colors mix where they meet, and your pointer stirs it all.",
+  "category": "backgrounds",
+  "tags": ["fluid", "smoke", "ink", "watercolor", "cursor effect", "webgl", "interactive background", "hero"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 900,
+  "controls": [
+    {
+      "prop": "colors",
+      "type": "palette",
+      "default": "Paint box",
+      "options": {
+        "Paint box": ["#ff5c39", "#2f7de1", "#f7b731", "#12a594"],
+        "Blue hour": ["#3d5afe", "#7c4dff", "#00b8d4", "#ff6f91"],
+        "Tea": ["#b4552d", "#d99a3d", "#6f8f3a", "#a33b4a"],
+        "One pen": ["#2c4bd8"]
+      }
+    },
+    { "prop": "drip", "type": "range", "min": 0, "max": 8, "step": 0.2, "default": 2.4, "unit": "s" },
+    { "prop": "weight", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "curl", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "fade", "type": "range", "min": 3, "max": 40, "step": 1, "default": 14, "unit": "s" },
+    { "prop": "brush", "type": "range", "min": 0.02, "max": 0.2, "step": 0.01, "default": 0.07 }
+  ],
+  "source": { "id": "original" }
+}

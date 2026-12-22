@@ -9,6 +9,7 @@
   "engine": "webgl",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 1,
   "controls": [
     { "prop": "colors", "type": "palette", "default": "Ember", "options": {
       "Ember": ["#0f2a2e", "#e8663d", "#f3c9a5", "#2f6f73", "#f7ead9"],

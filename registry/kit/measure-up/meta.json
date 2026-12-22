@@ -1,0 +1,19 @@
+{
+  "slug": "measure-up",
+  "title": "Measure Up",
+  "kind": "bar chart",
+  "description": "Bar chart you can hold a ruler to. Press a bar and the others show how much more or less they are.",
+  "category": "data",
+  "tags": ["chart", "graph", "compare", "difference", "ranking", "horizontal bars", "analytics"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 760,
+  "controls": [
+    { "prop": "sorted", "type": "switch", "default": false },
+    { "prop": "thickness", "type": "range", "min": 8, "max": 36, "step": 2, "default": 22, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

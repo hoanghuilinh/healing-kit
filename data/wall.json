@@ -5,5 +5,7 @@
   { "slug": "image-accordion", "width": 960, "height": 560 },
   { "slug": "stack-deck", "width": 440, "height": 520 },
   { "slug": "dock", "width": 800, "height": 520 },
-  { "slug": "studio-dashboard", "width": 1180, "height": 600 }
+  { "slug": "studio-dashboard", "width": 1180, "height": 600 },
+  { "slug": "lane-board", "width": 900, "height": 460 },
+  { "slug": "stay-picker", "width": 460, "height": 560 }
 ]

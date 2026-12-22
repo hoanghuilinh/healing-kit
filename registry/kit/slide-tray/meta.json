@@ -1,0 +1,20 @@
+{
+  "slug": "slide-tray",
+  "title": "Slide Tray",
+  "kind": "image carousel",
+  "description": "Image carousel on real scrolling, so a finger, a wheel, a mouse or the keys all work. Pictures lag behind their frames.",
+  "category": "media",
+  "tags": ["slider", "slideshow", "gallery", "swipe", "scroll snap", "parallax", "drag"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 900,
+  "controls": [
+    { "prop": "size", "type": "range", "min": 0.4, "max": 1, "step": 0.02, "default": 0.72 },
+    { "prop": "drift", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "radius", "type": "range", "min": 0, "max": 48, "step": 2, "default": 24, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

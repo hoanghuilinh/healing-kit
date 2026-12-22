@@ -46,3 +46,130 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Lớp tối của tour khoét lỗ bằng `clip-path: path(evenodd, ...)` thì phần trong lỗ nhận được cú bấm; dùng `box-shadow` khổng lồ hay `mask` thì không chặn được cú bấm ở ngoài.
 - Kéo thả phải có đủ bốn đường: chuột, ngón tay (từ tay nắm, để vẫn cuộn được trang), phím mũi tên, và một menu "Move to".
 - Thêm kiểu thông số mới trong `meta.json` thì `components/site/knobs.tsx` phải vẽ được; `generate` nay báo lỗi khi gặp kiểu lạ.
+
+## Từ lô 8
+
+- `Intl.DateTimeFormat.formatRange` cho ký tự khoảng trắng khác nhau giữa Node và trình duyệt, gây lỗi hydrate. Nối hai lần `format` thay vì dùng nó.
+- `overflow-hidden` vẫn cuộn được bằng focus và `scrollIntoView`: hàng có chữ bị che sẽ trôi mất icon. Dùng `overflow-clip`, và `grid-cols-1` để cột không nở theo chữ dài nhất.
+- Animation `fill: "both"` đặt lên `::view-transition-*` không tự mất khi chuyển cảnh xong: phải `cancel()`.
+- Thẻ có nhiều phần chữ: đừng đặt `aria-label` chép lại chữ. Để chữ thật làm tên, phần thêm cho máy đọc thì dùng `sr-only`, phần lặp thì `aria-hidden`.
+- Muốn chữ lớn chạm đúng lề thì phải trừ khoảng trống hai bên của chữ đầu và chữ cuối (`measureText().actualBoundingBoxLeft/Right`), không chỉ đo bề rộng dòng.
+
+## Từ lô 9
+
+- Vận tốc khi kéo phải quên theo thời gian (`keep = exp(-dt / 30ms)`), không theo số sự kiện. Lấy trung bình 50/50 thì người ta giữ yên rồi mới thả vẫn bị hất đi.
+- Ngưỡng "thả ra thì mở hay đóng" tính theo thứ mắt thấy (chiều dài đã kéo), không theo biến bên trong (góc gập). Test kéo quá nửa đã bắt được lỗi này ở Unfold Card.
+- Mép vật thể xoay trong phối cảnh lùi xa nên ngắn hơn `h * cos`. Tấm cao `h` nhìn từ khoảng cách `d`, trục xoay ở mép và gốc phối cảnh ở giữa dải: chiều cao thấy được là `2d*h*cos / (2d + h*sin)`.
+- `rotateX` có phối cảnh làm chữ dài bị nghiêng như in nghiêng. Chữ trên trống thì bỏ phối cảnh, chỉ giữ độ dẹt.
+- `<audio>` và `<img>` có thể tải xong trước khi React gắn sự kiện: đọc `readyState` lúc mount, đừng chỉ chờ `onLoadedMetadata`.
+- Ảnh nhỏ của component kéo được: `SPECIAL.drag` trong `scripts/thumbs.mjs` giữ tay giữa chừng khi chụp.
+
+## Từ lô 10
+
+- Phần tử đổi cột (đổi cha) thì React vẽ lại từ đầu và mất focus. Nhớ `id` rồi trả focus trong `useLayoutEffect`. Test bàn phím bấm liền ba phím đã bắt được lỗi này ở Week Grid.
+- `role="tree"` chỉ được chứa `treeitem` và `group`: dòng báo cho trình đọc màn hình phải nằm ngoài, cạnh cây.
+- Nút có nhiều chữ bên trong thì bỏ `aria-label`, dùng chữ thật cộng một đoạn `sr-only`; chữ bị ẩn vì hẹp thì đặt `aria-hidden`.
+- Gam màu sRGB trong OKLCH gần màu đen là hình nón: dưới độ sáng 0.08 số quá nhỏ để so, lấy mép ở 0.08 rồi thu theo tỉ lệ.
+- Hình vẽ từng điểm trên canvas nhỏ rồi phóng to thì mép răng cưa: tô kín rồi `clip` bằng đường tính ở cỡ thật.
+- Chữ cái lớn đầu đoạn: dùng `initial-letter`, đừng tự canh `float` với `line-height`.
+
+## Từ lô 11
+
+- `npm run build` kiểm tra kiểu cả thư mục `tests`: lỗi kiểu trong test làm build dừng, `out/` vẫn là bản cũ và test sau đó báo sai lung tung. Nối lệnh bằng `&&`.
+- Popover Base UI ở màn thấp tự nhảy sang cạnh trái phải và che nút mở. Khay thả xuống thì đặt `collisionAvoidance={{ fallbackAxisSide: "none" }}` và cho danh sách cuộn.
+- Lớp nổi mở sẵn thì cho focus vào khung (`initialFocus`), không để nút đầu tiên sáng viền như đã chọn.
+- Cảnh vẽ bằng shader phải có đường chân trời và vật mốc (bờ, mặt trời, bóng) thì mắt mới đọc ra mặt nước; chỉ có sóng thì trông như bầu trời.
+- Thứ xếp chồng xoay nghiêng: bấm đúng phần nhìn thấy, đừng test bằng tâm hộp vì lá trên đang che tâm.
+- Đo được "không lộ góc trống" bằng cách đọc alpha bốn góc của ảnh đã cắt.
+- Lúc gỡ component, `ResizeObserver` tạo trong `useEffect` có thể gọi thêm một lần khi ref đã rỗng. Giữ phần tử vào biến ngay đầu effect, đừng đọc `ref.current!` trong hàm gọi lại.
+
+## Từ lô 12
+
+- Thứ bấm được mà đang di chuyển: nhấn và thả có thể rơi vào hai phần tử khác nhau, trình duyệt gửi `click` cho phần tử cha chung. Nhớ mục tiêu lúc `pointerdown`, bắt `click` ở khung ngoài. Test lúc được lúc không ở Open Hand là lỗi thật, không phải lỗi test.
+- `event.detail` của `pointerdown` luôn bằng 0; chỉ `click` mới dùng được `detail === 0` để nhận ra bàn phím.
+- `flex-grow` cộng lại nhỏ hơn 1 thì hàng chỉ chia phần đó của khoảng trống. Lưới ảnh theo tỉ lệ phải nhân tỉ lệ lên (`shape * 100`).
+- Thẻ dính (sticky) chồng nhau: lề dưới của mục dính tính vào điểm nhả. Lề dưới bù phần chênh, lề trên của mục sau trả lại, thì cả chồng rời đi cùng lúc.
+- Link gãy hai dòng: neo lớp nổi vào `getClientRects()[dòng]`, không vào `getBoundingClientRect()`.
+- Effect "bỏ qua lần đầu" bằng cờ `first` chạy sai ở StrictMode; so với giá trị lần trước thì đúng.
+- Shader nhiều hạt: bỏ sớm điểm ảnh không chạm hạt nào (`continue` trước mọi phép tính), giữ khoảng cách hạt tối thiểu theo pixel để khung nhỏ không dày đặc, và vẽ 30 hình mỗi giây nếu chuyển động chậm (`createShader(host, code, density, 30)`). Long Exposure từ 69 lên 85 đến 89 điểm Lighthouse trên điện thoại giả lập không có GPU.
+- `gl.getUniformLocation` mỗi khung hình bắt trang chờ GPU: helper giờ chỉ hỏi một lần cho mỗi tên.
+- Vùng bấm tính theo "vị trí khi nằm yên" chỉ đúng khi đã nằm yên. Lúc còn đang vào chỗ, lấy phần tử thật dưới con trỏ.
+- Cờ "vừa kéo xong, bỏ qua click" phải chừa bàn phím ra: `event.detail === 0` luôn là một lần bấm thật.
+
+## Từ lô 13
+
+- `cn("text-6xl leading-[1.05]", "text-[clamp(...)]")`: tailwind-merge bỏ luôn `leading` vì cỡ chữ mới đứng sau. Đổi cỡ chữ từ ngoài thì truyền lại `leading`.
+- Chữ đổi độ đậm làm dòng gãy lại: giữ mỗi chữ cái trong ô rộng đúng lúc nghỉ, rồi đẩy các chữ khác bằng `transform`.
+- `focus-within` giữ thanh dưới đáy hiện mãi sau một cú chạm; dùng `has-focus-visible` để chỉ giữ cho bàn phím.
+- Trong `requestAnimationFrame`, đổi uniform không được tự vẽ thêm khi vòng lặp shader đang chạy: máy yếu bị dồn hàng, ngay cả chụp ảnh màn hình cũng kẹt.
+- `aria-label` phải chứa đúng chữ đang hiện. Thêm phần đọc riêng bằng `sr-only` thay vì viết lại cả nhãn.
+
+## Từ lô 14
+
+- Vòng chuyển động chặn thời gian mỗi khung (`Math.min(50, now - last)`) sẽ chạy chậm hơn đời thật trên máy yếu. Lò xo: chia nhỏ bước rồi cộng đủ thời gian. Tiến dần kiểu `1 - exp(-dt)`: cứ dùng dt thật, chặn ở 1 giây.
+- `SLOW=1 npx playwright test tests/behavior.spec.ts` cho trang chạy 4 khung hình mỗi giây, bắt được lỗi trên trước CI. Component có `requestAnimationFrame` thì chạy thêm lệnh này.
+- Trong test, chờ theo điều kiện (focus đã vào, thẻ đã đáp) thay vì `waitForTimeout`.
+- Playwright `getByRole` vẫn thấy phần tử nằm trong `inert`.
+
+## Từ lô 15
+
+- Chữ đổi màu theo mép ảnh đang mở: đặt bản sao chữ trắng (`aria-hidden`, `inert`) ngay trong lớp ảnh rồi cắt cả hai bằng một `clip-path`. Đổi `color` theo thời gian luôn có lúc chữ trùng màu nền.
+- Chuyển thẳng từ lớp này sang lớp kia: lớp cũ nằm yên bên dưới tới khi lớp mới phủ kín, không đóng cùng lúc, nếu không nền sẽ nháy.
+- Lưu bất đồng bộ cần hai mốc: "chữ vừa gửi đi" để Esc quay về, và "chữ chắc chắn đã lưu" để lùi khi hỏng. Chỉ giữ một mốc thì Esc giữa lúc đang lưu trả về chữ quá cũ.
+- Nút biến mất sau khi bấm (nút Play to) làm focus rơi về `body`, phím tắt chết theo. Chuyển focus về khung chứa.
+- Tua video để xem trước: mỗi lúc chỉ một lần nhảy, `onSeeked` mới nhảy tiếp tới vị trí mới nhất. Bản video phụ chỉ tải khi có người chạm vào thanh thời gian.
+
+## Từ lô 16
+
+- Shader giọt nước: tính độ nghiêng bằng công thức (`-2 * d / r`) thay vì gọi hàm độ cao 3 lần để trừ nhau. Số ngẫu nhiên cho một dãy ít phần tử dùng `fract(i * hằng số vô tỉ)`, rẻ hơn hash và rải đều hơn. TBT từ 2260 xuống khoảng 500 ms.
+- Phím tắt đổi phần đang giữ focus: đưa focus sang chỗ mới ngay trong lúc xử lý phím, không đợi khung hình sau, nếu không phím gõ liền sau đó rơi mất.
+- Phần trăm trong khung có `padding` tính trên phần ruột: bề rộng slide và khoảng đệm hai bên phải cùng một đơn vị (`cqw`).
+- `<input>` trong lưới co theo chữ: để `w-0 min-w-full`, nếu không bề rộng gốc 20 ký tự của nó thắng.
+- Vùng `role="status"` nằm trong nút làm hỏng tên của nút; đặt nó bên cạnh, trong `sr-only`.
+- Đếm ngược khi người dùng giảm chuyển động: số chỉ đổi mỗi phút.
+- Ảnh dither hay pixel nén lossy vừa nặng vừa vỡ khối. Chụp đúng cỡ (dpr 1) rồi nén webp lossless: 153 KB còn 12 KB, LCP trang chủ từ 3,1 s còn 1,2 s. Bật bằng `dots: true` trong `scripts/thumbs.mjs`.
+
+## Từ lô 17
+
+- `querySelector("a, b, c")` trả phần tử đứng trước trong trang, không phải theo thứ tự ưu tiên của danh sách. Muốn ưu tiên thì gọi từng cái nối bằng `??`.
+- Trong shader, bẻ toạ độ để cong hàng loạt ngọn cỏ thì độ dốc của phép bẻ phải nhỏ hơn 1, nếu không hình gập lại thành chữ U. Tác động mạnh ở một chỗ (đè cỏ) thì tính riêng cho từng ngọn.
+- Chữ `muted-foreground` trên nền `secondary` ở theme sáng chỉ đạt 4,34:1. Trên nền đó dùng `text-secondary-foreground/75`.
+- Bộ lọc số: ghi "at least" và "at most" vì hai chữ này nói rõ có tính cả số đó; gợi ý không làm đổi kết quả thì xếp cuối.
+- Website: Next có sẵn một phần tử `role="alert"` (route announcer), nên test tìm `alert` phải giới hạn trong form.
+
+## Từ lô 18
+
+- Hình chậm (địa cầu tự xoay) vẽ cách một khung hình là đủ, mắt không thấy khác. Lớp bóng đổ tính ở cỡ nhỏ rồi phóng to; riêng mép cầu quá dốc nên thành răng cưa, phải tách ra vẽ bằng gradient. TBT từ 570 xuống khoảng 330 ms.
+- Chữ trên kính trong: thay nền bằng đen, trắng, đỏ, vàng rồi đọc màu pixel để đo tương phản. Đặt `contrast()` và `brightness()` ngay trong `backdrop-filter` giữ được 4,5:1 mà kính vẫn trong.
+- `CSS.supports("backdrop-filter", "url(#a)")` đúng không có nghĩa là trình duyệt vẽ được. Phải nhận diện Chromium và có bản kính mờ thay thế.
+- Nhận `style` từ người dùng thì tách riêng rồi gộp. Để nó trong `{...props}` đứng sau là mất hết biến CSS của component.
+- Component hiện giờ thật: test khoá đồng hồ bằng `page.clock.setFixedTime`, nếu không sẽ đỏ ngẫu nhiên đúng lúc sang phút.
+- Trang đang trượt mượt tới một mục thì cú cuộn chuột bị nuốt. Test phải đợi `scrollY` đứng yên rồi mới cuộn tiếp.
+- Hai mẩu chữ trong một nút đặt cạnh nhau bằng `gap` vẫn dính nhau khi lấy chữ ra ("Lisbon13:00"). Thêm `{" "}` giữa chúng.
+
+## Từ lô 19
+
+- Test đỏ trên CI mà ở máy mình xanh: đừng đoán, đẩy lên một test đo tạm để máy CI tự khai (loại CPU, số khung hình thật, thời gian mỗi lần chụp), đọc xong thì gỡ. Lần này thủ phạm là cờ `--use-angle=swiftshader` trong cấu hình test: máy CI tưởng có card đồ hoạ nên vẽ cả trang qua lớp giả lập, có trang 3,6 giây mới được một khung. Bỏ cờ là hết, WebGL vẫn chạy bằng phần mềm như cũ.
+- React xoá `ref` trước khi dọn effect. Một nhịp `requestAnimationFrame`, timer hay observer còn chờ sẽ đọc phải `null`. Giữ phần tử vào biến ở đầu effect; ESLint (`kit/late-ref`) giờ bắt lỗi này, đã sửa 11 món cũ.
+- Component nằm trong tab đang đóng có khung rộng 0. `createImageData(0, ...)` ném lỗi, cỡ chữ của phần tử đã gỡ là `NaN`. Test chung giờ ẩn rồi hiện lại từng món.
+- `<table className="sr-only">` không co về 1px, nó kéo dài trang. Bọc bảng trong `<div className="sr-only">`.
+- Nút đổi nhãn tại chỗ (Hold thành Go on) mà `key` là nhãn thì React thay nút mới, focus rơi mất và Esc không còn tác dụng. Dùng `key` theo vị trí.
+- Playwright `getByRole` vẫn đếm cả phần tử `inert`. Chọn bằng `:not([inert])` hoặc thuộc tính riêng.
+- Mực trên nền tối: pha theo kiểu hấp thụ làm vàng hoá nâu. Trên nền đen để mực phát sáng đúng màu của nó, chỉ ghìm độ chói (tối đa 0,2) để chữ trắng còn đọc được.
+- Nhiều phần tử cùng lệch theo cú cuộn: cho mỗi cái một giới hạn riêng. Chung một giới hạn thì cuộn nhanh là tất cả chạm trần và lại thẳng hàng.
+- Gợi ý chữ mờ trong ô gõ: cú bấm đầu tiên chỉ để đặt con trỏ, bấm lần hai mới là nhận. Chèn bằng `document.execCommand("insertText")` để Undo còn chạy.
+- Shader nặng ở lần vẽ đầu tiên, và trang phải đứng chờ lúc canvas được gắn vào. Cho vẽ vài bức ở hậu trường (canvas chưa gắn vào trang), hỏi card đồ hoạ xong chưa bằng `fenceSync`, xong mới gắn. Loose Ink từ 70 lên 93 điểm Lighthouse, thời gian chặn trang từ 7,1 giây xuống 0,3 giây; 9 nền dùng chung helper đều từ 92 trở lên.
+- Cũng nhờ vậy mà đo được máy có theo kịp không trước khi trang kịp giật: vẽ một điểm ảnh để biết độ trễ gốc, rồi so với cả bức. Chậm thì giữ hình tĩnh, vừa đủ sức thì bớt nửa số pixel.
+- Đọc `film.mjs` hay ảnh tự chụp mà ra màu nền trơn: chưa chắc shader hỏng, có thể máy đang bận nên hình chưa tới. Chụp riêng từng trang trước khi kết luận.
+
+## Từ lô 20
+
+- Phần tử phóng to từ chỗ này sang chỗ khác phải là cùng một thẻ từ đầu tới cuối. Đổi `button` thành `div` giữa chừng là React gắn thẻ mới, chuyển động mất.
+- Bố cục phụ thuộc hình dạng khung (treemap): đừng vẽ theo một cỡ đoán trước rồi sửa. Trên điện thoại mọi thứ nhảy chỗ lúc mở trang, CLS 0,115. Giấu bằng `invisible` tới khi đo xong, chữ vẫn có sẵn trong HTML.
+- Hình vuông đang xoay thò bốn góc ra ngoài khung tròn, đủ làm trang điện thoại cuộn ngang. Bọc trong khung tròn có `overflow-clip`.
+- Placeholder mờ bằng `opacity` khiến Chrome vẽ lại chữ thêm một lần sau khi trang đã yên. Dùng màu có độ trong (`placeholder:text-current/80`).
+- Ô nhập số tự chèn khoảng trắng: con trỏ phải đứng sau đúng chữ số cũ, bấm xoá phải ăn vào chữ số chứ không ăn vào khoảng trắng. Bộ gõ đang ghép chữ thì chờ `compositionend`. Số full-width (`４２`) đưa về số thường bằng `normalize("NFKC")`.
+- Tên prop trùng thuộc tính HTML (`part`, `title`) thì TypeScript báo lỗi TS2430. Đổi tên, hoặc `Omit`.
+- `getComputedTextLength()` không tính `textLength` như mắt thấy. Kiểm tra vòng chữ khép kín thì đo khoảng cách từ cuối chữ cuối tới đầu chữ đầu.
+- Hàm gọi lúc render mà bên trong tạo ra handler có đọc `ref` thì React Compiler báo lỗi. Để handler ở ngoài, gom vào một object rồi trải ra từng ô.
+- Quay chậm chuyển động CSS để soát: dùng `Animation.setPlaybackRate` qua CDP. Đồng hồ giả của Playwright chỉ điều khiển được JavaScript.

@@ -7,15 +7,31 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
-- Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour. Tổng 56 component `stable`.
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 28 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour.
+- Lô 8 xong: Stay Picker, Range Hills, Theme Wipe, Mega Nav, Fold Sidebar, Feature Loop, Word of Mouth, Sign Off.
+- Lô 9 xong: Flip Board, Word Wheel, Unfold Card, Turn Over, Wave Player, Ring Gallery, Window Light, Needle Field.
+- Lô 10 xong: Follow Through, Small Cheer, Color Field, Week Grid, Branch Tree, Article Page, Settings Page, Checkout Page.
+- Lô 11 xong: Still Water, Paper Valley, Second Draft, Open Hand, Page Dial, First Steps, News Tray, True Crop.
+- Lô 12 xong: Long Exposure, Pile Up, Link Peek, Ask First, Strong Word, Signed Here, Open Frame, Sign In Page.
+- Lô 13 xong: Fair Slice, Near Hand, Margin Note, Side by Side, Wrong Turn Page, Thumb Bar, Slide Over, Soft Press.
+- Lô 14 xong: Sing Along, Pull Near, Face Stack, Shelf Card, Clock Hands, Day Log, Nothing Yet, Long Talk.
+- Lô 15 xong: Small Cinema (video), Measure Up (bar chart), Write Over (sửa chữ tại chỗ), Full Plate (multi-select), Way Back (breadcrumb), Step Inside (hero), Through Letters (chữ cắt ảnh), Right Size (chọn model AI).
+- Lô 16 xong: Rainy Pane (nền mưa), Lamp Lit (card viền sáng), Dots Left (countdown), Small Print (cookie banner), Line by Line (code block), Slide Tray (carousel), Dear You (form liên hệ), Inbox Page (hộp thư).
+- Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter).
+- Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi).
+- Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy).
+- Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio). Tổng 160 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 8 bộ theo việc đang làm, một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
+- Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 129 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 8: AI và Overlays đã có 6, Data, Scroll và Feedback 5, Forms và Pages 4, còn lại mỗi mục 3. Ưu tiên Forms (chọn ngày, tải file), Navigation và Blocks.
+3. Lô 21: video chạy theo cuộn, núm vặn, bảng phím tắt, chuyển workspace, ô nhắc tên, tô vùng để AI sửa ảnh, thẻ cào, dãy logo khách hàng.
 
 ## Chờ Linh
 
@@ -29,6 +45,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
 | `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
+| `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
 | `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
 ## Quyết định đã chốt
@@ -59,4 +76,38 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Khung xem trước không nhận focus cho tới khi người dùng bấm hoặc Tab vào | Demo mở sẵn (menu, tour) từng giành mất bàn phím của trang chi tiết |
 | 22/12/2026 | Drill Menu trượt tầng ngay trong khung, không bay menu con ra bên | Menu con bay ra ngoài không dùng được trên điện thoại; đánh đổi: không thấy hai tầng cùng lúc |
 | 22/12/2026 | Spot Tour khoét lỗ thật trên lớp tối | Người dùng bấm thử được đúng thứ đang được chỉ, không phải đọc rồi đoán |
+| 22/12/2026 | `batch` trong `meta.json` là số lô | Nhiều lô cùng một ngày, xếp theo `addedAt` thì đồ cũ lên đầu mục mới |
+| 22/12/2026 | Stay Picker: cảm ứng thì chạm hai lần, chỉ kéo được từ hai đầu | Ngón tay kéo giữa lịch là để cuộn trang; đánh đổi: không vẽ dải bằng một lần vuốt như chuột |
+| 22/12/2026 | Feature Loop dừng hẳn khi người dùng tự chọn, có nút Pause | Thứ tự chạy mà giành lại quyền điều khiển là lỗi hay gặp nhất của kiểu block này (WCAG 2.2.2) |
+| 22/12/2026 | Đoạn nhạc demo tự tổng hợp bằng script | Không phải xin quyền nhạc của ai, ai cũng dùng lại được |
+| 22/12/2026 | Word Wheel tự dừng sau hai vòng, mặc định | Chữ chuyển động mãi cạnh nội dung cần đọc là lỗi WCAG 2.2.2; `rounds={0}` để chạy mãi |
 | 22/12/2026 | `react-dom` không cần khai trong `dependencies` | Mọi dự án React trên web đều đã có |
+| 22/12/2026 | Checkout Page không có ô nhập thẻ, chỉ có chỗ đặt ô của bên thanh toán (`payment`) | Tự làm ô số thẻ là mời người ta gửi số thẻ qua máy chủ của mình, sai chuẩn PCI |
+| 22/12/2026 | Settings Page gom mọi thay đổi vào một thanh lưu, liệt kê từng thay đổi | Người dùng thấy mình sắp lưu gì và lấy lại từng cái, không phải nhớ |
+| 22/12/2026 | Follow Through báo hỏng ngay, chỉ báo xong mới chờ `least` | Form thiếu ô mà vẫn hiện "Paying" nửa giây là nói sai |
+| 22/12/2026 | True Crop: khung đứng yên, ảnh chạy bên dưới; ảnh luôn phủ kín khung | Một ngón tay làm được hết, không phải nhắm vào góc khung nhỏ; đánh đổi: không cắt được tỉ lệ tự do |
+| 22/12/2026 | News Tray: "Put away" luôn có "Bring back", không hỏi xác nhận | Vuốt nhầm là chuyện thường, hoàn tác nhanh hơn hộp thoại |
+| 22/12/2026 | Page Dial thay hàng số trang bằng thước kéo được, vẫn có nút trước, sau và gõ số | Kho vài trăm trang thì dãy "1 2 3 ... 240" không tới được giữa; ít trang thì dùng phân trang thường |
+| 22/12/2026 | Ask First khoá nút 0,7 giây khi yêu cầu mới hiện; việc không lấy lại được thì không có "Stop asking" | Cú bấm nhắm vào thứ khác mà trúng "Allow" là lỗi nguy hiểm nhất của loại hộp thoại này |
+| 22/12/2026 | Strong Word chấm điểm bằng bộ luật nhỏ viết sẵn, không dùng thư viện zxcvbn | Nhẹ hơn nhiều; đánh đổi: chỉ biết vài chục từ hay gặp, máy chủ vẫn nên tự kiểm tra |
+| 22/12/2026 | Sign In Page: địa chỉ trước, mã gửi mail là đường chính, mật khẩu là đường phụ | Người dùng không phải nhớ gì; đánh đổi: phụ thuộc tốc độ gửi mail |
+| 22/12/2026 | Long Exposure vẽ 30 hình mỗi giây, mật độ 1 | Trời quay chậm nên mắt không thấy khác; từ lô 19 điện thoại giả lập đạt 97 đến 98 điểm |
+| 22/12/2026 | Near Hand luôn có nút ba chấm mở cùng menu | Nhiều người không biết bấm chuột phải, bàn phím cũng cần đường vào; đánh đổi: thêm một nút trên mỗi món khi rê |
+| 22/12/2026 | Margin Note lưu vết tô bằng số thứ tự chữ, vẽ bằng khung đè sau chữ, không dùng CSS Highlight API | Lưu được vào database, bấm được vào vết tô; đánh đổi: sửa nội dung bài thì vết tô phải tính lại |
+| 22/12/2026 | Màu mặc định của biểu đồ (Fair Slice) đã qua kiểm tra phân biệt màu cho người mù màu, cả nền sáng và tối | shadcn mặc định chỉ có năm màu xám, không tách được các phần |
+| 22/12/2026 | CI chạy 2 trang cùng lúc, chia 4 máy (trước là 4 trang, 3 máy) | Máy CI không có GPU nên 4 trang cùng lúc chỉ còn vài khung hình mỗi giây; đánh đổi: thêm một máy, thời gian gần như cũ |
+| 22/12/2026 | Pull Near chỉ dịch tối đa khoảng một phần năm chiều cao nút | Dịch xa hơn thì chồng lên nút bên cạnh; đánh đổi: hiệu ứng kín đáo hơn |
+| 22/12/2026 | Point Here tự viết bộ tạo mã QR, không dùng thư viện | Dán một file là chạy. Đã đọc lại đúng 346 chuỗi (tiếng Việt, tiếng Nhật, wifi, dài tới 650 ký tự) bằng trình đọc độc lập |
+| 22/12/2026 | Thêm `jsqr` (chỉ dùng khi test) | Test chụp mã trên màn hình rồi đọc lại như camera điện thoại; người dùng không tải |
+| 22/12/2026 | Small World vẽ bằng canvas 2D, bản đồ đất liền nén còn 2,3 KB chữ từ Natural Earth (public domain) | Không kéo theo three.js; đánh đổi: chỉ có chấm, không có ảnh bề mặt trái đất |
+| 22/12/2026 | Clear Pebble chỉ bẻ cong nền trên Chrome, Edge; Safari và Firefox hiện kính mờ | Hai trình duyệt kia chưa vẽ được `backdrop-filter: url()`; nền sau kính được làm dịu để chữ luôn đạt 4,5:1 |
+| 22/12/2026 | Way Up lên đầu trang xong thì đổi thành "Back to" mục đang đọc | Bấm nhầm là mất chỗ đọc, lỗi hay gặp nhất của nút này |
+| 22/12/2026 | Shader vẽ thử ở hậu trường rồi mới gắn canvas vào trang | Trang không phải đứng chờ card đồ hoạ, và biết trước máy có theo kịp không (chậm thì hình tĩnh, vừa đủ sức thì bớt nửa số pixel). Đánh đổi: hình tới trễ hơn khoảng 50 ms trên máy nhanh |
+| 22/12/2026 | Bỏ cờ `--use-angle=swiftshader` khi test | Cờ này làm máy CI vẽ cả trang bằng lớp giả lập đồ hoạ, có trang 3,6 giây một khung; bỏ đi thì mọi trang về 60 khung mỗi giây |
+| 22/12/2026 | Luật ESLint riêng `kit/late-ref` | Bắt lỗi đọc `ref` sau khi component đã gỡ, từng có ở 11 món |
+| 22/12/2026 | Small Island hiện tối đa hai việc cùng lúc, bấm bong bóng nhỏ để đi vòng qua các việc khác | Nhiều hơn nữa thì đảo thành một thanh thông báo |
+| 22/12/2026 | Finish My Line: Tab nhận gợi ý, Esc bỏ, sau Esc thì Tab lại chuyển ô như thường | Người dùng bàn phím không bị kẹt trong ô |
+| 22/12/2026 | River Delta: màn hẹp chỉ hiện tên, số hiện khi chạm | Đủ chỗ cho tên dài; số vẫn có trong bảng cho trình đọc màn hình |
+| 22/12/2026 | Card on File có ô số thẻ, khác với Checkout Page | Nhiều bên thanh toán nhận thẻ thẳng từ trình duyệt để đổi lấy token. Các ô cố ý không có `name` nên form không gửi số thẻ về máy chủ, và bảng props dặn đưa thẻ cho bên thanh toán. Bên nào bắt dùng ô riêng của họ thì dùng Checkout Page |
+| 22/12/2026 | Story Time dừng giờ khi người dùng đi bằng bàn phím | Người dùng bàn phím và trình đọc màn hình cần thời gian riêng (WCAG 2.2.1) |
+| 22/12/2026 | Pass It On chỉ mở bảng chia sẻ của máy trên màn cảm ứng | Trên máy tính bảng đó ít lựa chọn và chậm; thẻ của mình có chép, mã QR và kéo thả |

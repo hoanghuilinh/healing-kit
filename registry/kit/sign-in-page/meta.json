@@ -1,0 +1,19 @@
+{
+  "slug": "sign-in-page",
+  "title": "Sign In Page",
+  "kind": "login page template",
+  "description": "Full page to sign in: address first, then a code or a password. Every step says what happens next.",
+  "category": "pages",
+  "tags": ["login", "sign in", "auth", "magic code", "passwordless", "OTP", "email code"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 1200,
+  "controls": [
+    { "prop": "title", "type": "text", "default": "Welcome back" },
+    { "prop": "digits", "type": "range", "min": 4, "max": 8, "step": 1, "default": 6 }
+  ],
+  "source": { "id": "original" }
+}

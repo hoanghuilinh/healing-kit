@@ -1,0 +1,21 @@
+{
+  "slug": "follow-through",
+  "title": "Follow Through",
+  "kind": "loading button",
+  "description": "Button that waits for your promise, shows how it went, and offers another go when it fails. Focus stays put.",
+  "category": "buttons",
+  "tags": ["loading button", "async button", "submit", "progress", "success state", "error", "retry"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 480,
+  "controls": [
+    { "prop": "rest", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 2.5, "unit": "s" },
+    { "prop": "least", "type": "range", "min": 0, "max": 3000, "step": 100, "default": 600, "unit": "ms" },
+    { "prop": "busy", "type": "text", "default": "Sending" },
+    { "prop": "done", "type": "text", "default": "Sent" }
+  ],
+  "source": { "id": "original" }
+}

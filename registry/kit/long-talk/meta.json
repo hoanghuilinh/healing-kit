@@ -1,0 +1,18 @@
+{
+  "slug": "long-talk",
+  "title": "Long Talk",
+  "kind": "chat thread",
+  "description": "Conversation that follows the answer while you are at the end, waits while you read, and lets you jump to any question.",
+  "category": "ai",
+  "tags": ["chat", "messages", "assistant", "auto scroll", "conversation", "outline", "streaming"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 14,
+  "tile": 640,
+  "controls": [
+    { "prop": "marks", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

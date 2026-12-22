@@ -66,7 +66,8 @@ export function useTaken() {
   const take = (slug: string) => {
     if (!slugs.has(slug)) set([...slugs, slug].join(","));
   };
-  return [slugs, take] as const;
+  const takeAll = (list: string[]) => set([...new Set([...slugs, ...list])].join(","));
+  return [slugs, take, takeAll] as const;
 }
 
 /** Trang đang sáng hay tối. */

@@ -24,6 +24,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Site">
           <ul>
+            <li><Link href="/sets" className={link}>Sets by project</Link></li>
             <li><Link href="/docs" className={link}>How to install</Link></li>
             <li><Link href="/changelog" className={link}>Changelog</Link></li>
             <li><a href={REPO_URL} className={link}>Source on GitHub</a></li>

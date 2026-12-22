@@ -20,7 +20,7 @@ export default function ChangelogPage() {
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 md:px-10 md:pt-8">
       <h1 className="mb-12 text-title font-medium">Changelog</h1>
       {days.map((day) => {
-        const added = catalog.filter((entry) => entry.addedAt === day);
+        const added = catalog.filter((entry) => entry.addedAt === day).sort((a, b) => b.batch - a.batch);
         const fixed = notes.filter((note) => note.date === day);
         return (
           <section key={day} aria-labelledby={day} className="border-t py-10 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10">

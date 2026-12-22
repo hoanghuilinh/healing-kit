@@ -1,0 +1,19 @@
+{
+  "slug": "true-crop",
+  "title": "True Crop",
+  "kind": "image cropper",
+  "description": "Crop by moving the picture under a fixed frame. The horizon can be set straight, and no empty corner ever shows.",
+  "category": "media",
+  "tags": ["image cropper", "avatar crop", "photo editor", "rotate", "straighten", "zoom", "upload"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 900,
+  "controls": [
+    { "prop": "round", "type": "switch", "default": false },
+    { "prop": "maxZoom", "type": "range", "min": 2, "max": 8, "step": 1, "default": 4 }
+  ],
+  "source": { "id": "original" }
+}

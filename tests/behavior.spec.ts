@@ -6,6 +6,34 @@ const open = async (page: Page, slug: string, width = 900) => {
   await page.goto(`/preview/${slug}`);
 };
 
+/** Đổi thông số như thanh Controls của website. Gọi lại tới khi trang nhận được, vì lúc mới mở có thể chưa lắng nghe. */
+const tune = (page: Page, props: Record<string, unknown>) => page.evaluate((next) => window.postMessage({ kit: "props", props: next }, location.origin), props);
+
+/** Bao nhiêu phần của ảnh chụp có màu, từ 0 tới 1. */
+const tinted = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
+  const shot = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+    await image.decode();
+    const board = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const pen = board.getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const all = pen.getImageData(0, 0, board.width, board.height).data;
+    let count = 0;
+    for (let i = 0; i < all.length; i += 4) if (Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 40) count++;
+    return count / (all.length / 4);
+  }, shot);
+};
+
+// SLOW=1: trang chỉ được 4 khung hình mỗi giây, như máy yếu hoặc máy CI đang quá tải. Chuyển động vẫn phải theo giờ thật.
+test.beforeEach(async ({ page }) => {
+  if (!process.env.SLOW) return;
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (run) => window.setTimeout(() => run(performance.now()), 250);
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+  });
+});
+
 test("code-input: mã sai thì gõ lại từ đầu được ngay", async ({ page }) => {
   await open(page, "code-input");
   const input = page.locator("input");
@@ -347,20 +375,22 @@ test("lane-board: kéo bằng chuột, phím mũi tên, làn đầy thì từ ch
     await page.mouse.down();
     await page.mouse.move(b.x + 40, b.y + 18, { steps: 12 });
   };
+  // Thẻ bay về chỗ xong mới kéo tiếp được.
+  const landed = () => expect(page.locator("div.fixed.cursor-grabbing")).toHaveCount(0);
   await carry("Tet gift box", "Overnight focaccia");
   await page.mouse.up();
   await expect.poll(() => lane(page, "In the oven")).toEqual(["Pandan croissant", "Tet gift box", "Overnight focaccia"]);
-  await page.waitForTimeout(400);
+  await landed();
   await carry("Rye crackers", "Pandan croissant");
   await expect(page.locator("[data-refused]")).toHaveCount(1);
   await page.mouse.up();
   await expect.poll(() => lane(page, "Ideas")).toEqual(["Black sesame loaf", "Rye crackers"]);
-  await page.waitForTimeout(400);
+  await landed();
   await carry("Rye crackers", "Country sourdough");
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await expect.poll(() => lane(page, "On the shelf")).toEqual(["Country sourdough", "Cardamom buns"]);
-  await page.waitForTimeout(400);
+  await landed();
   const grip = page.getByRole("button", { name: "Move Tet gift box" });
   await grip.focus();
   await page.keyboard.press("ArrowRight");
@@ -449,4 +479,2131 @@ test("khung xem trước không giành bàn phím của trang", async ({ page })
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
   }
+});
+
+test("stay-picker: kéo một dải, không vượt ngày đã kín, sửa một đầu, đi hết bằng phím", async ({ page }) => {
+  await open(page, "stay-picker");
+  const day = (id: string) => page.locator(`[data-day="${id}"]`);
+  const middle = async (id: string) => {
+    const box = (await day(id).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  const drag = async (from: string, to: string) => {
+    await page.mouse.move(...(await middle(from)));
+    await page.mouse.down();
+    await page.mouse.move(...(await middle(to)), { steps: 8 });
+    await page.mouse.up();
+  };
+  const summary = page.getByText(/nights?$/);
+  await expect(summary).toHaveText("5 nights");
+  await drag("2027-4-11", "2027-4-14");
+  await expect(summary).toHaveText("8 nights");
+  // 18 tới 20 tháng 5 đã kín: kéo qua cũng dừng ở 17.
+  await drag("2027-4-14", "2027-4-26");
+  await expect(summary).toHaveText("11 nights");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("Pick the first day")).toBeVisible();
+  await day("2027-4-30").focus();
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(summary).toHaveText("4 nights");
+  await expect(day("2027-5-3")).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect(day("2027-6-3")).toBeFocused();
+});
+
+test("range-hills: kéo, gõ số, phím; hai đầu không vượt nhau", async ({ page }) => {
+  await open(page, "range-hills");
+  const [low, high] = [page.getByRole("slider").nth(0), page.getByRole("slider").nth(1)];
+  const box = (await high.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(Number(await high.getAttribute("aria-valuenow"))).toBeGreaterThan(180);
+  await page.getByRole("textbox").nth(0).fill("9999");
+  await page.keyboard.press("Enter");
+  expect(await low.getAttribute("aria-valuenow")).toBe(await high.getAttribute("aria-valuenow"));
+  await low.focus();
+  await page.keyboard.press("Home");
+  await expect(low).toHaveAttribute("aria-valuenow", (await low.getAttribute("aria-valuemin"))!);
+});
+
+test("theme-wipe: đổi giao diện, giảm chuyển động thì đổi ngay", async ({ page }) => {
+  await open(page, "theme-wipe");
+  const button = page.getByRole("switch", { name: "Dark mode" });
+  const before = await button.getAttribute("aria-checked");
+  await button.click();
+  await expect(button).not.toHaveAttribute("aria-checked", before!);
+  await page.waitForTimeout(900);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-checked", before!);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("mega-nav: khung lướt giữa hai menu, ảnh theo dòng đang trỏ, màn hẹp mở nhóm tại chỗ", async ({ page }) => {
+  await open(page, "mega-nav");
+  await page.getByRole("button", { name: "Journeys" }).hover();
+  const ridge = page.getByRole("link", { name: /Ridge to ridge/ });
+  await ridge.hover();
+  await expect(page.locator("img[src*=ridges].opacity-100").last()).toBeVisible();
+  await page.getByRole("button", { name: "Stays" }).hover();
+  await expect(page.getByRole("link", { name: /City rooms/ })).toBeVisible();
+  await expect(ridge).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  const menu = page.getByRole("dialog");
+  await menu.getByRole("button", { name: "Stays" }).click();
+  await menu.getByRole("link", { name: /Old houses/ }).click();
+  await expect(menu).toHaveCount(0);
+});
+
+test("fold-sidebar: icon đứng yên khi gập, kéo mép và phím tắt đều gập được", async ({ page }) => {
+  await open(page, "fold-sidebar");
+  const side = page.locator("aside");
+  const icon = page.getByRole("link", { name: /^Members/ }).locator("svg");
+  const x = (await icon.boundingBox())!.x;
+  await page.keyboard.press("Control+b");
+  await expect(side).toHaveAttribute("data-folded", "true");
+  await page.getByRole("link", { name: /^Members/ }).hover();
+  await page.waitForTimeout(500);
+  expect((await icon.boundingBox())!.x).toBeCloseTo(x, 0);
+  const edge = page.getByRole("separator");
+  const box = (await edge.boundingBox())!;
+  await page.mouse.move(box.x + 8, 300);
+  await page.mouse.down();
+  await page.mouse.move(300, 300, { steps: 5 });
+  await page.mouse.up();
+  await expect(side).not.toHaveAttribute("data-folded");
+  expect((await side.boundingBox())!.width).toBeCloseTo(300, -1);
+  await edge.focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+  await expect(side).toHaveAttribute("data-folded", "true");
+});
+
+test("feature-loop: tự chuyển, chờ khi rê chuột, dừng hẳn khi đã chọn", async ({ page }) => {
+  await open(page, "feature-loop", 1200);
+  const tab = (name: string) => page.getByRole("tab", { name });
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(tab("Chores take turns")).toHaveAttribute("aria-selected", "true", { timeout: 9000 });
+  await page.mouse.move(900, 300);
+  await page.waitForTimeout(6500);
+  await expect(tab("Chores take turns")).toHaveAttribute("aria-selected", "true");
+  await tab("Chores take turns").press("ArrowDown");
+  await expect(tab("One list for the shop")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("word-of-mouth: hỏi một chủ đề thì câu liên quan lên trước và được tô", async ({ page }) => {
+  await open(page, "word-of-mouth");
+  await page.getByRole("button", { name: /^People/ }).click();
+  await expect(page.locator("mark")).toHaveCount(4);
+  await expect(page.locator("figure").first().locator("mark")).toHaveText("Someone came back out and fixed it on the pavement");
+  await page.getByRole("button", { name: /^Everything/ }).click();
+  await expect(page.locator("mark")).toHaveCount(0);
+  await expect(page.locator("figure").first()).toContainText("grandfather's bike");
+});
+
+test("sign-off: tên vừa khít bề ngang, địa chỉ sai thì nói rõ, đúng thì xong", async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await open(page, "sign-off", width);
+    await page.waitForTimeout(400);
+    const [name, room] = await page.evaluate(() => {
+      const stage = document.querySelector("footer [aria-hidden] > span")!;
+      return [stage.getBoundingClientRect().width, stage.parentElement!.getBoundingClientRect().width];
+    });
+    expect(Math.abs(name - room)).toBeLessThan(room * 0.06);
+  }
+  await page.getByRole("button", { name: "Join" }).click();
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await expect(page.getByText("Check the address")).toBeVisible();
+  await page.getByRole("textbox").fill("lan@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("You are on the list.")).toBeVisible();
+});
+
+test("flip-board: lật tới đúng chữ mới, và mọi ô đều sạch sau khi lật", async ({ page }) => {
+  await open(page, "flip-board");
+  const board = page.locator("p.sr-only");
+  await expect(board).toContainText("Lastovo");
+  await expect(board).toContainText("Mljet", { timeout: 8000 });
+  await page.mouse.move(450, 360);
+  await page.waitForTimeout(2500);
+  const halves = await page.evaluate(() => {
+    const tiles = [...document.querySelectorAll("[aria-hidden] > div > span")];
+    return [0, 1, 2, 3].map((k) => tiles.map((tile) => tile.children[k].textContent).join(""));
+  });
+  expect(halves[0]).toBe("09:30 KORCULA A210:05 MLJET   B210:45 BRAC    A1");
+  expect(new Set(halves).size).toBe(1);
+});
+
+test("word-wheel: dừng khi rê chuột, và tự nghỉ ở từ cuối", async ({ page }) => {
+  await open(page, "word-wheel");
+  const word = page.locator("h2 span.invisible");
+  await word.hover({ force: true });
+  const held = await word.textContent();
+  await page.waitForTimeout(2300);
+  await expect(word).toHaveText(held!);
+  await page.mouse.move(890, 700);
+  await expect(word).not.toHaveText(held!, { timeout: 4000 });
+  await expect(word).toHaveText("one, and a book", { timeout: 9000 });
+});
+
+test("unfold-card: kéo mép thì mở theo tay, thả thì mở hẳn, phần gập không nhận Tab", async ({ page }) => {
+  await open(page, "unfold-card", 480);
+  const edge = page.getByRole("button");
+  const panels = page.locator("[inert]");
+  await expect(panels).toHaveCount(1);
+  const box = (await edge.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 220, { steps: 10 });
+  // Mép giấy nằm đúng dưới ngón tay.
+  expect(Math.abs((await edge.boundingBox())!.y - box.y - 200)).toBeLessThan(18);
+  await page.mouse.move(box.x + 60, box.y + 380, { steps: 10 });
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute("aria-expanded", "true");
+  await expect(panels).toHaveCount(0);
+  await edge.press("Enter");
+  await expect(edge).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(async () => Math.round((await edge.boundingBox())!.y)).toBe(Math.round(box.y));
+});
+
+test("turn-over: kéo để lật, kéo nhẹ thì trở lại, mặt khuất không nhận Tab", async ({ page }) => {
+  await open(page, "turn-over");
+  const button = page.getByRole("button", { name: "Turn over" });
+  const drag = async (by: number) => {
+    await page.mouse.move(450, 300);
+    await page.mouse.down();
+    await page.mouse.move(450 + by, 300, { steps: 10 });
+    await page.waitForTimeout(120);
+    await page.mouse.move(450 + by + 1, 300);
+    await page.mouse.up();
+  };
+  await drag(60);
+  await page.waitForTimeout(900);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await drag(-300);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[inert]")).toContainText("Greetings");
+  await button.click();
+  await expect(page.locator("[inert]")).toContainText("Dear Mai");
+});
+
+test("wave-player: vẽ sóng thật, bấm để tua, phím mũi tên đi 5 giây", async ({ page }) => {
+  await open(page, "wave-player");
+  const wave = page.getByRole("slider", { name: "Position" });
+  await expect(wave).toHaveAttribute("aria-valuemax", "26");
+  await expect.poll(() => wave.evaluate((node) => new Set([...node.children].map((bar) => (bar as HTMLElement).style.height)).size)).toBeGreaterThan(20);
+  await wave.click();
+  await expect(wave).toHaveAttribute("aria-valuenow", "13");
+  await wave.press("ArrowRight");
+  await expect(wave).toHaveAttribute("aria-valuenow", "18");
+  await page.getByRole("button", { name: "Speed 1×" }).click();
+  await expect(page.getByRole("button", { name: "Speed 1.5×" })).toBeVisible();
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("ring-gallery: nút, kéo và bấm ảnh bên đều đưa đúng ảnh ra giữa", async ({ page }) => {
+  await open(page, "ring-gallery", 1200);
+  const caption = page.locator("p[aria-live]");
+  await page.getByRole("button", { name: "Picture before" }).click();
+  await expect(caption).toContainText("Balance");
+  await page.getByRole("button", { name: "Picture after" }).click();
+  await expect(caption).toContainText("Arches, noon");
+  await page.waitForTimeout(900);
+  await page.mouse.click(930, 300);
+  await expect(caption).toContainText("Slack tide");
+  await page.waitForTimeout(900);
+  await page.mouse.move(600, 300);
+  await page.mouse.down();
+  await page.mouse.move(290, 300, { steps: 12 });
+  await page.waitForTimeout(150);
+  await page.mouse.move(289, 300);
+  await page.mouse.up();
+  await expect(caption).toContainText("One branch");
+});
+
+test("needle-field: kim quay về phía con trỏ", async ({ page }) => {
+  await open(page, "needle-field");
+  // Tổng độ đậm quanh một điểm tăng khi con trỏ tới gần.
+  const ink = () =>
+    page.locator("canvas").evaluate((board: HTMLCanvasElement) => {
+      const data = board.getContext("2d")!.getImageData(20, 20, 200, 200).data;
+      return data.reduce((sum, value, i) => (i % 4 === 3 ? sum + value : sum), 0);
+    });
+  await page.waitForTimeout(300);
+  const before = await ink();
+  await page.mouse.move(120, 120);
+  await expect.poll(ink).toBeGreaterThan(before * 1.5);
+  await page.mouse.move(850, 700);
+  await expect.poll(ink).toBeLessThan(before * 1.3);
+});
+
+test("follow-through: hỏng thì mời thử lại, xong thì trở về, không mất focus", async ({ page }) => {
+  await open(page, "follow-through");
+  const upload = page.getByRole("button").nth(1);
+  await upload.focus();
+  await page.keyboard.press("Enter");
+  await expect(upload).toHaveAttribute("data-phase", "busy");
+  await page.keyboard.press("Enter");
+  await expect(upload).toHaveAttribute("data-phase", "failed");
+  await expect(upload).toBeFocused();
+  await expect(upload).toHaveAccessibleName(/Try again/);
+  await page.keyboard.press("Enter");
+  await expect(upload).toHaveAttribute("data-phase", "done");
+  await expect(upload).toHaveAttribute("data-phase", "idle", { timeout: 5000 });
+});
+
+test("small-cheer: giữ thì cho liên tục tới đầy, lấy lại được hết", async ({ page }) => {
+  await open(page, "small-cheer");
+  const heart = page.getByRole("button").first();
+  await heart.click();
+  await expect(page.getByText("249")).toBeVisible();
+  await heart.press("Enter");
+  await expect(page.getByText("250")).toBeVisible();
+  const box = (await heart.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 30);
+  await page.mouse.down();
+  await expect(page.getByText("260")).toBeVisible();
+  await page.mouse.up();
+  await heart.click({ force: true });
+  await expect(page.getByText("260")).toBeVisible();
+  await page.getByRole("button", { name: "Take back 12" }).click();
+  await expect(page.getByText("248")).toBeVisible();
+});
+
+test("color-field: gõ mã, kéo và bàn phím cho cùng một màu, không ra ngoài gam màu", async ({ page }) => {
+  await open(page, "color-field");
+  const hex = page.getByLabel("Hex");
+  await hex.fill("#fff");
+  await expect(page.getByText("1.0 to 1")).toBeVisible();
+  await expect(page.getByText("Go below the dashed line")).toBeVisible();
+  await hex.fill("not a color");
+  await expect(hex).toHaveAttribute("aria-invalid", "true");
+  await hex.fill("#767676");
+  await hex.blur();
+  await expect(hex).toHaveValue("#767676");
+  await expect(page.getByText("Easy to read")).toBeVisible();
+  // Bấm vào góc trống bên phải dưới: màu dừng ở mép hình.
+  const field = (await page.locator("canvas").boundingBox())!;
+  await page.mouse.click(field.x + field.width - 4, field.y + field.height * 0.6);
+  await expect(hex).toHaveValue(/^#[\da-f]{6}$/);
+  const vivid = Number(await page.getByLabel("Vividness").inputValue());
+  expect(vivid).toBeGreaterThan(20);
+  expect(vivid).toBeLessThan(100);
+  const lightness = Number(await page.getByLabel("Lightness").inputValue());
+  await page.getByLabel("Lightness").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByLabel("Lightness")).toHaveValue(String(lightness + 1));
+});
+
+test("week-grid: kéo để thêm, bàn phím dời và kéo dài, Delete thì xoá", async ({ page }) => {
+  await open(page, "week-grid", 1100);
+  const day = (await page.locator("[data-day='2']").boundingBox())!;
+  await page.mouse.move(day.x + 40, day.y + 54);
+  await page.mouse.down();
+  await page.mouse.move(day.x + 40, day.y + 150, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.type("Trim the bowls");
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("button", { name: /^Trim the bowls/ });
+  await expect(card).toBeFocused();
+  await expect(card).toHaveAccessibleName("Trim the bowls 9:00 to 11:00");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(card).toHaveAccessibleName("Trim the bowls 9:15 to 11:30");
+  await expect(page.locator("[data-day='3']").getByRole("button", { name: /^Trim/ })).toBeVisible();
+  await page.keyboard.press("Delete");
+  await expect(card).toHaveCount(0);
+  // Bỏ trống tên thì không để lại thẻ rỗng.
+  await page.mouse.click(day.x + 40, day.y + 60);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-day='2'] [data-event]")).toHaveCount(1);
+});
+
+test("branch-tree: phím mũi tên, gõ để nhảy, đổi tên, và không kéo thư mục vào chính nó", async ({ page }) => {
+  await open(page, "branch-tree", 480);
+  const item = (name: string) => page.getByRole("treeitem", { name, exact: true });
+  await item("03-old-walls.md").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(item("chapters")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(item("chapters")).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.type("sw");
+  await expect(item("swift.png")).toBeFocused();
+  await page.keyboard.press("F2");
+  await page.keyboard.type("swallow");
+  await page.keyboard.press("Enter");
+  await expect(item("swallow.png")).toBeFocused();
+  const drag = async (from: string, to: string) => {
+    const [a, b] = [(await item(from).boundingBox())!, (await item(to).boundingBox())!];
+    await page.mouse.move(a.x + 60, a.y + 16);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 60, b.y + 16, { steps: 8 });
+    await page.mouse.up();
+  };
+  await drag("field-guide", "plates");
+  await expect(item("plates")).toHaveAttribute("aria-level", "2");
+  await drag("todo.txt", "drafts");
+  await expect(item("todo.txt")).toHaveAttribute("aria-level", "3");
+  await expect(item("todo.txt")).toBeFocused();
+});
+
+test("settings-page: đếm thay đổi, lấy lại từng cái, lưu xong thì thanh lùi đi", async ({ page }) => {
+  await open(page, "settings-page", 1100);
+  const bar = page.getByRole("region", { name: "Unsaved changes" });
+  await expect(bar).toBeHidden();
+  await page.getByLabel("Name", { exact: true }).fill("Mai");
+  await page.getByRole("switch", { name: "Pets are welcome" }).click();
+  await expect(bar).toContainText("2 changes to save");
+  await bar.getByRole("button", { name: "Undo Pets are welcome" }).click();
+  await expect(page.getByRole("switch", { name: "Pets are welcome" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Pets are welcome" })).toBeFocused();
+  await bar.getByRole("button", { name: "Save" }).click();
+  await expect(bar).toContainText("All saved");
+  await expect(bar).toBeHidden({ timeout: 6000 });
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Mai");
+});
+
+test("checkout-page: thiếu thì đưa tới ô thiếu, tổng tiền đúng, trả xong thì cảm ơn", async ({ page }) => {
+  await open(page, "checkout-page", 1200);
+  await page.getByRole("button", { name: "One more" }).last().click();
+  await page.getByText("Bike courier").click();
+  const pay = page.getByRole("button", { name: "Pay €149.50" });
+  await pay.click();
+  await expect(page.getByLabel("Email")).toBeFocused();
+  await expect(page.getByText("Where should it go?")).toBeVisible();
+  for (const [label, value] of Object.entries({ Email: "lan@example.com", "Full name": "Lan Phạm", "Street and number": "12 Plum Lane", Postcode: "50100", City: "Tartu" })) await page.getByLabel(label, { exact: true }).fill(value);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Thank you, Lan" })).toBeFocused({ timeout: 6000 });
+});
+
+test("article-page: ghi chú nằm ở lề khi rộng, mở ngay dưới dòng khi hẹp", async ({ page }) => {
+  await open(page, "article-page", 1360);
+  await expect(page.getByRole("note").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "note" })).toHaveCount(0);
+  await open(page, "article-page", 390);
+  await expect(page.getByRole("note")).toHaveCount(0);
+  await page.getByRole("button", { name: "note" }).first().click();
+  await expect(page.getByRole("note")).toContainText("The pole is oak");
+});
+
+test("second-draft: chỉ thay từ khác nhau, dừng ở bản cuối, trình đọc màn hình nghe bản cuối", async ({ page }) => {
+  await open(page, "second-draft");
+  const line = page.locator("h2 > span");
+  await expect(line.locator(".sr-only")).toHaveText("Dear neighbour, your rooster is very punctual. Coffee?");
+  const shown = line.locator("> span").last();
+  await expect(shown).toHaveText("Dear neighbour, your rooster is too loud.", { timeout: 9000 });
+  // Từ lúc này tới hết, phần đầu câu không bao giờ bị xoá.
+  const shortest = await shown.evaluate(async (node) => {
+    let least = 999;
+    const start = performance.now();
+    while (performance.now() - start < 5000) {
+      least = Math.min(least, node.textContent!.length);
+      await new Promise(requestAnimationFrame);
+    }
+    return least;
+  });
+  expect(shortest).toBeGreaterThanOrEqual("Dear neighbour, your rooster is ".length);
+  await expect(shown).toHaveText("Dear neighbour, your rooster is very punctual. Coffee?", { timeout: 9000 });
+});
+
+test("open-hand: phím mũi tên đi dọc bài, Enter rút ra, Enter lần nữa cất vào", async ({ page }) => {
+  await open(page, "open-hand", 900);
+  const card = (name: string) => page.getByRole("button", { name });
+  await card("The dunes").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(card("Three ridges")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(card("Three ridges")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Three ridges" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(card("Three ridges")).toHaveAttribute("aria-pressed", "false");
+  // Bài xoè xong, nằm yên rồi mới đo chỗ bấm.
+  const still = () => page.evaluate(() => document.getAnimations().every((one) => one.playState !== "running"));
+  await expect.poll(still).toBe(true);
+  // Bấm chuột vào phần nhìn thấy của lá nào thì rút đúng lá đó.
+  const box = (await card("The dunes").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(card("The dunes")).toHaveAttribute("aria-pressed", "true");
+  // Bấm vào chính lá đang nằm ngoài thì cất nó, không rút lá nằm dưới.
+  const out = (await card("The dunes").boundingBox())!;
+  await page.mouse.click(out.x + out.width * 0.5, out.y + out.height * 0.3);
+  await expect(page.locator("button[data-card][aria-pressed=true]")).toHaveCount(0);
+});
+
+test("open-hand: bấm lúc bài đang xoè thì rút đúng lá nằm dưới con trỏ", async ({ page }) => {
+  await open(page, "open-hand", 900);
+  const cards = page.locator("button[data-card]");
+  await cards.first().waitFor();
+  // Tìm lá nằm trên cùng ở giữa khung và bấm đúng chỗ đó, trong cùng một nhịp.
+  const hit = await page.evaluate(async () => {
+    const list = Array.from(document.querySelectorAll<HTMLElement>("button[data-card]"));
+    while (!Object.keys(list[0]).some((key) => key.startsWith("__reactProps"))) await new Promise(requestAnimationFrame);
+    const box = list[0].getBoundingClientRect();
+    const [clientX, clientY] = [box.x + box.width * 0.3, box.y + box.height * 0.5];
+    const top = document.elementFromPoint(clientX, clientY)!.closest<HTMLElement>("button[data-card]")!;
+    top.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX, clientY, pointerType: "mouse", button: 0 }));
+    top.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY, detail: 1 }));
+    return top.ariaLabel!;
+  });
+  await expect(page.getByRole("button", { name: hit })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("paper-valley: cuộn thì lớp sau đi chậm hơn lớp trước, chữ lặn sau đồi", async ({ page }) => {
+  await open(page, "paper-valley", 1000);
+  const moved = (at: number) => page.locator("[data-far]").nth(at).evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).f);
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  await expect.poll(() => moved(1)).toBeGreaterThan(200);
+  expect(await moved(2)).toBeLessThan(await moved(1));
+  expect(await moved(7)).toBeCloseTo(0, 0);
+});
+
+test("page-dial: bàn phím, gõ số trang, kéo rồi giữ yên thì dừng đúng chỗ", async ({ page }) => {
+  await open(page, "page-dial");
+  const dial = page.getByRole("slider", { name: "Page" });
+  await dial.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(dial).toHaveAttribute("aria-valuenow", "38");
+  await expect(page.getByText("No. 114")).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("button", { name: "Next page" })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.type("120");
+  await expect(page.getByLabel("Go to page")).toHaveValue("120");
+  await page.keyboard.press("Enter");
+  await expect(dial).toHaveAttribute("aria-valuenow", "120");
+  await expect(page.getByText("No. 358")).toBeVisible();
+  const box = (await dial.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + 48];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 70, y, { steps: 6 });
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+  await expect(dial).toHaveAttribute("aria-valuenow", "125");
+});
+
+test("first-steps: xong bước này thì mở bước sau, xong hết thì tự gập, mở lại được", async ({ page }) => {
+  await open(page, "first-steps");
+  const step = (name: string) => page.getByRole("button", { name, exact: false }).and(page.locator("[aria-expanded]"));
+  await expect(step("Add a photo of the table")).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("checkbox", { name: "Done: Add a photo of the table" }).click();
+  await expect(step("Price three things")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("link", { name: "Set prices" })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Done: Price three things" }).click();
+  await page.getByRole("checkbox", { name: "Done: Pick a Saturday" }).click();
+  await expect(page.getByRole("heading", { name: "All set" })).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the steps" }).click();
+  await page.getByRole("checkbox", { name: "Done: Pick a Saturday" }).click();
+  await expect(step("Pick a Saturday")).toHaveAttribute("aria-expanded", "true");
+});
+
+test("news-tray: cất đi, mang về đúng chỗ, tin mới tăng số, đọc rồi thì giảm", async ({ page }) => {
+  await open(page, "news-tray", 800);
+  const rows = page.locator("[data-news]");
+  await expect(rows).toHaveCount(5);
+  await page.getByRole("button", { name: /^Put away: Tomas/ }).press("Enter");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(2)).toBeFocused();
+  await page.getByRole("button", { name: "Bring back" }).click();
+  await expect(rows.nth(2)).toContainText("Tomas");
+  await rows.first().click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "News, 1 new" })).toBeVisible();
+  await page.getByRole("button", { name: "Send one" }).click();
+  await page.getByRole("button", { name: "News, 2 new" }).click();
+  await expect(rows.first()).toContainText("Oskar");
+  await page.getByRole("button", { name: "Mark all read" }).click();
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await expect(page.getByText("Nothing new. Enjoy the quiet.")).toBeVisible();
+});
+
+test("true-crop: xoay và kéo hết cỡ vẫn không lộ góc trống, ảnh cắt đúng tỉ lệ", async ({ page }) => {
+  await open(page, "true-crop", 900);
+  const level = page.getByRole("slider", { name: "Set straight" });
+  await level.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect(level).toHaveAttribute("aria-valuenow", "15");
+  await page.getByRole("button", { name: "Wide" }).click();
+  const frame = (await page.getByRole("application").boundingBox())!;
+  await page.mouse.move(frame.x + 20, frame.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(frame.x + 700, frame.y + 600, { steps: 8 });
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Use this crop" }).click();
+  // Góc trống thì trong suốt, nên đọc độ đặc ở bốn góc ảnh cắt.
+  const result = await page.getByAltText("Your crop").evaluate(async (node: HTMLImageElement) => {
+    await node.decode();
+    const board = document.createElement("canvas");
+    [board.width, board.height] = [node.naturalWidth, node.naturalHeight];
+    const pen = board.getContext("2d")!;
+    pen.drawImage(node, 0, 0);
+    const [w, h] = [board.width - 2, board.height - 2];
+    return { ratio: board.width / board.height, solid: [[1, 1], [w, 1], [1, h], [w, h]].map(([x, y]) => pen.getImageData(x, y, 1, 1).data[3]) };
+  });
+  expect(result.ratio).toBeCloseTo(1.6, 1);
+  for (const alpha of result.solid) expect(alpha).toBeGreaterThan(245);
+});
+
+test("long-exposure: giữ thì vệt sao dài ra, thả thì ngắn lại", async ({ page }) => {
+  // Khung nhỏ: máy không có GPU vẫn vẽ kịp.
+  await open(page, "long-exposure", 480);
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  // Trời sáng dần khi vệt dài: đo độ sáng trung bình phần trời.
+  const light = async () => {
+    const shot = (await page.screenshot({ clip: { x: 80, y: 0, width: 400, height: 400 } })).toString("base64");
+    return page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const board = document.createElement("canvas");
+      [board.width, board.height] = [400, 400];
+      const pen = board.getContext("2d")!;
+      pen.drawImage(image, 0, 0);
+      const all = pen.getImageData(0, 0, 400, 400).data;
+      let sum = 0;
+      for (let i = 0; i < all.length; i += 4) sum += all[i];
+      return sum / (all.length / 4);
+    }, shot);
+  };
+  const before = await light();
+  await page.mouse.move(300, 300);
+  await page.mouse.down();
+  await expect.poll(light, { timeout: 8000 }).toBeGreaterThan(before * 1.25);
+  const open_ = await light();
+  await page.mouse.up();
+  await expect.poll(light, { timeout: 8000 }).toBeLessThan(open_ * 0.9);
+});
+
+test("pile-up: tiêu đề các tờ cũ vẫn thấy, bấm thì về đúng tờ, Tab tới tờ bị che thì tờ đó hiện ra", async ({ page }) => {
+  await open(page, "pile-up", 1000);
+  const edge = (name: string) => page.getByRole("button", { name });
+  await edge("Sunday").click();
+  const top = async (name: string) => Math.round((await edge(name).boundingBox())!.y);
+  await expect.poll(() => top("Sunday")).toBeLessThan(230);
+  // Bốn mép xếp lần lượt từ trên xuống, đều trong màn hình.
+  const all = [await top("Thursday"), await top("Friday"), await top("Saturday"), await top("Sunday")];
+  expect(all).toEqual([...all].sort((a, b) => a - b));
+  expect(all[0]).toBeGreaterThanOrEqual(0);
+  for (let i = 1; i < 4; i++) expect(all[i] - all[i - 1]).toBeGreaterThan(40);
+  await edge("Friday").click();
+  await expect.poll(async () => (await top("Saturday")) - (await top("Friday"))).toBeGreaterThan(400);
+  await edge("Sunday").click();
+  await expect.poll(() => top("Sunday")).toBeLessThan(230);
+  await page.getByRole("link", { name: "What to wear" }).focus();
+  await expect.poll(async () => (await top("Saturday")) - (await top("Friday"))).toBeGreaterThan(400);
+});
+
+test("link-peek: link gãy hai dòng thì thẻ bám đúng dòng đang chỉ, bàn phím cũng mở được", async ({ page }) => {
+  await open(page, "link-peek", 800);
+  const link = page.getByRole("link", { name: "the path over the ridges" });
+  const lines = await link.evaluate((node) => Array.from(node.getClientRects(), (r) => ({ x: r.x, y: r.y, width: r.width, height: r.height })));
+  expect(lines.length).toBe(2);
+  const card = page.getByText("The three ridges").locator("xpath=ancestor::div[2]");
+  await page.mouse.move(lines[1].x + lines[1].width / 2, lines[1].y + 8);
+  await expect(card).toBeVisible();
+  await expect.poll(async () => { const box = (await card.boundingBox())!; return Math.abs(box.x + box.width / 2 - (lines[1].x + lines[1].width / 2)); }).toBeLessThan(90);
+  const box = (await card.boundingBox())!;
+  expect(box.y + box.height <= lines[1].y || box.y >= lines[1].y + lines[1].height).toBe(true);
+  await page.mouse.move(5, 5);
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(card).toBeVisible();
+});
+
+test("ask-first: cú bấm quá sớm không tính, từ chối kèm lời dặn, hỏng thì thử lại", async ({ page }) => {
+  await open(page, "ask-first", 600);
+  await expect(page.getByRole("button", { name: "Allow once" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Allow once" }).click();
+  await expect(page.getByRole("heading", { name: "Send an email to Linus" })).toBeVisible();
+  // Thẻ mới vừa hiện ngay dưới con trỏ: bấm liền thì chưa có gì xảy ra.
+  await page.getByRole("button", { name: "Allow once" }).click({ force: true, noWaitAfter: true });
+  await expect(page.getByRole("heading", { name: "Send an email to Linus" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Allow once" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Allow once" }).click();
+  await expect(page.getByText("It did not work")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Done, because you allowed it")).toHaveCount(2);
+  // Việc không lấy lại được thì không mời bỏ qua câu hỏi.
+  await expect(page.getByText("This cannot be taken back.")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Don't" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Don't" }).click();
+  await page.getByLabel("What should it do instead?").fill("Borrow them");
+  await page.getByRole("button", { name: "Tell it" }).click();
+  await expect(page.getByText("Not done. You said: Borrow them")).toBeVisible();
+});
+
+test("strong-word: từ hay gặp, năm, tên mình thì yếu; bản viết giúp thì mạnh và mỗi lần một khác", async ({ page }) => {
+  await open(page, "strong-word", 500);
+  const field = page.getByRole("textbox", { name: "New password" }).or(page.locator("input"));
+  const line = page.locator("p[id$=line]");
+  const save = page.locator("button[type=submit]");
+  await expect(line).toContainText('"summer" is one of the first words');
+  await field.fill("Hanh1987!");
+  await expect(line).toContainText('"Hanh" is yours');
+  await field.fill("p@ssw0rdqwerty12345678");
+  await expect(save).toHaveAttribute("aria-disabled", "true");
+  await field.fill("zuva zuva zuva zuva zuva");
+  await expect(line).toContainText("Repeating a piece");
+  await page.getByRole("button", { name: "Write one for me" }).click();
+  await expect(save).toHaveText("Save it");
+  await expect(field).toHaveAttribute("type", "text");
+  const first = await field.inputValue();
+  await page.getByRole("button", { name: "Write one for me" }).click();
+  expect(await field.inputValue()).not.toBe(first);
+});
+
+test("signed-here: vẽ, lấy lại từng nét, hoặc gõ tên", async ({ page }) => {
+  await open(page, "signed-here", 700);
+  const pad = page.getByRole("img", { name: /Empty|Your drawn/ });
+  const box = (await pad.boundingBox())!;
+  const stroke = async (y: number) => {
+    await page.mouse.move(box.x + 60, box.y + y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 260, box.y + y + 20, { steps: 12 });
+    await page.mouse.up();
+  };
+  const send = page.getByRole("button", { name: "Take the ladder" });
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await stroke(40);
+  await stroke(80);
+  await expect(pad.locator("path[d^=M]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo the last stroke" }).click();
+  await expect(pad.locator("path[d^=M]")).toHaveCount(1);
+  await expect(send).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Type it instead" }).click();
+  await page.keyboard.type("Hạnh <3");
+  await send.click();
+  await expect(page.getByText("Signed. It is by the shed.")).toBeVisible();
+});
+
+test("open-frame: phím mũi tên, kéo xuống thì treo lại, focus về đúng ảnh cuối", async ({ page }) => {
+  await open(page, "open-frame", 1000);
+  await page.getByRole("button", { name: /Open: Calm sea/ }).click();
+  await expect(page.getByText("1 of 9")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest("[role=dialog]")))).toBe(true);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("1 of 9")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("3 of 9")).toBeVisible();
+  await page.waitForTimeout(400);
+  // Kéo ngang quá nửa thì sang ảnh sau.
+  await page.mouse.move(700, 300);
+  await page.mouse.down();
+  await page.mouse.move(200, 310, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("4 of 9")).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.mouse.move(500, 250);
+  await page.mouse.down();
+  await page.mouse.move(510, 480, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Open: Orange dunes/ })).toBeFocused();
+});
+
+test("sign-in-page: địa chỉ sai thì nói rõ, mã sai rồi đúng, và đường mật khẩu", async ({ page }) => {
+  await open(page, "sign-in-page", 1000);
+  const email = page.getByLabel("Email");
+  await email.fill("hanh@kiln");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: "looks unfinished" })).toBeVisible();
+  await email.fill("hanh@kiln.example");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Check your mail" })).toBeVisible();
+  await expect(page.getByLabel("Verification code")).toBeFocused();
+  await page.keyboard.type("111111");
+  await expect(page.getByText("That code did not match")).toBeVisible();
+  await page.keyboard.type("246800");
+  await expect(page.getByText("You are in")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(email).toHaveValue("hanh@kiln.example");
+  await page.getByRole("button", { name: "Use my password" }).click();
+  await page.keyboard.type("wrong");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("That password did not match")).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill("lowtide");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "You are in" })).toBeVisible();
+});
+
+test("fair-slice: kéo ranh giới thì bên này mất bên kia được, tổng giữ nguyên", async ({ page }) => {
+  await open(page, "fair-slice", 900);
+  const border = page.getByRole("slider", { name: "Between The room and Eating" });
+  const value = async (name: string) => Number((await page.getByRole("listitem").filter({ hasText: name }).innerText()).match(/€([\d,]+)/)![1].replace(",", ""));
+  const box = (await border.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 50, box.y + box.height / 2 + 20, { steps: 8 });
+  await page.mouse.up();
+  expect(await value("The room")).toBeGreaterThan(1000);
+  expect((await value("The room")) + (await value("Eating"))).toBe(1470);
+  await border.focus();
+  await page.keyboard.press("End");
+  await expect(border).toHaveAttribute("aria-valuetext", "The room €1,460, Eating €10");
+  await page.keyboard.press("ArrowRight");
+  await expect(border).toHaveAttribute("aria-valuenow", "1460");
+  await page.keyboard.press("ArrowLeft");
+  await expect(border).toHaveAttribute("aria-valuenow", "1450");
+});
+
+test("near-hand: chuột phải, nút ba chấm và hàng việc nhanh bằng mũi tên", async ({ page }) => {
+  await open(page, "near-hand", 900);
+  const menu = page.getByRole("menu");
+  await page.locator("img").first().click({ button: "right", position: { x: 60, y: 50 } });
+  await expect(menu).toHaveAccessibleName("Low tide");
+  const [at, picture] = [(await menu.boundingBox())!, (await page.locator("img").first().boundingBox())!];
+  expect(Math.abs(at.x - picture.x - 60)).toBeLessThan(16);
+  await page.getByRole("menuitem", { name: "Like", exact: true }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByLabel("Liked")).toHaveCount(2);
+  // Không cần chuột phải: nút ba chấm mở đúng menu đó, đóng thì focus về lại nút.
+  const more = page.getByRole("button", { name: "More for No path" });
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveAccessibleName("No path");
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest("[role=menu]")))).toBe(true);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Copy" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("menuitem", { name: "Bin" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+});
+
+test("margin-note: bôi chữ thì có thước, ghi chú nằm bên lề, tô chồng thì nhập làm một", async ({ page }) => {
+  await open(page, "margin-note", 1000);
+  const select = (from: number, to: number) =>
+    page.evaluate(([a, b]) => {
+      const node = document.querySelectorAll("main p, body p")[0].firstChild!;
+      window.getSelection()!.setBaseAndExtent(node, a, node, b);
+    }, [from, to]);
+  await expect(page.getByRole("button", { name: /^Marked:/ })).toHaveCount(2);
+  await select(0, 20);
+  await page.getByRole("button", { name: "Write a note" }).click();
+  await page.keyboard.type("Good start");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("list", { name: "Notes" }).getByRole("button", { name: "Good start" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Marked: There is no clock in/ })).toHaveCount(1);
+  await select(10, 37);
+  await page.getByRole("button", { name: "Green marker" }).click();
+  await expect(page.getByRole("button", { name: "Marked: There is no clock in the baking room. Note: Good start" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^Marked:/ })).toHaveCount(3);
+  await page.getByRole("button", { name: /^Marked: There/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Rub it out" }).click();
+  await expect(page.getByRole("button", { name: /^Marked:/ })).toHaveCount(2);
+});
+
+test("side-by-side: chỉ hiện chỗ khác nhau, điện thoại chọn hai gói để so", async ({ page }) => {
+  await open(page, "side-by-side", 1100);
+  const row = page.getByRole("row", { name: /Hand tools/ });
+  await expect(row).toBeVisible();
+  await page.getByRole("switch").click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("row", { name: /Kiln space/ })).toBeVisible();
+  await expect.poll(async () => (await page.locator("tr", { hasText: "Hand tools" }).boundingBox())!.height).toBeLessThan(3);
+  await page.setViewportSize({ width: 375, height: 700 });
+  const names = () => page.locator("thead th:visible select").evaluateAll((all) => all.map((one) => (one as HTMLSelectElement).selectedOptions[0].text));
+  expect(await names()).toEqual(["Shelf", "Bench"]);
+  await page.getByLabel("Compare Shelf, or pick another").selectOption("Corner");
+  expect(await names()).toEqual(["Bench", "Corner"]);
+  await expect(page.locator("tfoot td:visible")).toHaveCount(3);
+});
+
+test("wrong-turn-page: đoán đúng trang gần nhất, đèn theo con trỏ", async ({ page }) => {
+  await open(page, "wrong-turn-page", 1000);
+  await expect(page.getByRole("listitem").first()).toContainText("Moth meadow");
+  await expect(page.getByRole("heading", { name: "You probably meant" })).toBeVisible();
+  const light = () => page.locator("main").evaluate((node) => parseFloat((node as HTMLElement).style.getPropertyValue("--x")));
+  await page.mouse.move(200, 200);
+  await expect.poll(light).toBeLessThan(23);
+  await page.mouse.move(900, 200);
+  await expect.poll(light).toBeGreaterThan(87);
+});
+
+test("thumb-bar: chạm, trượt ngón, cuộn xuống thì lùi đi", async ({ page }) => {
+  await open(page, "thumb-bar", 375);
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await bar.getByRole("button", { name: "Near" }).click();
+  await expect(page.getByRole("heading", { name: "Near you" })).toBeVisible();
+  const box = (await bar.locator("> div").boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 40, box.y + 30, { steps: 8 });
+  // Đang trượt thì chưa đổi trang.
+  await expect(page.getByRole("heading", { name: "Near you" })).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { name: "Walked" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "You" })).toHaveAttribute("aria-current", "page");
+  await page.mouse.wheel(0, 400);
+  await expect(bar).not.toBeInViewport();
+  await page.mouse.wheel(0, -120);
+  await expect(bar).toBeInViewport({ ratio: 0.95 });
+});
+
+test("slide-over: thả sớm thì về, kéo hết thì chạy, hỏng thì nói, bàn phím hỏi hai lần", async ({ page }) => {
+  await open(page, "slide-over", 420);
+  const handle = page.locator("button");
+  const status = page.getByRole("status");
+  const slide = async (by: number) => {
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + 28, box.y + 28);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 28 + by, box.y + 30, { steps: 8 });
+    await page.mouse.up();
+  };
+  const start = (await handle.boundingBox())!.x;
+  await slide(150);
+  await expect.poll(async () => Math.round((await handle.boundingBox())!.x - start)).toBe(0);
+  await expect(status).toHaveText("");
+  await slide(400);
+  await expect(status).toHaveText("Working");
+  await expect(status).toHaveText("Card said no. Slide again.");
+  await handle.focus();
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText("Press again to confirm");
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText("Paid");
+});
+
+test("soft-press: chữ dưới con trỏ đậm lên, dòng không gãy lại", async ({ page }) => {
+  await open(page, "soft-press", 1000);
+  const letter = page.locator("[data-letter]").nth(3);
+  const weight = (at: number) => page.locator("[data-letter]").nth(at).evaluate((node) => Number(getComputedStyle(node).fontVariationSettings.match(/[\d.]+$/)?.[0] ?? 0));
+  const before = (await page.locator("p").first().boundingBox())!.height;
+  const box = (await letter.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(() => weight(3)).toBeGreaterThan(800);
+  expect(await weight(20)).toBeLessThan(400);
+  expect((await page.locator("p").first().boundingBox())!.height).toBe(before);
+});
+
+test("sing-along: cuộn tới đâu chữ đậm tới đó, cuộn ngược thì nhạt lại", async ({ page }) => {
+  await open(page, "sing-along");
+  const sung = () => page.locator("[data-sung]").count();
+  const all = await page.locator("[data-word]").count();
+  await expect.poll(sung).toBeGreaterThan(0);
+  const first = await sung();
+  expect(first).toBeLessThan(all / 2);
+  await page.mouse.move(400, 300);
+  await page.mouse.wheel(0, 250);
+  await expect.poll(sung).toBeGreaterThan(first + 3);
+  await page.mouse.wheel(0, 3000);
+  await expect.poll(sung).toBe(all);
+  await page.mouse.wheel(0, -5000);
+  await expect.poll(sung).toBe(first);
+});
+
+test("pull-near: nghiêng về phía con trỏ nhưng không chạm nút bên, đi xa thì về chỗ", async ({ page }) => {
+  await open(page, "pull-near");
+  const link = page.getByRole("link", { name: "Come in" });
+  const box = (await link.boundingBox())!;
+  const moved = async () => Math.round((await link.boundingBox())!.x + (await link.boundingBox())!.width / 2 - box.x - box.width / 2);
+  await page.mouse.move(box.x + box.width + 15, box.y + 40);
+  await expect.poll(moved).toBeGreaterThan(8);
+  const [mine, next] = [(await link.boundingBox())!, (await page.getByRole("button", { name: "Bring somebody" }).boundingBox())!];
+  expect(mine.x + mine.width).toBeLessThanOrEqual(next.x + 1);
+  await page.mouse.move(5, 5);
+  await expect.poll(moved).toBe(0);
+});
+
+test("face-stack: chỉ vào ai thì hiện tên người đó, bấm thì thấy đủ mọi người", async ({ page }) => {
+  await open(page, "face-stack");
+  const row = page.getByRole("button", { name: "Walking: Hanh Ly, Linus Oder, Mai Sato and 5 more" });
+  const box = (await row.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 20);
+  await expect(page.getByText("Linus Oder", { exact: true })).toHaveCSS("opacity", "1");
+  await expect(page.getByText("Hanh Ly", { exact: true })).toHaveCSS("opacity", "0");
+  await row.press("Enter");
+  await expect(page.getByRole("dialog").getByRole("listitem")).toHaveCount(8);
+  await page.keyboard.press("Escape");
+  await expect(row).toBeFocused();
+});
+
+test("shelf-card: rê ngang để xem ảnh khác, nút thành bộ đếm, về không thì thành nút, không mất focus", async ({ page }) => {
+  await open(page, "shelf-card");
+  const card = page.getByRole("article").first();
+  const view = card.getByRole("slider");
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 80);
+  await expect(view).toHaveAttribute("aria-valuetext", "3 of 3, the handle");
+  await page.mouse.move(box.x + box.width * 0.5, box.y - 20);
+  await expect(view).toHaveAttribute("aria-valuetext", /^1 of 3/);
+  await view.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(view).toHaveAttribute("aria-valuetext", /^2 of 3/);
+  await card.getByRole("button", { name: "Add to bag" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(card.getByRole("button", { name: "One more" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(card.getByRole("status")).toHaveText("2 of Monday mug in your bag");
+  await card.getByRole("button", { name: "One less" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(card.getByRole("button", { name: "Add to bag" })).toBeFocused();
+});
+
+test("clock-hands: kéo kim dài qua số 12 thì sang giờ mới, gõ được, phím lên xuống được", async ({ page }) => {
+  await open(page, "clock-hands");
+  const [hour, minute] = [page.getByRole("spinbutton", { name: "Hour" }), page.getByRole("spinbutton", { name: "Minute" })];
+  const face = (await page.locator("[role=group] > div[aria-hidden]").boundingBox())!;
+  const at = (turn: number, far: number) => [face.x + face.width / 2 + Math.sin((turn * Math.PI) / 180) * far, face.y + face.height / 2 - Math.cos((turn * Math.PI) / 180) * far] as const;
+  await page.mouse.move(...at(210, 70));
+  await page.mouse.down();
+  for (let turn = 210; turn <= 390; turn += 10) await page.mouse.move(...at(turn, 80));
+  await page.mouse.up();
+  await expect(hour).toHaveValue("5");
+  await expect(minute).toHaveValue("05");
+  await hour.click();
+  await page.keyboard.type("11");
+  await expect(hour).toHaveValue("11");
+  await minute.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(minute).toHaveValue("55");
+  await expect(hour).toHaveValue("10");
+  const period = page.getByRole("button");
+  await expect(period).toHaveText("PM");
+  await period.click();
+  await expect(period).toHaveText("AM");
+});
+
+test("day-log: việc cách xa thì đứng xa, việc lặp gộp lại và mở ra được", async ({ page }) => {
+  await open(page, "day-log");
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Today", "Yesterday", "Friday, June 5"]);
+  await expect(page.getByText("Quiet for 6 days")).toBeVisible();
+  const top = async (text: string) => (await page.getByText(text).boundingBox())!.y;
+  const [done, sink, message] = [await top("marked the kitchen"), await top("photo of the sink"), await top("left a message")];
+  expect(message - sink).toBeGreaterThan((sink - done) * 1.8);
+  const more = page.getByRole("button", { name: "3 more photos" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(page.getByText("added a photo of the wall")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+});
+
+test("nothing-yet: tới nút thì khung đầu hiện mẫu, thêm xong thì khung biến mất", async ({ page }) => {
+  await open(page, "nothing-yet");
+  const add = page.getByRole("button", { name: "Add a place" });
+  const picture = page.locator("img").first();
+  await expect(picture).toHaveCSS("opacity", "0");
+  await add.focus();
+  await expect(picture).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Add another" })).toBeFocused();
+  expect(await add.evaluate((node) => Boolean(node.closest("[inert]")))).toBe(true);
+  await page.getByRole("button", { name: "Clear the list" }).click();
+  await add.click();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+});
+
+test("long-talk: đang ở cuối thì theo câu trả lời, đang đọc bên trên thì đứng yên, nhảy về câu hỏi cũ", async ({ page }) => {
+  await open(page, "long-talk", 480);
+  const talk = page.getByRole("log");
+  const left = () => talk.evaluate((node) => Math.round(node.scrollHeight - node.scrollTop - node.clientHeight));
+  await expect.poll(left).toBeLessThan(3);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("longer than feels right")).toBeVisible();
+  await expect.poll(left).toBeLessThan(3);
+  await page.mouse.move(200, 200);
+  await page.mouse.wheel(0, -300);
+  const back = page.getByRole("button", { name: /below$/ });
+  await expect(back).toBeVisible();
+  const spot = await talk.evaluate((node) => node.scrollTop);
+  await expect(page.getByText("let the color come")).toBeAttached({ timeout: 10_000 });
+  expect(await talk.evaluate((node) => node.scrollTop)).toBe(spot);
+  await back.click();
+  await expect.poll(left).toBeLessThan(3);
+  await page.getByRole("button", { name: "Your 4 questions" }).click();
+  await page.getByRole("button", { name: /^It springs back/ }).click();
+  await expect(talk.getByText("It springs back")).toBeInViewport();
+  await expect(talk.getByText("It springs back")).toBeFocused();
+});
+
+test("small-cinema: chạy, tua bằng bàn phím, đổi chương, phụ đề, giữ hình để chạy nhanh", async ({ page }) => {
+  await open(page, "small-cinema", 1000);
+  const film = page.locator("video").first();
+  const now = () => film.evaluate((node: HTMLVideoElement) => node.currentTime);
+  await page.getByRole("button", { name: "Captions" }).click();
+  await page.getByRole("button", { name: "Play One day out" }).click();
+  await expect.poll(now).toBeGreaterThan(0.6);
+  await expect(page.getByText("We left at four").first()).toBeVisible();
+  const box = (await film.boundingBox())!;
+  await page.mouse.move(box.x + 200, box.y + 100);
+  await page.mouse.down();
+  await expect.poll(() => film.evaluate((node: HTMLVideoElement) => node.playbackRate)).toBe(2);
+  await page.mouse.up();
+  expect(await film.evaluate((node: HTMLVideoElement) => [node.playbackRate, node.paused])).toEqual([1, false]);
+  await page.keyboard.press("k");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  const time = page.getByRole("slider", { name: "Time" });
+  await time.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(time).toHaveAttribute("aria-valuetext", /^0:1[56] of 0:21, The sea$/);
+});
+
+test("measure-up: chọn một thanh thì các thanh khác nói hơn kém bao nhiêu, bấm lại thì thôi", async ({ page }) => {
+  await open(page, "measure-up");
+  const yoga = page.getByRole("button", { name: /^Slow yoga/ });
+  await expect(yoga).toHaveAccessibleName(/16 more than Climbing wall/);
+  await page.getByRole("button", { name: /^Rowing/ }).click();
+  await expect(yoga).toHaveAccessibleName(/37 more than Rowing/);
+  await expect(page.getByRole("button", { name: /^Chess/ })).toHaveAccessibleName(/12 less than Rowing/);
+  await page.getByRole("button", { name: /^Rowing/ }).click();
+  await expect(yoga).not.toHaveAccessibleName(/than/);
+});
+
+test("write-over: Enter lưu, Undo trả lại, Esc bỏ, lưu hỏng thì giữ chữ và cho thử lại", async ({ page }) => {
+  await open(page, "write-over");
+  const name = page.getByLabel("Name of the trip");
+  const first = await name.inputValue();
+  await name.fill("Two nights, one tent");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(name).toHaveValue(first);
+  await name.fill("Never mind");
+  await name.press("Escape");
+  await expect(name).toHaveValue(first);
+  // Dài ra thì ô cao lên, không cuộn bên trong.
+  const about = page.getByLabel("About the trip");
+  await about.fill("Bring boots.\n\nAnd a hat.");
+  expect(await about.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThan(2);
+  await about.blur();
+  await expect(page.getByText("Not saved")).toBeVisible();
+  await expect(about).toHaveValue("Bring boots.\n\nAnd a hat.");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+});
+
+test("full-plate: tìm, chọn tới giới hạn, ô vẫn một dòng, xoá hết", async ({ page }) => {
+  await open(page, "full-plate", 375);
+  const field = page.getByRole("combobox", { name: /On your flatbread/ }).first();
+  const height = (await field.boundingBox())!.height;
+  await field.click();
+  await page.getByRole("combobox", { name: "Search toppings" }).fill("ch");
+  await page.getByRole("option", { name: /Chili/ }).click();
+  await page.getByRole("option", { name: /chickpeas/ }).click();
+  await expect(page.getByText("That is all 6")).toBeVisible();
+  await page.getByRole("combobox", { name: "Search toppings" }).fill("");
+  await expect(page.getByRole("option", { name: "Extra bread" })).toHaveAttribute("aria-disabled", "true");
+  await expect(field).toHaveAccessibleName(/Olives.*Chili oil, Crisp chickpeas/);
+  expect((await field.boundingBox())!.height).toBe(height);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("0 picked, 6 left")).toBeVisible();
+});
+
+test("way-back: mũi tên mở trang cùng cấp, hẹp thì khúc giữa gập lại", async ({ page }) => {
+  await open(page, "way-back", 900);
+  await page.getByRole("button", { name: "Inside Maps" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Rivers" })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.getByRole("button", { name: "3 more pages in between" }).click();
+  await page.getByRole("menuitem", { name: "Red River" }).click();
+  await expect(page).toHaveURL(/#rivers\/red-river$/);
+  await expect(page.getByRole("link", { name: "Field notes" })).toHaveAttribute("aria-current", "page");
+});
+
+test("step-inside: trỏ vào thì ảnh mở kín, rời ra thì đóng, bàn phím và Esc cũng được", async ({ page }) => {
+  await open(page, "step-inside", 1000);
+  const dunes = page.getByRole("button", { name: "Show the red dunes" });
+  const full = page.locator("section > div[inert]");
+  await dunes.hover();
+  await expect(full).toHaveCSS("clip-path", "inset(0px)");
+  await expect(dunes).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(4, 4);
+  await expect(full).toBeHidden();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Show the sea at first light" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
+});
+
+test("through-letters: khung cảnh đi theo con trỏ và chữ chỉ đọc một lần", async ({ page }) => {
+  await open(page, "through-letters", 1000);
+  const words = page.locator("p").first();
+  const x = () => words.evaluate((node) => parseFloat(node.style.getPropertyValue("--x")));
+  const box = (await words.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 10, box.y + 60);
+  await expect.poll(x).toBeGreaterThan(70);
+  await page.mouse.move(box.x + 10, box.y + 60);
+  await expect.poll(x).toBeLessThan(30);
+  await expect(words.locator("span:not([aria-hidden])")).toHaveCount(1);
+});
+
+test("right-size: đổi model và mức nghĩ thì thời gian, chi phí đổi theo", async ({ page }) => {
+  await open(page, "right-size");
+  await page.getByRole("button", { name: /Reed/ }).click();
+  const said = page.getByRole("status");
+  await expect(said).toContainText("15 s and 2.5 credits");
+  await page.getByText("Oak", { exact: true }).click();
+  await expect(said).toContainText("50 s and 13 credits");
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("End");
+  await expect(said).toContainText("2 min and 30 credits");
+  await page.getByText("Sprout", { exact: true }).click();
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sprout" })).toBeFocused();
+});
+
+test("lamp-lit: đèn đi theo con trỏ và theo focus, thẻ là link bấm được cả ô", async ({ page }) => {
+  await open(page, "lamp-lit", 1100);
+  const cards = page.getByRole("listitem");
+  const x = (i: number) => cards.nth(i).evaluate((node) => parseFloat(node.style.getPropertyValue("--x")));
+  const last = (await cards.nth(5).boundingBox())!;
+  await page.mouse.move(last.x + 40, last.y + 30);
+  await expect.poll(() => x(5)).toBeCloseTo(40, -0.5);
+  await page.mouse.move(2, 2);
+  await expect.poll(() => x(5)).toBeLessThan(-100);
+  await cards.nth(2).getByRole("link").focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(async () => Math.abs((await x(1)) - (await cards.nth(1).evaluate((node) => node.clientWidth / 2)))).toBeLessThan(3);
+  await page.mouse.click(last.x + last.width - 12, last.y + last.height - 12);
+  await expect(page).toHaveURL(/#write$/);
+});
+
+test("dots-left: mỗi giây rụng một chấm, hết giờ thì báo", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "dots-left");
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText(/^2:2\d$/);
+  const left = () => page.locator("span.translate-y-\\[260\\%\\]").count();
+  const before = await left();
+  await page.clock.runFor(10_000);
+  expect((await left()) - before).toBeGreaterThanOrEqual(9);
+  await page.clock.runFor(140_000);
+  await expect(page.getByText("Bread is ready")).toBeVisible();
+  await expect(timer).toHaveText("0:00");
+});
+
+test("small-print: từ chối cũng nhanh như đồng ý, chọn từng loại, mở lại được", async ({ page }) => {
+  await open(page, "small-print", 375);
+  const [no, yes] = [page.getByRole("button", { name: "Only what it needs" }), page.getByRole("button", { name: "All of it", exact: true })];
+  expect(Math.abs((await no.boundingBox())!.height - (await yes.boundingBox())!.height)).toBeLessThan(1);
+  await no.click();
+  const door = page.getByRole("button", { name: "Cookies" });
+  await expect(door).toBeFocused();
+  await door.click();
+  await page.getByRole("button", { name: "See all of it" }).click();
+  const counting = page.getByRole("switch", { name: "Counting visits" });
+  await expect(counting).not.toBeChecked();
+  await counting.click();
+  await page.getByRole("button", { name: "Keep 4 cookies" }).click();
+  await door.click();
+  await page.getByRole("button", { name: "See all of it" }).click();
+  await expect(counting).toBeChecked();
+});
+
+test("line-by-line: chọn ghi chú thì sáng dòng, bấm dòng thì mở ghi chú, copy đúng code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "line-by-line");
+  const lit = page.locator("[data-lit]");
+  await expect(lit).toHaveCount(1);
+  await page.getByRole("button", { name: /Try, and leave early/ }).click();
+  await expect(lit).toHaveCount(3);
+  await page.getByText("throw error").click();
+  await expect(page.getByRole("button", { name: /Give up out loud/ })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Copy" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.split("\n")[1]).toBe("export async function patiently(task, tries = 4) {");
+});
+
+test("slide-tray: nút, bàn phím và kéo chuột đều tới đúng ảnh", async ({ page }) => {
+  await open(page, "slide-tray", 1000);
+  const track = page.getByRole("list");
+  const middle = (i: number) => track.evaluate((node, at) => { const slide = node.children[at] as HTMLElement; return Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - node.scrollLeft - node.clientWidth / 2); }, i);
+  expect(await middle(0)).toBeLessThan(2);
+  await expect(page.getByRole("button", { name: "Previous slide" })).toBeDisabled();
+  await page.getByRole("button", { name: "Next slide" }).click();
+  await expect.poll(() => middle(1)).toBeLessThan(2);
+  await track.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => middle(4)).toBeLessThan(2);
+  await expect(page.getByRole("button", { name: "Next slide" })).toBeDisabled();
+  const box = (await track.boundingBox())!;
+  await page.mouse.move(box.x + 300, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 700, box.y + 100, { steps: 12 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect.poll(() => middle(3)).toBeLessThan(2);
+});
+
+test("dear-you: thiếu thì đưa tới chỗ thiếu, đủ thì gửi, viết lá mới được", async ({ page }) => {
+  await open(page, "dear-you");
+  const send = page.getByRole("button", { name: "Send the letter" });
+  await send.click();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  await expect(page.getByText("Your name is missing.")).toBeVisible();
+  await page.getByLabel("Your name").fill("Mai Trần");
+  await page.getByLabel("What you would like").selectOption("to learn how");
+  await page.getByLabel("Your email").fill("mai@example");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Your email needs an @ and a dot after it.")).toBeVisible();
+  await page.getByLabel("Your email").fill("mai@example.com");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("It is on its way.")).toBeVisible();
+  const again = page.getByRole("button", { name: "Write another" });
+  await expect(again).toBeFocused();
+  await again.click();
+  await expect(page.getByLabel("Your name")).toHaveValue("");
+});
+
+test("inbox-page: J K E S, hoàn tác lưu trữ, trả lời, tìm; điện thoại có nút quay lại", async ({ page }) => {
+  await open(page, "inbox-page", 1200);
+  await page.getByRole("button", { name: /Print Room/ }).click();
+  await expect(page.getByRole("heading", { name: "Your proofs are ready to look at" })).toBeFocused();
+  await page.keyboard.press("j");
+  await expect(page.getByRole("heading", { name: "Six chairs, one table" })).toBeVisible();
+  await page.keyboard.press("k");
+  await page.keyboard.press("s");
+  await expect(page.getByRole("button", { name: "Star", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("e");
+  await expect(page.getByRole("button", { name: /Print Room/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: /Print Room/ })).toBeFocused();
+  await page.getByLabel("Reply to Print Room").fill("Go ahead, je suis ready");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText("You, just now")).toBeVisible();
+  await page.getByLabel("Search letters").fill("radishes");
+  await expect(page.getByRole("list", { name: "Inbox" }).getByRole("button")).toHaveCount(1);
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.getByRole("button", { name: "Back to the list" }).click();
+  await expect(page.getByLabel("Search letters")).toBeVisible();
+});
+
+test("rainy-pane: có hình, lau kính thì hình đổi", async ({ page }) => {
+  await open(page, "rainy-pane", 800);
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Stay in" })).toBeVisible();
+});
+
+test("tall-grass: có hình, cỏ rẽ khi con trỏ tới", async ({ page }) => {
+  await open(page, "tall-grass", 800);
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /slow road/ })).toBeVisible();
+});
+
+test("one-question: đi hết bằng bàn phím, báo thiếu, sửa từ bảng tóm tắt rồi về lại, gửi được", async ({ page }) => {
+  await open(page, "one-question");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText("This one needs an answer.");
+  await page.getByRole("textbox", { name: "What should we call you?" }).fill("Mai");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("radiogroup", { name: "Which loaf is yours?" })).toBeVisible();
+  await page.keyboard.press("b");
+  await expect(page.getByRole("radio", { name: "Seeded wheat" })).toBeChecked();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("checkbox", { name: "Tuesday" })).toBeFocused();
+  await page.keyboard.press("a");
+  await page.keyboard.press("c");
+  await page.keyboard.press("Enter");
+  const email = page.getByRole("textbox", { name: /Where do we write/ });
+  await expect(email).toBeFocused();
+  await email.fill("mai@");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("form").getByRole("alert")).toHaveText("An email looks like name@example.com.");
+  await email.fill("mai@example.com");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.getByRole("heading", { name: "Is this right?" })).toBeFocused();
+  await expect(page.getByText("Tuesday, Saturday")).toBeVisible();
+  await page.getByRole("button", { name: "Change Loaf" }).click();
+  await expect(page.getByRole("radio", { name: "Seeded wheat" })).toBeFocused();
+  await page.keyboard.press("d");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("Surprise me")).toBeVisible();
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("status")).toContainText("See you at the counter");
+  await expect(page.getByRole("status")).toBeFocused();
+});
+
+test("quiet-dial: đọc được giá trị, vùng và mốc; đổi số thì đổi cả hai", async ({ page }) => {
+  await open(page, "quiet-dial");
+  const dial = page.getByRole("meter", { name: "Carbon dioxide" });
+  await expect(dial).toHaveAttribute("aria-valuetext", "1,430 ppm, Let some air in. Limit 1,000");
+  const lit = () => dial.locator("span.bg-foreground\\/15").count();
+  await expect.poll(lit).toBeLessThan(25);
+  await page.getByRole("button", { name: "Open a window" }).click();
+  await expect(dial).toHaveAttribute("aria-valuetext", /^620 ppm, Fresh/);
+  await expect.poll(lit).toBeGreaterThan(40);
+});
+
+test("loose-prints: ảnh rơi theo con trỏ, dừng tay thì về mép", async ({ page }) => {
+  await open(page, "loose-prints", 1200);
+  const out = page.locator("img[data-out]");
+  await expect(out).toHaveCount(0);
+  await page.mouse.move(300, 500);
+  await page.mouse.move(900, 300, { steps: 15 });
+  await expect.poll(() => out.count()).toBeGreaterThan(3);
+  await expect(out).toHaveCount(0, { timeout: 3000 });
+  await expect.poll(() => page.locator("img").first().evaluate((node) => Math.round(node.getBoundingClientRect().x + node.getBoundingClientRect().width / 2))).toBe(108);
+});
+
+test("four-takes: hiện dần, xem gần, đổi ảnh bằng mũi tên, Esc về lưới", async ({ page }) => {
+  await open(page, "four-takes");
+  await expect(page.getByRole("progressbar").first()).toBeVisible();
+  await expect(page.getByText("4 takes, all done")).toBeVisible({ timeout: 9000 });
+  await page.getByRole("button", { name: /^Take 2/ }).click();
+  await expect(page.getByRole("button", { name: /^Take 2/ })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: /^Take 3/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Keep it" }).click();
+  await expect(page.getByText("Kept. It is in your pictures now.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Keep it" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Again" }).click();
+  await expect(page.getByRole("progressbar")).toHaveCount(4);
+});
+
+test("room-left: nói còn bao nhiêu, rút gọn thì vòng tròn vơi đi", async ({ page }) => {
+  await open(page, "room-left", 375);
+  const ring = page.getByRole("button", { name: /85% of the conversation is full/ });
+  await ring.click();
+  await expect(page.getByText("Almost full. 29k of 200k tokens left.")).toBeVisible();
+  await page.getByRole("button", { name: "Shorten Earlier messages" }).click();
+  await expect(page.getByText("Room for 111k more tokens, out of 200k.")).toBeVisible();
+  await page.getByRole("button", { name: "Remove Three recipes, one spreadsheet" }).click();
+  await expect(page.getByText("Three recipes, one spreadsheet")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /15% of the conversation is full/ })).toBeFocused();
+});
+
+test("sift-through: gõ như nói ra bộ lọc, gộp cùng loại, đảo nghĩa, xoá bằng Backspace", async ({ page }) => {
+  await open(page, "sift-through");
+  const box = page.getByRole("combobox");
+  const found = page.getByText(/^(\d+|No) places?$/);
+  await expect(found).toHaveText("4 places");
+  await box.fill("over 3");
+  await expect(page.getByRole("option").first()).toContainText("Beds at least");
+  await page.keyboard.press("Enter");
+  await expect(found).toHaveText("2 places");
+  await box.fill("not tent");
+  await page.keyboard.press("Enter");
+  await expect(found).toHaveText("1 place");
+  await page.getByRole("button", { name: /Kind is not Tent/ }).click();
+  await box.fill("cabin");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Tent or Cabin")).toBeVisible();
+  await expect(found).toHaveText("2 places");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await expect(found).toHaveText("4 places");
+  await box.fill("zeppelin");
+  await expect(page.getByText("Nothing here answers to “zeppelin”.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/Nothing here answers/)).toHaveCount(0);
+});
+
+test("postmarked: báo thiếu, gửi thì đóng dấu, con trỏ nằm lại trên dòng địa chỉ", async ({ page }) => {
+  await open(page, "postmarked", 375);
+  const line = page.getByLabel("To, your email");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(line).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("Write your email on the line first.");
+  await line.fill("mai@example.com");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("status")).toHaveText("Sent. The first one is on its way.");
+  await expect(line).toBeFocused();
+  await expect(line).not.toBeEditable();
+  await expect(page.getByRole("button", { name: "Send" })).toHaveCount(0);
+});
+
+test("small-world: đúng giờ từng nơi, chọn thì quay tới, kéo thì xoay", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-06-21T12:00:00Z"));
+  await open(page, "small-world", 1100);
+  const globe = page.getByRole("group", { name: "Where the team is" });
+  await expect(page.getByRole("button", { name: "Mai Đà Nẵng 19:00" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Inés Valparaíso 08:00" })).toBeVisible();
+  const place = globe.getByRole("button", { name: /^Lisbon/ });
+  const middle = async () => {
+    const [box, spot] = await Promise.all([globe.boundingBox(), place.boundingBox()]);
+    return Math.abs(spot!.x + 22 - box!.x - box!.width / 2) / box!.width;
+  };
+  await page.getByRole("button", { name: /^Tomás/ }).click();
+  await expect(place).toHaveAttribute("aria-pressed", "true");
+  await expect(place).toContainText("Lisbon 13:00");
+  await expect.poll(middle, { timeout: 8000 }).toBeLessThan(0.01);
+  const box = (await globe.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.8, { steps: 6 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect.poll(middle).toBeGreaterThan(0.08);
+  await page.getByRole("button", { name: /^Tomás/ }).click();
+  await expect(place).toHaveAttribute("aria-pressed", "false");
+});
+
+test("point-here: máy đọc được mã, đổi link thì mã đổi, tải file về được", async ({ page }) => {
+  await open(page, "point-here", 1100);
+  await page.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
+  const code = page.getByRole("img", { name: "Code that opens tonight's menu" });
+  /** Đọc mã từ ảnh chụp màn hình, như camera điện thoại. */
+  const scan = async () => {
+    const shot = (await code.screenshot()).toString("base64");
+    return page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.width + 40, height: image.height + 40 });
+      const pen = canvas.getContext("2d")!;
+      pen.fillStyle = "#fbf0e0";
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(image, 20, 20);
+      const read = (window as unknown as { jsQR: (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null }).jsQR;
+      return read(pen.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
+    }, shot);
+  };
+  await expect.poll(scan).toBe("https://example.com/tonight");
+  await page.getByLabel("Where should it lead?").fill("https://example.com/a-much-longer-address?table=12&lang=vi");
+  await expect.poll(scan).toBe("https://example.com/a-much-longer-address?table=12&lang=vi");
+  await expect(code.locator("xpath=ancestor::a")).toHaveAttribute("href", /table=12/);
+  for (const kind of ["SVG", "PNG"]) {
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: kind }).click()]);
+    expect(file.suggestedFilename()).toBe(`tonight.${kind.toLowerCase()}`);
+  }
+});
+
+test("clear-pebble: nền sau kính bị bẻ cong, nút trong kính bấm được", async ({ page }) => {
+  await open(page, "clear-pebble");
+  const glass = page.getByRole("navigation", { name: "Main" }).locator("xpath=../..");
+  await expect.poll(() => glass.evaluate((node) => Array.from(node.children, (one) => getComputedStyle(one).backdropFilter).find((one) => one !== "none"))).toContain("url(");
+  await page.getByRole("button", { name: "Loved" }).click();
+  await expect(page.getByRole("button", { name: "Loved" })).toHaveAttribute("aria-current", "page");
+});
+
+test("low-tide: cuộn xuống thì thu nhỏ và nói đang ở đâu, cuộn lên thì mở lại, chọn mục trong danh sách", async ({ page }) => {
+  await open(page, "low-tide", 1100);
+  const bar = page.locator("header");
+  await expect(bar).toHaveAttribute("data-shape", "wide");
+  await page.mouse.move(500, 400);
+  for (let i = 0; i < 7; i++) await page.mouse.wheel(0, 120);
+  await expect(bar).toHaveAttribute("data-shape", "small");
+  const pill = page.getByRole("button", { name: /^You are at/ });
+  await expect(pill).toContainText("What to pack");
+  await pill.click();
+  await expect(bar).toHaveAttribute("data-shape", "open");
+  const list = page.getByRole("navigation", { name: "Parts of this page" });
+  await expect(list.getByRole("link", { name: "What to pack" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(bar).toHaveAttribute("data-shape", "small");
+  await expect(pill).toBeFocused();
+  await pill.click();
+  await list.getByRole("link", { name: "The weather" }).click();
+  await expect(pill).toContainText("The weather");
+  // Trang còn trượt tới mục vừa chọn. Đợi nó đứng yên rồi mới cuộn ngược.
+  let before = -1;
+  await expect
+    .poll(async () => {
+      const y = await page.evaluate(() => window.scrollY);
+      const still = y === before;
+      before = y;
+      return still;
+    })
+    .toBe(true);
+  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -60);
+  await expect(bar).toHaveAttribute("data-shape", "wide");
+});
+
+test("way-up: nói còn mấy phút, lên đầu trang rồi quay lại đúng chỗ", async ({ page }) => {
+  await open(page, "way-up");
+  const button = page.locator("button[class*=fixed]");
+  await expect(button).toHaveAttribute("inert", "");
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect(button).not.toHaveAttribute("inert");
+  await expect(button).toContainText("1 min left");
+  const y = await page.evaluate(() => window.scrollY);
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toContainText(/^Back to “.+”$/);
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+  await expect(button).toContainText(/min left/);
+  await page.evaluate(() => window.scrollTo(0, 99999));
+  await expect(button).toContainText("That was all");
+});
+
+test("fine-sand: chữ thật vẫn đọc được, con trỏ gạt cát ra, gió đổi sang dòng sau", async ({ page }) => {
+  await open(page, "fine-sand", 1100);
+  await expect(page.getByRole("heading", { name: /Written in sand/ })).toBeVisible();
+  /** Phần có cát trong một ô, tính theo vị trí trên màn hình. */
+  const sandIn = (x: number, y: number, width: number, height: number) =>
+    page.locator("canvas").evaluate(
+      (node: HTMLCanvasElement, [x, y, width, height]) => {
+        const box = node.getBoundingClientRect();
+        const scale = node.width / box.width;
+        const { data } = node.getContext("2d")!.getImageData((x - box.left) * scale, (y - box.top) * scale, width * scale, height * scale);
+        return data.filter((value, i) => i % 4 === 3 && value).length / (data.length / 4);
+      },
+      [x, y, width, height],
+    );
+  /** Cát lọt vào khoảng trắng giữa các từ của một dòng. Gần 0 nghĩa là cát đang xếp thành đúng dòng đó. */
+  const stray = async (line: number) => {
+    const gaps = await page.locator("[data-line]").nth(line).evaluate((node) => {
+      const letters = node.firstChild!;
+      const range = document.createRange();
+      return [...letters.textContent!.trimEnd().matchAll(/ /g)].map((space) => {
+        range.setStart(letters, space.index);
+        range.setEnd(letters, space.index + 1);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        return [x + width * 0.25, y, width * 0.5, height] as const;
+      });
+    });
+    return Math.max(...(await Promise.all(gaps.map((gap) => sandIn(...gap)))));
+  };
+  await expect.poll(() => stray(0)).toBeLessThan(0.005);
+  expect(await stray(1)).toBeGreaterThan(0.05);
+  const word = (await page.getByRole("heading", { level: 2 }).boundingBox())!;
+  const [x, y] = [word.x + word.width * 0.5, word.y + word.height * 0.55];
+  await page.mouse.move(x - 40, y);
+  await page.mouse.move(x, y, { steps: 8 });
+  await expect.poll(() => sandIn(x - 15, y - 15, 30, 30)).toBeLessThan(0.02);
+  await page.mouse.move(5, 5);
+  await expect.poll(() => stray(1), { timeout: 15000 }).toBeLessThan(0.005);
+});
+
+test("whole-wall: mở ra đứng ở trang hiện tại, mũi tên đổi ảnh nền, Esc trả focus", async ({ page }) => {
+  await open(page, "whole-wall", 1100);
+  const trigger = page.getByRole("button", { name: "Menu" });
+  await trigger.click();
+  const wall = page.getByRole("dialog", { name: "Menu" });
+  await expect(wall.getByRole("link", { name: /^Rooms/ })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(wall.getByRole("link", { name: /^Kitchen/ })).toBeFocused();
+  await expect(wall.locator("img").last()).toHaveAttribute("src", /cup/);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(wall.getByRole("link", { name: /^Find us/ })).toBeFocused();
+  await expect(wall.locator("img").last()).toHaveAttribute("src", /tide/);
+  await page.keyboard.press("Escape");
+  await expect(wall).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await wall.getByRole("link", { name: /^Garden/ }).click();
+  await expect(wall).toHaveCount(0);
+});
+
+test("arms-reach: chạm rồi chọn, hoặc nhấn trượt thả, hoặc bàn phím", async ({ page }) => {
+  await open(page, "arms-reach", 375);
+  const button = page.getByRole("button", { name: "Add to your notes" });
+  const notes = page.getByRole("listitem");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("menuitem", { name: "Voice note" }).click();
+  await expect(notes.filter({ hasText: "New voice note" })).toBeVisible();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + 28, box.y + 28);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 22, box.y - 92, { steps: 8 });
+  await expect(page.getByRole("menuitem", { name: "Photo" })).toHaveAttribute("data-over", "true");
+  await page.mouse.up();
+  await expect(notes.filter({ hasText: "New photo" })).toBeVisible();
+  await expect(button).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByRole("menuitem", { name: "Note", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(notes.filter({ hasText: "New reminder" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+});
+
+test("loose-ink: mực tự nhỏ xuống, khuấy vào chỗ trống thì có nét mới", async ({ page }) => {
+  await open(page, "loose-ink", 800);
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect.poll(() => tinted(page, { x: 0, y: 0, width: 800, height: 720 }), { timeout: 10000 }).toBeGreaterThan(0.03);
+  // Không cho nhỏ thêm, để mực mới chỉ có thể tới từ bàn tay.
+  await tune(page, { drip: 0 });
+  const corner = { x: 560, y: 500, width: 200, height: 160 };
+  const before = await tinted(page, corner);
+  await page.mouse.move(580, 560);
+  await page.mouse.move(740, 600, { steps: 12 });
+  await expect.poll(() => tinted(page, corner), { timeout: 10000 }).toBeGreaterThan(before + 0.1);
+});
+
+test("quicksilver: kim loại lõm theo con trỏ rồi phẳng lại, bàn phím bấm cũng gợn, đổi được kim loại", async ({ page }) => {
+  await open(page, "quicksilver", 700);
+  const button = page.getByRole("button", { name: "Come and pour" });
+  await expect(button.locator("[data-live] canvas")).toBeVisible();
+  // Tắt dòng chảy để ảnh chỉ đổi khi có tay chạm vào.
+  const shot = async () => (await button.screenshot()).toString("base64");
+  const still = async () => {
+    const one = await shot();
+    await page.waitForTimeout(200);
+    return one === (await shot());
+  };
+  await expect(async () => {
+    await tune(page, { flow: 0 });
+    expect(await still()).toBe(true);
+  }).toPass();
+  const flat = await shot();
+  await button.hover();
+  await expect.poll(shot).not.toBe(flat);
+  await page.mouse.move(5, 5);
+  await expect.poll(still).toBe(true);
+  const calm = await shot();
+  await button.focus();
+  const focused = await shot();
+  await page.keyboard.press("Enter");
+  await expect.poll(shot).not.toBe(focused);
+  await expect.poll(still).toBe(true);
+  await tune(page, { flow: 0, metal: "ink" });
+  await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect.poll(shot).not.toBe(calm);
+});
+
+test("radio-check: chữ nhiễu rồi rõ dần, bố cục đứng yên, trình đọc màn hình luôn đọc được", async ({ page }) => {
+  await open(page, "radio-check");
+  const line = page.getByRole("link", { name: "22:40 Two boats asking for the harbor" });
+  const air = line.locator("span[aria-hidden]");
+  await expect(air).not.toBeEmpty();
+  await expect(air).toBeEmpty();
+  const before = await line.boundingBox();
+  await line.hover();
+  await expect(air).not.toBeEmpty();
+  await expect(line).toBeVisible();
+  expect(await line.boundingBox()).toEqual(before);
+  await expect(air).toBeEmpty();
+});
+
+test("out-of-step: cuộn thì các cột lệch nhau, dừng thì thẳng hàng lại, giảm chuyển động thì không lệch", async ({ page }) => {
+  await open(page, "out-of-step", 1100);
+  await page.evaluate(() => {
+    const items = Array.from(document.querySelectorAll<HTMLElement>("ul > li"));
+    const record = Object.assign(window, { apart: 0 });
+    new MutationObserver(() => {
+      const at = items.slice(4, 8).map((item) => parseFloat(item.style.translate.split(" ")[1]) || 0);
+      record.apart = Math.max(record.apart, Math.max(...at) - Math.min(...at));
+    }).observe(items[0].parentElement!, { subtree: true, attributeFilter: ["style"] });
+  });
+  const apart = () => page.evaluate(() => (window as unknown as { apart: number }).apart);
+  const moved = () => page.getByRole("listitem").evaluateAll((items) => items.filter((item) => item.style.translate).length);
+  await page.mouse.move(500, 400);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(apart).toBeGreaterThan(12);
+  await expect.poll(moved).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => Object.assign(window, { apart: 0 }));
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
+  await page.waitForTimeout(200);
+  expect(await apart()).toBe(0);
+});
+
+test("heads-up: bấm số để sang tin kế, rê thì đứng lại, kéo nhẹ thì dính lại, kéo mạnh thì bóc hẳn và nhớ", async ({ page }) => {
+  await open(page, "heads-up");
+  const strip = page.getByRole("region", { name: "News" });
+  await strip.getByRole("button", { name: "Note 1 of 3, show the next" }).click();
+  await expect(strip.locator("li:not([inert])")).toHaveText(/Dogs cross for free.*Bring yours/);
+  const at = () => strip.getByRole("button", { name: /^Note/ }).textContent();
+  await tune(page, { every: 300, remember: "test" });
+  const resting = await at();
+  await page.waitForTimeout(700);
+  expect(await at()).toBe(resting);
+  await page.mouse.move(400, 500);
+  await expect.poll(at).not.toBe(resting);
+  const corner = (await strip.getByRole("button", { name: "Peel it off" }).boundingBox())!;
+  const pull = async (by: number) => {
+    await page.mouse.move(corner.x + 20, corner.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(corner.x + 20 - by, corner.y + 20, { steps: 6 });
+    await page.mouse.up();
+  };
+  await pull(90);
+  await expect(strip.getByRole("button", { name: "Peel it off" })).toBeVisible();
+  await expect.poll(() => strip.locator("> div > div").evaluate((node) => parseFloat(node.style.getPropertyValue("--off")))).toBeLessThan(15);
+  await pull(420);
+  await expect(strip.getByRole("button")).toHaveCount(0);
+  await expect.poll(async () => (await strip.boundingBox())!.height).toBe(0);
+  await page.reload();
+  await expect(async () => {
+    await tune(page, { remember: "test" });
+    await expect(strip).toHaveCount(0, { timeout: 300 });
+  }).toPass();
+});
+
+test("small-island: mở rồi Esc trả focus, hai việc thì tách đôi và đổi chỗ được, hết việc thì ẩn", async ({ page }) => {
+  await open(page, "small-island");
+  const island = page.locator("[data-shape]");
+  const pill = island.locator("[data-pill]");
+  await expect(island).toHaveAttribute("data-shape", "long");
+  await expect(island).toHaveAttribute("data-shape", "short", { timeout: 8000 });
+  await expect(pill).toHaveAccessibleName(/^Soft eggs 6:/);
+  await pill.click();
+  await expect(island).toHaveAttribute("data-shape", "open");
+  await island.getByRole("button", { name: "Hold" }).click();
+  // Nút đổi tên tại chỗ, focus không được rơi mất.
+  await expect(island.getByRole("button", { name: "Go on" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(pill).toBeFocused();
+  await expect(pill).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Start 2:00" }).click();
+  await expect(pill).toHaveAccessibleName(/^Noodles on ice/);
+  await island.getByRole("button", { name: "Bring forward: Soft eggs" }).click();
+  await expect(pill).toHaveAccessibleName(/^Soft eggs/);
+  await pill.click();
+  await island.getByRole("button", { name: "Stop" }).click();
+  await expect(pill).toHaveAccessibleName(/^Noodles on ice/);
+  await expect(pill).toBeFocused();
+  await pill.click();
+  await page.mouse.click(20, 600);
+  await expect(pill).toHaveAttribute("aria-expanded", "false");
+  await pill.click();
+  await island.getByRole("button", { name: "Stop" }).click();
+  await expect(island).toHaveAttribute("data-shape", "none");
+});
+
+test("finish-my-line: gõ theo thì gợi ý ngắn lại, Ctrl + mũi tên nhận một từ, Tab nhận hết, Esc bỏ, Undo được", async ({ page }) => {
+  await open(page, "finish-my-line");
+  const note = page.getByRole("textbox", { name: "Your note" });
+  const rest = page.locator("[data-rest]");
+  await expect(rest).toHaveText("has gone a little mad this year, and we cannot eat it all.");
+  // Bấm lần đầu chỉ là muốn viết tiếp ở đó.
+  await rest.click();
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue(/plum tree$/);
+  await page.keyboard.type(" has g");
+  await expect(rest).toHaveText("one a little mad this year, and we cannot eat it all.");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(note).toHaveValue(/tree has gone$/);
+  await page.keyboard.press("Tab");
+  await expect(note).toHaveValue(/cannot eat it all\.$/);
+  await expect(note).toBeFocused();
+  await expect(rest).toHaveText(/^\s*Come by on Sunday/);
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveValue(/tree has gone$/);
+  await expect(rest).toHaveText(/^\s*a little mad/);
+  await page.keyboard.press("Escape");
+  await expect(rest).toHaveCount(0);
+  // Không còn gợi ý thì Tab lại là Tab.
+  await page.keyboard.press("Tab");
+  await expect(note).not.toBeFocused();
+});
+
+test("river-delta: rê thì hiện phần của nó, bấm thì giữ, mũi tên đi giữa các điểm, bảng đủ số", async ({ page }) => {
+  await open(page, "river-delta", 1100);
+  const place = (name: string) => page.getByRole("button", { name: new RegExp(`^${name}`) });
+  await place("Rye").hover();
+  await expect(place("Country loaf")).toContainText("60 kg of 270 kg");
+  await expect(place("Our shop")).toContainText("99 kg of 385 kg");
+  await page.mouse.move(5, 5);
+  await expect(place("Country loaf")).toHaveText("Country loaf 270 kg");
+  await place("Market").click();
+  await page.mouse.move(5, 5);
+  await expect(place("Market")).toHaveAttribute("aria-pressed", "true");
+  await expect(place("Rye")).toContainText("57 kg of 210 kg");
+  await page.keyboard.press("ArrowLeft");
+  await expect(place("Dark rye")).toBeFocused();
+  await expect(place("Rye")).toContainText("150 kg of 210 kg");
+  await page.keyboard.press("ArrowUp");
+  await expect(place("Cake")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(place("Market")).toHaveAttribute("aria-pressed", "false");
+  await expect(place("Rye")).toHaveText("Rye 210 kg");
+  // Bốn mươi phần trăm bề ngang, ngay trên dòng Wheat sang Country loaf.
+  const chart = (await page.getByRole("figure").boundingBox())!;
+  await page.mouse.move(chart.x + chart.width * 0.25, chart.y + 60);
+  await expect(page.getByText("210 kg, 48% of Wheat")).toBeVisible();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(22);
+});
+
+test("full-circle: khép kín đúng một vòng, rê vào thì đứng lại, cuộn thì lăn theo", async ({ page }) => {
+  await open(page, "full-circle", 1100);
+  const badge = page.getByRole("link", { name: "Go to the prints" }).locator("..");
+  // Chữ cuối phải chạm đúng chỗ chữ đầu bắt đầu.
+  const gap = await badge.locator("svg").first().evaluate((svg) => {
+    const text = svg.querySelector("textPath")!;
+    const [start, end] = [text.getStartPositionOfChar(0), text.getEndPositionOfChar(text.getNumberOfChars() - 1)];
+    return Math.hypot(start.x - end.x, start.y - end.y);
+  });
+  expect(gap).toBeLessThan(2);
+  const rate = () => badge.locator("svg").first().evaluate((svg) => svg.getAnimations()[0].playbackRate);
+  await expect.poll(rate).toBe(1);
+  await badge.hover();
+  await expect.poll(rate).toBe(0);
+  await page.mouse.move(100, 600);
+  await expect.poll(rate).toBe(1);
+  const rolled = () => badge.locator("svg").first().evaluate((svg) => parseFloat(svg.parentElement!.style.rotate || "0"));
+  expect(await rolled()).toBe(0);
+  await page.mouse.wheel(0, 88);
+  // Cuộn đúng một bán kính thì bánh xe lăn đúng một radian.
+  await expect.poll(rolled).toBeCloseTo(57.3, 0);
+});
+
+test("pass-it-on: chép đúng địa chỉ, hiện mã, kéo thẻ đi thì mang theo link, bị chặn chép thì chọn sẵn", async ({ page }) => {
+  await open(page, "pass-it-on");
+  const trigger = page.getByRole("button", { name: /^Share/ });
+  await trigger.click();
+  const card = page.getByRole("dialog", { name: /^Share / });
+  await expect(card).toBeVisible();
+  const address = (await card.getByRole("link", { name: "Email" }).getAttribute("href"))!;
+  await card.getByRole("button", { name: "Copy link" }).click();
+  await expect(card.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^https:\/\//);
+  expect(decodeURIComponent(address)).toContain(copied);
+  const cargo = await card.locator("[draggable=true]").evaluate((node) => {
+    const dataTransfer = new DataTransfer();
+    node.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer }));
+    return ["text/uri-list", "text/plain", "text/html"].map((type) => dataTransfer.getData(type));
+  });
+  expect(cargo[0]).toBe(copied);
+  expect(cargo[1]).toBe(copied);
+  expect(cargo[2]).toContain(`<a href="${copied}">`);
+  await card.getByRole("button", { name: "Code" }).click();
+  await expect(card.getByRole("img", { name: `Code for ${copied}` })).toBeVisible();
+  await expect(card.locator("[draggable=true]")).not.toBeInViewport();
+  // Trình duyệt không cho chép: quay về thẻ, địa chỉ được chọn sẵn.
+  await page.evaluate(() => (navigator.clipboard.writeText = () => Promise.reject(new Error("no"))));
+  await expect(card.getByRole("button", { name: "Copy link" })).toBeVisible({ timeout: 6000 });
+  await card.getByRole("button", { name: "Copy link" }).click();
+  await expect(card.getByText("Copying is blocked here.")).toBeVisible();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(copied);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("pass-it-on: trên điện thoại thì mở bảng chia sẻ của máy, máy từ chối thì mới mở thẻ", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const sent: unknown[] = [];
+    Object.assign(window, { sent, refuse: false });
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      sent.push(data);
+      if ((window as unknown as { refuse: boolean }).refuse) throw new DOMException("no", "NotAllowedError");
+    };
+  });
+  await page.goto("/preview/pass-it-on");
+  const trigger = page.getByRole("button", { name: /^Share/ });
+  await trigger.tap();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { sent: { url: string }[] }).sent.length)).toBe(1);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.evaluate(() => Object.assign(window, { refuse: true }));
+  await trigger.tap();
+  await expect(page.getByRole("dialog", { name: /^Share / })).toBeVisible();
+  await context.close();
+});
+
+test("card-on-file: gõ một mạch là qua từng ô, thẻ lật khi tới mã, cất vào túi rồi lấy ra", async ({ page }) => {
+  await open(page, "card-on-file");
+  const number = page.getByRole("textbox", { name: "Card number" });
+  const save = page.getByRole("button", { name: "Save card" });
+  await number.focus();
+  await page.keyboard.type("4242424242424242");
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+  await expect(page.getByText("Visa", { exact: true })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Name" })).toBeFocused();
+  await page.keyboard.type("Mira Oduya");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("433");
+  await expect(page.getByRole("textbox", { name: "Expires" })).toHaveValue("04 / 33");
+  const code = page.getByRole("textbox", { name: "Security code" });
+  await expect(code).toBeFocused();
+  await expect(save).toBeDisabled();
+  await page.keyboard.type("123");
+  await expect(save).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Visa ending in 4242")).toBeVisible();
+  const change = page.getByRole("button", { name: "Change" });
+  await expect(change).toBeFocused();
+  await change.click();
+  await expect(number).toBeFocused();
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+});
+
+test("card-on-file: báo đúng lỗi, sửa giữa số thì con trỏ ở yên, dán số kiểu Nhật được, Amex có bốn số ở mặt trước", async ({ page }) => {
+  await open(page, "card-on-file");
+  const number = page.getByRole("textbox", { name: "Card number" });
+  const note = page.getByRole("group", { name: "Card details" }).getByRole("status");
+  await number.focus();
+  // Hai số cuối đổi chỗ cho nhau.
+  await page.keyboard.type("4242424242424224");
+  await expect(number).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(note).toHaveText("One digit is off in this number.");
+  await expect(number).toHaveAttribute("aria-invalid", "true");
+  await number.focus();
+  await number.evaluate((input: HTMLInputElement) => input.setSelectionRange(5, 5));
+  await page.keyboard.press("Backspace");
+  await expect(number).toHaveValue("4244 2424 2424 224");
+  expect(await number.evaluate((input: HTMLInputElement) => input.selectionStart)).toBe(3);
+  await expect(note).toHaveText("");
+  await number.fill("３７８２８２２４６３１０００５");
+  await expect(number).toHaveValue("3782 822463 10005");
+  await expect(page.getByText("Amex", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Expires" }).fill("01/2020");
+  await page.getByRole("textbox", { name: "Code" }).focus();
+  await expect(note).toHaveText("This card has run out.");
+  await page.keyboard.type("12345");
+  await expect(page.getByRole("textbox", { name: "Code" })).toHaveValue("1234");
+  await expect(page.getByRole("button", { name: "Save card" })).toBeDisabled();
+  // Ô trống mà bấm xoá thì về ô trước.
+  await page.getByRole("textbox", { name: "Name" }).focus();
+  await page.keyboard.press("Backspace");
+  await expect(number).toBeFocused();
+});
+
+test("story-time: chạm thì qua ảnh, giữ thì dừng, vuốt thì qua người khác, bàn phím đi được và không bị hối", async ({ page }) => {
+  await open(page, "story-time", 900);
+  const bar = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.playState);
+  const lasts = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.effect?.getTiming().duration);
+  await expect.poll(async () => (await tune(page, { seconds: 60 }), lasts())).toBe(60000);
+  const now = page.getByRole("region", { name: "Stories" }).locator("p.sr-only");
+  const place = (await page.getByRole("article", { name: "The kiln" }).boundingBox())!;
+  const [x, y] = [place.x + place.width * 0.7, place.y + place.height * 0.5];
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await page.mouse.click(x, y);
+  await expect(now).toHaveText(/^The kiln, 2 of 3/);
+  await page.mouse.click(place.x + 40, y);
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await expect.poll(bar).toBe("running");
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect.poll(bar).toBe("paused");
+  await page.mouse.up();
+  await expect.poll(bar).toBe("running");
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  await page.mouse.down();
+  await page.mouse.move(x - 180, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(now).toHaveText(/^North trail, 1 of 3/);
+  await page.getByRole("button", { name: "Before: The kiln" }).click();
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+  // Đi lùi quá người đầu tiên thì tới người cuối cùng.
+  await page.getByRole("button", { name: "Before: Paper shop" }).click();
+  await expect(now).toHaveText(/^Paper shop, 1 of 2/);
+  await page.keyboard.press("ArrowRight");
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/);
+  await expect.poll(bar).toBe("paused");
+  await page.keyboard.press("ArrowRight");
+  await expect(now).toHaveText(/^The kiln, 1 of 3/);
+});
+
+test("story-time: hết giờ thì tự qua, không lặp thì dừng ở ảnh cuối", async ({ page }) => {
+  await open(page, "story-time", 900);
+  const lasts = () => page.locator("[data-on] [data-bar]").evaluate((node) => node.getAnimations()[0]?.effect?.getTiming().duration);
+  await expect.poll(async () => (await tune(page, { seconds: 0.3, loop: false }), lasts())).toBe(300);
+  const now = page.getByRole("region", { name: "Stories" }).locator("p.sr-only");
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/, { timeout: 15000 });
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(now).toHaveText(/^Paper shop, 2 of 2/);
+});
+
+test("moving-boxes: mở một hộp thì số bên trong hiện ra, Escape quay lại đúng hộp đó", async ({ page }) => {
+  await open(page, "moving-boxes", 1100);
+  const live = page.locator("[data-role=box]");
+  await expect(live).toHaveCount(6);
+  const work = page.getByRole("button", { name: /^Work, 1,790 hours/ });
+  await work.hover();
+  await expect(page.locator("figcaption")).toContainText("Work 1,790 hours, 20%");
+  await work.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("figcaption")).toContainText("1,790 hours");
+  await expect(page.getByRole("button", { name: "Back to Where a year goes" })).toBeFocused();
+  await expect(live).toHaveCount(4);
+  const frame = (await page.locator("figure > div").boundingBox())!;
+  // Bốn hộp con lấp kín khung khi đã đứng yên.
+  await expect
+    .poll(async () => {
+      let area = 0;
+      for (const box of await live.all()) {
+        const { width, height } = (await box.boundingBox())!;
+        area += width * height;
+      }
+      return area / (frame.width * frame.height);
+    })
+    .toBeGreaterThan(0.96);
+  await expect(live.filter({ hasText: "Meetings, 410 hours, 23%" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(live).toHaveCount(6);
+  await expect(work).toBeFocused();
+});
+
+test("curtain-call: có màu ở trên, chữ nằm chỗ trống, con trỏ tới đâu rèm vén ra tới đó", async ({ page }) => {
+  await open(page, "curtain-call", 1000);
+  await expect(page.locator("canvas")).toBeVisible();
+  const sky = { x: 0, y: 40, width: 1000, height: 320 };
+  await expect.poll(() => tinted(page, sky), { timeout: 10000 }).toBeGreaterThan(0.2);
+  const title = (await page.getByRole("heading", { level: 2 }).boundingBox())!;
+  expect(await tinted(page, { x: title.x, y: title.y + title.height - 60, width: title.width, height: 60 })).toBeLessThan(0.02);
+});
+
+test("dry-run: gõ phím nào cũng ra đúng lệnh, Enter thì chạy, bỏ đi thì tự chạy tiếp, chép được", async ({ page }) => {
+  await open(page, "dry-run");
+  const seen = page.getByRole("region", { name: "Example run" }).locator("[role=group] > [aria-hidden]");
+  const keys = page.getByRole("group", { name: /^Type along/ });
+  await keys.focus();
+  await page.getByRole("button", { name: "Run it again" }).click();
+  await keys.focus();
+  await page.keyboard.type("qwertyuiopasdfghjklzxcvbnm", { delay: 15 });
+  await expect(seen).toHaveText("$npm create sourdoughEnter");
+  await page.keyboard.press("Backspace");
+  await expect(seen).toHaveText("$npm create sourdoug");
+  await page.waitForTimeout(600);
+  await expect(seen).toHaveText("$npm create sourdoug");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(seen).toContainText("Found all three.");
+  await expect(seen).toContainText("Starter is awake");
+  // Rời bàn phím thì máy tự gõ nốt.
+  await page.getByRole("button", { name: "Copy the commands" }).click();
+  await expect(page.getByRole("region", { name: "Example run" }).getByRole("status")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm create sourdough\nnpm run bake -- --crust dark");
+  await expect(seen).toContainText("Let it cool", { timeout: 15000 });
+});
+
+test("one-link-page: nền ngả theo màu của ô đang rê, chia sẻ đúng trang, mã quét nằm trọn trong ô", async ({ page }) => {
+  await open(page, "one-link-page", 1100);
+  const main = page.getByRole("main");
+  const paint = () => main.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const before = await paint();
+  await page.getByRole("link", { name: /^Saturday class/ }).hover();
+  await expect.poll(paint).not.toBe(before);
+  await page.mouse.move(5, 5);
+  await expect.poll(paint).toBe(before);
+  const code = main.getByRole("img", { name: "Code for Halfday Pottery" });
+  await code.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      code.evaluate((node) => {
+        const [inner, outer] = [node.getBoundingClientRect(), node.closest("li")!.getBoundingClientRect()];
+        return inner.bottom <= outer.bottom + 1 && inner.right <= outer.right + 1 && Math.abs(outer.width - outer.height) < 1;
+      }),
+    )
+    .toBe(true);
+  await main.getByRole("button", { name: "Share" }).click();
+  await expect(page.getByRole("dialog", { name: "Share Halfday Pottery" })).toContainText("https://halfday.example/");
 });

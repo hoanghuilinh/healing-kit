@@ -94,7 +94,7 @@ export function VoicePebble({ ref, state = "idle", level = 0, size = 240, rings 
       });
     };
     const tick = (at: number) => {
-      const step = Math.min(at - last, 64) / 1000;
+      const step = Math.min(at - last, 1000) / 1000;
       last = at;
       time += step;
       const { state, level } = now.current;

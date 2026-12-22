@@ -1,0 +1,19 @@
+{
+  "slug": "theme-wipe",
+  "title": "Theme Wipe",
+  "kind": "dark mode toggle",
+  "description": "Dark mode button whose new theme spreads over the page from the button itself. Works alone or with next-themes.",
+  "category": "buttons",
+  "tags": ["dark mode", "theme switcher", "light mode", "view transitions", "next-themes", "toggle"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 8,
+  "tile": 640,
+  "controls": [
+    { "prop": "wipe", "type": "select", "options": ["circle", "blind", "corner"], "default": "circle" },
+    { "prop": "duration", "type": "range", "min": 200, "max": 2000, "step": 50, "default": 600, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

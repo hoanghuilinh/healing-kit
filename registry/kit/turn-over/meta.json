@@ -1,0 +1,20 @@
+{
+  "slug": "turn-over",
+  "title": "Turn Over",
+  "kind": "3D flip card",
+  "description": "Card with two sides that you turn by hand. It follows the finger, keeps its speed and lands flat.",
+  "category": "cards",
+  "tags": ["flip card", "3d", "drag", "two sided", "postcard", "spring", "business card"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "tile": 640,
+  "controls": [
+    { "prop": "bounce", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "shine", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "label", "type": "text", "default": "Turn over" }
+  ],
+  "source": { "id": "original" }
+}

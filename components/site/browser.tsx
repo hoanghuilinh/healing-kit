@@ -21,13 +21,15 @@ export function Browser({ entries }: { entries: Item[] }) {
   const category = params.get("category") as Category | null;
   const engine = params.get("engine") as Engine | null;
   const mine = params.has("taken");
+  const latest = Math.max(...entries.map((e) => e.batch));
+  const fresh = params.has("new");
 
-  const inScope = entries.filter((e) => (!category || e.category === category) && (!engine || e.engine === engine) && (!mine || taken.has(e.slug)));
+  const inScope = entries.filter((e) => (!category || e.category === category) && (!engine || e.engine === engine) && (!mine || taken.has(e.slug)) && (!fresh || e.batch === latest));
   const found = search(inScope, query) as { exact: boolean; entries: Item[] };
   const elsewhere = query && !found.exact ? (search(entries, query) as { exact: boolean; entries: Item[] }) : null;
   const shown = elsewhere?.exact ? elsewhere.entries : found.entries.length ? found.entries : elsewhere?.entries ?? [];
   const groups = !query && !category && shown.length > 20 ? (Object.keys(categories) as Category[]).map((key) => [key, shown.filter((e) => e.category === key)] as const).filter(([, list]) => list.length) : null;
-  const filtered = Boolean(query || category || engine || mine);
+  const filtered = Boolean(query || category || engine || mine || fresh);
   const count = (key: Category) => entries.filter((e) => e.category === key).length;
 
   return (
@@ -44,11 +46,14 @@ export function Browser({ entries }: { entries: Item[] }) {
           )}
         </label>
         <div role="group" aria-label="Category" className="mt-4 flex gap-1 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none] max-lg:md:-mx-10 max-lg:md:px-10 lg:flex-col">
-          <button type="button" aria-pressed={!category} onClick={() => patch({ category: null })} className={chip}>
+          <button type="button" aria-pressed={!category && !fresh} onClick={() => patch({ category: null, new: null })} className={chip}>
             All <span className="tabular-nums opacity-70">{entries.length}</span>
           </button>
+          <button type="button" aria-pressed={fresh} onClick={() => patch({ new: fresh ? null : "1", category: null })} className={chip}>
+            Just added <span className="tabular-nums opacity-70">{entries.filter((e) => e.batch === latest).length}</span>
+          </button>
           {(Object.keys(categories) as Category[]).filter(count).map((key) => (
-            <button key={key} type="button" aria-pressed={category === key} onClick={() => patch({ category: category === key ? null : key })} className={chip}>
+            <button key={key} type="button" aria-pressed={category === key} onClick={() => patch({ category: category === key ? null : key, new: null })} className={chip}>
               {categories[key]} <span className="tabular-nums opacity-70">{count(key)}</span>
             </button>
           ))}
@@ -78,7 +83,7 @@ export function Browser({ entries }: { entries: Item[] }) {
                 ? `Nothing is called “${query}”. These come closest.`
                 : `${shown.length} ${shown.length === 1 ? "component" : "components"}`}
           {filtered && (
-            <button type="button" onClick={() => patch({ q: null, category: null, engine: null, taken: null })} className="ml-3 min-h-11 text-foreground underline underline-offset-4 lg:min-h-0">
+            <button type="button" onClick={() => patch({ q: null, category: null, engine: null, taken: null, new: null })} className="ml-3 min-h-11 text-foreground underline underline-offset-4 lg:min-h-0">
               Clear all
             </button>
           )}

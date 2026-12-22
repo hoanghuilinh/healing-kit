@@ -55,7 +55,7 @@ export function RouteLine({ stops, color = "var(--primary)", thickness = 4, swin
 
   React.useEffect(() => {
     if (points.length < 2) return;
-    const node = root.current!;
+    const [node, line, dot] = [root.current!, drawn.current!, traveler.current!];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let visible = false;
@@ -63,8 +63,8 @@ export function RouteLine({ stops, color = "var(--primary)", thickness = 4, swin
       frame = 0;
       const [first, last] = [points[0][1], points.at(-1)![1]];
       const y = still.matches ? last : Math.min(last, Math.max(first, window.innerHeight * lead - node.getBoundingClientRect().top));
-      drawn.current!.style.clipPath = `inset(0 -100vw calc(100% - ${y.toFixed(1)}px) -100vw)`;
-      traveler.current!.style.transform = `translate(${along(points, y).toFixed(1)}px, ${y.toFixed(1)}px)`;
+      line.style.clipPath = `inset(0 -100vw calc(100% - ${y.toFixed(1)}px) -100vw)`;
+      dot.style.transform = `translate(${along(points, y).toFixed(1)}px, ${y.toFixed(1)}px)`;
       setReached(points.filter((point) => point[1] <= y + 1).length);
     };
     const ask = () => {

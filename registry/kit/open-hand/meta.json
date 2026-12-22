@@ -1,0 +1,19 @@
+{
+  "slug": "open-hand",
+  "title": "Open Hand",
+  "kind": "card fan",
+  "description": "Cards held in a hand. Run along them to look, and pull one out to pick it.",
+  "category": "cards",
+  "tags": ["card fan", "fanned cards", "picker", "gallery", "hover", "playing cards", "interactive cards"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 760,
+  "controls": [
+    { "prop": "spread", "type": "range", "min": 4, "max": 18, "step": 1, "default": 11, "unit": "deg" },
+    { "prop": "size", "type": "range", "min": 120, "max": 260, "step": 10, "default": 200, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

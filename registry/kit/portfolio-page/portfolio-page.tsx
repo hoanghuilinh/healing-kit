@@ -101,12 +101,13 @@ function Works({ works }: { works: PortfolioWork[] }) {
 
   // Without a pointer to hover, the list opens whatever is in the middle of the screen.
   React.useEffect(() => {
+    const node = list.current!;
     const touch = window.matchMedia("(hover: none)");
     let frame = 0;
     const pick = () => {
       frame = 0;
       if (!touch.matches) return;
-      const box = list.current!.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
       if (box.bottom < 0 || box.top > window.innerHeight) return;
       const share = (window.innerHeight * 0.5 - box.top) / box.height;
       setOpen(Math.min(works.length - 1, Math.max(0, Math.floor(share * works.length))));

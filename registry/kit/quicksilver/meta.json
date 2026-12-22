@@ -1,0 +1,20 @@
+{
+  "slug": "quicksilver",
+  "title": "Quicksilver",
+  "kind": "liquid metal button",
+  "description": "A button made of liquid metal. It mirrors the light in the room, dents under your pointer, and sends out a ring when you press it.",
+  "category": "buttons",
+  "tags": ["metallic", "chrome", "liquid", "shiny button", "webgl", "hover effect", "cta"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 520,
+  "controls": [
+    { "prop": "metal", "type": "select", "options": ["silver", "gold", "rose", "ink"], "default": "silver" },
+    { "prop": "flow", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "give", "type": "range", "min": 0, "max": 2, "step": 0.1, "default": 1 }
+  ],
+  "source": { "id": "original" }
+}

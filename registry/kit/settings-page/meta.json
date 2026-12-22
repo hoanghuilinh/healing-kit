@@ -1,0 +1,18 @@
+{
+  "slug": "settings-page",
+  "title": "Settings Page",
+  "kind": "account settings template",
+  "description": "Full settings page that keeps count. Every change is listed at the bottom, one tap from being taken back, until you save.",
+  "category": "pages",
+  "tags": ["settings", "account", "preferences", "profile", "form", "unsaved changes", "dashboard"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 1100,
+  "controls": [
+    { "prop": "title", "type": "text", "default": "Settings" }
+  ],
+  "source": { "id": "original" }
+}

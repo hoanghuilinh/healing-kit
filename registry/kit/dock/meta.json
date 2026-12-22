@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 1,
   "tile": 640,
   "controls": [
     { "prop": "size", "type": "range", "min": 36, "max": 64, "step": 2, "default": 48, "unit": "px" },

@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -51,7 +51,7 @@ jobs:
           name: out
           path: out
       - run: npx playwright install --with-deps chromium
-      - run: npm run test -- --shard=${{ matrix.shard }}/3
+      - run: npm run test -- --shard=${{ matrix.shard }}/4
 
   # Cài mọi component bằng shadcn CLI vào một dự án trống rồi build, đúng như người dùng làm.
   install:

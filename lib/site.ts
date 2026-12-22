@@ -7,4 +7,4 @@ export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const RUNNERS = { npm: "npx shadcn@latest add", pnpm: "pnpm dlx shadcn@latest add", bun: "bunx --bun shadcn@latest add", yarn: "yarn dlx shadcn@latest add" };
 export type Runner = keyof typeof RUNNERS;
-export const command = (slug: string, runner: Runner = "npm") => `${RUNNERS[runner]} ${REPO}/${slug}`;
+export const command = (slug: string | string[], runner: Runner = "npm") => [RUNNERS[runner], ...[slug].flat().map((name) => `${REPO}/${name}`)].join(" ");

@@ -16,6 +16,8 @@ export interface Entry {
   engine: Engine;
   status: "draft" | "stable";
   addedAt: string;
+  /** Lô phát hành, để xếp mới nhất trước khi nhiều component cùng ngày. */
+  batch: number;
   /** Bề rộng vẽ demo trong ô lưới 4:3, trước khi thu nhỏ. */
   tile: number;
 }

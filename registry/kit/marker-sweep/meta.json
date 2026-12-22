@@ -9,6 +9,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "batch": 5,
   "tile": 660,
   "controls": [
     { "prop": "shape", "type": "select", "options": ["marker", "underline"], "default": "marker" },

@@ -1,0 +1,16 @@
+{
+  "slug": "dear-you",
+  "title": "Dear You",
+  "kind": "contact form section",
+  "description": "Contact section written as a letter with gaps. People finish the sentence instead of filling in a form.",
+  "category": "blocks",
+  "tags": ["contact", "natural language form", "mad libs", "sentence", "email", "lead form"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 16,
+  "tile": 920,
+  "controls": [],
+  "source": { "id": "original" }
+}

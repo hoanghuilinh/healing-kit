@@ -40,13 +40,17 @@ export function TiltCard({
     let greeting: ReturnType<typeof setTimeout>;
 
     const tick = (time: number) => {
-      const dt = Math.min((time - last) / 1000, 1 / 30);
+      // Small steps keep the spring steady, however long the screen took.
+      const past = Math.min((time - last) / 1000, 0.5);
+      const steps = Math.ceil(past / 0.016);
+      const dt = past / steps;
       last = time;
-      for (const axis of ["x", "y"] as const) {
-        const v = axis === "x" ? "vx" : "vy";
-        now[v] += ((goal[axis] - now[axis]) * 130 - now[v] * 17) * dt;
-        now[axis] += now[v] * dt;
-      }
+      for (let i = 0; i < steps; i++)
+        for (const axis of ["x", "y"] as const) {
+          const v = axis === "x" ? "vx" : "vy";
+          now[v] += ((goal[axis] - now[axis]) * 130 - now[v] * 17) * dt;
+          now[axis] += now[v] * dt;
+        }
       const settled = Math.abs(goal.x - now.x) + Math.abs(goal.y - now.y) + Math.abs(now.vx) + Math.abs(now.vy) < 0.002;
       node.style.setProperty("--tilt-x", settled ? `${goal.x}` : now.x.toFixed(4));
       node.style.setProperty("--tilt-y", settled ? `${goal.y}` : now.y.toFixed(4));

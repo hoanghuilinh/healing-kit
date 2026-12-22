@@ -17,7 +17,7 @@ import { useDark, useTaken, useUrl } from "./use-url";
 import type { TileEntry } from "./work";
 
 export interface BenchData {
-  entry: TileEntry & { kind: string; category: string; categoryName: string };
+  entry: TileEntry & { description: string; category: string; categoryName: string };
   facts: string;
   controls: Control[];
   spots: Spots;
