@@ -1,6 +1,7 @@
 {
   "slug": "thinking-steps",
   "title": "Thinking Steps",
+  "kind": "AI reasoning steps",
   "description": "One calm line that says what an assistant is doing, and opens into the full list of steps.",
   "category": "ai",
   "tags": ["reasoning", "chain of thought", "agent", "progress", "chat", "loading"],

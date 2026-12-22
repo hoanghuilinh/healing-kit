@@ -5,15 +5,13 @@ import { SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
-const body = Mona_Sans({ subsets: ["latin", "vietnamese"], variable: "--font-body", axes: ["wdth"] });
+const body = Mona_Sans({ subsets: ["latin", "vietnamese"], variable: "--font-body" });
 const code = Geist_Mono({ subsets: ["latin"], variable: "--font-code", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Healing Kit: free React components for Tailwind CSS", template: "%s | Healing Kit" },
   description: "Free, open source React components for Tailwind CSS. Try them live, tune them, copy the code or install with the shadcn CLI.",
-  openGraph: { type: "website", siteName: "Healing Kit" },
-  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = {
   themeColor: [

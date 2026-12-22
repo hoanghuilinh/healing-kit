@@ -1,6 +1,7 @@
 {
   "slug": "studio-dashboard",
   "title": "Studio Dashboard",
+  "kind": "dashboard page template",
   "description": "Morning page for a small shop: sales you can measure, a year of orders, and who is waiting for a reply.",
   "category": "pages",
   "tags": ["dashboard", "analytics", "shop", "admin", "overview", "charts"],

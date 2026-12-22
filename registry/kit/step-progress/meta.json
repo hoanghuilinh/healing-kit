@@ -1,6 +1,7 @@
 {
   "slug": "step-progress",
   "title": "Step Progress",
+  "kind": "stepper",
   "description": "Shows where people are in a checkout or long form, and folds into a ring when space is tight.",
   "category": "feedback",
   "tags": ["stepper", "wizard", "checkout", "onboarding", "multi-step form"],

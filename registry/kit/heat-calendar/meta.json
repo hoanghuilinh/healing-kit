@@ -1,6 +1,7 @@
 {
   "slug": "heat-calendar",
   "title": "Heat Calendar",
+  "kind": "calendar heatmap",
   "description": "Year of daily activity in one grid that fits any width and reads each day out in words.",
   "category": "data",
   "tags": ["heatmap", "contribution graph", "habit tracker", "calendar", "streak", "chart"],

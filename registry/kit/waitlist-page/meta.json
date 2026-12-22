@@ -1,6 +1,7 @@
 {
   "slug": "waitlist-page",
   "title": "Waitlist Page",
+  "kind": "waitlist landing page",
   "description": "Full page for a product that is not out yet. People leave an address and get a numbered ticket to share.",
   "category": "pages",
   "tags": ["waitlist", "coming soon", "launch", "email capture", "landing page", "signup"],

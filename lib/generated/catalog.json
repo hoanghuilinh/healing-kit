@@ -2,6 +2,7 @@
   {
     "slug": "answer-list",
     "title": "Answer List",
+    "kind": "FAQ accordion with search",
     "description": "FAQ section with a search that ignores accents, where the browser's own find opens the right answer.",
     "category": "blocks",
     "tags": [
@@ -20,6 +21,7 @@
   {
     "slug": "bento-wall",
     "title": "Bento Wall",
+    "kind": "bento grid section",
     "description": "Feature section on tiles of mixed sizes that packs itself at any width and never leaves a hole.",
     "category": "blocks",
     "tags": [
@@ -38,6 +40,7 @@
   {
     "slug": "code-input",
     "title": "Code Input",
+    "kind": "OTP input",
     "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
     "category": "forms",
     "tags": [
@@ -56,6 +59,7 @@
   {
     "slug": "command-bar",
     "title": "Command Bar",
+    "kind": "command palette",
     "description": "Search for actions and pages that forgives skipped letters, initials and missing accents.",
     "category": "forms",
     "tags": [
@@ -74,6 +78,7 @@
   {
     "slug": "compare-slider",
     "title": "Compare Slider",
+    "kind": "before and after slider",
     "description": "Before and after viewer for photos, renders or redesigns, with a divider that can lean.",
     "category": "media",
     "tags": [
@@ -91,6 +96,7 @@
   {
     "slug": "contour-lines",
     "title": "Contour Lines",
+    "kind": "topographic background",
     "description": "Topographic background for heroes and covers, where the land rises under the pointer.",
     "category": "backgrounds",
     "tags": [
@@ -109,6 +115,7 @@
   {
     "slug": "copy-chip",
     "title": "Copy Chip",
+    "kind": "copy to clipboard button",
     "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
     "category": "buttons",
     "tags": [
@@ -127,6 +134,7 @@
   {
     "slug": "dither-sky",
     "title": "Dither Sky",
+    "kind": "dithered animated background",
     "description": "Animated sky for covers and heroes, printed in a few flat colors like an old game screen.",
     "category": "backgrounds",
     "tags": [
@@ -146,6 +154,7 @@
   {
     "slug": "dock",
     "title": "Dock",
+    "kind": "magnifying dock menu",
     "description": "Row of shortcuts that swells under the pointer, a sliding finger or the arrow keys.",
     "category": "navigation",
     "tags": [
@@ -164,6 +173,7 @@
   {
     "slug": "file-drop",
     "title": "File Drop",
+    "kind": "file upload dropzone",
     "description": "Upload area with previews, progress and retry, and a paper stack that fans out as files arrive.",
     "category": "forms",
     "tags": [
@@ -182,6 +192,7 @@
   {
     "slug": "heat-calendar",
     "title": "Heat Calendar",
+    "kind": "calendar heatmap",
     "description": "Year of daily activity in one grid that fits any width and reads each day out in words.",
     "category": "data",
     "tags": [
@@ -200,6 +211,7 @@
   {
     "slug": "hold-to-confirm",
     "title": "Hold to Confirm",
+    "kind": "press and hold button",
     "description": "Button for actions that are hard to undo: press and hold until it fills.",
     "category": "buttons",
     "tags": [
@@ -217,6 +229,7 @@
   {
     "slug": "image-accordion",
     "title": "Image Accordion",
+    "kind": "expanding image gallery",
     "description": "Set of pictures folded into strips that open one at a time, side by side or stacked on a phone.",
     "category": "media",
     "tags": [
@@ -234,6 +247,7 @@
   {
     "slug": "lens-zoom",
     "title": "Lens Zoom",
+    "kind": "image magnifier",
     "description": "Magnifying glass for product photos, prints and maps that stays clear of the finger on touch.",
     "category": "media",
     "tags": [
@@ -251,6 +265,7 @@
   {
     "slug": "letter-swap",
     "title": "Letter Swap",
+    "kind": "rotating headline text",
     "description": "Headline word that turns into the next one, while the letters they share travel to their new place.",
     "category": "text",
     "tags": [
@@ -268,6 +283,7 @@
   {
     "slug": "marker-sweep",
     "title": "Marker Sweep",
+    "kind": "text highlight animation",
     "description": "Highlighter for the words that matter, drawn line by line in reading order as they come on screen.",
     "category": "text",
     "tags": [
@@ -285,6 +301,7 @@
   {
     "slug": "marquee",
     "title": "Marquee",
+    "kind": "infinite marquee",
     "description": "Endless row for quotes, logos or photos that eases to a stop when you reach for it.",
     "category": "scroll",
     "tags": [
@@ -304,6 +321,7 @@
   {
     "slug": "mesh-drift",
     "title": "Mesh Drift",
+    "kind": "animated mesh gradient",
     "description": "Background of slowly folding color for heroes and covers, lit so the folds have depth.",
     "category": "backgrounds",
     "tags": [
@@ -322,6 +340,7 @@
   {
     "slug": "morph-dialog",
     "title": "Morph Dialog",
+    "kind": "expanding card modal",
     "description": "Card that grows into its own dialog and returns to its place when closed.",
     "category": "overlays",
     "tags": [
@@ -341,6 +360,7 @@
   {
     "slug": "number-roll",
     "title": "Number Roll",
+    "kind": "animated number counter",
     "description": "Price or counter whose digits roll the short way to the new value, in any locale.",
     "category": "data",
     "tags": [
@@ -360,6 +380,7 @@
   {
     "slug": "peek-sheet",
     "title": "Peek Sheet",
+    "kind": "bottom sheet with snap points",
     "description": "Bottom sheet with two stops: a short look first, and full height when you pull it up.",
     "category": "overlays",
     "tags": [
@@ -378,6 +399,7 @@
   {
     "slug": "pricing-fit",
     "title": "Pricing Fit",
+    "kind": "pricing section with slider",
     "description": "Pricing section where visitors set their size and the cheapest plan that fits steps forward.",
     "category": "blocks",
     "tags": [
@@ -396,6 +418,7 @@
   {
     "slug": "prompt-box",
     "title": "Prompt Box",
+    "kind": "AI chat input",
     "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
     "category": "ai",
     "tags": [
@@ -414,6 +437,7 @@
   {
     "slug": "rating-input",
     "title": "Rating Input",
+    "kind": "star rating input",
     "description": "Star rating for reviews and surveys that names each step, with half stars and keyboard control.",
     "category": "feedback",
     "tags": [
@@ -431,6 +455,7 @@
   {
     "slug": "reading-trail",
     "title": "Reading Trail",
+    "kind": "table of contents with scroll spy",
     "description": "Table of contents for long pages, with a trail that lights up every section now on screen.",
     "category": "navigation",
     "tags": [
@@ -449,6 +474,7 @@
   {
     "slug": "scrub-chart",
     "title": "Scrub Chart",
+    "kind": "interactive line chart",
     "description": "Line chart for one number over time. Move to read a day, drag to measure the change between two.",
     "category": "data",
     "tags": [
@@ -467,6 +493,7 @@
   {
     "slug": "sliding-tabs",
     "title": "Sliding Tabs",
+    "kind": "animated tabs",
     "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
     "category": "navigation",
     "tags": [
@@ -484,6 +511,7 @@
   {
     "slug": "split-action",
     "title": "Split Action",
+    "kind": "split button",
     "description": "Button with more than one way to do the job. The way you pick stays on the button.",
     "category": "buttons",
     "tags": [
@@ -501,6 +529,7 @@
   {
     "slug": "stack-deck",
     "title": "Stack Deck",
+    "kind": "swipeable card stack",
     "description": "Pile of cards for photos, tips or profiles that you leaf through by throwing the top one.",
     "category": "cards",
     "tags": [
@@ -518,6 +547,7 @@
   {
     "slug": "steady-stream",
     "title": "Steady Stream",
+    "kind": "streaming text for AI chat",
     "description": "Assistant text that arrives in bursts but reads at an even pace, word by word.",
     "category": "ai",
     "tags": [
@@ -536,6 +566,7 @@
   {
     "slug": "step-progress",
     "title": "Step Progress",
+    "kind": "stepper",
     "description": "Shows where people are in a checkout or long form, and folds into a ring when space is tight.",
     "category": "feedback",
     "tags": [
@@ -553,6 +584,7 @@
   {
     "slug": "sticky-steps",
     "title": "Sticky Steps",
+    "kind": "sticky scroll section",
     "description": "Scrolling story for a process or product tour, where each step wipes a new picture over the last.",
     "category": "scroll",
     "tags": [
@@ -570,6 +602,7 @@
   {
     "slug": "studio-dashboard",
     "title": "Studio Dashboard",
+    "kind": "dashboard page template",
     "description": "Morning page for a small shop: sales you can measure, a year of orders, and who is waiting for a reply.",
     "category": "pages",
     "tags": [
@@ -588,6 +621,7 @@
   {
     "slug": "tag-input",
     "title": "Tag Input",
+    "kind": "tag input with suggestions",
     "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
     "category": "forms",
     "tags": [
@@ -606,6 +640,7 @@
   {
     "slug": "tear-ticket",
     "title": "Tear Ticket",
+    "kind": "tear-off ticket card",
     "description": "Ticket with a stub people pull off to check in, claim a gift or redeem an offer.",
     "category": "cards",
     "tags": [
@@ -624,6 +659,7 @@
   {
     "slug": "thinking-steps",
     "title": "Thinking Steps",
+    "kind": "AI reasoning steps",
     "description": "One calm line that says what an assistant is doing, and opens into the full list of steps.",
     "category": "ai",
     "tags": [
@@ -642,6 +678,7 @@
   {
     "slug": "tilt-card",
     "title": "Tilt Card",
+    "kind": "3D tilt card",
     "description": "Card you look into: layers sit behind the frame and shift as it leans.",
     "category": "cards",
     "tags": [
@@ -660,6 +697,7 @@
   {
     "slug": "toast-stack",
     "title": "Toast Stack",
+    "kind": "toast notifications",
     "description": "Short messages that pile up neatly, merge repeats into one count, and swipe away.",
     "category": "overlays",
     "tags": [
@@ -677,6 +715,7 @@
   {
     "slug": "waitlist-page",
     "title": "Waitlist Page",
+    "kind": "waitlist landing page",
     "description": "Full page for a product that is not out yet. People leave an address and get a numbered ticket to share.",
     "category": "pages",
     "tags": [
@@ -695,6 +734,7 @@
   {
     "slug": "word-reveal",
     "title": "Word Reveal",
+    "kind": "text reveal animation",
     "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
     "category": "text",
     "tags": [

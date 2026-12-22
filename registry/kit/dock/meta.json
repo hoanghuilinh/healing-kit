@@ -1,6 +1,7 @@
 {
   "slug": "dock",
   "title": "Dock",
+  "kind": "magnifying dock menu",
   "description": "Row of shortcuts that swells under the pointer, a sliding finger or the arrow keys.",
   "category": "navigation",
   "tags": ["toolbar", "launcher", "macos", "magnify", "app bar", "menu"],

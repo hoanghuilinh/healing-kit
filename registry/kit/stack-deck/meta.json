@@ -1,6 +1,7 @@
 {
   "slug": "stack-deck",
   "title": "Stack Deck",
+  "kind": "swipeable card stack",
   "description": "Pile of cards for photos, tips or profiles that you leaf through by throwing the top one.",
   "category": "cards",
   "tags": ["swipe", "card stack", "carousel", "photos", "drag"],

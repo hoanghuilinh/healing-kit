@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
 import { Bench } from "@/components/site/bench";
+import { StructuredData } from "@/components/site/structured-data";
 import { Work } from "@/components/site/work";
 import { catalog, categories, ENGINES } from "@/lib/catalog";
 import { credit, detail, partsOf, sizeOf, tile } from "@/lib/details";
 import { highlight, highlightUsage } from "@/lib/highlight";
+import { componentData, share } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => catalog.map(({ slug }) => ({ slug }));
@@ -14,7 +16,7 @@ const find = (slug: string) => catalog.find((entry) => entry.slug === slug)!;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const entry = find((await params).slug);
-  return { title: `${entry.title}, free React component`, description: `${entry.description} Copy the code or install it with the shadcn CLI.`, alternates: { canonical: `/components/${entry.slug}` } };
+  return { title: `${entry.title}: ${entry.kind} for React`, description: `${entry.description} Copy the code or install it with the shadcn CLI.`, ...share(`/components/${entry.slug}`, entry.slug, `${entry.title}, ${entry.kind}`) };
 }
 
 export default async function ComponentPage({ params }: Props) {
@@ -33,7 +35,8 @@ export default async function ComponentPage({ params }: Props) {
 
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 pb-32 md:px-10 md:pt-8">
-      <Bench data={{ entry: { ...tile(entry), category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
+      <StructuredData data={componentData(entry)} />
+      <Bench data={{ entry: { ...tile(entry), kind: entry.kind, category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
         <div className="space-y-10">
           {info.groups.map((group) => (
             <section key={group.name} className="overflow-x-auto" tabIndex={0} aria-label={group.name}>

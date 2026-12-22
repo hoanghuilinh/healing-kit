@@ -1,6 +1,7 @@
 {
   "slug": "sticky-steps",
   "title": "Sticky Steps",
+  "kind": "sticky scroll section",
   "description": "Scrolling story for a process or product tour, where each step wipes a new picture over the last.",
   "category": "scroll",
   "tags": ["scrollytelling", "product tour", "sticky", "process", "features"],

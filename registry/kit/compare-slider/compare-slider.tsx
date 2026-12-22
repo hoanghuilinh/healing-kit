@@ -58,7 +58,7 @@ export function CompareSlider({
     setAt(Math.min(100, Math.max(0, ((event.clientX - box.left - lean) / box.width) * 100)));
   };
   const lean = `tan(${angle}deg) * 50cqh`;
-  const glide = !held && "transition-[clip-path,left,opacity] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none";
+  const glide = !held && "transition-[clip-path,translate,opacity] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none";
   const tag = "pointer-events-none absolute bottom-4 rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white transition-opacity duration-200";
 
   return (
@@ -93,7 +93,7 @@ export function CompareSlider({
       </div>
       <span className={cn(tag, "left-4", at < 24 && "opacity-0")}>{beforeLabel}</span>
       <span className={cn(tag, "right-4", at > 76 && "opacity-0")}>{afterLabel}</span>
-      <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 w-0", glide)} style={{ left: `${at}%` }}>
+      <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-0", glide)} style={{ translate: `${at}cqw` }}>
         <span className="absolute -inset-y-1/4 -left-px w-0.5 bg-white shadow-[0_0_12px_rgb(0_0_0/0.35)]" style={{ rotate: `${angle}deg` }} />
         <span
           className={cn(

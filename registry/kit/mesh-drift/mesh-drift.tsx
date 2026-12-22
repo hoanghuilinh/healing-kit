@@ -21,13 +21,7 @@ const DEFAULT_COLORS = ["#0f2a2e", "#e8663d", "#f3c9a5", "#2f6f73", "#f7ead9"];
 
 const FRAGMENT = `
 uniform vec3 uColors[5];
-uniform float uCount, uScale, uDepth, uGrain;
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
+uniform float uCount, uScale, uDepth;
 
 vec2 fold(vec2 p, float t) {
   for (float i = 1.; i < 4.; i++) {
@@ -61,9 +55,11 @@ void main() {
   float light = dot(normal, normalize(vec3(-.5, .65, .75)));
   c *= mix(1., .62 + .56 * light, uDepth);
   c += pow(max(light, 0.), 18.) * .16 * uDepth;
-  c += (hash(gl_FragCoord.xy + fract(uTime)) - .5) * uGrain;
   color = vec4(clamp(c, 0., 1.), 1.);
 }`;
+
+// Fine film grain. It also hides the steps between close colors.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 /** A slow, lit field of color that sits behind your content. */
 export function MeshDrift({
@@ -83,7 +79,7 @@ export function MeshDrift({
 
   React.useEffect(() => {
     if (!host.current) return;
-    shader.current = createShader(host.current, FRAGMENT);
+    shader.current = createShader(host.current, FRAGMENT, 0.5);
     return () => shader.current?.destroy();
   }, []);
 
@@ -95,11 +91,10 @@ export function MeshDrift({
         uCount: list.length,
         uScale: scale,
         uDepth: depth,
-        uGrain: grain,
       },
       speed,
     );
-  }, [palette, speed, scale, depth, grain]);
+  }, [palette, speed, scale, depth]);
 
   const [ground, a = ground, b = a, c = b] = colors;
 
@@ -113,6 +108,7 @@ export function MeshDrift({
           background: `radial-gradient(60% 80% at 20% 20%, ${a}, transparent), radial-gradient(60% 80% at 85% 30%, ${b}, transparent), radial-gradient(70% 70% at 60% 100%, ${c}, transparent), ${ground}`,
         }}
       />
+      <div aria-hidden className="absolute inset-0 -z-10 mix-blend-overlay" style={{ backgroundImage: GRAIN, opacity: Math.min(1, grain * 2.5) }} />
       {children}
     </div>
   );
@@ -124,10 +120,12 @@ type Uniforms = Record<string, number | number[]>;
 /**
  * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,
  * draws a single frame under reduced motion, and returns null without WebGL2.
+ * On a device too slow to keep up it holds a still picture, so the page stays smooth.
+ * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.
  */
-function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
+function createShader(host: HTMLElement, fragment: string, density?: number) {
   const canvas = document.createElement("canvas");
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  canvas.style.cssText = "position:absolute;top:0;left:0";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
 
@@ -143,13 +141,6 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   let uniforms: Uniforms = {};
@@ -157,9 +148,33 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
   let time = 0;
   let last = 0;
   let frame = 0;
+  let ready = false;
   let visible = true;
+  let slow = false;
+  let gaps: number[] | null = [];
+
+  // Compiling can take a while. The page carries on, and the first picture comes when it is done.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const start = () => {
+    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      frame = requestAnimationFrame(start);
+      return;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "p");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    ready = true;
+    host.append(canvas);
+    fit();
+    sync();
+  };
 
   const draw = () => {
+    if (!ready) return;
     gl.uniform1f(gl.getUniformLocation(program, "uTime"), time);
     gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
     for (const [name, value] of Object.entries(uniforms)) {
@@ -171,41 +186,56 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = (now: number) => {
+    // Judge the first dozen frames once: most of them under 20 a second, and it stops here.
+    if (gaps && gaps.push(now - last) === 12) {
+      slow = gaps.filter((gap) => gap > 50).length > 6;
+      gaps = null;
+      if (slow) return;
+    }
     time += Math.min(now - last, 64) * 0.001 * speed;
     last = now;
     draw();
     frame = requestAnimationFrame(tick);
   };
   const sync = () => {
+    if (!ready) return;
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !still.matches && speed > 0) {
+    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     } else draw();
   };
 
-  const resize = new ResizeObserver(() => {
-    const dpr = Math.min(window.devicePixelRatio, maxDpr);
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  const fit = () => {
+    if (!ready) return;
+    const per = density ?? Math.min(window.devicePixelRatio, 1.5);
+    canvas.width = Math.max(1, Math.ceil(host.clientWidth * per));
+    canvas.height = Math.max(1, Math.ceil(host.clientHeight * per));
+    canvas.style.width = `${canvas.width / per}px`;
+    canvas.style.height = `${canvas.height / per}px`;
     gl.viewport(0, 0, canvas.width, canvas.height);
     draw();
-  });
+  };
+  const resize = new ResizeObserver(fit);
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   });
-  host.append(canvas);
-  resize.observe(canvas);
-  seen.observe(canvas);
+  frame = requestAnimationFrame(start);
+  resize.observe(host);
+  seen.observe(host);
   still.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
 
   return {
-    set(next: Uniforms, nextSpeed = 1) {
+    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {
       const wasStill = speed <= 0;
       uniforms = next;
       speed = nextSpeed;
+      if (nextDensity !== density) {
+        density = nextDensity;
+        fit();
+      }
       if (wasStill !== speed <= 0) sync();
       else draw();
     },

@@ -1,6 +1,7 @@
 {
   "slug": "marker-sweep",
   "title": "Marker Sweep",
+  "kind": "text highlight animation",
   "description": "Highlighter for the words that matter, drawn line by line in reading order as they come on screen.",
   "category": "text",
   "tags": ["highlight", "marker", "underline", "quote", "emphasis"],

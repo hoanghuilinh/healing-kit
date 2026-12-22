@@ -1,6 +1,7 @@
 {
   "slug": "bento-wall",
   "title": "Bento Wall",
+  "kind": "bento grid section",
   "description": "Feature section on tiles of mixed sizes that packs itself at any width and never leaves a hole.",
   "category": "blocks",
   "tags": ["bento", "features", "grid", "landing page", "section", "tiles"],

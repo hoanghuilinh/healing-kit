@@ -123,7 +123,7 @@ write(
   "lib/generated/demos.ts",
   `import dynamic from "next/dynamic";\n\nexport const demos = {\n${catalog.map((c) => `  "${c.slug}": dynamic(() => import("@/registry/kit/${c.slug}/demo")),`).join("\n")}\n};\n`,
 );
-write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, tile: c.tile ?? 800 }))));
+write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, kind: c.kind, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, tile: c.tile ?? 800 }))));
 write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.

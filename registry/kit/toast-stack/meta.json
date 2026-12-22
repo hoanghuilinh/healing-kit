@@ -1,6 +1,7 @@
 {
   "slug": "toast-stack",
   "title": "Toast Stack",
+  "kind": "toast notifications",
   "description": "Short messages that pile up neatly, merge repeats into one count, and swipe away.",
   "category": "overlays",
   "tags": ["toast", "notification", "snackbar", "undo", "alert"],

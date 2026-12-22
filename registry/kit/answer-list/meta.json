@@ -1,6 +1,7 @@
 {
   "slug": "answer-list",
   "title": "Answer List",
+  "kind": "FAQ accordion with search",
   "description": "FAQ section with a search that ignores accents, where the browser's own find opens the right answer.",
   "category": "blocks",
   "tags": ["faq", "accordion", "help", "support", "questions", "section"],

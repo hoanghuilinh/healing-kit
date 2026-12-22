@@ -1,6 +1,7 @@
 {
   "slug": "marquee",
   "title": "Marquee",
+  "kind": "infinite marquee",
   "description": "Endless row for quotes, logos or photos that eases to a stop when you reach for it.",
   "category": "scroll",
   "tags": ["testimonials", "logos", "ticker", "infinite", "carousel", "loop", "reviews"],

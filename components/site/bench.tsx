@@ -12,11 +12,12 @@ import { CopyButton } from "./copy-button";
 import { InstallLine } from "./install-line";
 import { Knob } from "./knobs";
 import type { StageOrder, StageReport } from "./preview-stage";
+import { picture, whenIdle } from "./load";
 import { useDark, useTaken, useUrl } from "./use-url";
 import type { TileEntry } from "./work";
 
 export interface BenchData {
-  entry: TileEntry & { category: string; categoryName: string };
+  entry: TileEntry & { kind: string; category: string; categoryName: string };
   facts: string;
   controls: Control[];
   spots: Spots;
@@ -66,6 +67,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
             {entry.title}
             {taken.has(entry.slug) && <span role="img" aria-label="You have taken this one" title="You have taken this one" className="ml-3 inline-block size-3 rounded-full bg-dot align-middle motion-safe:animate-in motion-safe:zoom-in-0 motion-safe:duration-200" />}
           </h1>
+          <p className="mt-1 text-body text-muted-foreground first-letter:uppercase">{entry.kind}</p>
           <p className="mt-3 text-body text-pretty">{entry.description}</p>
           <p className="mt-2 text-label text-muted-foreground">{data.facts}</p>
 
@@ -155,6 +157,7 @@ function Stage({ slug, title, props, width, dark, siteDark, patch }: { slug: str
   const wall = React.useRef<HTMLDivElement>(null);
   const frame = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
+  const [awake, setAwake] = React.useState(false);
   const [ready, setReady] = React.useState(false);
   const [room, setRoom] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
@@ -167,9 +170,10 @@ function Stage({ slug, title, props, width, dark, siteDark, patch }: { slug: str
       if (event.source === screen.current?.contentWindow && event.data?.kit === "ready") setReady(true);
     };
     window.addEventListener("message", listen);
-    // The frame may have finished before this listener existed.
-    if (screen.current?.contentDocument?.querySelector(".stage")) setReady(true);
+    // The picture is already there. The live demo loads once the page itself has settled.
+    const stop = whenIdle(() => setAwake(true), 1200);
     return () => {
+      stop();
       resize.disconnect();
       window.removeEventListener("message", listen);
     };
@@ -195,8 +199,8 @@ function Stage({ slug, title, props, width, dark, siteDark, patch }: { slug: str
       <div ref={wall} className="relative">
         <div ref={frame} className="relative mx-auto h-[min(38rem,72svh)] min-h-88 bg-card shadow-work max-lg:h-[min(30rem,62svh)]" style={{ width: fixed ? shown : undefined }}>
           <div className="absolute inset-0 overflow-hidden rounded-[3px]">
-            {!ready && (["light", "dark"] as const).map((theme) => <img key={theme} src={`/thumbs/${slug}-${theme}.webp`} alt="" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />)}
-            <iframe ref={screen} title={`${title} preview`} src={`/preview/${slug}`} allow="clipboard-write" className={cn("absolute top-0 left-0 max-w-none origin-top-left transition-opacity duration-200", !ready && "opacity-0", dragging && "pointer-events-none")} style={{ width: fixed ? asked : "100%", height: `${100 / scale}%`, transform: scale < 1 ? `scale(${scale})` : undefined }} />
+            {!ready && (["light", "dark"] as const).map((theme) => <img key={theme} {...picture("/thumbs", slug, theme)} sizes="(min-width: 1024px) 60vw, 100vw" alt="" loading={theme === "light" ? "eager" : "lazy"} className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />)}
+            <iframe ref={screen} title={`${title} preview`} src={awake ? `/preview/${slug}` : undefined} allow="clipboard-write" className={cn("absolute top-0 left-0 max-w-none origin-top-left transition-opacity duration-200", !ready && "opacity-0", dragging && "pointer-events-none")} style={{ width: fixed ? asked : "100%", height: `${100 / scale}%`, transform: scale < 1 ? `scale(${scale})` : undefined }} />
           </div>
           <div
             role="slider"

@@ -1,6 +1,7 @@
 {
   "slug": "prompt-box",
   "title": "Prompt Box",
+  "kind": "AI chat input",
   "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
   "category": "ai",
   "tags": ["chat", "composer", "prompt", "assistant", "textarea", "message"],

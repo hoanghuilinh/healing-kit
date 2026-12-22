@@ -1,6 +1,7 @@
 {
   "slug": "number-roll",
   "title": "Number Roll",
+  "kind": "animated number counter",
   "description": "Price or counter whose digits roll the short way to the new value, in any locale.",
   "category": "data",
   "tags": ["counter", "price", "currency", "stats", "ticker", "pricing", "odometer"],

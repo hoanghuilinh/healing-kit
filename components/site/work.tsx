@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ENGINES, type Entry } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
+import { picture, whenIdle, whenStirred } from "./load";
 import type { StageReport } from "./preview-stage";
 import { useDark, useTaken } from "./use-url";
 
@@ -42,10 +43,12 @@ interface FrameProps {
   run?: "hover" | "seen";
   className?: string;
   eager?: boolean;
+  /** How wide the frame is on the page, for picking a picture. */
+  sizes?: string;
 }
 
 /** A framed component: a still picture that comes alive. */
-export function Frame({ entry, width = entry.tile, height = width * 0.75, still = "/thumbs", run = "hover", className, eager }: FrameProps) {
+export function Frame({ entry, width = entry.tile, height = width * 0.75, still = "/thumbs", run = "hover", className, eager, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" }: FrameProps) {
   const router = useRouter();
   const dark = useDark();
   const box = React.useRef<HTMLDivElement>(null);
@@ -65,11 +68,8 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
       // Trên cảm ứng, chỉ tác phẩm ở giữa màn hình được chạy.
       const seen = new IntersectionObserver(([hit]) => setWanted(hit.isIntersecting), touch ? { rootMargin: "-35% 0px -35% 0px" } : { threshold: 0.4 });
       const start = () => seen.observe(node);
-      const idle = "requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 2500 }) : (setTimeout(start, 600) as unknown as number);
-      cleanup.push(() => {
-        ("cancelIdleCallback" in window ? cancelIdleCallback : clearTimeout)(idle);
-        seen.disconnect();
-      });
+      // Điện thoại vừa mở trang thì chưa chạy gì, để trang hiện nhanh và đỡ tốn pin. Chạm hoặc cuộn lần đầu mới bắt đầu.
+      cleanup.push(touch ? whenStirred(start) : whenIdle(start, 2500), () => seen.disconnect());
     } else {
       const card = node.closest<HTMLElement>("[data-work]") ?? node;
       let timer: ReturnType<typeof setTimeout>;
@@ -121,7 +121,7 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
   return (
     <div ref={box} className={cn("relative cursor-pointer overflow-hidden rounded-[3px] bg-card shadow-work", className)} style={{ aspectRatio: `${width} / ${height}` }} onClick={() => router.push(`/components/${entry.slug}`)}>
       {(["light", "dark"] as const).map((theme) => (
-        <img key={theme} src={`${still}/${entry.slug}-${theme}.webp`} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
+        <img key={theme} {...picture(still, entry.slug, theme)} sizes={sizes} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
       ))}
       {live && scale > 0 && (
         <iframe

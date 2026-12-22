@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import changes from "@/data/changes.json";
 import { catalog } from "@/lib/catalog";
+import { share } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Changelog",
   description: "New components and fixes in Healing Kit, newest first.",
-  alternates: { canonical: "/changelog" },
+  ...share("/changelog"),
 };
 
 const format = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
@@ -41,8 +42,8 @@ export default function ChangelogPage() {
                     <li key={entry.slug}>
                       <Link href={`/components/${entry.slug}`} className="group -mx-3 flex items-center gap-4 rounded-xl p-3 hover:bg-secondary">
                         <span className="block w-22 shrink-0 overflow-hidden rounded-[3px] shadow-work">
-                          <img src={`/thumbs/${entry.slug}-light.webp`} alt="" width={88} height={66} loading="lazy" className="dark:hidden" />
-                          <img src={`/thumbs/${entry.slug}-dark.webp`} alt="" width={88} height={66} loading="lazy" className="not-dark:hidden" />
+                          <img src={`/thumbs/small/${entry.slug}-light.webp`} alt="" width={88} height={66} loading="lazy" className="dark:hidden" />
+                          <img src={`/thumbs/small/${entry.slug}-dark.webp`} alt="" width={88} height={66} loading="lazy" className="not-dark:hidden" />
                         </span>
                         <span className="min-w-0">
                           <span className="block text-body font-medium">{entry.title}</span>

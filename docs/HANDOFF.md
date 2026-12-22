@@ -5,14 +5,15 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 ## Trạng thái
 
 - Giai đoạn 1 và 2 xong: website, registry, CI, 40 component `stable`, đủ 14 danh mục, mỗi danh mục từ 2 trở lên.
+- Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 12 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
-2. Giai đoạn 3: ảnh chia sẻ (OG), Lighthouse từ 90, SEO theo tên thật của trang.
-3. Lô mới sau khi mở cửa: dày thêm Scroll, Feedback và Pages (mỗi mục mới có 2).
+2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
+3. Lô mới: dày thêm Scroll, Feedback và Pages (mỗi mục mới có 2).
 
 ## Chờ Linh
 
@@ -25,6 +26,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run dev` | Website ở http://localhost:3100 |
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
+| `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
 | `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
 ## Quyết định đã chốt
@@ -43,3 +45,8 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | `source.relation: "idea"` | Phân biệt lấy ý tưởng với lấy code từ nguồn mở |
 | 22/12/2026 | Component được dùng lại component khác trong kho qua `@/components/ui/<slug>` | Block và trang mẫu gọn, CLI tự kéo phần phụ thuộc; người copy tay thấy danh sách ở trang chi tiết |
 | 22/12/2026 | Trang mẫu tự mang `main` và `h1`; khung xem trước nhường lại hai thẻ này | Dán về dự án là đúng cấu trúc ngay |
+| 22/12/2026 | `kind` trong `meta.json`: tên người ta hay gõ khi tìm ("OTP input") | Tên riêng như Code Input không ai tìm; `kind` lên title, trang chi tiết, ảnh chia sẻ, tìm kiếm và `llms.txt` |
+| 22/12/2026 | Điện thoại: ô lưới chỉ chạy thật sau lần chạm hoặc cuộn đầu tiên | Trang chủ từ 64 lên 94 điểm, đỡ tốn pin |
+| 22/12/2026 | Shader có `density`: vẽ đúng số pixel cần rồi phóng to | Dither Sky và Mesh Drift bớt 9 lần khối lượng vẽ, hình không đổi |
+| 22/12/2026 | Shader biên dịch ngầm, xong mới vẽ | Trang không đứng lại lúc mở; trong lúc chờ đã có nền màu CSS |
+| 22/12/2026 | Favicon là chữ H và chấm đỏ của website | Không cần icon mới, khớp dấu "đã lấy" |

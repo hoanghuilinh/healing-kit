@@ -100,7 +100,7 @@ export function Finder() {
                 onClick={() => go(entry.slug)}
                 className={cn("flex cursor-pointer items-center gap-4 rounded-lg p-2.5", i === at && "bg-secondary")}
               >
-                <img src={`/thumbs/${entry.slug}-light.webp`} alt="" loading="lazy" className="h-10 w-13 shrink-0 rounded-[3px] object-cover" />
+                <img src={`/thumbs/small/${entry.slug}-light.webp`} alt="" loading="lazy" className="h-10 w-13 shrink-0 rounded-[3px] object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-medium">{entry.title}</span>
                   <span className="block truncate text-label text-muted-foreground">{entry.description}</span>

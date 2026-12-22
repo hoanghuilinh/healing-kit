@@ -3,10 +3,12 @@ type Uniforms = Record<string, number | number[]>;
 /**
  * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,
  * draws a single frame under reduced motion, and returns null without WebGL2.
+ * On a device too slow to keep up it holds a still picture, so the page stays smooth.
+ * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.
  */
-function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
+function createShader(host: HTMLElement, fragment: string, density?: number) {
   const canvas = document.createElement("canvas");
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+  canvas.style.cssText = "position:absolute;top:0;left:0";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
 
@@ -22,13 +24,6 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   let uniforms: Uniforms = {};
@@ -36,9 +31,33 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
   let time = 0;
   let last = 0;
   let frame = 0;
+  let ready = false;
   let visible = true;
+  let slow = false;
+  let gaps: number[] | null = [];
+
+  // Compiling can take a while. The page carries on, and the first picture comes when it is done.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const start = () => {
+    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      frame = requestAnimationFrame(start);
+      return;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "p");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    ready = true;
+    host.append(canvas);
+    fit();
+    sync();
+  };
 
   const draw = () => {
+    if (!ready) return;
     gl.uniform1f(gl.getUniformLocation(program, "uTime"), time);
     gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
     for (const [name, value] of Object.entries(uniforms)) {
@@ -50,41 +69,56 @@ function createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = (now: number) => {
+    // Judge the first dozen frames once: most of them under 20 a second, and it stops here.
+    if (gaps && gaps.push(now - last) === 12) {
+      slow = gaps.filter((gap) => gap > 50).length > 6;
+      gaps = null;
+      if (slow) return;
+    }
     time += Math.min(now - last, 64) * 0.001 * speed;
     last = now;
     draw();
     frame = requestAnimationFrame(tick);
   };
   const sync = () => {
+    if (!ready) return;
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !still.matches && speed > 0) {
+    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     } else draw();
   };
 
-  const resize = new ResizeObserver(() => {
-    const dpr = Math.min(window.devicePixelRatio, maxDpr);
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  const fit = () => {
+    if (!ready) return;
+    const per = density ?? Math.min(window.devicePixelRatio, 1.5);
+    canvas.width = Math.max(1, Math.ceil(host.clientWidth * per));
+    canvas.height = Math.max(1, Math.ceil(host.clientHeight * per));
+    canvas.style.width = `${canvas.width / per}px`;
+    canvas.style.height = `${canvas.height / per}px`;
     gl.viewport(0, 0, canvas.width, canvas.height);
     draw();
-  });
+  };
+  const resize = new ResizeObserver(fit);
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   });
-  host.append(canvas);
-  resize.observe(canvas);
-  seen.observe(canvas);
+  frame = requestAnimationFrame(start);
+  resize.observe(host);
+  seen.observe(host);
   still.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
 
   return {
-    set(next: Uniforms, nextSpeed = 1) {
+    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {
       const wasStill = speed <= 0;
       uniforms = next;
       speed = nextSpeed;
+      if (nextDensity !== density) {
+        density = nextDensity;
+        fit();
+      }
       if (wasStill !== speed <= 0) sync();
       else draw();
     },

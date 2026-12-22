@@ -1,6 +1,7 @@
 {
   "slug": "copy-chip",
   "title": "Copy Chip",
+  "kind": "copy to clipboard button",
   "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
   "category": "buttons",
   "tags": ["copy", "clipboard", "share link", "api key", "invite", "truncate"],

@@ -1,6 +1,7 @@
 {
   "slug": "contour-lines",
   "title": "Contour Lines",
+  "kind": "topographic background",
   "description": "Topographic background for heroes and covers, where the land rises under the pointer.",
   "category": "backgrounds",
   "tags": ["topographic", "map", "lines", "hero", "shader", "animated background"],

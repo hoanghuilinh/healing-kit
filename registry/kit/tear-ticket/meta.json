@@ -1,6 +1,7 @@
 {
   "slug": "tear-ticket",
   "title": "Tear Ticket",
+  "kind": "tear-off ticket card",
   "description": "Ticket with a stub people pull off to check in, claim a gift or redeem an offer.",
   "category": "cards",
   "tags": ["ticket", "coupon", "event", "check-in", "drag", "voucher"],

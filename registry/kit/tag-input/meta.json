@@ -1,6 +1,7 @@
 {
   "slug": "tag-input",
   "title": "Tag Input",
+  "kind": "tag input with suggestions",
   "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
   "category": "forms",
   "tags": ["tags", "chips", "multi select", "keywords", "combobox", "autocomplete"],

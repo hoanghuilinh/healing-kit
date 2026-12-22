@@ -1,6 +1,7 @@
 {
   "slug": "rating-input",
   "title": "Rating Input",
+  "kind": "star rating input",
   "description": "Star rating for reviews and surveys that names each step, with half stars and keyboard control.",
   "category": "feedback",
   "tags": ["stars", "review", "survey", "score", "form"],

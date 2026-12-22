@@ -1,6 +1,7 @@
 {
   "slug": "morph-dialog",
   "title": "Morph Dialog",
+  "kind": "expanding card modal",
   "description": "Card that grows into its own dialog and returns to its place when closed.",
   "category": "overlays",
   "tags": ["modal", "popup", "expand", "shared element", "detail", "quick view", "lightbox"],
