@@ -1,0 +1,27 @@
+{
+  "slug": "paper-valley",
+  "title": "Paper Valley",
+  "kind": "parallax hero",
+  "description": "A valley cut from sheets of paper. Your headline stands among the hills and sets behind them as people scroll.",
+  "category": "scroll",
+  "tags": ["parallax", "hero", "paper cut", "layers", "landscape", "mountains", "scroll animation", "illustration"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 1000,
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Late summer", "options": {
+      "Late summer": ["#f6dcc0", "#f08a5b", "#e3b49c", "#1f3d3b"],
+      "Early mist": ["#e6ecea", "#f4c95d", "#c3d3cf", "#24424a"],
+      "Heather": ["#f3d9dc", "#e2556b", "#d3a7bb", "#3b2648"],
+      "High noon": ["#cfe6ee", "#fff3c4", "#a8cfc6", "#1c4a3a"]
+    } },
+    { "prop": "sheets", "type": "range", "min": 3, "max": 8, "step": 1, "default": 6 },
+    { "prop": "depth", "type": "range", "min": 0, "max": 1.5, "step": 0.1, "default": 1 },
+    { "prop": "seed", "type": "range", "min": 1, "max": 40, "step": 1, "default": 4 },
+    { "prop": "trees", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

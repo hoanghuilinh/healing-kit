@@ -232,6 +232,8 @@ function createShader(host: HTMLElement, fragment: string, density?: number) {
   document.addEventListener("visibilitychange", sync);
 
   return {
+    /** The shader's own clock, in seconds. */
+    now: () => time,
     set(next: Uniforms, nextSpeed = 1, nextDensity = density) {
       const wasStill = speed <= 0;
       uniforms = next;

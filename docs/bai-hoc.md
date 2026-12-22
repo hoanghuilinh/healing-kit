@@ -72,3 +72,12 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Gam màu sRGB trong OKLCH gần màu đen là hình nón: dưới độ sáng 0.08 số quá nhỏ để so, lấy mép ở 0.08 rồi thu theo tỉ lệ.
 - Hình vẽ từng điểm trên canvas nhỏ rồi phóng to thì mép răng cưa: tô kín rồi `clip` bằng đường tính ở cỡ thật.
 - Chữ cái lớn đầu đoạn: dùng `initial-letter`, đừng tự canh `float` với `line-height`.
+
+## Từ lô 11
+
+- `npm run build` kiểm tra kiểu cả thư mục `tests`: lỗi kiểu trong test làm build dừng, `out/` vẫn là bản cũ và test sau đó báo sai lung tung. Nối lệnh bằng `&&`.
+- Popover Base UI ở màn thấp tự nhảy sang cạnh trái phải và che nút mở. Khay thả xuống thì đặt `collisionAvoidance={{ fallbackAxisSide: "none" }}` và cho danh sách cuộn.
+- Lớp nổi mở sẵn thì cho focus vào khung (`initialFocus`), không để nút đầu tiên sáng viền như đã chọn.
+- Cảnh vẽ bằng shader phải có đường chân trời và vật mốc (bờ, mặt trời, bóng) thì mắt mới đọc ra mặt nước; chỉ có sóng thì trông như bầu trời.
+- Thứ xếp chồng xoay nghiêng: bấm đúng phần nhìn thấy, đừng test bằng tâm hộp vì lá trên đang che tâm.
+- Đo được "không lộ góc trống" bằng cách đọc alpha bốn góc của ảnh đã cắt.

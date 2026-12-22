@@ -1,0 +1,19 @@
+{
+  "slug": "news-tray",
+  "title": "News Tray",
+  "kind": "notification center",
+  "description": "A bell with a tray of news. New things ring it, and a swipe or one button puts them away.",
+  "category": "overlays",
+  "tags": ["notifications", "inbox", "bell", "popover", "unread badge", "activity", "swipe to archive"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 800,
+  "controls": [
+    { "prop": "title", "type": "text", "default": "News" },
+    { "prop": "align", "type": "select", "options": ["start", "center", "end"], "default": "end" }
+  ],
+  "source": { "id": "original" }
+}

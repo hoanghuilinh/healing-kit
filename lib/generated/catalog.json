@@ -347,6 +347,27 @@
     "tile": 560
   },
   {
+    "slug": "first-steps",
+    "title": "First Steps",
+    "kind": "onboarding checklist",
+    "description": "A short list to get someone started. The next step is always the open one, and it folds itself up at the end.",
+    "category": "feedback",
+    "tags": [
+      "onboarding",
+      "checklist",
+      "getting started",
+      "progress",
+      "setup guide",
+      "tasks",
+      "accordion"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 560
+  },
+  {
     "slug": "flip-board",
     "title": "Flip Board",
     "kind": "split-flap text animation",
@@ -716,6 +737,27 @@
     "tile": 800
   },
   {
+    "slug": "news-tray",
+    "title": "News Tray",
+    "kind": "notification center",
+    "description": "A bell with a tray of news. New things ring it, and a swipe or one button puts them away.",
+    "category": "overlays",
+    "tags": [
+      "notifications",
+      "inbox",
+      "bell",
+      "popover",
+      "unread badge",
+      "activity",
+      "swipe to archive"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 800
+  },
+  {
     "slug": "number-roll",
     "title": "Number Roll",
     "kind": "animated number counter",
@@ -735,6 +777,27 @@
     "addedAt": "2026-12-22",
     "batch": 1,
     "tile": 480
+  },
+  {
+    "slug": "open-hand",
+    "title": "Open Hand",
+    "kind": "card fan",
+    "description": "Cards held in a hand. Run along them to look, and pull one out to pick it.",
+    "category": "cards",
+    "tags": [
+      "card fan",
+      "fanned cards",
+      "picker",
+      "gallery",
+      "hover",
+      "playing cards",
+      "interactive cards"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 760
   },
   {
     "slug": "open-wide",
@@ -757,6 +820,27 @@
     "tile": 1200
   },
   {
+    "slug": "page-dial",
+    "title": "Page Dial",
+    "kind": "pagination",
+    "description": "Page numbers on a dial. Step with the arrows, spin it to go far, or type where you want to be.",
+    "category": "navigation",
+    "tags": [
+      "pagination",
+      "pager",
+      "page numbers",
+      "scrubber",
+      "dial",
+      "archive",
+      "large lists"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 640
+  },
+  {
     "slug": "paper-pop",
     "title": "Paper Pop",
     "kind": "confetti",
@@ -776,6 +860,28 @@
     "addedAt": "2026-12-22",
     "batch": 6,
     "tile": 640
+  },
+  {
+    "slug": "paper-valley",
+    "title": "Paper Valley",
+    "kind": "parallax hero",
+    "description": "A valley cut from sheets of paper. Your headline stands among the hills and sets behind them as people scroll.",
+    "category": "scroll",
+    "tags": [
+      "parallax",
+      "hero",
+      "paper cut",
+      "layers",
+      "landscape",
+      "mountains",
+      "scroll animation",
+      "illustration"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 1000
   },
   {
     "slug": "peek-sheet",
@@ -1001,6 +1107,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 660
+  },
+  {
+    "slug": "second-draft",
+    "title": "Second Draft",
+    "kind": "typewriter effect",
+    "description": "Text that types, thinks again, picks out one word and puts in a better one. Then it rests.",
+    "category": "text",
+    "tags": [
+      "typewriter",
+      "typing animation",
+      "text animation",
+      "headline",
+      "caret",
+      "rewrite",
+      "hero"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 800
   },
   {
     "slug": "settings-page",
@@ -1284,6 +1411,28 @@
     "tile": 1000
   },
   {
+    "slug": "still-water",
+    "title": "Still Water",
+    "kind": "water ripple background",
+    "description": "Quiet water that mirrors an evening sky. Rings run out from your pointer and bend the reflection.",
+    "category": "backgrounds",
+    "tags": [
+      "water ripple",
+      "ripple effect",
+      "lake",
+      "reflection",
+      "rain",
+      "hero",
+      "shader",
+      "interactive background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 800
+  },
+  {
     "slug": "studio-dashboard",
     "title": "Studio Dashboard",
     "kind": "dashboard page template",
@@ -1421,6 +1570,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 600
+  },
+  {
+    "slug": "true-crop",
+    "title": "True Crop",
+    "kind": "image cropper",
+    "description": "Crop by moving the picture under a fixed frame. The horizon can be set straight, and no empty corner ever shows.",
+    "category": "media",
+    "tags": [
+      "image cropper",
+      "avatar crop",
+      "photo editor",
+      "rotate",
+      "straighten",
+      "zoom",
+      "upload"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 11,
+    "tile": 900
   },
   {
     "slug": "turn-over",

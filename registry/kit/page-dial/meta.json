@@ -1,0 +1,19 @@
+{
+  "slug": "page-dial",
+  "title": "Page Dial",
+  "kind": "pagination",
+  "description": "Page numbers on a dial. Step with the arrows, spin it to go far, or type where you want to be.",
+  "category": "navigation",
+  "tags": ["pagination", "pager", "page numbers", "scrubber", "dial", "archive", "large lists"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 11,
+  "tile": 640,
+  "controls": [
+    { "prop": "gap", "type": "range", "min": 8, "max": 28, "step": 1, "default": 14, "unit": "px" },
+    { "prop": "every", "type": "range", "min": 2, "max": 10, "step": 1, "default": 5 }
+  ],
+  "source": { "id": "original" }
+}

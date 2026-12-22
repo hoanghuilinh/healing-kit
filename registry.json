@@ -302,6 +302,24 @@
       ]
     },
     {
+      "name": "first-steps",
+      "type": "registry:ui",
+      "title": "First Steps",
+      "description": "A short list to get someone started. The next step is always the open one, and it folds itself up at the end.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/first-steps/first-steps.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "flip-board",
       "type": "registry:ui",
       "title": "Flip Board",
@@ -609,6 +627,25 @@
       ]
     },
     {
+      "name": "news-tray",
+      "type": "registry:ui",
+      "title": "News Tray",
+      "description": "A bell with a tray of news. New things ring it, and a swipe or one button puts them away.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/news-tray/news-tray.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "number-roll",
       "type": "registry:ui",
       "title": "Number Roll",
@@ -621,6 +658,21 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "open-hand",
+      "type": "registry:ui",
+      "title": "Open Hand",
+      "description": "Cards held in a hand. Run along them to look, and pull one out to pick it.",
+      "files": [
+        {
+          "path": "registry/kit/open-hand/open-hand.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -639,6 +691,24 @@
       ]
     },
     {
+      "name": "page-dial",
+      "type": "registry:ui",
+      "title": "Page Dial",
+      "description": "Page numbers on a dial. Step with the arrows, spin it to go far, or type where you want to be.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/page-dial/page-dial.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "paper-pop",
       "type": "registry:ui",
       "title": "Paper Pop",
@@ -651,6 +721,21 @@
       ],
       "categories": [
         "feedback"
+      ]
+    },
+    {
+      "name": "paper-valley",
+      "type": "registry:ui",
+      "title": "Paper Valley",
+      "description": "A valley cut from sheets of paper. Your headline stands among the hills and sets behind them as people scroll.",
+      "files": [
+        {
+          "path": "registry/kit/paper-valley/paper-valley.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {
@@ -844,6 +929,21 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "second-draft",
+      "type": "registry:ui",
+      "title": "Second Draft",
+      "description": "Text that types, thinks again, picks out one word and puts in a better one. Then it rests.",
+      "files": [
+        {
+          "path": "registry/kit/second-draft/second-draft.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1093,6 +1193,21 @@
       ]
     },
     {
+      "name": "still-water",
+      "type": "registry:ui",
+      "title": "Still Water",
+      "description": "Quiet water that mirrors an evening sky. Rings run out from your pointer and bend the reflection.",
+      "files": [
+        {
+          "path": "registry/kit/still-water/still-water.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "studio-dashboard",
       "type": "registry:ui",
       "title": "Studio Dashboard",
@@ -1217,6 +1332,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "true-crop",
+      "type": "registry:ui",
+      "title": "True Crop",
+      "description": "Crop by moving the picture under a fixed frame. The horizon can be set straight, and no empty corner ever shows.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/true-crop/true-crop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
