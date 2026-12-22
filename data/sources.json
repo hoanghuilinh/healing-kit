@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-22",
+  "sources": {
+    "original": { "name": "Tự nghĩ, không theo mẫu", "level": "adapt", "license": "MIT" },
+    "magic-ui": { "name": "Magic UI (bản miễn phí)", "level": "adapt", "license": "MIT", "url": "https://github.com/magicuidesign/magicui" },
+    "reui": { "name": "ReUI (bản miễn phí)", "level": "adapt", "license": "MIT", "url": "https://github.com/keenthemes/reui" },
+    "coss-ui": { "name": "coss ui", "level": "adapt", "license": "MIT", "url": "https://github.com/cosscom/ui" },
+    "hyperui": { "name": "HyperUI", "level": "adapt", "license": "MIT", "url": "https://github.com/markmead/hyperui" },
+    "tailgrids": { "name": "Tailgrids (repo mở)", "level": "adapt", "license": "MIT", "url": "https://github.com/TailGrids/tailgrids" },
+    "uiverse-galaxy": { "name": "Uiverse (repo galaxy)", "level": "adapt", "license": "MIT", "url": "https://github.com/uiverse-io/galaxy" },
+    "ui-fx-kit": { "name": "ui-fx-kit", "level": "adapt", "license": "MIT", "url": "https://github.com/pptt3300/ui-fx-kit" },
+    "shadcn-ui": { "name": "shadcn/ui", "level": "adapt", "license": "MIT", "url": "https://github.com/shadcn-ui/ui" },
+    "codepen-public": { "name": "CodePen (Pen công khai)", "level": "adapt", "license": "MIT", "url": "https://blog.codepen.io/documentation/licensing/" },
+    "paper-shaders": { "name": "Paper Shaders", "level": "adapt", "license": "Apache-2.0", "url": "https://github.com/paper-design/shaders" },
+    "react-bits": { "name": "React Bits", "level": "learn", "license": "MIT + Commons Clause", "url": "https://github.com/DavidHDev/react-bits" },
+    "animate-ui": { "name": "Animate UI", "level": "learn", "license": "MIT + Commons Clause", "url": "https://github.com/imskyleen/animate-ui" },
+    "aceternity": { "name": "Aceternity UI", "level": "learn", "license": "Riêng", "url": "https://ui.aceternity.com/licence" },
+    "shadcn-io": { "name": "shadcn.io", "level": "learn", "license": "Riêng", "url": "https://www.shadcn.io/license" },
+    "21st-dev": { "name": "21st.dev", "level": "learn", "license": "Theo từng tác giả", "url": "https://21st.dev/terms" },
+    "shadcnblocks": { "name": "Shadcnblocks", "level": "learn", "license": "Chưa đọc được", "url": "https://www.shadcnblocks.com/license" },
+    "framer-marketplace": { "name": "Framer Marketplace", "level": "learn", "license": "Chưa đọc được", "url": "https://www.framer.com/community/marketplace/components/" },
+    "registry-directory": { "name": "registry.directory", "level": "learn", "license": "Theo từng thư viện", "url": "https://registry.directory" },
+    "other": { "name": "Trang khác, ảnh, video", "level": "learn", "license": "Chưa rõ" }
+  }
+}

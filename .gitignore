@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env*
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+
+# Mẫu gốc của người khác: chỉ để ở repo private healing-references
+references/
