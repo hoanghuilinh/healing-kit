@@ -39,7 +39,7 @@ export function SlideTray({ slides, label, size = 0.72, drift = 0.5, radius = 24
 
   // Everything that moves is read from the scroll, so nothing can get out of step with the finger.
   React.useEffect(() => {
-    const box = track.current!;
+    const [box, dots] = [track.current!, bars.current!];
     let frame = 0;
     const read = () => {
       frame = 0;
@@ -47,7 +47,7 @@ export function SlideTray({ slides, label, size = 0.72, drift = 0.5, radius = 24
       const all = Array.from(box.children) as HTMLElement[];
       const off = all.map((slide) => (slide.offsetLeft + slide.offsetWidth / 2 - middle) / slide.offsetWidth);
       all.forEach((slide, i) => slide.style.setProperty("--off", Math.max(-1.2, Math.min(1.2, off[i])).toFixed(4)));
-      Array.from(bars.current!.children).forEach((bar, i) => (bar as HTMLElement).style.setProperty("--near", Math.max(0, 1 - Math.abs(off[i])).toFixed(4)));
+      Array.from(dots.children).forEach((bar, i) => (bar as HTMLElement).style.setProperty("--near", Math.max(0, 1 - Math.abs(off[i])).toFixed(4)));
       setNow(off.reduce((best, one, i) => (Math.abs(one) < Math.abs(off[best]) ? i : best), 0));
     };
     const soon = () => (frame ||= requestAnimationFrame(read));

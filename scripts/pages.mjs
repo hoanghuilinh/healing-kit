@@ -5,7 +5,7 @@ const [out, ...args] = process.argv.slice(2);
 const full = args.includes("--full");
 const BASE = process.env.BASE ?? "http://localhost:3100";
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 await Promise.all(args.filter((a) => a.includes("=")).flatMap((arg) => {
   const [name, path] = [arg.slice(0, arg.indexOf("=")), arg.slice(arg.indexOf("=") + 1)];
   return [[1280, 800], [375, 740]].flatMap(([width, height]) => ["light", "dark"].map(async (colorScheme) => {

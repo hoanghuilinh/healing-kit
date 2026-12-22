@@ -53,6 +53,7 @@ registry/kit/<slug>/
 - `default` trong `controls` khác giá trị mặc định viết trong phần nhận props của component.
 - `dependencies` khác các gói thật sự được import.
 - Thẻ vừa có `ref` riêng vừa nhận `{...props}` mà không tách `ref` ra: người dùng truyền `ref` là component mất chỗ bám. Dùng `React.useImperativeHandle(ref, () => root.current!)`.
+- Trong effect mà đọc `ref.current!` của phần tử DOM bên trong một hàm chạy sau (rAF, timer, observer): ESLint báo (`kit/late-ref`). Giữ phần tử vào một biến ở đầu effect.
 - Demo không có dạng `export default function XDemo(props: Partial<XProps>)` với đúng một `{...props}` trên component.
 
 `kind` là tên người ta gõ vào Google khi cần loại này, viết thường trừ tên viết tắt, tối đa 34 ký tự. Component `stable` cần ảnh ở `public/og/`: chạy `npm run thumbs <slug>` rồi `npm run og <slug>`.
@@ -73,6 +74,7 @@ Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác 
 - [ ] Cài bằng `npx shadcn add` thành công ở một dự án trống
 - [ ] Nhận `className`, `ref`; thông số có mặc định đẹp; có kiểu TypeScript
 - [ ] Không giả định `window` khi render ở server
+- [ ] Nằm trong một tab đang đóng (khung rộng 0) không vỡ, mở ra thì hiện đúng
 
 **Đẹp và chắc**
 - [ ] Sáng và tối, 375px và 1280px, nội dung dài gấp đôi, nội dung tiếng Việt có dấu
@@ -90,7 +92,7 @@ Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác 
 - [ ] Chỉ animate `transform`, `opacity` khi có thể
 - [ ] Dừng khi ra khỏi màn hình và khi tab bị ẩn
 - [ ] Gỡ listener, observer, vòng lặp, WebGL context khi unmount
-- [ ] WebGL: vẽ ít pixel nhất có thể (`density` của `createShader`), hình mịn hoặc hình hạt to thì vẽ nhỏ rồi phóng lên, có ảnh thay thế khi không có WebGL
+- [ ] WebGL: vẽ ít pixel nhất có thể (`density` của `createShader`), hình mịn hoặc hình hạt to thì vẽ nhỏ rồi phóng lên, có ảnh thay thế khi không có WebGL. Tự viết engine riêng thì cũng phải vẽ lần đầu ở hậu trường như helper (xem `loose-ink`)
 
 **Nguồn**
 - [ ] `source` đầy đủ, đúng mức license, có notice nếu lấy code

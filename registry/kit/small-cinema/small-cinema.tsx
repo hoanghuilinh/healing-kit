@@ -59,9 +59,10 @@ export function SmallCinema({ ref, src, title, poster, chapters = [], captions, 
   // The moving line is read on every frame while it plays. The browser's own event comes only four times a second.
   React.useEffect(() => {
     if (!playing) return;
+    const node = film.current!;
     let frame = 0;
     const read = () => {
-      setTime(film.current!.currentTime);
+      setTime(node.currentTime);
       frame = requestAnimationFrame(read);
     };
     frame = requestAnimationFrame(read);

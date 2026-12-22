@@ -72,7 +72,7 @@ const ART = {
 
 const only = process.argv.slice(2);
 mkdirSync("public/art", { recursive: true });
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 await Promise.all(
   Object.entries(ART)
     .filter(([name]) => !only.length || only.includes(name))

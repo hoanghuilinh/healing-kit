@@ -31,9 +31,10 @@ export function WayBack({ ref, trail, linkAs: Link = "a", label = "Breadcrumb", 
   const here = trail.length - 1;
 
   React.useLayoutEffect(() => {
+    const [nav, line] = [root.current!, ruler.current!];
     const measure = () => {
-      const wide = Array.from(ruler.current!.children, (node) => (node as HTMLElement).offsetWidth);
-      const room = root.current!.clientWidth;
+      const wide = Array.from(line.children, (node) => (node as HTMLElement).offsetWidth);
+      const room = nav.clientWidth;
       let total = wide.reduce((sum, one) => sum + one, 0);
       let fold = 0;
       // The first and the last stay. The ones after the first go in the drawer, oldest first.
@@ -46,8 +47,8 @@ export function WayBack({ ref, trail, linkAs: Link = "a", label = "Breadcrumb", 
     };
     measure();
     const resize = new ResizeObserver(measure);
-    resize.observe(root.current!);
-    resize.observe(ruler.current!);
+    resize.observe(nav);
+    resize.observe(line);
     return () => resize.disconnect();
   }, [trail]);
 

@@ -146,3 +146,18 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Component hiện giờ thật: test khoá đồng hồ bằng `page.clock.setFixedTime`, nếu không sẽ đỏ ngẫu nhiên đúng lúc sang phút.
 - Trang đang trượt mượt tới một mục thì cú cuộn chuột bị nuốt. Test phải đợi `scrollY` đứng yên rồi mới cuộn tiếp.
 - Hai mẩu chữ trong một nút đặt cạnh nhau bằng `gap` vẫn dính nhau khi lấy chữ ra ("Lisbon13:00"). Thêm `{" "}` giữa chúng.
+
+## Từ lô 19
+
+- Test đỏ trên CI mà ở máy mình xanh: đừng đoán, đẩy lên một test đo tạm để máy CI tự khai (loại CPU, số khung hình thật, thời gian mỗi lần chụp), đọc xong thì gỡ. Lần này thủ phạm là cờ `--use-angle=swiftshader` trong cấu hình test: máy CI tưởng có card đồ hoạ nên vẽ cả trang qua lớp giả lập, có trang 3,6 giây mới được một khung. Bỏ cờ là hết, WebGL vẫn chạy bằng phần mềm như cũ.
+- React xoá `ref` trước khi dọn effect. Một nhịp `requestAnimationFrame`, timer hay observer còn chờ sẽ đọc phải `null`. Giữ phần tử vào biến ở đầu effect; ESLint (`kit/late-ref`) giờ bắt lỗi này, đã sửa 11 món cũ.
+- Component nằm trong tab đang đóng có khung rộng 0. `createImageData(0, ...)` ném lỗi, cỡ chữ của phần tử đã gỡ là `NaN`. Test chung giờ ẩn rồi hiện lại từng món.
+- `<table className="sr-only">` không co về 1px, nó kéo dài trang. Bọc bảng trong `<div className="sr-only">`.
+- Nút đổi nhãn tại chỗ (Hold thành Go on) mà `key` là nhãn thì React thay nút mới, focus rơi mất và Esc không còn tác dụng. Dùng `key` theo vị trí.
+- Playwright `getByRole` vẫn đếm cả phần tử `inert`. Chọn bằng `:not([inert])` hoặc thuộc tính riêng.
+- Mực trên nền tối: pha theo kiểu hấp thụ làm vàng hoá nâu. Trên nền đen để mực phát sáng đúng màu của nó, chỉ ghìm độ chói (tối đa 0,2) để chữ trắng còn đọc được.
+- Nhiều phần tử cùng lệch theo cú cuộn: cho mỗi cái một giới hạn riêng. Chung một giới hạn thì cuộn nhanh là tất cả chạm trần và lại thẳng hàng.
+- Gợi ý chữ mờ trong ô gõ: cú bấm đầu tiên chỉ để đặt con trỏ, bấm lần hai mới là nhận. Chèn bằng `document.execCommand("insertText")` để Undo còn chạy.
+- Shader nặng ở lần vẽ đầu tiên, và trang phải đứng chờ lúc canvas được gắn vào. Cho vẽ vài bức ở hậu trường (canvas chưa gắn vào trang), hỏi card đồ hoạ xong chưa bằng `fenceSync`, xong mới gắn. Loose Ink từ 70 lên 93 điểm Lighthouse, thời gian chặn trang từ 7,1 giây xuống 0,3 giây; 9 nền dùng chung helper đều từ 92 trở lên.
+- Cũng nhờ vậy mà đo được máy có theo kịp không trước khi trang kịp giật: vẽ một điểm ảnh để biết độ trễ gốc, rồi so với cả bức. Chậm thì giữ hình tĩnh, vừa đủ sức thì bớt nửa số pixel.
+- Đọc `film.mjs` hay ảnh tự chụp mà ra màu nền trơn: chưa chắc shader hỏng, có thể máy đang bận nên hình chưa tới. Chụp riêng từng trang trước khi kết luận.

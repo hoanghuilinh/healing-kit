@@ -11,7 +11,7 @@ const { default: catalog } = await import("../lib/generated/catalog.json", { wit
 const slugs = rest.filter((a) => !a.startsWith("--"));
 const list = slugs.length ? slugs : catalog.map((c) => c.slug);
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 
 async function sheet(slug) {
   const files = [];

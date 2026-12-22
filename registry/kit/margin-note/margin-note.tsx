@@ -137,6 +137,7 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     setHeld({ start, end: start + range.toString().length, at, under: below(at) });
   });
   React.useEffect(() => {
+    const node = root.current!;
     let down = false;
     let wait: ReturnType<typeof setTimeout>;
     const later = (time: number) => {
@@ -145,7 +146,7 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     };
     const press = (event: PointerEvent) => {
       down = true;
-      if (!root.current!.contains(event.target as Node)) close();
+      if (!node.contains(event.target as Node)) close();
     };
     const lift = () => {
       down = false;

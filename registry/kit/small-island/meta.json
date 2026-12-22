@@ -1,0 +1,20 @@
+{
+  "slug": "small-island",
+  "title": "Small Island",
+  "kind": "dynamic island",
+  "description": "One small island at the top of the screen for whatever is still going on: a timer, an upload, a call. It splits in two like a drop, and opens when you tap it.",
+  "category": "feedback",
+  "tags": ["live activity", "status", "timer", "progress", "notification", "pill", "morph"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 760,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 200, "max": 1500, "step": 50, "default": 550, "unit": "ms" },
+    { "prop": "bounce", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "linger", "type": "range", "min": 0, "max": 8000, "step": 200, "default": 2600, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

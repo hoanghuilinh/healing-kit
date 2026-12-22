@@ -1,0 +1,19 @@
+{
+  "slug": "finish-my-line",
+  "title": "Finish My Line",
+  "kind": "AI autocomplete textarea",
+  "description": "A text field that quietly offers the rest of your sentence. Take it with Tab, take it word by word, or keep typing and it steps aside.",
+  "category": "ai",
+  "tags": ["autocomplete", "ghost text", "suggestion", "copilot", "inline completion", "textarea", "writing"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 720,
+  "controls": [
+    { "prop": "delay", "type": "range", "min": 0, "max": 1500, "step": 20, "default": 420, "unit": "ms" },
+    { "prop": "rows", "type": "range", "min": 2, "max": 12, "step": 1, "default": 5 }
+  ],
+  "source": { "id": "original" }
+}

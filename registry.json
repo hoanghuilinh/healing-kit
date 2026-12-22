@@ -467,6 +467,24 @@
       ]
     },
     {
+      "name": "finish-my-line",
+      "type": "registry:ui",
+      "title": "Finish My Line",
+      "description": "A text field that quietly offers the rest of your sentence. Take it with Tab, take it word by word, or keep typing and it steps aside.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/finish-my-line/finish-my-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "first-steps",
       "type": "registry:ui",
       "title": "First Steps",
@@ -590,6 +608,24 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "heads-up",
+      "type": "registry:ui",
+      "title": "Heads Up",
+      "description": "News on a strip of tape across the top of the page. Notes roll by one at a time, and you close it by peeling it off, with a click or by pulling the corner.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/heads-up/heads-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -831,6 +867,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "loose-ink",
+      "type": "registry:ui",
+      "title": "Loose Ink",
+      "description": "Ink in clear water. Drops fall, sink and curl on their own, two colors mix where they meet, and your pointer stirs it all.",
+      "files": [
+        {
+          "path": "registry/kit/loose-ink/loose-ink.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {
@@ -1133,6 +1184,21 @@
       ]
     },
     {
+      "name": "out-of-step",
+      "type": "registry:ui",
+      "title": "Out of Step",
+      "description": "A photo grid whose columns each keep their own pace while you scroll. Stop, and they fall back in line one after the other.",
+      "files": [
+        {
+          "path": "registry/kit/out-of-step/out-of-step.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
       "name": "page-dial",
       "type": "registry:ui",
       "title": "Page Dial",
@@ -1323,6 +1389,21 @@
       ]
     },
     {
+      "name": "quicksilver",
+      "type": "registry:ui",
+      "title": "Quicksilver",
+      "description": "A button made of liquid metal. It mirrors the light in the room, dents under your pointer, and sends out a ring when you press it.",
+      "files": [
+        {
+          "path": "registry/kit/quicksilver/quicksilver.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "quiet-dial",
       "type": "registry:ui",
       "title": "Quiet Dial",
@@ -1335,6 +1416,21 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "radio-check",
+      "type": "registry:ui",
+      "title": "Radio Check",
+      "description": "Words that come in over a bad line and clear up letter by letter. The layout stays put, and screen readers only ever get the real text.",
+      "files": [
+        {
+          "path": "registry/kit/radio-check/radio-check.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1435,6 +1531,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "river-delta",
+      "type": "registry:ui",
+      "title": "River Delta",
+      "description": "Shows where things come from and where they end up. Colors mix where streams meet, and pointing at a place follows its share all the way through.",
+      "files": [
+        {
+          "path": "registry/kit/river-delta/river-delta.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1784,6 +1895,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "small-island",
+      "type": "registry:ui",
+      "title": "Small Island",
+      "description": "One small island at the top of the screen for whatever is still going on: a timer, an upload, a call. It splits in two like a drop, and opens when you tap it.",
+      "files": [
+        {
+          "path": "registry/kit/small-island/small-island.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {

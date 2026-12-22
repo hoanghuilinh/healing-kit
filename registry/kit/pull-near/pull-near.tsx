@@ -22,7 +22,7 @@ export function PullNear({ ref, children, reach = 70, pull = 0.35, stretch = 0.5
   const body = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
-    const host = root.current!;
+    const [host, drop] = [root.current!, body.current!];
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const now = { x: 0, y: 0, vx: 0, vy: 0 };
     let goal = { x: 0, y: 0 };
@@ -34,9 +34,9 @@ export function PullNear({ ref, children, reach = 70, pull = 0.35, stretch = 0.5
       const angle = Math.atan2(now.y, now.x);
       // Longer along the pull and thinner across it, so it keeps its weight.
       const long = 1 + Math.min(0.35, (away / Math.max(40, host.offsetWidth)) * stretch);
-      body.current!.style.transform = away < 0.05 ? "" : `translate(${now.x.toFixed(2)}px, ${now.y.toFixed(2)}px) rotate(${angle.toFixed(4)}rad) scale(${long.toFixed(4)}, ${(1 / long).toFixed(4)}) rotate(${(-angle).toFixed(4)}rad)`;
+      drop.style.transform = away < 0.05 ? "" : `translate(${now.x.toFixed(2)}px, ${now.y.toFixed(2)}px) rotate(${angle.toFixed(4)}rad) scale(${long.toFixed(4)}, ${(1 / long).toFixed(4)}) rotate(${(-angle).toFixed(4)}rad)`;
       // Labels undo the stretch, so letters keep their shape.
-      for (const part of body.current!.querySelectorAll<HTMLElement>("[data-pull]")) part.style.transform = away < 0.05 ? "" : `rotate(${angle.toFixed(4)}rad) scale(${(1 / long).toFixed(4)}, ${long.toFixed(4)}) rotate(${(-angle).toFixed(4)}rad) translate(${(now.x * 0.35).toFixed(2)}px, ${(now.y * 0.35).toFixed(2)}px)`;
+      for (const part of drop.querySelectorAll<HTMLElement>("[data-pull]")) part.style.transform = away < 0.05 ? "" : `rotate(${angle.toFixed(4)}rad) scale(${(1 / long).toFixed(4)}, ${long.toFixed(4)}) rotate(${(-angle).toFixed(4)}rad) translate(${(now.x * 0.35).toFixed(2)}px, ${(now.y * 0.35).toFixed(2)}px)`;
     };
     const step = (time: number) => {
       // Small fixed steps, so the wobble is the same on every screen, and as quick on a slow one.

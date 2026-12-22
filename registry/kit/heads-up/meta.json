@@ -1,0 +1,20 @@
+{
+  "slug": "heads-up",
+  "title": "Heads Up",
+  "kind": "announcement bar",
+  "description": "News on a strip of tape across the top of the page. Notes roll by one at a time, and you close it by peeling it off, with a click or by pulling the corner.",
+  "category": "feedback",
+  "tags": ["banner", "notification", "top bar", "alert", "promo", "dismissible", "news"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 19,
+  "tile": 720,
+  "controls": [
+    { "prop": "every", "type": "range", "min": 0, "max": 12000, "step": 500, "default": 6000, "unit": "ms" },
+    { "prop": "duration", "type": "range", "min": 200, "max": 2000, "step": 50, "default": 650, "unit": "ms" },
+    { "prop": "sticky", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

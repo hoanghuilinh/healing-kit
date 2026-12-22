@@ -12,7 +12,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3200",
     permissions: ["clipboard-read", "clipboard-write"],
-    launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
+    // Đừng thêm --use-angle=swiftshader: máy CI sẽ tưởng có card đồ hoạ và vẽ cả trang qua lớp giả lập, có trang vài giây mới được một khung.
+    // Không cờ thì WebGL vẫn chạy bằng phần mềm, phần còn lại vẽ nhanh như thường.
   },
   webServer: { command: "npm run start", url: "http://localhost:3200", reuseExistingServer: !process.env.CI },
 });

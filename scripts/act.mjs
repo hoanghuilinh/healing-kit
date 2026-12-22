@@ -6,7 +6,7 @@ import path from "node:path";
 import { chromium } from "@playwright/test";
 
 const [out, slug, code, width = 900, height = 600, theme = "light"] = process.argv.slice(2);
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: +width, height: +height }, hasTouch: code.includes("touch") });
 page.on("pageerror", (e) => console.log("LỖI", e.message.slice(0, 300)));
 page.on("console", (m) => m.type() === "error" && console.log("console:", m.text().slice(0, 300)));

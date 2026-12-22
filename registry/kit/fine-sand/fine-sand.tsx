@@ -178,6 +178,8 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
     };
 
     const fit = () => {
+      // In a closed tab there is no room yet. Opening it brings us back here.
+      if (!node.offsetWidth) return;
       const type = parseFloat(getComputedStyle(node).fontSize);
       size = grain * Math.min(1.25, Math.max(0.6, type / 110));
       // Room around the words, so flying sand is not cut off right at the letters.
@@ -231,9 +233,10 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
 
   React.useEffect(() => {
     if (lines.length < 2 || stay <= 0) return;
+    const node = host.current!;
     const timer = setInterval(() => {
-      const box = host.current!.getBoundingClientRect();
-      if (document.hidden || box.bottom < 0 || box.top > window.innerHeight || host.current!.matches(":hover")) return;
+      const box = node.getBoundingClientRect();
+      if (document.hidden || box.bottom < 0 || box.top > window.innerHeight || node.matches(":hover")) return;
       setAt((now) => (now + 1) % lines.length);
     }, stay * 1000);
     return () => clearInterval(timer);

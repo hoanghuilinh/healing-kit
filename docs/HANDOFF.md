@@ -18,18 +18,19 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 15 xong: Small Cinema (video), Measure Up (bar chart), Write Over (sửa chữ tại chỗ), Full Plate (multi-select), Way Back (breadcrumb), Step Inside (hero), Through Letters (chữ cắt ảnh), Right Size (chọn model AI).
 - Lô 16 xong: Rainy Pane (nền mưa), Lamp Lit (card viền sáng), Dots Left (countdown), Small Print (cookie banner), Line by Line (code block), Slide Tray (carousel), Dear You (form liên hệ), Inbox Page (hộp thư).
 - Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter).
-- Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi). Tổng 144 component `stable`.
+- Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi).
+- Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy). Tổng 152 component `stable`.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 8 bộ theo việc đang làm, một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 114 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 122 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 19: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 20: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -89,7 +90,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Ask First khoá nút 0,7 giây khi yêu cầu mới hiện; việc không lấy lại được thì không có "Stop asking" | Cú bấm nhắm vào thứ khác mà trúng "Allow" là lỗi nguy hiểm nhất của loại hộp thoại này |
 | 22/12/2026 | Strong Word chấm điểm bằng bộ luật nhỏ viết sẵn, không dùng thư viện zxcvbn | Nhẹ hơn nhiều; đánh đổi: chỉ biết vài chục từ hay gặp, máy chủ vẫn nên tự kiểm tra |
 | 22/12/2026 | Sign In Page: địa chỉ trước, mã gửi mail là đường chính, mật khẩu là đường phụ | Người dùng không phải nhớ gì; đánh đổi: phụ thuộc tốc độ gửi mail |
-| 22/12/2026 | Long Exposure vẽ 30 hình mỗi giây, mật độ 1 | Trời quay chậm nên mắt không thấy khác; điện thoại giả lập đạt 85 đến 89 điểm (chưa tới mốc 90), máy có GPU thật nhẹ hơn nhiều |
+| 22/12/2026 | Long Exposure vẽ 30 hình mỗi giây, mật độ 1 | Trời quay chậm nên mắt không thấy khác; từ lô 19 điện thoại giả lập đạt 97 đến 98 điểm |
 | 22/12/2026 | Near Hand luôn có nút ba chấm mở cùng menu | Nhiều người không biết bấm chuột phải, bàn phím cũng cần đường vào; đánh đổi: thêm một nút trên mỗi món khi rê |
 | 22/12/2026 | Margin Note lưu vết tô bằng số thứ tự chữ, vẽ bằng khung đè sau chữ, không dùng CSS Highlight API | Lưu được vào database, bấm được vào vết tô; đánh đổi: sửa nội dung bài thì vết tô phải tính lại |
 | 22/12/2026 | Màu mặc định của biểu đồ (Fair Slice) đã qua kiểm tra phân biệt màu cho người mù màu, cả nền sáng và tối | shadcn mặc định chỉ có năm màu xám, không tách được các phần |
@@ -100,3 +101,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Small World vẽ bằng canvas 2D, bản đồ đất liền nén còn 2,3 KB chữ từ Natural Earth (public domain) | Không kéo theo three.js; đánh đổi: chỉ có chấm, không có ảnh bề mặt trái đất |
 | 22/12/2026 | Clear Pebble chỉ bẻ cong nền trên Chrome, Edge; Safari và Firefox hiện kính mờ | Hai trình duyệt kia chưa vẽ được `backdrop-filter: url()`; nền sau kính được làm dịu để chữ luôn đạt 4,5:1 |
 | 22/12/2026 | Way Up lên đầu trang xong thì đổi thành "Back to" mục đang đọc | Bấm nhầm là mất chỗ đọc, lỗi hay gặp nhất của nút này |
+| 22/12/2026 | Shader vẽ thử ở hậu trường rồi mới gắn canvas vào trang | Trang không phải đứng chờ card đồ hoạ, và biết trước máy có theo kịp không (chậm thì hình tĩnh, vừa đủ sức thì bớt nửa số pixel). Đánh đổi: hình tới trễ hơn khoảng 50 ms trên máy nhanh |
+| 22/12/2026 | Bỏ cờ `--use-angle=swiftshader` khi test | Cờ này làm máy CI vẽ cả trang bằng lớp giả lập đồ hoạ, có trang 3,6 giây một khung; bỏ đi thì mọi trang về 60 khung mỗi giây |
+| 22/12/2026 | Luật ESLint riêng `kit/late-ref` | Bắt lỗi đọc `ref` sau khi component đã gỡ, từng có ở 11 món |
+| 22/12/2026 | Small Island hiện tối đa hai việc cùng lúc, bấm bong bóng nhỏ để đi vòng qua các việc khác | Nhiều hơn nữa thì đảo thành một thanh thông báo |
+| 22/12/2026 | Finish My Line: Tab nhận gợi ý, Esc bỏ, sau Esc thì Tab lại chuyển ô như thường | Người dùng bàn phím không bị kẹt trong ô |
+| 22/12/2026 | River Delta: màn hẹp chỉ hiện tên, số hiện khi chạm | Đủ chỗ cho tên dài; số vẫn có trong bảng cho trình đọc màn hình |

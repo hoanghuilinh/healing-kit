@@ -43,14 +43,11 @@ export function SecondDraft({ ref, drafts, speed = 22, hold = 1.4, loop = false,
 
   React.useEffect(() => {
     const lines = key.split("\n");
-    const show = (left: string, middle = "", right = "") => {
-      before.current!.textContent = left;
-      picked.current!.textContent = middle;
-      after.current!.textContent = right;
-    };
+    const [spans, pen] = [[before.current!, picked.current!, after.current!], caret.current!];
+    const show = (...parts: string[]) => spans.forEach((span, i) => (span.textContent = parts[i] ?? ""));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       show(lines.at(-1)!);
-      caret.current!.hidden = true;
+      pen.hidden = true;
       return;
     }
     let stopped = false;
@@ -84,7 +81,7 @@ export function SecondDraft({ ref, drafts, speed = 22, hold = 1.4, loop = false,
           if (stopped) return;
           const { head, old, text } = compare(now, line);
           const [left, middle, right] = [now.slice(0, head), now.slice(head, old), now.slice(old)];
-          caret.current!.dataset.busy = "";
+          pen.dataset.busy = "";
           if (middle) {
             // Reads back to the word, picks it, and only then takes it out.
             show(left + middle, "", right);
@@ -98,14 +95,14 @@ export function SecondDraft({ ref, drafts, speed = 22, hold = 1.4, loop = false,
           await type(left, text, right);
           if (stopped) return;
           show(line);
-          delete caret.current!.dataset.busy;
+          delete pen.dataset.busy;
           now = line;
           await wait(hold * 1000);
         }
       } while (loop && lines.length > 1);
-      if (!stopped) caret.current!.dataset.done = "";
+      if (!stopped) pen.dataset.done = "";
     };
-    delete caret.current!.dataset.done;
+    delete pen.dataset.done;
     write();
     return () => {
       stopped = true;

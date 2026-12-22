@@ -558,6 +558,27 @@
     "tile": 1100
   },
   {
+    "slug": "finish-my-line",
+    "title": "Finish My Line",
+    "kind": "AI autocomplete textarea",
+    "description": "A text field that quietly offers the rest of your sentence. Take it with Tab, take it word by word, or keep typing and it steps aside.",
+    "category": "ai",
+    "tags": [
+      "autocomplete",
+      "ghost text",
+      "suggestion",
+      "copilot",
+      "inline completion",
+      "textarea",
+      "writing"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 720
+  },
+  {
     "slug": "first-steps",
     "title": "First Steps",
     "kind": "onboarding checklist",
@@ -703,6 +724,27 @@
     "addedAt": "2026-12-22",
     "batch": 7,
     "tile": 480
+  },
+  {
+    "slug": "heads-up",
+    "title": "Heads Up",
+    "kind": "announcement bar",
+    "description": "News on a strip of tape across the top of the page. Notes roll by one at a time, and you close it by peeling it off, with a click or by pulling the corner.",
+    "category": "feedback",
+    "tags": [
+      "banner",
+      "notification",
+      "top bar",
+      "alert",
+      "promo",
+      "dismissible",
+      "news"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 720
   },
   {
     "slug": "heat-calendar",
@@ -988,6 +1030,28 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 640
+  },
+  {
+    "slug": "loose-ink",
+    "title": "Loose Ink",
+    "kind": "fluid simulation background",
+    "description": "Ink in clear water. Drops fall, sink and curl on their own, two colors mix where they meet, and your pointer stirs it all.",
+    "category": "backgrounds",
+    "tags": [
+      "fluid",
+      "smoke",
+      "ink",
+      "watercolor",
+      "cursor effect",
+      "webgl",
+      "interactive background",
+      "hero"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 900
   },
   {
     "slug": "loose-prints",
@@ -1363,6 +1427,27 @@
     "tile": 1200
   },
   {
+    "slug": "out-of-step",
+    "title": "Out of Step",
+    "kind": "parallax photo grid",
+    "description": "A photo grid whose columns each keep their own pace while you scroll. Stop, and they fall back in line one after the other.",
+    "category": "scroll",
+    "tags": [
+      "parallax",
+      "gallery",
+      "image grid",
+      "columns",
+      "smooth scroll",
+      "portfolio",
+      "lag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 900
+  },
+  {
     "slug": "page-dial",
     "title": "Page Dial",
     "kind": "pagination",
@@ -1592,6 +1677,27 @@
     "tile": 720
   },
   {
+    "slug": "quicksilver",
+    "title": "Quicksilver",
+    "kind": "liquid metal button",
+    "description": "A button made of liquid metal. It mirrors the light in the room, dents under your pointer, and sends out a ring when you press it.",
+    "category": "buttons",
+    "tags": [
+      "metallic",
+      "chrome",
+      "liquid",
+      "shiny button",
+      "webgl",
+      "hover effect",
+      "cta"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 520
+  },
+  {
     "slug": "quiet-dial",
     "title": "Quiet Dial",
     "kind": "gauge chart",
@@ -1611,6 +1717,27 @@
     "addedAt": "2026-12-22",
     "batch": 17,
     "tile": 860
+  },
+  {
+    "slug": "radio-check",
+    "title": "Radio Check",
+    "kind": "text scramble effect",
+    "description": "Words that come in over a bad line and clear up letter by letter. The layout stays put, and screen readers only ever get the real text.",
+    "category": "text",
+    "tags": [
+      "scramble",
+      "decode",
+      "hacker text",
+      "glitch",
+      "hover effect",
+      "reveal",
+      "animation"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 720
   },
   {
     "slug": "rainy-pane",
@@ -1733,6 +1860,27 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 1000
+  },
+  {
+    "slug": "river-delta",
+    "title": "River Delta",
+    "kind": "Sankey diagram",
+    "description": "Shows where things come from and where they end up. Colors mix where streams meet, and pointing at a place follows its share all the way through.",
+    "category": "data",
+    "tags": [
+      "sankey",
+      "flow chart",
+      "budget",
+      "alluvial",
+      "funnel",
+      "energy",
+      "chart"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 900
   },
   {
     "slug": "room-left",
@@ -2146,6 +2294,27 @@
     "addedAt": "2026-12-22",
     "batch": 15,
     "tile": 860
+  },
+  {
+    "slug": "small-island",
+    "title": "Small Island",
+    "kind": "dynamic island",
+    "description": "One small island at the top of the screen for whatever is still going on: a timer, an upload, a call. It splits in two like a drop, and opens when you tap it.",
+    "category": "feedback",
+    "tags": [
+      "live activity",
+      "status",
+      "timer",
+      "progress",
+      "notification",
+      "pill",
+      "morph"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 19,
+    "tile": 760
   },
   {
     "slug": "small-print",

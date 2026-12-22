@@ -6,6 +6,25 @@ const open = async (page: Page, slug: string, width = 900) => {
   await page.goto(`/preview/${slug}`);
 };
 
+/** Đổi thông số như thanh Controls của website. Gọi lại tới khi trang nhận được, vì lúc mới mở có thể chưa lắng nghe. */
+const tune = (page: Page, props: Record<string, unknown>) => page.evaluate((next) => window.postMessage({ kit: "props", props: next }, location.origin), props);
+
+/** Bao nhiêu phần của ảnh chụp có màu, từ 0 tới 1. */
+const tinted = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
+  const shot = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+    await image.decode();
+    const board = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const pen = board.getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const all = pen.getImageData(0, 0, board.width, board.height).data;
+    let count = 0;
+    for (let i = 0; i < all.length; i += 4) if (Math.max(all[i], all[i + 1], all[i + 2]) - Math.min(all[i], all[i + 1], all[i + 2]) > 40) count++;
+    return count / (all.length / 4);
+  }, shot);
+};
+
 // SLOW=1: trang chỉ được 4 khung hình mỗi giây, như máy yếu hoặc máy CI đang quá tải. Chuyển động vẫn phải theo giờ thật.
 test.beforeEach(async ({ page }) => {
   if (!process.env.SLOW) return;
@@ -2114,4 +2133,205 @@ test("arms-reach: chạm rồi chọn, hoặc nhấn trượt thả, hoặc bàn
   await page.keyboard.press("Escape");
   await expect(button).toBeFocused();
   await expect(button).toHaveAttribute("aria-expanded", "false");
+});
+
+test("loose-ink: mực tự nhỏ xuống, khuấy vào chỗ trống thì có nét mới", async ({ page }) => {
+  await open(page, "loose-ink", 800);
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect.poll(() => tinted(page, { x: 0, y: 0, width: 800, height: 720 }), { timeout: 10000 }).toBeGreaterThan(0.03);
+  // Không cho nhỏ thêm, để mực mới chỉ có thể tới từ bàn tay.
+  await tune(page, { drip: 0 });
+  const corner = { x: 560, y: 500, width: 200, height: 160 };
+  const before = await tinted(page, corner);
+  await page.mouse.move(580, 560);
+  await page.mouse.move(740, 600, { steps: 12 });
+  await expect.poll(() => tinted(page, corner), { timeout: 10000 }).toBeGreaterThan(before + 0.1);
+});
+
+test("quicksilver: kim loại lõm theo con trỏ rồi phẳng lại, bàn phím bấm cũng gợn, đổi được kim loại", async ({ page }) => {
+  await open(page, "quicksilver", 700);
+  const button = page.getByRole("button", { name: "Come and pour" });
+  await expect(button.locator("[data-live] canvas")).toBeVisible();
+  // Tắt dòng chảy để ảnh chỉ đổi khi có tay chạm vào.
+  const shot = async () => (await button.screenshot()).toString("base64");
+  const still = async () => {
+    const one = await shot();
+    await page.waitForTimeout(200);
+    return one === (await shot());
+  };
+  await expect(async () => {
+    await tune(page, { flow: 0 });
+    expect(await still()).toBe(true);
+  }).toPass();
+  const flat = await shot();
+  await button.hover();
+  await expect.poll(shot).not.toBe(flat);
+  await page.mouse.move(5, 5);
+  await expect.poll(still).toBe(true);
+  const calm = await shot();
+  await button.focus();
+  const focused = await shot();
+  await page.keyboard.press("Enter");
+  await expect.poll(shot).not.toBe(focused);
+  await expect.poll(still).toBe(true);
+  await tune(page, { flow: 0, metal: "ink" });
+  await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect.poll(shot).not.toBe(calm);
+});
+
+test("radio-check: chữ nhiễu rồi rõ dần, bố cục đứng yên, trình đọc màn hình luôn đọc được", async ({ page }) => {
+  await open(page, "radio-check");
+  const line = page.getByRole("link", { name: "22:40 Two boats asking for the harbor" });
+  const air = line.locator("span[aria-hidden]");
+  await expect(air).not.toBeEmpty();
+  await expect(air).toBeEmpty();
+  const before = await line.boundingBox();
+  await line.hover();
+  await expect(air).not.toBeEmpty();
+  await expect(line).toBeVisible();
+  expect(await line.boundingBox()).toEqual(before);
+  await expect(air).toBeEmpty();
+});
+
+test("out-of-step: cuộn thì các cột lệch nhau, dừng thì thẳng hàng lại, giảm chuyển động thì không lệch", async ({ page }) => {
+  await open(page, "out-of-step", 1100);
+  await page.evaluate(() => {
+    const items = Array.from(document.querySelectorAll<HTMLElement>("ul > li"));
+    const record = Object.assign(window, { apart: 0 });
+    new MutationObserver(() => {
+      const at = items.slice(4, 8).map((item) => parseFloat(item.style.translate.split(" ")[1]) || 0);
+      record.apart = Math.max(record.apart, Math.max(...at) - Math.min(...at));
+    }).observe(items[0].parentElement!, { subtree: true, attributeFilter: ["style"] });
+  });
+  const apart = () => page.evaluate(() => (window as unknown as { apart: number }).apart);
+  const moved = () => page.getByRole("listitem").evaluateAll((items) => items.filter((item) => item.style.translate).length);
+  await page.mouse.move(500, 400);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(apart).toBeGreaterThan(12);
+  await expect.poll(moved).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => Object.assign(window, { apart: 0 }));
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
+  await page.waitForTimeout(200);
+  expect(await apart()).toBe(0);
+});
+
+test("heads-up: bấm số để sang tin kế, rê thì đứng lại, kéo nhẹ thì dính lại, kéo mạnh thì bóc hẳn và nhớ", async ({ page }) => {
+  await open(page, "heads-up");
+  const strip = page.getByRole("region", { name: "News" });
+  await strip.getByRole("button", { name: "Note 1 of 3, show the next" }).click();
+  await expect(strip.locator("li:not([inert])")).toHaveText(/Dogs cross for free.*Bring yours/);
+  const at = () => strip.getByRole("button", { name: /^Note/ }).textContent();
+  await tune(page, { every: 300, remember: "test" });
+  const resting = await at();
+  await page.waitForTimeout(700);
+  expect(await at()).toBe(resting);
+  await page.mouse.move(400, 500);
+  await expect.poll(at).not.toBe(resting);
+  const corner = (await strip.getByRole("button", { name: "Peel it off" }).boundingBox())!;
+  const pull = async (by: number) => {
+    await page.mouse.move(corner.x + 20, corner.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(corner.x + 20 - by, corner.y + 20, { steps: 6 });
+    await page.mouse.up();
+  };
+  await pull(90);
+  await expect(strip.getByRole("button", { name: "Peel it off" })).toBeVisible();
+  await expect.poll(() => strip.locator("> div > div").evaluate((node) => parseFloat(node.style.getPropertyValue("--off")))).toBeLessThan(15);
+  await pull(420);
+  await expect(strip.getByRole("button")).toHaveCount(0);
+  await expect.poll(async () => (await strip.boundingBox())!.height).toBe(0);
+  await page.reload();
+  await expect(async () => {
+    await tune(page, { remember: "test" });
+    await expect(strip).toHaveCount(0, { timeout: 300 });
+  }).toPass();
+});
+
+test("small-island: mở rồi Esc trả focus, hai việc thì tách đôi và đổi chỗ được, hết việc thì ẩn", async ({ page }) => {
+  await open(page, "small-island");
+  const island = page.locator("[data-shape]");
+  const pill = island.locator("[data-pill]");
+  await expect(island).toHaveAttribute("data-shape", "long");
+  await expect(island).toHaveAttribute("data-shape", "short", { timeout: 8000 });
+  await expect(pill).toHaveAccessibleName(/^Soft eggs 6:/);
+  await pill.click();
+  await expect(island).toHaveAttribute("data-shape", "open");
+  await island.getByRole("button", { name: "Hold" }).click();
+  // Nút đổi tên tại chỗ, focus không được rơi mất.
+  await expect(island.getByRole("button", { name: "Go on" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(pill).toBeFocused();
+  await expect(pill).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Start 2:00" }).click();
+  await expect(pill).toHaveAccessibleName(/^Noodles on ice/);
+  await island.getByRole("button", { name: "Bring forward: Soft eggs" }).click();
+  await expect(pill).toHaveAccessibleName(/^Soft eggs/);
+  await pill.click();
+  await island.getByRole("button", { name: "Stop" }).click();
+  await expect(pill).toHaveAccessibleName(/^Noodles on ice/);
+  await expect(pill).toBeFocused();
+  await pill.click();
+  await page.mouse.click(20, 600);
+  await expect(pill).toHaveAttribute("aria-expanded", "false");
+  await pill.click();
+  await island.getByRole("button", { name: "Stop" }).click();
+  await expect(island).toHaveAttribute("data-shape", "none");
+});
+
+test("finish-my-line: gõ theo thì gợi ý ngắn lại, Ctrl + mũi tên nhận một từ, Tab nhận hết, Esc bỏ, Undo được", async ({ page }) => {
+  await open(page, "finish-my-line");
+  const note = page.getByRole("textbox", { name: "Your note" });
+  const rest = page.locator("[data-rest]");
+  await expect(rest).toHaveText("has gone a little mad this year, and we cannot eat it all.");
+  // Bấm lần đầu chỉ là muốn viết tiếp ở đó.
+  await rest.click();
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue(/plum tree$/);
+  await page.keyboard.type(" has g");
+  await expect(rest).toHaveText("one a little mad this year, and we cannot eat it all.");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(note).toHaveValue(/tree has gone$/);
+  await page.keyboard.press("Tab");
+  await expect(note).toHaveValue(/cannot eat it all\.$/);
+  await expect(note).toBeFocused();
+  await expect(rest).toHaveText(/^\s*Come by on Sunday/);
+  await page.keyboard.press("Control+z");
+  await expect(note).toHaveValue(/tree has gone$/);
+  await expect(rest).toHaveText(/^\s*a little mad/);
+  await page.keyboard.press("Escape");
+  await expect(rest).toHaveCount(0);
+  // Không còn gợi ý thì Tab lại là Tab.
+  await page.keyboard.press("Tab");
+  await expect(note).not.toBeFocused();
+});
+
+test("river-delta: rê thì hiện phần của nó, bấm thì giữ, mũi tên đi giữa các điểm, bảng đủ số", async ({ page }) => {
+  await open(page, "river-delta", 1100);
+  const place = (name: string) => page.getByRole("button", { name: new RegExp(`^${name}`) });
+  await place("Rye").hover();
+  await expect(place("Country loaf")).toContainText("60 kg of 270 kg");
+  await expect(place("Our shop")).toContainText("99 kg of 385 kg");
+  await page.mouse.move(5, 5);
+  await expect(place("Country loaf")).toHaveText("Country loaf 270 kg");
+  await place("Market").click();
+  await page.mouse.move(5, 5);
+  await expect(place("Market")).toHaveAttribute("aria-pressed", "true");
+  await expect(place("Rye")).toContainText("57 kg of 210 kg");
+  await page.keyboard.press("ArrowLeft");
+  await expect(place("Dark rye")).toBeFocused();
+  await expect(place("Rye")).toContainText("150 kg of 210 kg");
+  await page.keyboard.press("ArrowUp");
+  await expect(place("Cake")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(place("Market")).toHaveAttribute("aria-pressed", "false");
+  await expect(place("Rye")).toHaveText("Rye 210 kg");
+  // Bốn mươi phần trăm bề ngang, ngay trên dòng Wheat sang Country loaf.
+  const chart = (await page.getByRole("figure").boundingBox())!;
+  await page.mouse.move(chart.x + chart.width * 0.25, chart.y + 60);
+  await expect(page.getByText("210 kg, 48% of Wheat")).toBeVisible();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(22);
 });
