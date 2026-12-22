@@ -115,7 +115,8 @@ export function UnfoldCard({ ref, cover, panels, open: controlled, defaultOpen =
         type="button"
         aria-expanded={open}
         aria-controls={`${id}panels`}
-        onClick={() => !grab.current?.moved && set(!open)}
+        // The keyboard sends no pointer, so its press always counts.
+        onClick={(event) => (event.detail === 0 || !grab.current?.moved) && set(!open)}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           cancelAnimationFrame(frame.current);

@@ -36,6 +36,7 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
   const [dealt, setDealt] = React.useState(false);
   const slide = React.useRef(false);
   const press = React.useRef<number | null>(null);
+  const calm = React.useRef(Infinity);
   const count = cards.length;
   // The share of the room one card may take, so the whole fan fits.
   const share = 1 / (1.35 + 4.8 * Math.sin((Math.min(80, ((count - 1) / 2) * spread) * Math.PI) / 180));
@@ -46,13 +47,14 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
       ([entry]) => {
         if (!entry.isIntersecting) return;
         setDealt(true);
+        calm.current = performance.now() + 350 + count * 18;
         watch.disconnect();
       },
       { threshold: 0.4 },
     );
     watch.observe(root.current!);
     return () => watch.disconnect();
-  }, []);
+  }, [count]);
 
   const pick = (i: number) => {
     const next = cards[i].id === picked ? null : cards[i].id;
@@ -73,7 +75,9 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
   const aimed = (event: React.MouseEvent, byHand: boolean) => {
     const card = (event.target as HTMLElement).closest<HTMLElement>("button[data-card]");
     if (!card) return null;
-    return card.ariaPressed === "true" || !byHand ? Number(card.dataset.card) : under(event.clientX);
+    // While the hand is still opening nothing is where it will rest, so take what is really there.
+    const early = performance.now() < calm.current;
+    return card.ariaPressed === "true" || early || !byHand ? Number(card.dataset.card) : under(event.clientX);
   };
 
   return (

@@ -81,3 +81,4 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Ask First khoá nút 0,7 giây khi yêu cầu mới hiện; việc không lấy lại được thì không có "Stop asking" | Cú bấm nhắm vào thứ khác mà trúng "Allow" là lỗi nguy hiểm nhất của loại hộp thoại này |
 | 22/12/2026 | Strong Word chấm điểm bằng bộ luật nhỏ viết sẵn, không dùng thư viện zxcvbn | Nhẹ hơn nhiều; đánh đổi: chỉ biết vài chục từ hay gặp, máy chủ vẫn nên tự kiểm tra |
 | 22/12/2026 | Sign In Page: địa chỉ trước, mã gửi mail là đường chính, mật khẩu là đường phụ | Người dùng không phải nhớ gì; đánh đổi: phụ thuộc tốc độ gửi mail |
+| 22/12/2026 | Long Exposure vẽ 30 hình mỗi giây, mật độ 1 | Trời quay chậm nên mắt không thấy khác; điện thoại giả lập đạt 85 đến 89 điểm (chưa tới mốc 90), máy có GPU thật nhẹ hơn nhiều |

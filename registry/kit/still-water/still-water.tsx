@@ -182,8 +182,9 @@ type Uniforms = Record<string, number | number[]>;
  * draws a single frame under reduced motion, and returns null without WebGL2.
  * On a device too slow to keep up it holds a still picture, so the page stays smooth.
  * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.
+ * `fps` caps the pictures per second. Something that moves slowly looks the same at 30, for half the work.
  */
-function createShader(host: HTMLElement, fragment: string, density?: number) {
+function createShader(host: HTMLElement, fragment: string, density?: number, fps = 60) {
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:absolute;top:0;left:0";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
@@ -233,12 +234,19 @@ function createShader(host: HTMLElement, fragment: string, density?: number) {
     sync();
   };
 
+  // Asking where a uniform lives makes the page wait for the graphics card, so each is asked once.
+  const places = new Map<string, WebGLUniformLocation | null>();
+  const place = (name: string) => {
+    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
+    return places.get(name)!;
+  };
+
   const draw = () => {
     if (!ready) return;
-    gl.uniform1f(gl.getUniformLocation(program, "uTime"), time);
-    gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
+    gl.uniform1f(place("uTime"), time);
+    gl.uniform2f(place("uSize"), canvas.width, canvas.height);
     for (const [name, value] of Object.entries(uniforms)) {
-      const at = gl.getUniformLocation(program, name);
+      const at = place(name);
       if (typeof value === "number") gl.uniform1f(at, value);
       else if (value.length === 2) gl.uniform2fv(at, value);
       else gl.uniform3fv(at, value);
@@ -246,6 +254,10 @@ function createShader(host: HTMLElement, fragment: string, density?: number) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = (now: number) => {
+    if (fps < 60 && now - last < 1000 / fps - 5) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     // Judge the first dozen frames once: most of them under 20 a second, and it stops here.
     if (gaps && gaps.push(now - last) === 12) {
       slow = gaps.filter((gap) => gap > 50).length > 6;

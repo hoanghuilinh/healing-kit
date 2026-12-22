@@ -895,6 +895,9 @@ test("open-hand: phím mũi tên đi dọc bài, Enter rút ra, Enter lần nữ
   await expect(page.getByRole("heading", { name: "Three ridges" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(card("Three ridges")).toHaveAttribute("aria-pressed", "false");
+  // Bài xoè xong, nằm yên rồi mới đo chỗ bấm.
+  const still = () => page.evaluate(() => document.getAnimations().every((one) => one.playState !== "running"));
+  await expect.poll(still).toBe(true);
   // Bấm chuột vào phần nhìn thấy của lá nào thì rút đúng lá đó.
   const box = (await card("The dunes").boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
@@ -905,6 +908,24 @@ test("open-hand: phím mũi tên đi dọc bài, Enter rút ra, Enter lần nữ
   const out = (await card("The dunes").boundingBox())!;
   await page.mouse.click(out.x + out.width * 0.5, out.y + out.height * 0.3);
   await expect(page.locator("button[data-card][aria-pressed=true]")).toHaveCount(0);
+});
+
+test("open-hand: bấm lúc bài đang xoè thì rút đúng lá nằm dưới con trỏ", async ({ page }) => {
+  await open(page, "open-hand", 900);
+  const cards = page.locator("button[data-card]");
+  await cards.first().waitFor();
+  // Tìm lá nằm trên cùng ở giữa khung và bấm đúng chỗ đó, trong cùng một nhịp.
+  const hit = await page.evaluate(async () => {
+    const list = Array.from(document.querySelectorAll<HTMLElement>("button[data-card]"));
+    while (!Object.keys(list[0]).some((key) => key.startsWith("__reactProps"))) await new Promise(requestAnimationFrame);
+    const box = list[0].getBoundingClientRect();
+    const [clientX, clientY] = [box.x + box.width * 0.3, box.y + box.height * 0.5];
+    const top = document.elementFromPoint(clientX, clientY)!.closest<HTMLElement>("button[data-card]")!;
+    top.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX, clientY, pointerType: "mouse", button: 0 }));
+    top.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY, detail: 1 }));
+    return top.ariaLabel!;
+  });
+  await expect(page.getByRole("button", { name: hit })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("paper-valley: cuộn thì lớp sau đi chậm hơn lớp trước, chữ lặn sau đồi", async ({ page }) => {

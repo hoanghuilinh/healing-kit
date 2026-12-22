@@ -91,3 +91,7 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Thẻ dính (sticky) chồng nhau: lề dưới của mục dính tính vào điểm nhả. Lề dưới bù phần chênh, lề trên của mục sau trả lại, thì cả chồng rời đi cùng lúc.
 - Link gãy hai dòng: neo lớp nổi vào `getClientRects()[dòng]`, không vào `getBoundingClientRect()`.
 - Effect "bỏ qua lần đầu" bằng cờ `first` chạy sai ở StrictMode; so với giá trị lần trước thì đúng.
+- Shader nhiều hạt: bỏ sớm điểm ảnh không chạm hạt nào (`continue` trước mọi phép tính), giữ khoảng cách hạt tối thiểu theo pixel để khung nhỏ không dày đặc, và vẽ 30 hình mỗi giây nếu chuyển động chậm (`createShader(host, code, density, 30)`). Long Exposure từ 69 lên 85 đến 89 điểm Lighthouse trên điện thoại giả lập không có GPU.
+- `gl.getUniformLocation` mỗi khung hình bắt trang chờ GPU: helper giờ chỉ hỏi một lần cho mỗi tên.
+- Vùng bấm tính theo "vị trí khi nằm yên" chỉ đúng khi đã nằm yên. Lúc còn đang vào chỗ, lấy phần tử thật dưới con trỏ.
+- Cờ "vừa kéo xong, bỏ qua click" phải chừa bàn phím ra: `event.detail === 0` luôn là một lần bấm thật.

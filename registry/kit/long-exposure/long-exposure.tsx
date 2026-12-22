@@ -50,19 +50,24 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uSize;
   float x = uv.x * uSize.x * dot1;
   vec2 p = (gl_FragCoord.xy - uPole * uSize) * dot1;
-  float r = length(p), a = atan(p.y, p.x);
+  float r = length(p), a = -9.;
 
-  vec3 c = mix(uColors[1], uColors[0], smoothstep(.02, .78, uv.y + .06 * noise(vec2(x * 1.6, 2.))));
+  vec3 c = mix(uColors[1], uColors[0], smoothstep(.02, .78, uv.y));
   // A pale band of dust, further than any star you can count.
   vec2 band = mat2(.8, .6, -.6, .8) * p;
-  float dust = noise(band * vec2(3., 7.) + 5.) * .6 + noise(band * vec2(8., 17.)) * .4;
-  c += mix(uColors[1], uColors[2], .3) * .16 * dust * exp(-pow(band.y * 3.1 + .2, 2.));
+  float glow = 1. - pow(band.y * 1.9 + .12, 2.);
+  if (glow > 0.) c += mix(uColors[1], uColors[2], .3) * .16 * glow * glow * noise(band * vec2(4., 9.) + 5.);
 
+  // The ground covers the lowest part, so there are no stars to draw behind it.
   float haze = smoothstep(.1, .5, uv.y);
-  for (int l = 0; l < 3; l++) {
-    float n = 34. + float(l) * 27.;
+  for (int l = 0; l < 3 && uv.y > .08; l++) {
+    // Circles stay at least nine pixels apart, so a small sky is not a crowded one.
+    float n = min(34. + float(l) * 27., uSize.y / 9.);
     float ring = floor(r * n);
     float mid = (ring + .25 + .5 * hash(vec2(ring, float(l) + 50.))) / n;
+    // Most spots are between two circles. Nothing to work out there.
+    if (abs(r - mid) > 2.7 * dot1) continue;
+    if (a < -8.) a = atan(p.y, p.x);
     for (int j = 0; j < 3; j++) {
       vec2 id = vec2(ring + float(l) * 131., float(j));
       if (hash(id + 11.) > uStars) continue;
@@ -72,7 +77,9 @@ void main() {
       float back = mod(hash(id) * TAU + uTurn + uTime * uSpin - a, TAU);
       float gap = back < len ? 0. : min(back - len, TAU - back) * r;
       float wide = (.45 + 1.15 * bright) * dot1;
-      float line = smoothstep(wide + dot1, max(0., wide - dot1 * .5), length(vec2(gap, r - mid)));
+      float off = length(vec2(gap, r - mid));
+      if (off > wide + dot1) continue;
+      float line = smoothstep(wide + dot1, max(0., wide - dot1 * .5), off);
       float fade = len > 0. ? 1. - .8 * min(back / len, 1.) : 1.;
       vec3 tint = mix(uColors[2], mix(vec3(.72, .84, 1.), vec3(1., .8, .62), step(.75, hash(id + 31.))), .55 * hash(id + 41.));
       c += tint * line * fade * (.2 + .9 * bright) * mix(haze, 1., .25);
@@ -80,20 +87,22 @@ void main() {
   }
 
   // The ground: a far hill, and a near one with trees and a hut where somebody is still up.
-  vec3 dark = uColors[0] * .42;
-  float far = .1 + .05 * noise(vec2(x * 2.1, 9.)) + trees(x, .012, .018, 4.);
-  c = mix(c, mix(uColors[1], uColors[0], .55) * .55, smoothstep(dot1, -dot1, uv.y - far));
-  float ground = .045 + .035 * noise(vec2(x * 1.7 + 4., 3.));
-  float near = ground + trees(x, .058, .11, 1.) * smoothstep(.1, .16, abs(x - .36));
-  c = mix(c, dark, smoothstep(dot1, -dot1, uv.y - near));
-  vec2 hut = vec2(x - .36, uv.y - .058);
-  float roof = max(hut.y - .034 - (.034 - abs(hut.x)) * .8, max(abs(hut.x) - .036, .03 - hut.y));
-  float wall = max(abs(hut.x) - .027, max(hut.y - .036, -.04 - hut.y));
-  c = mix(c, dark * .8, smoothstep(dot1, -dot1, min(roof, wall)));
-  vec2 pane = abs(hut - vec2(.006, .018)) - vec2(.0065, .0075);
-  vec3 lamp = mix(uColors[2], vec3(1., .72, .36), .6);
-  c += lamp * .34 * exp(-length(hut - vec2(.006, .012)) * 26.);
-  c = mix(c, lamp, smoothstep(dot1, -dot1, max(pane.x, pane.y)));
+  if (uv.y < .3) {
+    vec3 dark = uColors[0] * .42;
+    float far = .1 + .05 * noise(vec2(x * 2.1, 9.)) + trees(x, .012, .018, 4.);
+    c = mix(c, mix(uColors[1], uColors[0], .55) * .55, smoothstep(dot1, -dot1, uv.y - far));
+    float ground = .045 + .035 * noise(vec2(x * 1.7 + 4., 3.));
+    float near = ground + trees(x, .058, .11, 1.) * smoothstep(.1, .16, abs(x - .36));
+    c = mix(c, dark, smoothstep(dot1, -dot1, uv.y - near));
+    vec2 hut = vec2(x - .36, uv.y - .058);
+    float roof = max(hut.y - .034 - (.034 - abs(hut.x)) * .8, max(abs(hut.x) - .036, .03 - hut.y));
+    float wall = max(abs(hut.x) - .027, max(hut.y - .036, -.04 - hut.y));
+    c = mix(c, dark * .8, smoothstep(dot1, -dot1, min(roof, wall)));
+    vec2 pane = abs(hut - vec2(.006, .018)) - vec2(.0065, .0075);
+    vec3 lamp = mix(uColors[2], vec3(1., .72, .36), .6);
+    c += lamp * .34 * exp(-length(hut - vec2(.006, .012)) * 26.);
+    c = mix(c, lamp, smoothstep(dot1, -dot1, max(pane.x, pane.y)));
+  }
   color = vec4(c + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
 }`;
 
@@ -119,7 +128,7 @@ export function LongExposure({ ref, colors = DEFAULT_COLORS, exposure = 26, spee
 
   React.useEffect(() => {
     const extra = more.current;
-    shader.current = createShader(stage.current!, FRAGMENT);
+    shader.current = createShader(stage.current!, FRAGMENT, 1, 30);
     paint();
     return () => {
       cancelAnimationFrame(extra.frame);
@@ -137,7 +146,7 @@ export function LongExposure({ ref, colors = DEFAULT_COLORS, exposure = 26, spee
     if (extra.frame) return;
     let last = performance.now();
     const step = (now: number) => {
-      const by = Math.min(50, now - last) / 1000;
+      const by = Math.min(250, now - last) / 1000;
       last = now;
       // While it is open the front of each trail runs on and the back stays. After that the back catches up.
       if (extra.down) {
@@ -185,8 +194,9 @@ type Uniforms = Record<string, number | number[]>;
  * draws a single frame under reduced motion, and returns null without WebGL2.
  * On a device too slow to keep up it holds a still picture, so the page stays smooth.
  * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.
+ * `fps` caps the pictures per second. Something that moves slowly looks the same at 30, for half the work.
  */
-function createShader(host: HTMLElement, fragment: string, density?: number) {
+function createShader(host: HTMLElement, fragment: string, density?: number, fps = 60) {
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:absolute;top:0;left:0";
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
@@ -236,12 +246,19 @@ function createShader(host: HTMLElement, fragment: string, density?: number) {
     sync();
   };
 
+  // Asking where a uniform lives makes the page wait for the graphics card, so each is asked once.
+  const places = new Map<string, WebGLUniformLocation | null>();
+  const place = (name: string) => {
+    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
+    return places.get(name)!;
+  };
+
   const draw = () => {
     if (!ready) return;
-    gl.uniform1f(gl.getUniformLocation(program, "uTime"), time);
-    gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
+    gl.uniform1f(place("uTime"), time);
+    gl.uniform2f(place("uSize"), canvas.width, canvas.height);
     for (const [name, value] of Object.entries(uniforms)) {
-      const at = gl.getUniformLocation(program, name);
+      const at = place(name);
       if (typeof value === "number") gl.uniform1f(at, value);
       else if (value.length === 2) gl.uniform2fv(at, value);
       else gl.uniform3fv(at, value);
@@ -249,6 +266,10 @@ function createShader(host: HTMLElement, fragment: string, density?: number) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const tick = (now: number) => {
+    if (fps < 60 && now - last < 1000 / fps - 5) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     // Judge the first dozen frames once: most of them under 20 a second, and it stops here.
     if (gaps && gaps.push(now - last) === 12) {
       slow = gaps.filter((gap) => gap > 50).length > 6;
