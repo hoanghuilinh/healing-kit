@@ -81,3 +81,4 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Cảnh vẽ bằng shader phải có đường chân trời và vật mốc (bờ, mặt trời, bóng) thì mắt mới đọc ra mặt nước; chỉ có sóng thì trông như bầu trời.
 - Thứ xếp chồng xoay nghiêng: bấm đúng phần nhìn thấy, đừng test bằng tâm hộp vì lá trên đang che tâm.
 - Đo được "không lộ góc trống" bằng cách đọc alpha bốn góc của ảnh đã cắt.
+- Lúc gỡ component, `ResizeObserver` tạo trong `useEffect` có thể gọi thêm một lần khi ref đã rỗng. Giữ phần tử vào biến ngay đầu effect, đừng đọc `ref.current!` trong hàm gọi lại.

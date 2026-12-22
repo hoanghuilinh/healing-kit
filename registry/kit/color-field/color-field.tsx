@@ -101,8 +101,8 @@ export function ColorField({ value, defaultValue = "#2f6f5e", onValueChange, aga
 
   // Paint every color of this hue that exists. What is left out does not exist on a normal screen.
   React.useEffect(() => {
+    const board = canvas.current!;
     const paint = () => {
-      const board = canvas.current!;
       const [wide, tall] = [Math.round(board.clientWidth), Math.round(board.clientHeight)];
       if (!wide) return;
       const sharp = 2;
@@ -144,7 +144,7 @@ export function ColorField({ value, defaultValue = "#2f6f5e", onValueChange, aga
       pen.stroke();
     };
     const resize = new ResizeObserver(paint);
-    resize.observe(canvas.current!);
+    resize.observe(board);
     return () => resize.disconnect();
   }, [color.h, most, back, target]);
 
