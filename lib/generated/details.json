@@ -1,0 +1,1000 @@
+{
+  "dock": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 36,
+        "max": 64,
+        "step": 2,
+        "default": 48,
+        "unit": "px"
+      },
+      {
+        "prop": "magnify",
+        "type": "range",
+        "min": 1,
+        "max": 2.2,
+        "step": 0.1,
+        "default": 1.6,
+        "unit": "x"
+      },
+      {
+        "prop": "reach",
+        "type": "range",
+        "min": 1,
+        "max": 4,
+        "step": 0.5,
+        "default": 2.5
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 8,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "size": [
+        777,
+        779
+      ],
+      "magnify": [
+        793,
+        796
+      ],
+      "reach": [
+        808,
+        811
+      ],
+      "gap": [
+        821,
+        822
+      ]
+    },
+    "groups": [
+      {
+        "name": "DockItem",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "",
+            "default": "\"Dock\""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onSelect",
+            "type": "() => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "required": false,
+            "description": "Shows a dot under the item, for open or current."
+          }
+        ]
+      },
+      {
+        "name": "DockProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "DockItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Size of an item at rest, in pixels.",
+            "default": "48"
+          },
+          {
+            "name": "magnify",
+            "type": "number",
+            "required": false,
+            "description": "Size of the item under the pointer, relative to rest.",
+            "default": "1.6"
+          },
+          {
+            "name": "reach",
+            "type": "number",
+            "required": false,
+            "description": "How many neighbors on each side react.",
+            "default": "2.5"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Space between items, in pixels.",
+            "default": "8"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DockItem {\n  label: string;\n  icon: React.ReactNode;\n  href?: string;\n  onSelect?: () => void;\n  /** Shows a dot under the item, for open or current. */\n  active?: boolean;\n}\n\nexport interface DockProps extends Omit<React.ComponentProps<\"nav\">, \"children\"> {\n  items: DockItem[];\n  /** Size of an item at rest, in pixels. */\n  size?: number;\n  /** Size of the item under the pointer, relative to rest. */\n  magnify?: number;\n  /** How many neighbors on each side react. */\n  reach?: number;\n  /** Space between items, in pixels. */\n  gap?: number;\n}\n\n/** A row of shortcuts that swells under the pointer, a finger or the arrow keys. */\nexport function Dock({\n  items,\n  size = 48,\n  magnify = 1.6,\n  reach = 2.5,\n  gap = 8,\n  className,\n  \"aria-label\": label = \"Dock\",\n  ...props\n}: DockProps) {\n  const row = React.useRef<HTMLDivElement>(null);\n  const bar = React.useRef<HTMLDivElement>(null);\n  const aim = React.useRef<(x: number | null) => void>(() => {});\n  const [near, setNear] = React.useState(-1);\n  const [stop, setStop] = React.useState(0);\n  const count = items.length;\n  const step = size + gap;\n  const width = count * step - gap;\n\n  React.useEffect(() => {\n    const nodes = Array.from(row.current?.querySelectorAll<HTMLElement>(\"[data-dock-item]\") ?? []);\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    let frame = 0;\n    let last = 0;\n    let goalX = width / 2;\n    let x = goalX;\n    let goalOn = 0;\n    let on = 0;\n\n    const paint = () => {\n      // Place items by their size at rest, then push neighbors apart. No layout is read or written per item.\n      const scales = nodes.map((_, i) => {\n        const away = Math.min(1, Math.abs(i * step + size / 2 - x) / (reach * step));\n        return 1 + (magnify - 1) * on * Math.cos((away * Math.PI) / 2) ** 2;\n      });\n      const grown = scales.reduce((sum, s) => sum + (s - 1) * size, 0);\n      let edge = -grown * Math.min(1, Math.max(0, x / width));\n      const start = edge;\n      nodes.forEach((node, i) => {\n        const w = size * scales[i];\n        node.style.transform = `translateX(${(edge - i * step).toFixed(2)}px) scale(${scales[i].toFixed(4)})`;\n        edge += w + gap;\n      });\n      if (bar.current) {\n        bar.current.style.left = `${start - 8}px`;\n        bar.current.style.width = `${width + grown + 16}px`;\n      }\n    };\n    const tick = (now: number) => {\n      const ease = 1 - Math.exp(-(now - last) / 55);\n      last = now;\n      on += (goalOn - on) * ease;\n      x += (goalX - x) * ease;\n      const settled = Math.abs(goalOn - on) < 0.002 && Math.abs(goalX - x) < 0.1;\n      if (settled) {\n        on = goalOn;\n        x = goalX;\n      }\n      paint();\n      frame = settled ? 0 : requestAnimationFrame(tick);\n    };\n    aim.current = (next) => {\n      if (still) return;\n      if (next !== null) {\n        if (on < 0.02) x = next;\n        goalX = next;\n      }\n      goalOn = next === null ? 0 : 1;\n      if (frame) return;\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    };\n    paint();\n    return () => cancelAnimationFrame(frame);\n  }, [count, size, gap, step, width, magnify, reach]);\n\n  const follow = (event: React.PointerEvent) => {\n    const x = event.clientX - row.current!.getBoundingClientRect().left;\n    aim.current(x);\n    setNear(Math.max(0, Math.min(count - 1, Math.floor(x / step))));\n  };\n  const leave = () => {\n    aim.current(null);\n    setNear(-1);\n  };\n  const go = (event: React.KeyboardEvent) => {\n    const next = { ArrowRight: stop + 1, ArrowLeft: stop - 1, Home: 0, End: count - 1 }[event.key];\n    if (next === undefined) return;\n    event.preventDefault();\n    const index = (next + count) % count;\n    row.current?.querySelectorAll<HTMLElement>(\"[data-dock-item]\")[index]?.focus();\n  };\n\n  return (\n    <nav aria-label={label} className={cn(\"inline-block touch-none p-2\", className)} {...props}>\n      <div\n        ref={row}\n        role=\"toolbar\"\n        aria-label={label}\n        className=\"relative flex items-end\"\n        style={{ width, height: size, gap }}\n        onPointerMove={follow}\n        onPointerDown={follow}\n        onPointerLeave={leave}\n        onPointerUp={(event) => event.pointerType !== \"mouse\" && leave()}\n        onKeyDown={go}\n        onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && leave()}\n      >\n        <div ref={bar} aria-hidden className=\"absolute -inset-y-2 -left-2 rounded-[1.25rem] border bg-card/90 shadow-lg\" style={{ width: width + 16 }} />\n        {items.map((item, i) => {\n          const Tag = item.href ? \"a\" : \"button\";\n          return (\n            <Tag\n              key={item.label}\n              data-dock-item\n              {...(item.href ? { href: item.href } : { type: \"button\" as const })}\n              aria-label={item.label}\n              aria-current={item.active || undefined}\n              tabIndex={i === stop ? 0 : -1}\n              onClick={item.onSelect}\n              onFocus={(event) => {\n                setStop(i);\n                if (!event.currentTarget.matches(\":focus-visible\")) return;\n                setNear(i);\n                aim.current(i * step + size / 2);\n              }}\n              className=\"group relative grid shrink-0 origin-bottom place-items-center rounded-[28%] outline-none focus-visible:ring-3 focus-visible:ring-ring\"\n              style={{ width: size, height: size }}\n            >\n              <span className=\"grid size-full place-items-center overflow-hidden rounded-[inherit] transition-[scale] duration-150 group-active:scale-92\">\n                {item.icon}\n              </span>\n              {item.active && <span aria-hidden className=\"absolute -bottom-1.5 size-1 rounded-full bg-foreground\" />}\n              <span\n                aria-hidden\n                className={cn(\n                  \"pointer-events-none absolute bottom-full mb-1.5 rounded-md bg-foreground px-1.5 py-0.5 text-[0.625rem] font-medium whitespace-nowrap text-background transition-opacity duration-150\",\n                  near === i ? \"opacity-100\" : \"opacity-0\",\n                )}\n              >\n                {item.label}\n              </span>\n            </Tag>\n          );\n        })}\n      </div>\n    </nav>\n  );\n}\n",
+    "usage": "import { CalendarIcon, CameraIcon, EnvelopeIcon, GearIcon, MapIcon, MusicIcon } from \"@healing-icons/react/fill\";\n\nimport { Dock } from \"@/components/ui/dock\";\n\nconst apps = [\n  { label: \"Mail\", icon: EnvelopeIcon, tile: \"from-[#5aa9f0] to-[#1d62c9]\", active: true },\n  { label: \"Calendar\", icon: CalendarIcon, tile: \"from-[#ff8d6b] to-[#d93a26]\" },\n  { label: \"Maps\", icon: MapIcon, tile: \"from-[#86cf7b] to-[#2d8a4b]\", active: true },\n  { label: \"Camera\", icon: CameraIcon, tile: \"from-[#a7adb8] to-[#4d5563]\" },\n  { label: \"Music\", icon: MusicIcon, tile: \"from-[#ff7d9c] to-[#cf2456]\" },\n  { label: \"Settings\", icon: GearIcon, tile: \"from-[#f3c567] to-[#c67d12]\" },\n];\n\nexport default function DockDemo() {\n  return (\n    <div className=\"flex min-h-svh items-end justify-center bg-[url(https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp)] bg-cover bg-center pt-24 pb-8\">\n      <Dock\n        aria-label=\"Applications\"\n        items={apps.map(({ label, icon: Icon, tile, active }) => ({\n          label,\n          active,\n          icon: (\n            <span className={`grid size-full place-items-center bg-linear-to-b text-white ${tile}`}>\n              <Icon size=\"58%\" />\n            </span>\n          ),\n        }))}\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "magic-ui",
+      "relation": "idea",
+      "url": "https://magicui.design/docs/components/dock",
+      "changes": [
+        "Viết lại không cần thư viện chuyển động, chỉ đổi transform",
+        "Phím mũi tên và ngón tay trượt cũng phóng to",
+        "Có nhãn và chấm trạng thái",
+        "Đường cong phóng to giữ khoảng cách đều giữa các mục"
+      ]
+    }
+  },
+  "hold-to-confirm": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 400,
+        "max": 3000,
+        "step": 100,
+        "default": 1200,
+        "unit": "ms"
+      },
+      {
+        "prop": "tone",
+        "type": "select",
+        "options": [
+          "destructive",
+          "primary"
+        ],
+        "default": "destructive"
+      },
+      {
+        "prop": "label",
+        "type": "text",
+        "default": "Hold to delete"
+      },
+      {
+        "prop": "doneLabel",
+        "type": "text",
+        "default": "Deleted"
+      }
+    ],
+    "spots": {
+      "duration": [
+        1319,
+        1323
+      ],
+      "tone": [
+        1334,
+        1347
+      ],
+      "label": [
+        1230,
+        1246
+      ],
+      "doneLabel": [
+        1295,
+        1304
+      ]
+    },
+    "groups": [
+      {
+        "name": "HoldToConfirmProps",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "Label at rest. Say what will happen.",
+            "default": "\"Hold to delete\""
+          },
+          {
+            "name": "holdingLabel",
+            "type": "string",
+            "required": false,
+            "description": "Label while the button is held.",
+            "default": "\"Keep holding\""
+          },
+          {
+            "name": "doneLabel",
+            "type": "string",
+            "required": false,
+            "description": "Label once confirmed.",
+            "default": "\"Deleted\""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "How long to hold, in milliseconds.",
+            "default": "1200"
+          },
+          {
+            "name": "tone",
+            "type": "\"destructive\" | \"primary\"",
+            "required": false,
+            "description": "Color of the action.",
+            "default": "\"destructive\""
+          },
+          {
+            "name": "resetAfter",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds before the button returns to rest. 0 keeps it confirmed.",
+            "default": "2400"
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void",
+            "required": false,
+            "description": "Runs once the hold is complete."
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Icon before the label. Turns into a check once confirmed."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface HoldToConfirmProps extends Omit<React.ComponentProps<\"button\">, \"children\" | \"onClick\"> {\n  /** Label at rest. Say what will happen. */\n  label?: string;\n  /** Label while the button is held. */\n  holdingLabel?: string;\n  /** Label once confirmed. */\n  doneLabel?: string;\n  /** How long to hold, in milliseconds. */\n  duration?: number;\n  /** Color of the action. */\n  tone?: \"destructive\" | \"primary\";\n  /** Milliseconds before the button returns to rest. 0 keeps it confirmed. */\n  resetAfter?: number;\n  /** Runs once the hold is complete. */\n  onConfirm?: () => void;\n  /** Icon before the label. Turns into a check once confirmed. */\n  icon?: React.ReactNode;\n}\n\nconst TONES = {\n  destructive: { rest: \"bg-destructive/10 text-[color-mix(in_oklab,var(--destructive)_82%,var(--foreground))]\", fill: \"bg-destructive text-white dark:text-black\" },\n  primary: { rest: \"bg-secondary text-secondary-foreground\", fill: \"bg-primary text-primary-foreground\" },\n};\n\n/** A button that must be held to run, for actions that are hard to undo. */\nexport function HoldToConfirm({\n  label = \"Hold to delete\",\n  holdingLabel = \"Keep holding\",\n  doneLabel = \"Deleted\",\n  duration = 1200,\n  tone = \"destructive\",\n  resetAfter = 2400,\n  onConfirm,\n  icon,\n  className,\n  disabled,\n  ...props\n}: HoldToConfirmProps) {\n  const [phase, setPhase] = React.useState<\"rest\" | \"holding\" | \"armed\" | \"done\">(\"rest\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const later = (next: () => void, wait: number) => {\n    clearTimeout(timer.current);\n    timer.current = setTimeout(next, wait);\n  };\n  const confirm = () => {\n    setPhase(\"done\");\n    onConfirm?.();\n    if (resetAfter > 0) later(() => setPhase(\"rest\"), resetAfter);\n  };\n  const start = () => {\n    if (disabled || phase === \"holding\" || phase === \"done\") return;\n    setPhase(\"holding\");\n    later(confirm, duration);\n  };\n  const stop = () => {\n    if (phase !== \"holding\") return;\n    clearTimeout(timer.current);\n    setPhase(\"rest\");\n  };\n\n  const filled = phase === \"holding\" || phase === \"done\";\n  const text = { rest: label, holding: holdingLabel, armed: \"Press again to confirm\", done: doneLabel };\n  const face = (\n    <span className=\"col-start-1 row-start-1 flex items-center justify-center gap-2 px-6\">\n      {icon && <span className=\"grid size-5 place-items-center [&_svg]:size-5\">{phase === \"done\" ? <CheckIcon /> : icon}</span>}\n      <span className=\"grid\">\n        {/* Every label shares one cell, so the width never jumps. */}\n        {([\"rest\", \"holding\", \"armed\", \"done\"] as const).map((key) => (\n          <span\n            key={key}\n            className={cn(\n              \"col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none\",\n              phase === key ? \"opacity-100\" : \"invisible translate-y-1 opacity-0\",\n              key === \"armed\" && phase !== \"armed\" && \"hidden\",\n            )}\n          >\n            {key === \"done\" && !icon && <CheckIcon className=\"size-5\" />}\n            {text[key]}\n          </span>\n        ))}\n      </span>\n    </span>\n  );\n\n  return (\n    <button\n      type=\"button\"\n      disabled={disabled}\n      aria-label={text[phase]}\n      data-phase={phase}\n      className={cn(\n        \"relative inline-grid h-12 touch-manipulation place-items-center overflow-hidden rounded-full text-base font-medium select-none [-webkit-touch-callout:none]\",\n        \"transition-[scale] duration-300 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50\",\n        phase === \"holding\" && \"scale-[0.97] motion-reduce:scale-100\",\n        TONES[tone].rest,\n        className,\n      )}\n      onPointerDown={(event) => event.button === 0 && start()}\n      onPointerUp={stop}\n      onPointerLeave={stop}\n      onPointerCancel={stop}\n      onBlur={stop}\n      onContextMenu={(event) => event.preventDefault()}\n      onKeyDown={(event) => {\n        if (event.key !== \" \" && event.key !== \"Enter\") return;\n        event.preventDefault();\n        if (!event.repeat) start();\n      }}\n      onKeyUp={(event) => (event.key === \" \" || event.key === \"Enter\") && stop()}\n      onClick={(event) => {\n        // Screen readers and voice control send a click with no pointer: ask twice instead of a hold.\n        if (event.detail !== 0 || disabled || phase === \"done\") return;\n        if (phase === \"armed\") return confirm();\n        setPhase(\"armed\");\n        later(() => setPhase(\"rest\"), 4000);\n      }}\n      {...props}\n    >\n      <span aria-hidden className=\"col-start-1 row-start-1\">\n        {face}\n      </span>\n      <span\n        aria-hidden\n        className={cn(\"absolute inset-0 grid place-items-center\", TONES[tone].fill, !filled && \"invisible\")}\n        style={{\n          clipPath: filled ? \"inset(0 0 0 0)\" : \"inset(0 100% 0 0)\",\n          transition: `clip-path ${phase === \"holding\" ? `${duration}ms linear` : \"350ms cubic-bezier(0.2, 0.8, 0.2, 1)\"}, visibility ${filled ? 0 : 350}ms`,\n        }}\n      >\n        {face}\n      </span>\n      <span role=\"status\" className=\"sr-only\">\n        {phase === \"done\" ? doneLabel : phase === \"armed\" ? text.armed : \"\"}\n      </span>\n    </button>\n  );\n}\n",
+    "usage": "import { TrashIcon } from \"@healing-icons/react\";\n\nimport { HoldToConfirm } from \"@/components/ui/hold-to-confirm\";\n\nexport default function HoldToConfirmDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <div className=\"w-full max-w-sm rounded-3xl border bg-card p-6 text-card-foreground shadow-sm\">\n        <h2 className=\"text-lg font-semibold\">Delete “Autumn catalog”?</h2>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          48 pages and 212 photos will be removed for all 6 editors. This cannot be undone.\n        </p>\n        <HoldToConfirm className=\"mt-6 w-full\" icon={<TrashIcon />} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "marquee": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "speed",
+        "type": "range",
+        "min": 0,
+        "max": 160,
+        "step": 5,
+        "default": 40,
+        "unit": "px/s"
+      },
+      {
+        "prop": "direction",
+        "type": "select",
+        "options": [
+          "left",
+          "right",
+          "up",
+          "down"
+        ],
+        "default": "left"
+      },
+      {
+        "prop": "hoverSpeed",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.1,
+        "default": 0
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 0,
+        "max": 48,
+        "step": 2,
+        "default": 16,
+        "unit": "px"
+      },
+      {
+        "prop": "fade",
+        "type": "range",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "default": 10,
+        "unit": "%"
+      }
+    ],
+    "spots": {
+      "speed": [
+        633,
+        635
+      ],
+      "direction": [
+        651,
+        657
+      ],
+      "hoverSpeed": [
+        686,
+        687
+      ],
+      "gap": [
+        667,
+        669
+      ],
+      "fade": [
+        698,
+        700
+      ]
+    },
+    "groups": [
+      {
+        "name": "MarqueeProps",
+        "props": [
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "description": "Travel speed in pixels per second. Stays the same however much you put in.",
+            "default": "40"
+          },
+          {
+            "name": "direction",
+            "type": "\"left\" | \"right\" | \"up\" | \"down\"",
+            "required": false,
+            "description": "",
+            "default": "\"left\""
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Space between items, in pixels.",
+            "default": "16"
+          },
+          {
+            "name": "hoverSpeed",
+            "type": "number",
+            "required": false,
+            "description": "Speed while hovered, as a share of normal. 0 stops, 1 ignores the pointer.",
+            "default": "0"
+          },
+          {
+            "name": "fade",
+            "type": "number",
+            "required": false,
+            "description": "Width of the soft edges, in percent.",
+            "default": "10"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface MarqueeProps extends React.ComponentProps<\"div\"> {\n  /** Travel speed in pixels per second. Stays the same however much you put in. */\n  speed?: number;\n  direction?: \"left\" | \"right\" | \"up\" | \"down\";\n  /** Space between items, in pixels. */\n  gap?: number;\n  /** Speed while hovered, as a share of normal. 0 stops, 1 ignores the pointer. */\n  hoverSpeed?: number;\n  /** Width of the soft edges, in percent. */\n  fade?: number;\n}\n\n/** An endless row that eases to a stop when you reach for it. */\nexport function Marquee({\n  speed = 40,\n  direction = \"left\",\n  gap = 16,\n  hoverSpeed = 0,\n  fade = 10,\n  className,\n  style,\n  children,\n  ref,\n  ...props\n}: MarqueeProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const track = React.useRef<HTMLDivElement>(null);\n  const [copies, setCopies] = React.useState(2);\n  React.useImperativeHandle(ref, () => root.current!);\n  const vertical = direction === \"up\" || direction === \"down\";\n\n  React.useEffect(() => {\n    const box = root.current;\n    const row = track.current;\n    const first = row?.firstElementChild as HTMLElement | null;\n    if (!box || !row || !first) return;\n\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    let motion: Animation | undefined;\n    let frame = 0;\n    let rate = 1;\n    let hovered = false;\n    let focused = false;\n    let visible = true;\n\n    const build = () => {\n      const length = (vertical ? first.offsetHeight : first.offsetWidth) + gap;\n      const room = vertical ? box.offsetHeight : box.offsetWidth;\n      if (length <= gap) return;\n      setCopies(Math.min(12, Math.ceil(room / length) + 1));\n      const progress = motion?.effect?.getComputedTiming().progress ?? 0;\n      motion?.cancel();\n      motion = undefined;\n      if (still.matches || speed <= 0) return;\n      const axis = vertical ? \"Y\" : \"X\";\n      const path = [`translate${axis}(0)`, `translate${axis}(${-length}px)`];\n      if (direction === \"right\" || direction === \"down\") path.reverse();\n      const duration = (length / speed) * 1000;\n      motion = row.animate({ transform: path }, { duration, iterations: Infinity });\n      motion.currentTime = progress * duration;\n      motion.playbackRate = rate;\n      if (!visible) motion.pause();\n    };\n    const ease = () => {\n      const goal = focused ? 0 : hovered ? hoverSpeed : 1;\n      rate += (goal - rate) * 0.09;\n      const done = Math.abs(goal - rate) < 0.01;\n      if (done) rate = goal;\n      motion?.updatePlaybackRate(rate);\n      frame = done ? 0 : requestAnimationFrame(ease);\n    };\n    const nudge = () => {\n      frame ||= requestAnimationFrame(ease);\n    };\n    const enter = () => ((hovered = true), nudge());\n    const leave = () => ((hovered = false), nudge());\n    const focus = () => ((focused = true), nudge());\n    const blur = () => ((focused = false), nudge());\n\n    const resize = new ResizeObserver(build);\n    resize.observe(box);\n    resize.observe(first);\n    const seen = new IntersectionObserver(([entry]) => {\n      visible = entry.isIntersecting;\n      if (visible) motion?.play();\n      else motion?.pause();\n    });\n    seen.observe(box);\n    still.addEventListener(\"change\", build);\n    box.addEventListener(\"pointerenter\", enter);\n    box.addEventListener(\"pointerleave\", leave);\n    box.addEventListener(\"focusin\", focus);\n    box.addEventListener(\"focusout\", blur);\n    return () => {\n      cancelAnimationFrame(frame);\n      motion?.cancel();\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", build);\n      box.removeEventListener(\"pointerenter\", enter);\n      box.removeEventListener(\"pointerleave\", leave);\n      box.removeEventListener(\"focusin\", focus);\n      box.removeEventListener(\"focusout\", blur);\n    };\n  }, [speed, direction, vertical, gap, hoverSpeed]);\n\n  const mask = `linear-gradient(to ${vertical ? \"bottom\" : \"right\"}, transparent, #000 ${fade}%, #000 ${100 - fade}%, transparent)`;\n  return (\n    <div\n      ref={root}\n      // Focus stops the row, so keyboard users can pause it and scroll it.\n      tabIndex={0}\n      className={cn(\"overflow-hidden outline-ring motion-reduce:overflow-auto\", className)}\n      style={{ maskImage: fade > 0 ? mask : undefined, ...style }}\n      {...props}\n    >\n      <div ref={track} className={cn(\"flex\", vertical ? \"flex-col items-center\" : \"w-max\")} style={{ gap }}>\n        {Array.from({ length: copies }, (_, i) => (\n          <div\n            key={i}\n            aria-hidden={i > 0 || undefined}\n            inert={i > 0}\n            className={cn(\"flex shrink-0\", vertical && \"flex-col\", i > 0 && \"motion-reduce:hidden\")}\n            style={{ gap }}\n          >\n            {children}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { Marquee } from \"@/components/ui/marquee\";\n\nconst notes = [\n  [\"Minh Anh Trần\", \"Florist, Huế\", \"I stopped keeping a paper diary. The orders sort themselves by delivery time.\"],\n  [\"Jonas Weber\", \"Bakery owner, Leipzig\", \"Set it up between two batches of rye. That was in March.\"],\n  [\"Adaeze Obi\", \"Studio manager, Lagos\", \"Clients pick a slot, pay, and get the map. I only see the finished booking.\"],\n  [\"Lucía Ferrer\", \"Ceramics teacher, Valencia\", \"My waiting list fills cancelled seats before I notice them.\"],\n  [\"Đức Phạm\", \"Barber, Đà Nẵng\", \"Saturday used to be forty phone calls. Now it is just haircuts.\"],\n];\n\nexport default function MarqueeDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center\">\n      <Marquee className=\"max-h-96 w-full\" data-kit-props>\n        {notes.map(([name, role, text]) => (\n          <figure key={name} className=\"flex w-80 flex-col justify-between gap-6 rounded-2xl border bg-card p-5 text-card-foreground\">\n            <blockquote className=\"text-base leading-relaxed\">{text}</blockquote>\n            <figcaption className=\"text-sm\">\n              <span className=\"font-medium\">{name}</span>\n              <span className=\"block text-muted-foreground\">{role}</span>\n            </figcaption>\n          </figure>\n        ))}\n      </Marquee>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "magic-ui",
+      "relation": "idea",
+      "url": "https://magicui.design/docs/components/marquee",
+      "changes": [
+        "Tốc độ tính bằng px mỗi giây, không đổi theo số mục",
+        "Chậm dần rồi dừng khi rê chuột, dừng hẳn khi focus",
+        "Tự tính số bản lặp cần có",
+        "Không cần thêm keyframes vào CSS chung"
+      ]
+    }
+  },
+  "mesh-drift": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "colors",
+        "type": "palette",
+        "default": "Ember",
+        "options": {
+          "Ember": [
+            "#0f2a2e",
+            "#e8663d",
+            "#f3c9a5",
+            "#2f6f73",
+            "#f7ead9"
+          ],
+          "Orchard": [
+            "#1f3a24",
+            "#a8b545",
+            "#e9d8a0",
+            "#d9653b",
+            "#3f6b3a"
+          ],
+          "Harbor": [
+            "#0d1f3c",
+            "#2f6fb2",
+            "#a9d3e0",
+            "#e9b872",
+            "#17406e"
+          ],
+          "Plum": [
+            "#2a1424",
+            "#b23a5b",
+            "#f0b7a4",
+            "#5a2a56",
+            "#f4dccb"
+          ],
+          "Paper": [
+            "#cfc8ba",
+            "#f5f1e8",
+            "#a9b3a6",
+            "#e7d5bd",
+            "#ffffff"
+          ]
+        }
+      },
+      {
+        "prop": "speed",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 0.1,
+        "default": 1
+      },
+      {
+        "prop": "scale",
+        "type": "range",
+        "min": 0.6,
+        "max": 3,
+        "step": 0.1,
+        "default": 1.4
+      },
+      {
+        "prop": "depth",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.7
+      },
+      {
+        "prop": "grain",
+        "type": "range",
+        "min": 0,
+        "max": 0.2,
+        "step": 0.01,
+        "default": 0.06
+      }
+    ],
+    "spots": {
+      "colors": [
+        611,
+        666
+      ],
+      "speed": [
+        2361,
+        2362
+      ],
+      "scale": [
+        2374,
+        2377
+      ],
+      "depth": [
+        2389,
+        2392
+      ],
+      "grain": [
+        2404,
+        2408
+      ]
+    },
+    "groups": [
+      {
+        "name": "MeshDriftProps",
+        "props": [
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "Two to five hex colors. The first one is the ground the others flow over.",
+            "default": "[\"#0f2a2e\", \"#e8663d\", \"#f3c9a5\", \"#2f6f73\", \"#f7ead9\"]"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "required": false,
+            "description": "How fast the colors travel. 0 holds a still frame.",
+            "default": "1"
+          },
+          {
+            "name": "scale",
+            "type": "number",
+            "required": false,
+            "description": "Size of the color fields. Higher is broader and calmer.",
+            "default": "1.4"
+          },
+          {
+            "name": "depth",
+            "type": "number",
+            "required": false,
+            "description": "Strength of the light on the folds. 0 is a flat gradient.",
+            "default": "0.7"
+          },
+          {
+            "name": "grain",
+            "type": "number",
+            "required": false,
+            "description": "Film grain, which also hides banding on large screens.",
+            "default": "0.06"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface MeshDriftProps extends React.ComponentProps<\"div\"> {\n  /** Two to five hex colors. The first one is the ground the others flow over. */\n  colors?: string[];\n  /** How fast the colors travel. 0 holds a still frame. */\n  speed?: number;\n  /** Size of the color fields. Higher is broader and calmer. */\n  scale?: number;\n  /** Strength of the light on the folds. 0 is a flat gradient. */\n  depth?: number;\n  /** Film grain, which also hides banding on large screens. */\n  grain?: number;\n}\n\nconst DEFAULT_COLORS = [\"#0f2a2e\", \"#e8663d\", \"#f3c9a5\", \"#2f6f73\", \"#f7ead9\"];\n\nconst FRAGMENT = `\nuniform vec3 uColors[5];\nuniform float uCount, uScale, uDepth, uGrain;\n\nfloat hash(vec2 p) {\n  p = fract(p * vec2(123.34, 456.21));\n  p += dot(p, p + 45.32);\n  return fract(p.x * p.y);\n}\n\nvec2 fold(vec2 p, float t) {\n  for (float i = 1.; i < 4.; i++) {\n    p.x += .42 / i * sin(i * 1.7 * p.y + t * .9 + i * 1.3);\n    p.y += .38 / i * cos(i * 1.5 * p.x - t * .7 + i * 2.1);\n  }\n  return p;\n}\n\nfloat height(vec2 p) { return .5 + .5 * sin(p.x * 1.6 + p.y * 1.1); }\n\nvoid main() {\n  vec2 uv = (gl_FragCoord.xy - .5 * uSize) / min(uSize.x, uSize.y);\n  float t = uTime * .22 + 4.;\n  vec2 q = uv * 2.4 / uScale;\n  vec2 p = fold(q, t);\n\n  // Lay the colors down one sheet at a time, in linear light, so they overlap instead of turning to mud.\n  vec3 c = pow(uColors[0], vec3(2.2));\n  for (float i = 1.; i < 5.; i++) {\n    if (i >= uCount) break;\n    float sheet = sin(p.x * (1.1 + i * .17) + i * 2.3 + t * .21 * i) * cos(p.y * (1.3 - i * .11) - i * 1.9 - t * .17 * i);\n    c = mix(c, pow(uColors[int(i)], vec3(2.2)), smoothstep(-.15 + i * .06, .6 + i * .04, sheet));\n  }\n  c = pow(c, vec3(1. / 2.2));\n\n  float e = .012;\n  float h = height(p);\n  vec2 slope = vec2(height(fold(q + vec2(e, 0.), t)) - h, height(fold(q + vec2(0., e), t)) - h) / e;\n  vec3 normal = normalize(vec3(-slope * .55, 1.));\n  float light = dot(normal, normalize(vec3(-.5, .65, .75)));\n  c *= mix(1., .62 + .56 * light, uDepth);\n  c += pow(max(light, 0.), 18.) * .16 * uDepth;\n  c += (hash(gl_FragCoord.xy + fract(uTime)) - .5) * uGrain;\n  color = vec4(clamp(c, 0., 1.), 1.);\n}`;\n\n/** A slow, lit field of color that sits behind your content. */\nexport function MeshDrift({\n  colors = DEFAULT_COLORS,\n  speed = 1,\n  scale = 1.4,\n  depth = 0.7,\n  grain = 0.06,\n  className,\n  style,\n  children,\n  ...props\n}: MeshDriftProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  const shader = React.useRef<ReturnType<typeof createShader>>(null);\n  const palette = colors.slice(0, 5).join(\",\");\n\n  React.useEffect(() => {\n    if (!host.current) return;\n    shader.current = createShader(host.current, FRAGMENT);\n    return () => shader.current?.destroy();\n  }, []);\n\n  React.useEffect(() => {\n    const list = palette.split(\",\");\n    shader.current?.set(\n      {\n        uColors: Array.from({ length: 5 }, (_, i) => hexToRgb(list[i] ?? list[0])).flat(),\n        uCount: list.length,\n        uScale: scale,\n        uDepth: depth,\n        uGrain: grain,\n      },\n      speed,\n    );\n  }, [palette, speed, scale, depth, grain]);\n\n  const [ground, a = ground, b = a, c = b] = colors;\n\n  return (\n    <div className={cn(\"relative isolate overflow-hidden\", className)} style={style} {...props}>\n      <div\n        ref={host}\n        aria-hidden\n        className=\"absolute inset-0 -z-10\"\n        style={{\n          background: `radial-gradient(60% 80% at 20% 20%, ${a}, transparent), radial-gradient(60% 80% at 85% 30%, ${b}, transparent), radial-gradient(70% 70% at 60% 100%, ${c}, transparent), ${ground}`,\n        }}\n      />\n      {children}\n    </div>\n  );\n}\n\n/* shader helper */\ntype Uniforms = Record<string, number | number[]>;\n\n/**\n * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,\n * draws a single frame under reduced motion, and returns null without WebGL2.\n */\nfunction createShader(host: HTMLElement, fragment: string, maxDpr = 1.5) {\n  const canvas = document.createElement(\"canvas\");\n  canvas.style.cssText = \"position:absolute;inset:0;width:100%;height:100%\";\n  const gl = canvas.getContext(\"webgl2\", { antialias: false, alpha: true, premultipliedAlpha: true });\n  if (!gl) return null;\n\n  const program = gl.createProgram();\n  for (const [type, source] of [\n    [gl.VERTEX_SHADER, \"#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}\"],\n    [gl.FRAGMENT_SHADER, `#version 300 es\\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\\n${fragment}`],\n  ] as const) {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, source);\n    gl.compileShader(shader);\n    gl.attachShader(program, shader);\n  }\n  gl.linkProgram(program);\n  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;\n  gl.useProgram(program);\n  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());\n  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n  const position = gl.getAttribLocation(program, \"p\");\n  gl.enableVertexAttribArray(position);\n  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);\n\n  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  let uniforms: Uniforms = {};\n  let speed = 1;\n  let time = 0;\n  let last = 0;\n  let frame = 0;\n  let visible = true;\n\n  const draw = () => {\n    gl.uniform1f(gl.getUniformLocation(program, \"uTime\"), time);\n    gl.uniform2f(gl.getUniformLocation(program, \"uSize\"), canvas.width, canvas.height);\n    for (const [name, value] of Object.entries(uniforms)) {\n      const at = gl.getUniformLocation(program, name);\n      if (typeof value === \"number\") gl.uniform1f(at, value);\n      else if (value.length === 2) gl.uniform2fv(at, value);\n      else gl.uniform3fv(at, value);\n    }\n    gl.drawArrays(gl.TRIANGLES, 0, 3);\n  };\n  const tick = (now: number) => {\n    time += Math.min(now - last, 64) * 0.001 * speed;\n    last = now;\n    draw();\n    frame = requestAnimationFrame(tick);\n  };\n  const sync = () => {\n    cancelAnimationFrame(frame);\n    if (visible && !document.hidden && !still.matches && speed > 0) {\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    } else draw();\n  };\n\n  const resize = new ResizeObserver(() => {\n    const dpr = Math.min(window.devicePixelRatio, maxDpr);\n    canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));\n    canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));\n    gl.viewport(0, 0, canvas.width, canvas.height);\n    draw();\n  });\n  const seen = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting;\n    sync();\n  });\n  host.append(canvas);\n  resize.observe(canvas);\n  seen.observe(canvas);\n  still.addEventListener(\"change\", sync);\n  document.addEventListener(\"visibilitychange\", sync);\n\n  return {\n    set(next: Uniforms, nextSpeed = 1) {\n      const wasStill = speed <= 0;\n      uniforms = next;\n      speed = nextSpeed;\n      if (wasStill !== speed <= 0) sync();\n      else draw();\n    },\n    destroy() {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", sync);\n      document.removeEventListener(\"visibilitychange\", sync);\n      gl.getExtension(\"WEBGL_lose_context\")?.loseContext();\n      canvas.remove();\n    },\n  };\n}\n\nfunction hexToRgb(hex: string) {\n  const value = hex.replace(\"#\", \"\");\n  const full = value.length === 3 ? value.replace(/./g, \"$&$&\") : value;\n  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);\n}\n",
+    "usage": "import { MeshDrift } from \"@/components/ui/mesh-drift\";\n\nexport default function MeshDriftDemo() {\n  return (\n    <MeshDrift className=\"flex min-h-svh flex-col justify-between p-8 text-white md:p-12\" data-kit-props>\n      <div aria-hidden className=\"absolute inset-0 -z-10 bg-linear-to-t from-black/60 via-black/10 to-black/30\" />\n      <p className=\"text-sm font-medium\">Tidewater Radio</p>\n      <div>\n        <h2 className=\"max-w-[14ch] text-4xl font-medium tracking-tight text-balance md:text-6xl\">\n          Slow music for late evenings\n        </h2>\n        <p className=\"mt-4 max-w-sm text-base\">Every night from nine, two hours of tape loops, field recordings and quiet piano.</p>\n      </div>\n    </MeshDrift>\n  );\n}\n",
+    "origin": {
+      "id": "paper-shaders",
+      "relation": "idea",
+      "url": "https://shaders.paper.design/mesh-gradient",
+      "changes": [
+        "Shader viết mới, dùng gập miền thay cho điểm màu xoáy",
+        "Có ánh sáng trên nếp gấp, chỉnh bằng depth",
+        "Nền CSS cùng màu khi chưa có WebGL",
+        "Không cần cài thư viện"
+      ]
+    }
+  },
+  "morph-dialog": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 150,
+        "max": 1200,
+        "step": 10,
+        "default": 420,
+        "unit": "ms"
+      },
+      {
+        "prop": "bounce",
+        "type": "range",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.02,
+        "default": 0.12
+      },
+      {
+        "prop": "dim",
+        "type": "range",
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "default": 0.45
+      }
+    ],
+    "spots": {
+      "duration": [
+        1003,
+        1006
+      ],
+      "bounce": [
+        1019,
+        1023
+      ],
+      "dim": [
+        1033,
+        1037
+      ]
+    },
+    "groups": [
+      {
+        "name": "MorphDialogProps",
+        "props": [
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Time to grow from the card to the dialog, in milliseconds. Closing is a third faster.",
+            "default": "420"
+          },
+          {
+            "name": "bounce",
+            "type": "number",
+            "required": false,
+            "description": "Overshoot of the movement. 0 lands flat.",
+            "default": "0.12"
+          },
+          {
+            "name": "dim",
+            "type": "number",
+            "required": false,
+            "description": "Darkness of the page behind.",
+            "default": "0.45"
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Dialog } from \"@base-ui/react/dialog\";\nimport { XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface MorphDialogProps extends Omit<React.ComponentProps<typeof Dialog.Root>, \"children\"> {\n  /** Time to grow from the card to the dialog, in milliseconds. Closing is a third faster. */\n  duration?: number;\n  /** Overshoot of the movement. 0 lands flat. */\n  bounce?: number;\n  /** Darkness of the page behind. */\n  dim?: number;\n  children: React.ReactNode;\n}\n\nconst Morph = React.createContext<{\n  trigger: React.RefObject<HTMLButtonElement | null>;\n  open: boolean;\n  duration: number;\n  bounce: number;\n  dim: number;\n} | null>(null);\n\nfunction useMorph() {\n  const value = React.useContext(Morph);\n  if (!value) throw new Error(\"Use this part inside <MorphDialog>.\");\n  return value;\n}\n\n/** A dialog that grows out of the card you pressed, and returns to it. */\nexport function MorphDialog({\n  duration = 420,\n  bounce = 0.12,\n  dim = 0.45,\n  open: controlled,\n  defaultOpen = false,\n  onOpenChange,\n  children,\n  ...props\n}: MorphDialogProps) {\n  const [inner, setInner] = React.useState(defaultOpen);\n  const trigger = React.useRef<HTMLButtonElement>(null);\n  const open = controlled ?? inner;\n  return (\n    <Morph value={{ trigger, open, duration, bounce, dim }}>\n      <Dialog.Root\n        open={open}\n        onOpenChange={(next, details) => {\n          setInner(next);\n          onOpenChange?.(next, details);\n        }}\n        {...props}\n      >\n        {children}\n      </Dialog.Root>\n    </Morph>\n  );\n}\n\n/** The card. It stays in place, hidden, while its dialog is open. */\nexport function MorphDialogTrigger({ className, ...props }: React.ComponentProps<typeof Dialog.Trigger>) {\n  const { trigger, open } = useMorph();\n  return (\n    <Dialog.Trigger\n      ref={trigger}\n      data-lifted={open || undefined}\n      className={cn(\n        \"block overflow-hidden rounded-2xl border bg-card text-left text-card-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-lifted:opacity-0\",\n        className as string,\n      )}\n      {...props}\n    />\n  );\n}\n\n/** Writes where the dialog starts from: the place, size and corners of its card. */\nfunction aim(card: HTMLElement | null, popup: HTMLElement | null) {\n  if (!card || !popup) return;\n  const box = card.getBoundingClientRect();\n  // offset values ignore the running transform, so this is right even mid flight.\n  const scale = box.width / popup.offsetWidth;\n  const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius) / scale;\n  const crop = Math.max(0, popup.offsetHeight - box.height / scale);\n  popup.style.setProperty(\"--from\", `translate(${box.left - popup.offsetLeft}px, ${box.top - popup.offsetTop}px) scale(${scale})`);\n  popup.style.setProperty(\"--crop\", `inset(0 0 ${crop}px 0 round ${radius}px)`);\n}\n\nexport function MorphDialogContent({ className, children, ...props }: React.ComponentProps<typeof Dialog.Popup>) {\n  const { trigger, open, duration, bounce, dim } = useMorph();\n  const popup = React.useRef<HTMLDivElement | null>(null);\n\n  React.useLayoutEffect(() => {\n    if (!open) aim(trigger.current, popup.current);\n  }, [open, trigger]);\n\n  const easing = `cubic-bezier(0.3, ${1 + bounce * 2}, 0.4, 1)`;\n  const time = open ? duration : Math.round(duration * 0.67);\n\n  return (\n    <Dialog.Portal>\n      <Dialog.Backdrop\n        className=\"fixed inset-0 z-50 bg-black transition-opacity data-ending-style:opacity-0! data-starting-style:opacity-0!\"\n        style={{ opacity: dim, transitionDuration: `${time}ms` }}\n      />\n      <Dialog.Popup\n        ref={(node: HTMLDivElement | null) => {\n          popup.current = node;\n          if (!node) return;\n          // Measuring paints one frame at full size. Hold the transition until the start point is known.\n          node.style.transitionProperty = \"none\";\n          aim(trigger.current, node);\n          node.getBoundingClientRect();\n          node.style.transitionProperty = \"\";\n        }}\n        className={cn(\n          \"fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100%-2rem))] origin-top-left overflow-auto rounded-3xl bg-card text-card-foreground outline-none\",\n          \"[clip-path:inset(0_0_0_0_round_1.5rem)] [transition-property:transform,clip-path]\",\n          \"data-ending-style:[clip-path:var(--crop)] data-ending-style:[transform:var(--from)] data-starting-style:[clip-path:var(--crop)] data-starting-style:[transform:var(--from)]\",\n          \"motion-reduce:[transition-property:opacity] motion-reduce:data-ending-style:transform-none motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:transform-none motion-reduce:data-starting-style:opacity-0\",\n          className as string,\n        )}\n        style={{\n          transitionDuration: `${time}ms`,\n          transitionTimingFunction: open ? `${easing}, cubic-bezier(0.3, 0.9, 0.3, 1)` : \"cubic-bezier(0.4, 0, 0.1, 1)\",\n        }}\n        {...props}\n      >\n        {children}\n        <Dialog.Close\n          aria-label=\"Close\"\n          className=\"absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur-sm outline-none hover:bg-background focus-visible:ring-3 focus-visible:ring-ring/50\"\n        >\n          <XmarkIcon size={20} />\n        </Dialog.Close>\n      </Dialog.Popup>\n    </Dialog.Portal>\n  );\n}\n\nexport const MorphDialogTitle = Dialog.Title;\nexport const MorphDialogDescription = Dialog.Description;\n",
+    "usage": "import {\n  MorphDialog,\n  MorphDialogContent,\n  MorphDialogDescription,\n  MorphDialogTitle,\n  MorphDialogTrigger,\n} from \"@/components/ui/morph-dialog\";\n\nconst rooms = [\n  { name: \"Tide House\", place: \"Quy Nhơn\", price: \"$140\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", text: \"Two bedrooms on the last street before the sand. The kitchen opens onto the porch, and the porch opens onto the sea.\" },\n  { name: \"Dune Cabin\", place: \"Mũi Né\", price: \"$95\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", text: \"One room, one long window and a hammock. Red sand on the left, white sand a twenty minute walk to the right.\" },\n  { name: \"Cloud Loft\", place: \"Đà Lạt\", price: \"$120\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\", text: \"A pine loft at 1,500 meters. Mornings start in fog, so there is a fireplace and a very good kettle.\" },\n];\n\nexport default function MorphDialogDemo() {\n  return (\n    <div className=\"mx-auto grid min-h-svh max-w-4xl content-center gap-4 p-6 sm:grid-cols-3\">\n      {rooms.map((room) => (\n        <MorphDialog key={room.name} data-kit-props>\n          <MorphDialogTrigger className=\"w-full\">\n            <img src={room.art} alt=\"\" className=\"aspect-3/2 w-full object-cover\" />\n            <span className=\"flex items-baseline justify-between p-4\">\n              <span className=\"font-medium\">{room.name}</span>\n              <span className=\"text-sm text-muted-foreground\">{room.price}</span>\n            </span>\n          </MorphDialogTrigger>\n          <MorphDialogContent>\n            <img src={room.art} alt=\"\" className=\"aspect-3/2 w-full object-cover\" />\n            <div className=\"p-6 md:p-8\">\n              <div className=\"flex items-baseline justify-between gap-4\">\n                <MorphDialogTitle className=\"text-2xl font-semibold tracking-tight\">{room.name}</MorphDialogTitle>\n                <p className=\"text-muted-foreground\">{room.price} a night</p>\n              </div>\n              <p className=\"mt-1 text-sm text-muted-foreground\">{room.place}</p>\n              <MorphDialogDescription className=\"mt-4 leading-relaxed\">{room.text}</MorphDialogDescription>\n              <button type=\"button\" className=\"mt-6 h-11 w-full rounded-full bg-primary font-medium text-primary-foreground hover:bg-primary/90\">\n                Check dates\n              </button>\n            </div>\n          </MorphDialogContent>\n        </MorphDialog>\n      ))}\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "number-roll": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "locale",
+        "type": "select",
+        "options": [
+          "en-US",
+          "vi-VN",
+          "de-DE",
+          "en-IN",
+          "fr-FR"
+        ],
+        "default": "en-US"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 2400,
+        "step": 100,
+        "default": 900,
+        "unit": "ms"
+      },
+      {
+        "prop": "stagger",
+        "type": "range",
+        "min": 0,
+        "max": 160,
+        "step": 10,
+        "default": 40,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "locale": [
+        1184,
+        1191
+      ],
+      "duration": [
+        1216,
+        1219
+      ],
+      "stagger": [
+        1233,
+        1235
+      ]
+    },
+    "groups": [
+      {
+        "name": "NumberRollProps",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "Any BCP 47 language tag. Sets separators, digits order and currency position.",
+            "default": "\"en-US\""
+          },
+          {
+            "name": "format",
+            "type": "Intl.NumberFormatOptions",
+            "required": false,
+            "description": "Intl.NumberFormat options: currency, unit, compact, decimals."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Roll time in milliseconds.",
+            "default": "900"
+          },
+          {
+            "name": "stagger",
+            "type": "number",
+            "required": false,
+            "description": "Delay between neighboring digits, in milliseconds. Small digits settle first.",
+            "default": "40"
+          },
+          {
+            "name": "announce",
+            "type": "boolean",
+            "required": false,
+            "description": "Tell screen readers about every change. Leave off for numbers that tick often.",
+            "default": "false"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface NumberRollProps extends Omit<React.ComponentProps<\"span\">, \"children\"> {\n  value: number;\n  /** Any BCP 47 language tag. Sets separators, digits order and currency position. */\n  locale?: string;\n  /** Intl.NumberFormat options: currency, unit, compact, decimals. */\n  format?: Intl.NumberFormatOptions;\n  /** Roll time in milliseconds. */\n  duration?: number;\n  /** Delay between neighboring digits, in milliseconds. Small digits settle first. */\n  stagger?: number;\n  /** Tell screen readers about every change. Leave off for numbers that tick often. */\n  announce?: boolean;\n}\n\nconst CSS = `\n@property --roll { syntax: \"<number>\"; inherits: true; initial-value: 0; }\n.kit-roll { transition: --roll var(--roll-time) cubic-bezier(0.16, 1, 0.3, 1) var(--roll-delay); }\n.kit-roll > span { transform: translateY(calc((mod(var(--digit) - var(--roll) + 5, 10) - 5) * 100%)); }\n@media (prefers-reduced-motion: reduce) { .kit-roll { transition: none; } }`;\n\n/** A number whose digits roll the short way to their new value, in any locale. */\nexport function NumberRoll({\n  value,\n  locale = \"en-US\",\n  format,\n  duration = 900,\n  stagger = 40,\n  announce = false,\n  className,\n  ...props\n}: NumberRollProps) {\n  const formatter = new Intl.NumberFormat(locale, { ...format, numberingSystem: \"latn\" });\n  const text = formatter.format(value);\n  const parts = formatter.formatToParts(value);\n\n  // Each column keeps an endless position, so 9 to 10 rolls one step on, not nine steps back.\n  const [state, setState] = React.useState(() => ({ value, wheels: spin({}, parts, 1) }));\n  if (state.value !== value) {\n    setState({ value, wheels: spin(state.wheels, parts, value >= state.value ? 1 : -1) });\n  }\n\n  const cells = columns(parts);\n  return (\n    <span className={cn(\"inline-flex tabular-nums\", className)} {...props}>\n      <style href=\"kit-number-roll\" precedence=\"default\">\n        {CSS}\n      </style>\n      <span className=\"sr-only\" role={announce ? \"status\" : undefined}>\n        {text}\n      </span>\n      <span aria-hidden className=\"inline-flex whitespace-pre\">\n        {cells.map(({ key, char, place }) =>\n          place === null ? (\n            <span key={key}>{char}</span>\n          ) : (\n            <span\n              key={key}\n              className=\"kit-roll relative inline-block overflow-y-clip\"\n              style={\n                {\n                  \"--roll\": state.wheels[key] ?? Number(char),\n                  \"--roll-time\": `${duration}ms`,\n                  \"--roll-delay\": `${Math.max(0, place) * stagger}ms`,\n                  maskImage: \"linear-gradient(transparent, #000 12%, #000 88%, transparent)\",\n                } as React.CSSProperties\n              }\n            >\n              <span className=\"invisible inline-block\">{char}</span>\n              {Array.from({ length: 10 }, (_, n) => (\n                <span key={n} className=\"absolute inset-0 text-center\" style={{ \"--digit\": n } as React.CSSProperties}>\n                  {n}\n                </span>\n              ))}\n            </span>\n          ),\n        )}\n      </span>\n    </span>\n  );\n}\n\ninterface Cell {\n  key: string;\n  char: string;\n  /** Power of ten, or null for separators and symbols. */\n  place: number | null;\n}\n\n/** Keys digits by place value, so the ones column stays the ones column when the number grows. */\nfunction columns(parts: Intl.NumberFormatPart[]): Cell[] {\n  let place = parts.reduce((sum, part) => sum + (part.type === \"integer\" ? part.value.length : 0), 0);\n  return parts.flatMap((part, i): Cell[] => {\n    if (part.type !== \"integer\" && part.type !== \"fraction\")\n      return [{ key: `${part.type}-${part.type === \"group\" ? place : i < 2 ? \"start\" : \"end\"}`, char: part.value, place: null }];\n    return [...part.value].map((char) => {\n      place -= 1;\n      return { key: `digit-${place}`, char, place };\n    });\n  });\n}\n\nfunction spin(wheels: Record<string, number>, parts: Intl.NumberFormatPart[], direction: 1 | -1) {\n  const next: Record<string, number> = {};\n  for (const { key, char, place } of columns(parts)) {\n    if (place === null) continue;\n    const from = wheels[key] ?? 0;\n    const at = ((from % 10) + 10) % 10;\n    const turn = (((Number(char) - at) * direction) % 10 + 10) % 10;\n    next[key] = from + turn * direction;\n  }\n  return next;\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { MinusIcon, PlusIcon } from \"@healing-icons/react\";\n\nimport { NumberRoll } from \"@/components/ui/number-roll\";\n\nconst plans = { Monthly: 1290, Yearly: 11880 };\n\nexport default function NumberRollDemo() {\n  const [plan, setPlan] = React.useState<keyof typeof plans>(\"Monthly\");\n  const [seats, setSeats] = React.useState(4);\n\n  return (\n    <div className=\"flex min-h-svh flex-col items-center justify-center gap-8 p-6\">\n      <div className=\"flex rounded-full bg-muted p-1\">\n        {Object.keys(plans).map((name) => (\n          <button\n            key={name}\n            type=\"button\"\n            aria-pressed={plan === name}\n            onClick={() => setPlan(name as keyof typeof plans)}\n            className=\"h-9 rounded-full px-5 text-sm font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm\"\n          >\n            {name}\n          </button>\n        ))}\n      </div>\n      <div className=\"text-center\">\n        <NumberRoll\n          className=\"text-6xl font-semibold tracking-tight md:text-8xl\"\n          value={plans[plan] * seats}\n          format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }}\n          announce\n          data-kit-props\n        />\n        <p className=\"mt-2 text-muted-foreground\">{plan === \"Monthly\" ? \"per month\" : \"per year\"}, before tax</p>\n      </div>\n      <div className=\"flex items-center gap-4\">\n        <button type=\"button\" aria-label=\"Remove a seat\" onClick={() => setSeats(Math.max(1, seats - 1))} className=\"grid size-11 place-items-center rounded-full border hover:bg-muted\">\n          <MinusIcon size={20} />\n        </button>\n        <span className=\"w-20 text-center font-medium tabular-nums\">{seats} {seats === 1 ? \"seat\" : \"seats\"}</span>\n        <button type=\"button\" aria-label=\"Add a seat\" onClick={() => setSeats(seats + 1)} className=\"grid size-11 place-items-center rounded-full border hover:bg-muted\">\n          <PlusIcon size={20} />\n        </button>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "magic-ui",
+      "relation": "idea",
+      "url": "https://magicui.design/docs/components/number-ticker",
+      "changes": [
+        "Từng chữ số lăn theo cột, không đếm lướt qua mọi số",
+        "Theo định dạng số và tiền tệ của từng ngôn ngữ",
+        "Quay đường ngắn nhất, 9 sang 10 không tua ngược",
+        "Trình đọc màn hình chỉ đọc giá trị cuối"
+      ]
+    }
+  },
+  "tilt-card": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "maxTilt",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 9,
+        "unit": "deg"
+      },
+      {
+        "prop": "travel",
+        "type": "range",
+        "min": 0,
+        "max": 60,
+        "step": 2,
+        "default": 28,
+        "unit": "px"
+      },
+      {
+        "prop": "glare",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.35
+      },
+      {
+        "prop": "greet",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "maxTilt": [
+        573,
+        574
+      ],
+      "travel": [
+        587,
+        589
+      ],
+      "glare": [
+        601,
+        605
+      ],
+      "greet": [
+        617,
+        621
+      ]
+    },
+    "groups": [
+      {
+        "name": "TiltCardProps",
+        "props": [
+          {
+            "name": "maxTilt",
+            "type": "number",
+            "required": false,
+            "description": "Largest lean, in degrees.",
+            "default": "9"
+          },
+          {
+            "name": "travel",
+            "type": "number",
+            "required": false,
+            "description": "How far the back layer slides, in pixels.",
+            "default": "28"
+          },
+          {
+            "name": "glare",
+            "type": "number",
+            "required": false,
+            "description": "Strength of the light that crosses the surface.",
+            "default": "0.35"
+          },
+          {
+            "name": "greet",
+            "type": "boolean",
+            "required": false,
+            "description": "Lean once when the card enters the screen, so touch users discover it.",
+            "default": "true"
+          }
+        ]
+      },
+      {
+        "name": "TiltLayerProps",
+        "props": [
+          {
+            "name": "depth",
+            "type": "number",
+            "required": false,
+            "description": "0 sits on the surface, 1 is the far wall. Negative values float toward the viewer.",
+            "default": "0"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TiltCardProps extends React.ComponentProps<\"div\"> {\n  /** Largest lean, in degrees. */\n  maxTilt?: number;\n  /** How far the back layer slides, in pixels. */\n  travel?: number;\n  /** Strength of the light that crosses the surface. */\n  glare?: number;\n  /** Lean once when the card enters the screen, so touch users discover it. */\n  greet?: boolean;\n}\n\n/** A card you look into: layers sit behind the frame and shift as it leans. */\nexport function TiltCard({\n  maxTilt = 9,\n  travel = 28,\n  glare = 0.35,\n  greet = true,\n  className,\n  children,\n  ref,\n  ...props\n}: TiltCardProps) {\n  const card = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => card.current!);\n\n  React.useEffect(() => {\n    const node = card.current;\n    if (!node || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n\n    const now = { x: 0, y: 0, vx: 0, vy: 0 };\n    const goal = { x: 0, y: 0 };\n    let frame = 0;\n    let last = 0;\n    let greeting: ReturnType<typeof setTimeout>;\n\n    const tick = (time: number) => {\n      const dt = Math.min((time - last) / 1000, 1 / 30);\n      last = time;\n      for (const axis of [\"x\", \"y\"] as const) {\n        const v = axis === \"x\" ? \"vx\" : \"vy\";\n        now[v] += ((goal[axis] - now[axis]) * 130 - now[v] * 17) * dt;\n        now[axis] += now[v] * dt;\n      }\n      const settled = Math.abs(goal.x - now.x) + Math.abs(goal.y - now.y) + Math.abs(now.vx) + Math.abs(now.vy) < 0.002;\n      node.style.setProperty(\"--tilt-x\", settled ? `${goal.x}` : now.x.toFixed(4));\n      node.style.setProperty(\"--tilt-y\", settled ? `${goal.y}` : now.y.toFixed(4));\n      frame = settled ? 0 : requestAnimationFrame(tick);\n    };\n    const aim = (x: number, y: number) => {\n      goal.x = Math.max(-1, Math.min(1, x));\n      goal.y = Math.max(-1, Math.min(1, y));\n      if (!frame) {\n        last = performance.now();\n        frame = requestAnimationFrame(tick);\n      }\n    };\n    const toward = (x: number, y: number) => {\n      clearTimeout(greeting);\n      const box = node.getBoundingClientRect();\n      aim(((x - box.left) / box.width) * 2 - 1, ((y - box.top) / box.height) * 2 - 1);\n    };\n    const move = (event: PointerEvent) => toward(event.clientX, event.clientY);\n    const rest = () => aim(0, 0);\n    const focus = (event: FocusEvent) => {\n      const target = event.target as HTMLElement;\n      if (!target.matches(\":focus-visible\")) return;\n      const box = target.getBoundingClientRect();\n      toward(box.left + box.width / 2, box.top + box.height / 2);\n    };\n\n    const seen = new IntersectionObserver(\n      ([entry]) => {\n        if (!entry.isIntersecting) return;\n        seen.disconnect();\n        aim(0.7, -0.5);\n        greeting = setTimeout(rest, 650);\n      },\n      { threshold: 0.6 },\n    );\n    if (greet) seen.observe(node);\n\n    node.addEventListener(\"pointermove\", move);\n    node.addEventListener(\"pointerleave\", rest);\n    node.addEventListener(\"pointercancel\", rest);\n    node.addEventListener(\"focusin\", focus);\n    node.addEventListener(\"focusout\", rest);\n    return () => {\n      cancelAnimationFrame(frame);\n      clearTimeout(greeting);\n      seen.disconnect();\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerleave\", rest);\n      node.removeEventListener(\"pointercancel\", rest);\n      node.removeEventListener(\"focusin\", focus);\n      node.removeEventListener(\"focusout\", rest);\n    };\n  }, [greet]);\n\n  return (\n    <div ref={card} className={cn(\"relative aspect-3/4 w-72 touch-pan-y\", className)} {...props}>\n      <div\n        className=\"absolute inset-0 isolate overflow-hidden rounded-[inherit] shadow-[calc(var(--tilt-x,0)*-18px)_calc(var(--tilt-y,0)*-14px+18px)_40px_-18px_rgb(0_0_0/0.45)] will-change-transform\"\n        style={\n          {\n            \"--tilt-travel\": `${travel}px`,\n            transform: `perspective(900px) rotateX(calc(var(--tilt-y, 0) * ${-maxTilt}deg)) rotateY(calc(var(--tilt-x, 0) * ${maxTilt}deg))`,\n          } as React.CSSProperties\n        }\n      >\n        {children}\n        <div\n          aria-hidden\n          className=\"pointer-events-none absolute -inset-1/2 bg-[radial-gradient(closest-side,rgb(255_255_255/0.55),transparent)] mix-blend-soft-light\"\n          style={{\n            opacity: glare,\n            transform: \"translate(calc(var(--tilt-x, 0) * 30%), calc(var(--tilt-y, 0) * 30%))\",\n          }}\n        />\n        <div aria-hidden className=\"pointer-events-none absolute inset-0 rounded-[inherit] inset-ring inset-ring-white/20\" />\n      </div>\n    </div>\n  );\n}\n\nexport interface TiltLayerProps extends React.ComponentProps<\"div\"> {\n  /** 0 sits on the surface, 1 is the far wall. Negative values float toward the viewer. */\n  depth?: number;\n}\n\n/** One plane inside a TiltCard. Order layers from back to front. */\nexport function TiltLayer({ depth = 0, className, style, ...props }: TiltLayerProps) {\n  return (\n    <div\n      className={cn(\"absolute inset-0\", className)}\n      style={{\n        // Far layers are drawn slightly larger, so their edges never show.\n        transform: `translate(calc(var(--tilt-x, 0) * ${depth} * var(--tilt-travel)), calc(var(--tilt-y, 0) * ${depth} * var(--tilt-travel))) scale(${1 + Math.max(0, depth) * 0.22})`,\n        ...style,\n      }}\n      {...props}\n    />\n  );\n}\n",
+    "usage": "import { TiltCard, TiltLayer } from \"@/components/ui/tilt-card\";\n\nexport default function TiltCardDemo() {\n  return (\n    <div className=\"flex min-h-svh items-center justify-center p-6\">\n      <TiltCard className=\"w-72 rounded-3xl md:w-80\" data-kit-props>\n        <TiltLayer depth={1} className=\"bg-linear-to-b from-[#f6b27a] via-[#f7d3a6] to-[#fbe9cf]\" />\n        <TiltLayer depth={0.85}>\n          <div className=\"absolute top-[22%] left-[54%] size-28 -translate-x-1/2 rounded-full bg-[#e4502e] md:size-32\" />\n        </TiltLayer>\n        <TiltLayer depth={0.65}>\n          <Ridge fill=\"#dba08d\" d=\"M0 214 C22 200 34 190 52 176 C62 168 70 170 80 178 C98 192 104 190 120 172 C134 156 146 146 160 150 C176 156 186 178 204 184 C222 190 232 176 250 170 C270 164 286 178 300 186 V400 H0Z\" />\n        </TiltLayer>\n        <TiltLayer depth={0.42}>\n          <Ridge fill=\"#a8737c\" d=\"M0 246 C30 222 48 214 70 226 C92 238 104 252 126 240 C150 226 164 204 188 206 C212 208 222 236 244 240 C268 244 284 230 300 222 V400 H0Z\" />\n        </TiltLayer>\n        <TiltLayer depth={0.24}>\n          <Ridge fill=\"#5d4a63\" d=\"M0 262 C26 270 44 284 72 278 C104 270 122 246 154 250 C186 254 200 284 232 284 C262 284 280 266 300 262 V400 H0Z\" />\n        </TiltLayer>\n        <TiltLayer depth={0.08}>\n          <Ridge fill=\"#33324c\" d=\"M0 306 C34 288 66 288 98 300 C136 314 166 312 200 296 C236 280 270 286 300 300 V400 H0Z\" />\n          <Ridge fill=\"#232540\" d=\"M0 348 C40 330 84 336 124 344 C176 354 232 336 300 344 V400 H0Z\" />\n        </TiltLayer>\n        <TiltLayer depth={-0.25} className=\"flex flex-col justify-between p-6\">\n          <p className=\"text-sm font-medium text-[#4a2417]\">Night train SP3</p>\n          <div className=\"text-[#fdf1e0]\">\n            <h2 className=\"text-4xl font-semibold tracking-tight\">Sa Pa</h2>\n            <p className=\"mt-1 text-sm\">Leaves Hà Nội 22:00, wakes up above the clouds.</p>\n          </div>\n        </TiltLayer>\n      </TiltCard>\n    </div>\n  );\n}\n\nfunction Ridge({ d, fill }: { d: string; fill: string }) {\n  return (\n    <svg aria-hidden viewBox=\"0 0 300 400\" preserveAspectRatio=\"none\" className=\"absolute inset-0 size-full\">\n      <path d={d} fill={fill} />\n    </svg>\n  );\n}\n",
+    "origin": {
+      "id": "aceternity",
+      "url": "https://ui.aceternity.com/components/3d-card-effect",
+      "changes": [
+        "Lớp lùi vào trong khung như hộp diorama, không nổi ra ngoài",
+        "Chuyển động lò xo, bóng và ánh sáng đi theo góc nghiêng",
+        "Chạy được bằng cảm ứng và bàn phím",
+        "Tự nghiêng chào một lần khi vào màn hình"
+      ]
+    }
+  },
+  "word-reveal": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 2,
+        "max": 20,
+        "step": 1,
+        "default": 7
+      },
+      {
+        "prop": "pause",
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.5,
+        "default": 1.5
+      },
+      {
+        "prop": "rise",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.35
+      },
+      {
+        "prop": "ghost",
+        "type": "range",
+        "min": 0,
+        "max": 0.5,
+        "step": 0.02,
+        "default": 0.14
+      },
+      {
+        "prop": "repeat",
+        "type": "switch",
+        "default": false
+      }
+    ],
+    "spots": {
+      "pace": [
+        871,
+        872
+      ],
+      "pause": [
+        884,
+        887
+      ],
+      "rise": [
+        898,
+        902
+      ],
+      "ghost": [
+        914,
+        918
+      ],
+      "repeat": [
+        931,
+        936
+      ]
+    },
+    "groups": [
+      {
+        "name": "WordRevealProps",
+        "props": [
+          {
+            "name": "children",
+            "type": "string",
+            "required": true,
+            "description": "The sentence to reveal."
+          },
+          {
+            "name": "as",
+            "type": "\"p\" | \"h1\" | \"h2\" | \"h3\" | \"blockquote\" | \"span\"",
+            "required": false,
+            "description": "Element to render, for example \"h1\".",
+            "default": "\"p\""
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "Reading pace in words per second.",
+            "default": "7"
+          },
+          {
+            "name": "pause",
+            "type": "number",
+            "required": false,
+            "description": "Extra beats to wait after a comma. A full stop waits twice as long.",
+            "default": "1.5"
+          },
+          {
+            "name": "rise",
+            "type": "number",
+            "required": false,
+            "description": "How far each word rises, in em.",
+            "default": "0.35"
+          },
+          {
+            "name": "ghost",
+            "type": "number",
+            "required": false,
+            "description": "Opacity of words that have not been read yet, so the text is never blank.",
+            "default": "0.14"
+          },
+          {
+            "name": "repeat",
+            "type": "boolean",
+            "required": false,
+            "description": "Reveal again each time the text enters the screen.",
+            "default": "false"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WordRevealProps extends Omit<React.ComponentProps<\"p\">, \"children\"> {\n  /** The sentence to reveal. */\n  children: string;\n  /** Element to render, for example \"h1\". */\n  as?: \"p\" | \"h1\" | \"h2\" | \"h3\" | \"blockquote\" | \"span\";\n  /** Reading pace in words per second. */\n  pace?: number;\n  /** Extra beats to wait after a comma. A full stop waits twice as long. */\n  pause?: number;\n  /** How far each word rises, in em. */\n  rise?: number;\n  /** Opacity of words that have not been read yet, so the text is never blank. */\n  ghost?: number;\n  /** Reveal again each time the text enters the screen. */\n  repeat?: boolean;\n}\n\n/** Text that inks in word by word at a reading pace, and breathes at punctuation. */\nexport function WordReveal({\n  children,\n  as = \"p\",\n  pace = 7,\n  pause = 1.5,\n  rise = 0.35,\n  ghost = 0.14,\n  repeat = false,\n  className,\n  ref,\n  ...props\n}: WordRevealProps) {\n  const inner = React.useRef<HTMLElement>(null);\n  const [shown, setShown] = React.useState(false);\n  React.useImperativeHandle(ref, () => inner.current as HTMLParagraphElement);\n\n  React.useEffect(() => {\n    if (!inner.current) return;\n    const seen = new IntersectionObserver(\n      ([entry]) => {\n        if (entry.isIntersecting) setShown(true);\n        else if (repeat) setShown(false);\n      },\n      { threshold: 0.3 },\n    );\n    seen.observe(inner.current);\n    return () => seen.disconnect();\n  }, [repeat]);\n\n  const words = children.split(/\\s+/).filter(Boolean);\n  const beats = words.reduce<number[]>((list, word, i) => {\n    const before = words[i - 1] ?? \"\";\n    const wait = /[.!?…][\"”’)]?$/.test(before) ? pause * 2 : /[,;:][\"”’)]?$/.test(before) ? pause : 0;\n    return [...list, i === 0 ? 0 : list[i - 1] + 1 + wait];\n  }, []);\n\n  const Tag = as as \"p\";\n  return (\n    <Tag ref={inner as React.Ref<HTMLParagraphElement>} className={cn(\"text-balance\", className)} {...props}>\n      <span className=\"sr-only\">{children}</span>\n      <span aria-hidden>\n        {words.map((word, i) => (\n          <React.Fragment key={i}>\n            <span\n              className=\"inline-block transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.2,0.7,0.1,1)] motion-reduce:!translate-y-0 motion-reduce:!opacity-100 motion-reduce:!blur-none motion-reduce:transition-none\"\n              style={{\n                opacity: shown ? 1 : ghost,\n                translate: shown ? \"0 0\" : `0 ${rise}em`,\n                filter: shown ? \"blur(0)\" : \"blur(0.04em)\",\n                transitionDelay: shown ? `${Math.round((beats[i] / pace) * 1000)}ms` : \"0ms\",\n              }}\n            >\n              {word}\n            </span>{\" \"}\n          </React.Fragment>\n        ))}\n      </span>\n    </Tag>\n  );\n}\n",
+    "usage": "import { WordReveal } from \"@/components/ui/word-reveal\";\n\nexport default function WordRevealDemo() {\n  return (\n    <div className=\"mx-auto flex min-h-svh max-w-3xl items-center p-8\">\n      <WordReveal as=\"h2\" className=\"text-3xl leading-tight font-medium tracking-tight md:text-5xl\" data-kit-props>\n        Good tools disappear. You reach for them, the work moves, and an hour later you notice the light has changed.\n      </WordReveal>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "react-bits",
+      "url": "https://reactbits.dev/text-animations/split-text",
+      "changes": [
+        "Nhịp theo dấu câu: phẩy nghỉ ngắn, chấm nghỉ dài",
+        "Chữ chưa đọc vẫn hiện mờ, không có khung trống",
+        "Chạy theo từ, tốc độ tính bằng từ mỗi giây",
+        "Trình đọc màn hình đọc nguyên câu"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "hold-to-confirm",
+  "title": "Hold to Confirm",
+  "description": "Button for actions that are hard to undo: press and hold until it fills.",
+  "category": "buttons",
+  "tags": ["delete", "destructive", "long press", "confirmation", "danger"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 480,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 400, "max": 3000, "step": 100, "default": 1200, "unit": "ms" },
+    { "prop": "tone", "type": "select", "options": ["destructive", "primary"], "default": "destructive" },
+    { "prop": "label", "type": "text", "default": "Hold to delete" },
+    { "prop": "doneLabel", "type": "text", "default": "Deleted" }
+  ],
+  "source": { "id": "original" }
+}

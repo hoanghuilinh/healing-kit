@@ -1,0 +1,52 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import catalog from "../lib/generated/catalog.json" with { type: "json" };
+
+/** Gom lỗi console và lỗi trang. */
+function errors(page: Page) {
+  const list: string[] = [];
+  page.on("pageerror", (error) => list.push(error.message));
+  page.on("console", (message) => message.type() === "error" && list.push(message.text()));
+  return list;
+}
+
+for (const { slug } of catalog) {
+  test.describe(slug, () => {
+    for (const theme of ["light", "dark"] as const) {
+      test(`axe, ${theme}`, async ({ page }) => {
+        const list = errors(page);
+        // Chuyển động đang chạy dở làm axe đo sai độ tương phản, nên đo ở bản tĩnh.
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme: theme });
+        await page.goto(`/preview/${slug}?theme=${theme}`);
+        await page.waitForTimeout(400);
+        const { violations } = await new AxeBuilder({ page }).disableRules(["page-has-heading-one", "landmark-unique"]).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)} ${v.nodes[0].any[0]?.message ?? ""}`)).toEqual([]);
+        expect(list).toEqual([]);
+      });
+    }
+
+    test("375px không tràn, gỡ và chạy lại không lỗi", async ({ page }) => {
+      const list = errors(page);
+      await page.setViewportSize({ width: 375, height: 700 });
+      await page.goto(`/preview/${slug}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      for (let i = 0; i < 3; i++) {
+        await page.evaluate(() => window.postMessage({ kit: "replay" }, location.origin));
+        await page.waitForTimeout(80);
+      }
+      await expect(page.locator(".stage")).not.toBeEmpty();
+      expect(list).toEqual([]);
+    });
+
+    test("giảm chuyển động thì đứng yên", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 800, height: 600 });
+      await page.goto(`/preview/${slug}`);
+      await page.waitForTimeout(700);
+      const first = await page.screenshot({ caret: "hide" });
+      await page.waitForTimeout(500);
+      expect(first.equals(await page.screenshot({ caret: "hide" }))).toBe(true);
+    });
+  });
+}

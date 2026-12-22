@@ -1,0 +1,24 @@
+{
+  "slug": "word-reveal",
+  "title": "Word Reveal",
+  "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
+  "category": "text",
+  "tags": ["headline", "quote", "animated text", "stagger", "split text", "hero"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 2, "max": 20, "step": 1, "default": 7 },
+    { "prop": "pause", "type": "range", "min": 0, "max": 5, "step": 0.5, "default": 1.5 },
+    { "prop": "rise", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.35 },
+    { "prop": "ghost", "type": "range", "min": 0, "max": 0.5, "step": 0.02, "default": 0.14 },
+    { "prop": "repeat", "type": "switch", "default": false }
+  ],
+  "source": {
+    "id": "react-bits",
+    "url": "https://reactbits.dev/text-animations/split-text",
+    "changes": ["Nhịp theo dấu câu: phẩy nghỉ ngắn, chấm nghỉ dài", "Chữ chưa đọc vẫn hiện mờ, không có khung trống", "Chạy theo từ, tốc độ tính bằng từ mỗi giây", "Trình đọc màn hình đọc nguyên câu"]
+  }
+}

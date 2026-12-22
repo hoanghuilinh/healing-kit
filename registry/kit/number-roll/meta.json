@@ -1,0 +1,23 @@
+{
+  "slug": "number-roll",
+  "title": "Number Roll",
+  "description": "Price or counter whose digits roll the short way to the new value, in any locale.",
+  "category": "data",
+  "tags": ["counter", "price", "currency", "stats", "ticker", "pricing", "odometer"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 480,
+  "controls": [
+    { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "de-DE", "en-IN", "fr-FR"], "default": "en-US" },
+    { "prop": "duration", "type": "range", "min": 200, "max": 2400, "step": 100, "default": 900, "unit": "ms" },
+    { "prop": "stagger", "type": "range", "min": 0, "max": 160, "step": 10, "default": 40, "unit": "ms" }
+  ],
+  "source": {
+    "id": "magic-ui",
+    "relation": "idea",
+    "url": "https://magicui.design/docs/components/number-ticker",
+    "changes": ["Từng chữ số lăn theo cột, không đếm lướt qua mọi số", "Theo định dạng số và tiền tệ của từng ngôn ngữ", "Quay đường ngắn nhất, 9 sang 10 không tua ngược", "Trình đọc màn hình chỉ đọc giá trị cuối"]
+  }
+}

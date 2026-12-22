@@ -66,9 +66,10 @@ for (const slug of dirs) {
   if (src.id === "original") continue;
   if (!src.url) err(file, "thiếu source.url");
   const level = sources[src.id].level;
-  if (level === "learn" && (!Array.isArray(src.changes) || src.changes.filter(Boolean).length < 3))
-    err(file, "nguồn chỉ được học ý tưởng: source.changes cần ít nhất 3 điểm khác");
-  if (level === "adapt") {
+  const ideaOnly = level === "learn" || src.relation === "idea";
+  if (ideaOnly && (!Array.isArray(src.changes) || src.changes.filter(Boolean).length < 3))
+    err(file, "chỉ học ý tưởng: source.changes cần ít nhất 3 điểm khác");
+  if (level === "adapt" && !ideaOnly) {
     if (!src.author) err(file, "lấy code từ nguồn ngoài: thiếu source.author");
     if (!notices.some((l) => l.trim() === `## ${slug}`)) err(file, `thiếu mục "## ${slug}" trong THIRD_PARTY_NOTICES.md`);
   }

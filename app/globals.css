@@ -1,0 +1,251 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@source not "../lib/generated";
+@source not "../public";
+@source not "../docs";
+@source not "../scripts";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.45;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.015em;
+  --text-title: 2.125rem;
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.03em;
+  --text-display: clamp(2.5rem, 1.2rem + 3.4vw, 4rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.038em;
+  --color-dot: var(--dot);
+  --shadow-work: var(--work-shadow);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Token của khung website: tường phòng trưng bày. Ngày là tường thạch cao có ánh sáng từ trên, đêm là tường tối có đèn rọi. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: oklch(0.965 0.002 95);
+  --foreground: oklch(0.21 0.004 95);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.99 0.001 95);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.21 0.004 95);
+  --primary-foreground: oklch(0.985 0.001 95);
+  --secondary: oklch(0.915 0.003 95);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.93 0.003 95);
+  --muted-foreground: oklch(0.47 0.008 95);
+  --accent: oklch(0.915 0.003 95);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.21 29);
+  --border: oklch(0.21 0.004 95 / 13%);
+  --input: oklch(0.21 0.004 95 / 22%);
+  --ring: oklch(0.45 0.01 95);
+  --dot: oklch(0.58 0.22 29);
+  --ceiling: oklch(0.995 0.001 95);
+  --work-shadow: 0 1px 1px rgb(0 0 0 / 0.1), 0 14px 22px -12px rgb(0 0 0 / 0.24), 0 36px 48px -28px rgb(0 0 0 / 0.22);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.185 0.004 80);
+  --foreground: oklch(0.95 0.005 95);
+  --card: oklch(0.145 0 0);
+  --popover: oklch(0.24 0.005 80);
+  --primary: oklch(0.95 0.005 95);
+  --primary-foreground: oklch(0.2 0.004 80);
+  --secondary: oklch(0.29 0.005 80);
+  --muted: oklch(0.26 0.005 80);
+  --muted-foreground: oklch(0.73 0.008 95);
+  --accent: oklch(0.3 0.005 80);
+  --destructive: oklch(0.7 0.19 25);
+  --border: oklch(1 0.01 95 / 14%);
+  --input: oklch(1 0.01 95 / 24%);
+  --ring: oklch(0.75 0.01 95);
+  --dot: oklch(0.66 0.22 28);
+  --ceiling: oklch(0.205 0.005 80);
+  --work-shadow: 0 24px 36px -12px rgb(0 0 0 / 0.75);
+}
+
+/* Token mặc định của shadcn (neutral). Khung xem trước (.stage) dùng đúng bộ này, để thứ thấy ở đây giống thứ có trong dự án. */
+:root:has(.stage) {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+}
+
+.dark:has(.stage) {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  /* Next cuộn tới main khi đổi trang; chừa chỗ cho header để nó không bị khuất. */
+  main {
+    scroll-margin-top: 8rem;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@utility wall {
+  background: linear-gradient(var(--ceiling), var(--background) 44rem) no-repeat, var(--background);
+}
+
+/* Đèn rọi lên từng tác phẩm, chỉ bật khi trời tối. */
+@utility spotlight {
+  .dark & {
+    background: radial-gradient(50% 50% at 50% 42%, oklch(0.9 0.06 80 / 0.15), oklch(0.9 0.06 80 / 0.05) 55%, transparent);
+  }
+}
+
+@utility knob {
+  appearance: none;
+  height: 2.75rem;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  touch-action: pan-y;
+  &::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at));
+  }
+  &::-moz-range-track {
+    height: 2px;
+    background: linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    height: 1.125rem;
+    width: 1.125rem;
+    margin-top: calc(0.5625rem * -1 + 1px);
+    border-radius: 99px;
+    background: var(--foreground);
+    box-shadow: 0 0 0 4px var(--background);
+    transition: scale 120ms;
+  }
+  &::-moz-range-thumb {
+    height: 1.125rem;
+    width: 1.125rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--foreground);
+  }
+  &:active::-webkit-slider-thumb {
+    scale: 1.2;
+  }
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+.shiki [data-tuned] {
+  border-radius: 3px;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+.stage[data-tile] {
+  cursor: pointer;
+}
+html:has(.stage[data-tile]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

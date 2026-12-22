@@ -46,4 +46,15 @@ Linh giao Claude tự chọn (22/12/2026). Điểm xuất phát, được làm k
 
 **Tránh kiểu AI làm hay gặp:** gradient tím xanh, mọi thứ căn giữa, card giống hệt nhau xếp 3 cột, kính mờ khắp nơi, huy hiệu nhỏ trên tiêu đề hero, chữ gradient, số liệu bịa.
 
-Chốt xong thì ghi token, font, màu cụ thể vào đây.
+## Đã chốt (22/12/2026): Phòng trưng bày
+
+Ba hướng đã dựng và chấm: Phòng trưng bày 23/25, Bàn làm việc 19, Mục lục chữ lớn 17. Ảnh và mockup ở `healing-references/healing-kit/directions/`. Hướng 1 được chọn vì tôn component nhất ở cả sáng và tối; mượn bảng chỉnh kèm code sống của hướng 2.
+
+- **Token** nằm hết trong `app/globals.css`, có hai bộ: tường của website (`:root`, `.dark`) và bộ neutral mặc định của shadcn cho khung xem trước (`:has(.stage)`), để thứ người dùng thấy giống thứ họ nhận.
+- **Sáng:** tường thạch cao có ánh sáng từ trên (`wall`). **Tối:** tường tối, đèn rọi lên từng tác phẩm (`spotlight`). Không phải bản đảo màu.
+- **Màu nhấn duy nhất:** `dot`, chấm đỏ như tranh đã có người mua, dán cạnh component người dùng đã copy hoặc cài (nhớ trong trình duyệt). Không dùng màu này cho việc khác.
+- **Chữ:** Mona Sans (có tiếng Việt), Geist Mono cho code. Năm cỡ: `label` 13, `body` 15, `lead` 20, `title` 34, `display` 40 đến 64.
+- **Góc:** khung tranh 3px, ô code và bảng nổi 16px, nút tròn hết cỡ.
+- **Nhãn tác phẩm (placard):** tên, engine, dung lượng thật sau nén. Nằm dưới khung, không nằm trong card.
+- **Bức tường trang chủ:** kích thước từng tác phẩm ở `data/wall.json`, script ảnh dùng chung file này.
+- **Ảnh tĩnh:** `npm run thumbs` (cần `npm run dev` đang chạy). Đổi demo thì chụp lại, commit cùng PR. `tile` trong `meta.json` là bề rộng vẽ demo trong ô lưới (mặc định 800); component nhỏ để 480 đến 640 cho chữ đọc được.

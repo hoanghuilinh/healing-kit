@@ -1,0 +1,30 @@
+{
+  "slug": "mesh-drift",
+  "title": "Mesh Drift",
+  "description": "Background of slowly folding color for heroes and covers, lit so the folds have depth.",
+  "category": "backgrounds",
+  "tags": ["gradient", "hero", "shader", "animated background", "cover", "aurora"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Ember", "options": {
+      "Ember": ["#0f2a2e", "#e8663d", "#f3c9a5", "#2f6f73", "#f7ead9"],
+      "Orchard": ["#1f3a24", "#a8b545", "#e9d8a0", "#d9653b", "#3f6b3a"],
+      "Harbor": ["#0d1f3c", "#2f6fb2", "#a9d3e0", "#e9b872", "#17406e"],
+      "Plum": ["#2a1424", "#b23a5b", "#f0b7a4", "#5a2a56", "#f4dccb"],
+      "Paper": ["#cfc8ba", "#f5f1e8", "#a9b3a6", "#e7d5bd", "#ffffff"]
+    } },
+    { "prop": "speed", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 },
+    { "prop": "scale", "type": "range", "min": 0.6, "max": 3, "step": 0.1, "default": 1.4 },
+    { "prop": "depth", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 },
+    { "prop": "grain", "type": "range", "min": 0, "max": 0.2, "step": 0.01, "default": 0.06 }
+  ],
+  "source": {
+    "id": "paper-shaders",
+    "relation": "idea",
+    "url": "https://shaders.paper.design/mesh-gradient",
+    "changes": ["Shader viết mới, dùng gập miền thay cho điểm màu xoáy", "Có ánh sáng trên nếp gấp, chỉnh bằng depth", "Nền CSS cùng màu khi chưa có WebGL", "Không cần cài thư viện"]
+  }
+}

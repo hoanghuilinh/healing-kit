@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { CopyButton } from "@/components/site/copy-button";
+import { InstallLine } from "@/components/site/install-line";
+import { REPO_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "How to install",
+  description: "Copy a component into your project or install it with the shadcn CLI. What you need, what each file does, and what the license allows.",
+  alternates: { canonical: "/docs" },
+};
+
+const UTILS = `import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}`;
+
+const section = "scroll-mt-8 border-t py-10 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-10";
+const heading = "text-lead font-medium max-md:mb-4";
+const body = "max-w-2xl space-y-4 text-body text-pretty";
+const code = "font-mono text-label";
+const link = "underline underline-offset-4";
+
+function Snippet({ name, text }: { name: string; text: string }) {
+  return (
+    <div className="overflow-hidden rounded-2xl bg-card shadow-work">
+      <div className="flex h-12 items-center border-b pr-1.5 pl-5">
+        <span className="truncate font-mono text-label text-muted-foreground">{name}</span>
+        <CopyButton text={text} label="Copy" className="ml-auto h-11 rounded-full px-4 text-label hover:bg-secondary" />
+      </div>
+      <pre tabIndex={0} role="region" aria-label={name} className="overflow-x-auto p-5 font-mono text-label leading-relaxed">{text}</pre>
+    </div>
+  );
+}
+
+export default function DocsPage() {
+  return (
+    <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 md:px-10 md:pt-8">
+      <h1 className="text-title font-medium">How to install</h1>
+      <p className="mt-4 mb-12 max-w-2xl text-lead text-pretty text-muted-foreground">Each component is one file that you own. There is no package to keep up to date and nothing to sign up for.</p>
+
+      <section aria-labelledby="cli" className={section}>
+        <h2 id="cli" className={heading}>With the shadcn CLI</h2>
+        <div className={body}>
+          <p>In a project that already uses shadcn, run one command. The CLI puts the file in <code className={code}>components/ui</code> and installs what it needs.</p>
+          <InstallLine slug="hold-to-confirm" />
+          <p>
+            No shadcn in the project yet? Run <code className={code}>npx shadcn@latest init</code> first. It works with Next.js, Vite, React Router, TanStack Start and Astro.
+          </p>
+          <p>Settings you changed on a component page are not part of the command. Use Copy code to take those with you.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="copy" className={section}>
+        <h2 id="copy" className={heading}>By copying the code</h2>
+        <div className={body}>
+          <p>
+            Open a component, press Copy code, and paste it into <code className={code}>components/ui</code> under the file name shown above the code. If it needs a package, the install command is next to the button.
+          </p>
+          <p>Components share one small helper. If your project has shadcn, you already have it. If not, install <code className={code}>clsx</code> and <code className={code}>tailwind-merge</code>, then add this file:</p>
+          <Snippet name="lib/utils.ts" text={UTILS} />
+        </div>
+      </section>
+
+      <section aria-labelledby="needs" className={section}>
+        <h2 id="needs" className={heading}>What your project needs</h2>
+        <div className={body}>
+          <p>React 19, Tailwind CSS v4 and TypeScript. The <code className={code}>@/</code> path has to point at the root of your source code, as shadcn sets it up.</p>
+          <p>Colors come from the standard shadcn tokens, such as <code className={code}>background</code>, <code className={code}>primary</code> and <code className={code}>muted</code>. Your theme applies as soon as you paste, in light and in dark.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="motion" className={section}>
+        <h2 id="motion" className={heading}>Motion and accessibility</h2>
+        <div className={body}>
+          <p>Every component with motion has a still version for people who ask their system for less of it, and stops when it leaves the screen. Anything you can click also works from the keyboard and by touch.</p>
+          <p>
+            Found one that does not? <a href={`${REPO_URL}/issues/new`} className={link}>Report it on GitHub</a> with the name of the component and your browser.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="license" className={section}>
+        <h2 id="license" className={heading}>License</h2>
+        <div className={body}>
+          <p>MIT. Use the components in personal, client and commercial work, change them as you like, and credit us only if you want to.</p>
+          <p>
+            Some components began with an idea from another library. Each page says which one, and code we adapted is listed in the <a href={`${REPO_URL}/blob/main/THIRD_PARTY_NOTICES.md`} className={link}>third-party notices</a>.
+          </p>
+          <p>
+            Need plain buttons, inputs and a full design system? That is <a href="https://healing-ui.vercel.app" className={link}>Healing UI</a>. Ready to look around? <Link href="/components" className={link}>Browse the components</Link>.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

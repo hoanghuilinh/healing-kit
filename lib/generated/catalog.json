@@ -1,0 +1,148 @@
+[
+  {
+    "slug": "dock",
+    "title": "Dock",
+    "description": "Row of shortcuts that swells under the pointer, a sliding finger or the arrow keys.",
+    "category": "navigation",
+    "tags": [
+      "toolbar",
+      "launcher",
+      "macos",
+      "magnify",
+      "app bar",
+      "menu"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "hold-to-confirm",
+    "title": "Hold to Confirm",
+    "description": "Button for actions that are hard to undo: press and hold until it fills.",
+    "category": "buttons",
+    "tags": [
+      "delete",
+      "destructive",
+      "long press",
+      "confirmation",
+      "danger"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 480
+  },
+  {
+    "slug": "marquee",
+    "title": "Marquee",
+    "description": "Endless row for quotes, logos or photos that eases to a stop when you reach for it.",
+    "category": "scroll",
+    "tags": [
+      "testimonials",
+      "logos",
+      "ticker",
+      "infinite",
+      "carousel",
+      "loop",
+      "reviews"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "mesh-drift",
+    "title": "Mesh Drift",
+    "description": "Background of slowly folding color for heroes and covers, lit so the folds have depth.",
+    "category": "backgrounds",
+    "tags": [
+      "gradient",
+      "hero",
+      "shader",
+      "animated background",
+      "cover",
+      "aurora"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 800
+  },
+  {
+    "slug": "morph-dialog",
+    "title": "Morph Dialog",
+    "description": "Card that grows into its own dialog and returns to its place when closed.",
+    "category": "overlays",
+    "tags": [
+      "modal",
+      "popup",
+      "expand",
+      "shared element",
+      "detail",
+      "quick view",
+      "lightbox"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 800
+  },
+  {
+    "slug": "number-roll",
+    "title": "Number Roll",
+    "description": "Price or counter whose digits roll the short way to the new value, in any locale.",
+    "category": "data",
+    "tags": [
+      "counter",
+      "price",
+      "currency",
+      "stats",
+      "ticker",
+      "pricing",
+      "odometer"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 480
+  },
+  {
+    "slug": "tilt-card",
+    "title": "Tilt Card",
+    "description": "Card you look into: layers sit behind the frame and shift as it leans.",
+    "category": "cards",
+    "tags": [
+      "hover",
+      "3d",
+      "parallax",
+      "poster",
+      "depth",
+      "perspective"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 660
+  },
+  {
+    "slug": "word-reveal",
+    "title": "Word Reveal",
+    "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
+    "category": "text",
+    "tags": [
+      "headline",
+      "quote",
+      "animated text",
+      "stagger",
+      "split text",
+      "hero"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  }
+]
