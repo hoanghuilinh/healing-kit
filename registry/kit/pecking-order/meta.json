@@ -10,7 +10,7 @@
   "status": "stable",
   "addedAt": "2026-12-22",
   "batch": 24,
-  "tile": 640,
+  "tile": 720,
   "controls": [
     { "prop": "limit", "type": "range", "min": 2, "max": 20, "step": 1, "default": 8, "unit": "h" },
     { "prop": "heading", "type": "text", "default": "In this order" },
