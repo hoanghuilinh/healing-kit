@@ -121,7 +121,7 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
   return (
     <div ref={box} className={cn("relative cursor-pointer overflow-hidden rounded-[3px] bg-card shadow-work", className)} style={{ aspectRatio: `${width} / ${height}` }} onClick={() => router.push(`/components/${entry.slug}`)}>
       {(["light", "dark"] as const).map((theme) => (
-        <img key={theme} {...picture(still, entry.slug, theme)} sizes={sizes} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
+        <img key={theme} {...picture(still, entry.slug, theme)} sizes={sizes} alt="" width={width} height={height} loading={eager && theme === "light" ? "eager" : "lazy"} fetchPriority={eager && theme === "light" ? "high" : undefined} decoding="async" className={cn("absolute inset-0 size-full object-cover", theme === "light" ? "dark:hidden" : "not-dark:hidden")} />
       ))}
       {live && scale > 0 && (
         <iframe

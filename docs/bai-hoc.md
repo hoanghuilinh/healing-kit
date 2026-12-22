@@ -127,3 +127,4 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `<input>` trong lưới co theo chữ: để `w-0 min-w-full`, nếu không bề rộng gốc 20 ký tự của nó thắng.
 - Vùng `role="status"` nằm trong nút làm hỏng tên của nút; đặt nó bên cạnh, trong `sr-only`.
 - Đếm ngược khi người dùng giảm chuyển động: số chỉ đổi mỗi phút.
+- Ảnh dither hay pixel nén lossy vừa nặng vừa vỡ khối. Chụp đúng cỡ (dpr 1) rồi nén webp lossless: 153 KB còn 12 KB, LCP trang chủ từ 3,1 s còn 1,2 s. Bật bằng `dots: true` trong `scripts/thumbs.mjs`.

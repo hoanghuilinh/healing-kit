@@ -11,6 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const links = [
   ["/components", "Components"],
+  ["/sets", "Sets"],
   ["/docs", "Docs"],
   ["/changelog", "Changelog"],
 ];
@@ -22,7 +23,7 @@ export function Header() {
       <a href="#main" className="sr-only rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:z-50">
         Skip to content
       </a>
-      <Link href="/" className="mr-3 flex min-h-11 items-center text-body font-semibold tracking-tight md:mr-5">
+      <Link href="/" className="mr-2 flex min-h-11 items-center whitespace-nowrap text-body font-semibold tracking-tight md:mr-5">
         Healing Kit
       </Link>
       <nav aria-label="Main" className="flex">
@@ -31,7 +32,7 @@ export function Header() {
             key={href}
             href={href}
             aria-current={path.startsWith(href) ? "page" : undefined}
-            className={cn("flex h-11 items-center rounded-full px-3 text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground", href !== "/components" && "max-sm:hidden")}
+            className={cn("flex h-11 items-center rounded-full px-2.5 text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground md:px-3", ["/docs", "/changelog"].includes(href) && "max-sm:hidden")}
           >
             {label}
           </Link>

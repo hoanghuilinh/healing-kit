@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@healing-icons/react";
 
+import { SetGrid } from "@/components/site/set-grid";
 import { TryIt } from "@/components/site/try-it";
 import { StructuredData } from "@/components/site/structured-data";
 import { Work } from "@/components/site/work";
@@ -67,23 +68,20 @@ export default function HomePage() {
 
       <TryIt />
 
-      <section aria-labelledby="rooms" className="relative mt-32">
-        <h2 id="rooms" className="text-title font-medium">Find it by what you are building</h2>
-        <ul className="mt-8 border-b">
+      <section aria-labelledby="making" className="relative mt-32">
+        <h2 id="making" className="text-title font-medium">What are you making?</h2>
+        <p className="mt-4 mb-12 max-w-md text-lead text-pretty text-muted-foreground">Take a whole set with one command, or go through it piece by piece.</p>
+        <SetGrid />
+      </section>
+
+      <section aria-labelledby="rooms" className="relative mt-32 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <h2 id="rooms" className="text-title font-medium">Or look for one thing</h2>
+        <ul className="flex flex-wrap gap-x-7 gap-y-1">
           {used.map(({ key, entries }) => (
-            <li key={key} className="border-t">
-              <Link href={`/components?category=${key}`} className="group flex items-center gap-6 py-3 md:py-2">
-                <span className="text-title font-medium transition-[translate] duration-200 group-hover:translate-x-2 motion-reduce:transition-none">{categories[key]}</span>
-                <span className="text-label text-muted-foreground tabular-nums">{entries.length}</span>
-                <span aria-hidden className="ml-auto flex gap-3 max-md:hidden">
-                  {entries.slice(0, 4).map((entry) => (
-                    <span key={entry.slug} className="block h-14 w-18.5 overflow-hidden rounded-[3px] opacity-70 shadow-work transition-opacity group-hover:opacity-100">
-                      <img src={`/thumbs/small/${entry.slug}-light.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover dark:hidden" />
-                      <img src={`/thumbs/small/${entry.slug}-dark.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover not-dark:hidden" />
-                    </span>
-                  ))}
-                </span>
-                <ArrowRightIcon size={20} className="shrink-0 text-muted-foreground group-hover:text-foreground max-md:ml-auto" />
+            <li key={key}>
+              <Link href={`/components?category=${key}`} className="group flex min-h-11 items-start gap-1.5 text-title font-medium underline-offset-4 hover:underline">
+                {categories[key]}
+                <span className="pt-0.5 text-label font-normal text-muted-foreground">{entries.length}</span>
               </Link>
             </li>
           ))}

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 
-const PAGES = ["/", "/components", "/components/hold-to-confirm", "/docs", "/changelog"];
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/sets", "/sets/shop", "/docs", "/changelog"];
 
 for (const path of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -110,4 +110,22 @@ test("nút sáng tối nhớ lựa chọn", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("/docs");
   await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("bộ sưu tập: một lệnh cài cả bộ, bỏ món nào thì lệnh bớt món đó, link giữ lựa chọn", async ({ page }) => {
+  await page.goto("/sets");
+  await page.getByRole("link", { name: "A shop" }).click();
+  await expect(page).toHaveURL(/\/sets\/shop/);
+  const code = page.locator("code").first();
+  await expect(code).toContainText("healing-kit/shelf-card");
+  await expect(page.getByRole("status").first()).toContainText("9 components");
+  await page.getByRole("checkbox", { name: /Lens Zoom/ }).uncheck();
+  await expect(code).not.toContainText("lens-zoom");
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Lens Zoom/ })).not.toBeChecked();
+  await expect(page.getByRole("status").first()).toContainText("8 components");
+  await page.getByRole("button", { name: "Copy install command" }).click();
+  await expect(page.getByRole("img", { name: "You have taken this one" })).toHaveCount(8);
+  await page.getByRole("button", { name: "Take all of them" }).click();
+  await expect(code).toContainText("lens-zoom");
 });

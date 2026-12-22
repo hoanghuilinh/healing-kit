@@ -8,6 +8,7 @@ import { catalog, categories, ENGINES } from "@/lib/catalog";
 import { credit, detail, partsOf, sizeOf, tile } from "@/lib/details";
 import { highlight, highlightUsage } from "@/lib/highlight";
 import { componentData, share } from "@/lib/seo";
+import { setsWith } from "@/lib/sets";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => catalog.map(({ slug }) => ({ slug }));
@@ -79,6 +80,13 @@ export default async function ComponentPage({ params }: Props) {
         )}{" "}
         MIT license: use it anywhere, credit is optional.
       </p>
+
+      {setsWith(entry.slug).map((set) => (
+        <p key={set.slug} className="mt-2 text-label text-muted-foreground">
+          One of {set.items.length} parts of{" "}
+          <Link href={`/sets/${set.slug}`} className="text-foreground underline underline-offset-4">{set.title.toLowerCase().replace("ai", "AI")}</Link>.
+        </p>
+      ))}
 
       <section aria-labelledby="related" className="relative mt-24">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">

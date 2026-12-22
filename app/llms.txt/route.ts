@@ -1,4 +1,5 @@
 import { catalog, categories, type Category } from "@/lib/catalog";
+import { sets } from "@/lib/sets";
 import { command, REPO_URL, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -18,6 +19,10 @@ Install any component by its name: \`${command("<name>")}\`. The file lands in \
 - Source and demo of one component: ${REPO_URL}/tree/main/registry/kit/<name>
 - Component code as JSON: ${SITE_URL}/r/<name>.json
 - How to install: ${SITE_URL}/docs
+
+## Sets, by what is being made
+
+${sets.map(({ title, items }) => `- ${title}: \`${items.map(({ entry }) => entry.slug).join(" ")}\``).join("\n")}
 
 ${groups.join("\n\n")}
 `;
