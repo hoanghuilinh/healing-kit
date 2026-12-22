@@ -1372,6 +1372,28 @@
     "tile": 1000
   },
   {
+    "slug": "look-outside",
+    "title": "Look Outside",
+    "kind": "weather widget",
+    "description": "The next 24 hours as one landscape. The hills are the temperature and the sky is the weather. Move along the day, and the sun comes with you.",
+    "category": "cards",
+    "tags": [
+      "forecast",
+      "weather card",
+      "hourly",
+      "temperature",
+      "rain",
+      "sunset",
+      "slider",
+      "webgl"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 720
+  },
+  {
     "slug": "loose-ink",
     "title": "Loose Ink",
     "kind": "fluid simulation background",

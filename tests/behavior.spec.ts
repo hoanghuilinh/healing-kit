@@ -3516,3 +3516,50 @@ test("resume-page: chọn kỹ năng thì sáng chỗ đã dùng, in ra đúng m
   await expect(page.locator("main > div").last()).toBeVisible();
   expect(await page.locator("main > div").last().evaluate((node) => [getComputedStyle(node).backgroundColor, getComputedStyle(node).color])).toEqual(["rgb(255, 255, 255)", "rgb(17, 17, 17)"]);
 });
+
+test("pool-light: chữ đổi màu theo nước, vẫn chọn được chữ trên mặt nước", async ({ page }) => {
+  await open(page, "pool-light");
+  const title = page.getByRole("heading", { name: "The pool opens at seven" });
+  const ink = () => title.evaluate((node) => getComputedStyle(node).color);
+  await expect.poll(ink).toBe("rgb(4, 38, 46)");
+  await expect(async () => {
+    await tune(page, { colors: ["#0b3f5b", "#a5ecff", "#e8593f"] });
+    expect(await ink()).toBe("rgb(255, 255, 255)");
+  }).toPass();
+  await title.dblclick();
+  expect((await page.evaluate(() => getSelection()!.toString())).trim()).not.toBe("");
+});
+
+test("look-outside: rê để đọc, bấm thì ở lại, phím đi từng giờ, câu tóm tắt theo dữ liệu", async ({ page }) => {
+  await open(page, "look-outside");
+  const hour = page.getByRole("slider", { name: "Hour of the day" });
+  const reads = (words: RegExp) => expect(hour).toHaveAttribute("aria-valuetext", words, { timeout: 1000 });
+  await reads(/^Now, 11 degrees, sunny$/);
+  await expect(page.getByText("Rain from 3 PM to 8 PM. Take an umbrella.")).toBeVisible();
+  await expect(async () => {
+    await hour.focus();
+    await page.keyboard.press("End");
+    await reads(/^8\sAM, 11 degrees, sunny$/);
+  }).toPass();
+  await page.keyboard.press("ArrowLeft");
+  await reads(/^7\sAM, 10 degrees, clear$/);
+  // 24 giờ nằm giữa hai lề 30px.
+  const box = (await hour.boundingBox())!;
+  const over = (at: number) => [box.x + 30 + (at / 24) * (box.width - 60), box.y + 80] as const;
+  await page.mouse.move(...over(6));
+  await reads(/^2\sPM, 19 degrees, cloudy$/);
+  await page.mouse.move(5, 5);
+  await reads(/^7\sAM/);
+  await page.mouse.click(...over(10));
+  await page.mouse.move(5, 5);
+  await reads(/^6\sPM, 13 degrees, heavy rain$/);
+  await page.getByRole("button", { name: "Now" }).click();
+  await reads(/^Now, 11/);
+  await tune(page, { units: "F" });
+  await reads(/^Now, 52 degrees/);
+  const day = (temp: number, wet: number[]) => Array.from({ length: 13 }, (_, i) => ({ time: `${(20 + i) % 24}:00`, temp: temp - i / 2, clouds: 0.5, rain: wet.includes(i) ? 0.5 : 0 }));
+  await tune(page, { hours: day(-2, [2, 3, 6]), units: "C" });
+  await expect(page.getByText("Snow on and off from 10 PM to 3 AM. Wear the good boots.")).toBeVisible();
+  await tune(page, { hours: day(18, []) });
+  await expect(page.getByText("Dry all day. The warmest hour is 8 PM.")).toBeVisible();
+});

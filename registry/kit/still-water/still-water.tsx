@@ -378,9 +378,3 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
     },
   };
 }
-
-function hexToRgb(hex: string) {
-  const value = hex.replace("#", "");
-  const full = value.length === 3 ? value.replace(/./g, "$&$&") : value;
-  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);
-}

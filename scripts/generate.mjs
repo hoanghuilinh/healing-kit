@@ -85,7 +85,9 @@ const catalog = slugs.map((slug) => {
   let source = read(file);
   const at = source.indexOf(HELPER_MARK);
   if (at >= 0) {
-    source = `${source.slice(0, at)}${HELPER_MARK}\n${helper}\n`;
+    const own = source.slice(0, at);
+    // Component không đổi màu hex thì không mang theo hàm thừa.
+    source = `${own}${HELPER_MARK}\n${own.includes("hexToRgb(") ? helper : helper.slice(0, helper.indexOf("\n\nfunction hexToRgb"))}\n`;
     write(file, source);
   }
   const demo = read(`registry/kit/${slug}/demo.tsx`);

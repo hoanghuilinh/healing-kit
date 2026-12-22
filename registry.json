@@ -1154,6 +1154,21 @@
       ]
     },
     {
+      "name": "look-outside",
+      "type": "registry:ui",
+      "title": "Look Outside",
+      "description": "The next 24 hours as one landscape. The hills are the temperature and the sky is the weather. Move along the day, and the sun comes with you.",
+      "files": [
+        {
+          "path": "registry/kit/look-outside/look-outside.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
       "name": "loose-ink",
       "type": "registry:ui",
       "title": "Loose Ink",

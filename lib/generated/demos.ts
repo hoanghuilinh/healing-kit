@@ -67,6 +67,7 @@ export const demos = {
   "long-exposure": dynamic(() => import("@/registry/kit/long-exposure/demo")),
   "long-talk": dynamic(() => import("@/registry/kit/long-talk/demo")),
   "look-closer": dynamic(() => import("@/registry/kit/look-closer/demo")),
+  "look-outside": dynamic(() => import("@/registry/kit/look-outside/demo")),
   "loose-ink": dynamic(() => import("@/registry/kit/loose-ink/demo")),
   "loose-letters": dynamic(() => import("@/registry/kit/loose-letters/demo")),
   "loose-prints": dynamic(() => import("@/registry/kit/loose-prints/demo")),
