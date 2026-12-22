@@ -1,0 +1,20 @@
+{
+  "slug": "paint-and-ask",
+  "title": "Paint and Ask",
+  "kind": "AI image editor",
+  "description": "Paint over a part of a picture, or tap a thing to take all of it, and say what should change. A cutout of it goes along with the question, and every answer is kept.",
+  "category": "ai",
+  "tags": ["inpainting", "image edit", "mask", "brush", "generative fill", "canvas", "before after"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 21,
+  "tile": 1000,
+  "controls": [
+    { "prop": "color", "type": "text", "default": "#00b86b" },
+    { "prop": "brush", "type": "range", "min": 0.02, "max": 0.3, "step": 0.01, "default": 0.09 },
+    { "prop": "pick", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

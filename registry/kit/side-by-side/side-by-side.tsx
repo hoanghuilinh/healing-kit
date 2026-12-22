@@ -145,7 +145,7 @@ export function SideBySide({ title, plans, groups, featured = 1, onlyDifferences
                       <td key={plans[i].name} onPointerEnter={() => setNear(i)} className={cn("h-px p-0 align-top text-sm leading-5.5 transition-colors duration-150 @3xl:text-base", tint(i), column(i))}>
                         <Fold gone={out}>
                           <div className={cn("h-full border-t px-3 py-3.5 @3xl:px-5", value === false && "text-foreground/60")}>
-                            {typeof value === "string" ? value : value ? <CheckIcon size={20} aria-label="Yes" role="img" /> : <MinusIcon size={20} aria-label="No" role="img" />}
+                            {typeof value === "string" ? value : value ? <CheckIcon size={20} title="Yes" /> : <MinusIcon size={20} title="No" />}
                           </div>
                         </Fold>
                       </td>

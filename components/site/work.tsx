@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ENGINES, type Entry } from "@/lib/catalog";
+import { ENGINES, type Entry } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 
 import { picture, whenIdle, whenStirred } from "./load";

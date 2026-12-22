@@ -9,6 +9,7 @@ import wall from "@/data/wall.json";
 import { catalog, categories, type Category } from "@/lib/catalog";
 import { tile } from "@/lib/details";
 import { share, siteData } from "@/lib/seo";
+import { sets } from "@/lib/sets";
 
 // Treo kiểu salon: ba cột rộng khác nhau, mép dưới không thẳng hàng. Trên màn hình nhỏ các cột tan ra thành một dãy theo `order`.
 const LEFT = ["command-bar", "dock", "stay-picker"];
@@ -71,7 +72,11 @@ export default function HomePage() {
       <section aria-labelledby="making" className="relative mt-32">
         <h2 id="making" className="text-title font-medium">What are you making?</h2>
         <p className="mt-4 mb-12 max-w-md text-lead text-pretty text-muted-foreground">Take a whole set with one command, or go through it piece by piece.</p>
-        <SetGrid />
+        <SetGrid limit={8} />
+        <Link href="/sets" className="group mt-14 inline-flex min-h-11 items-center gap-2.5 text-lead font-medium underline-offset-4 hover:underline">
+          See all {sets.length} sets
+          <ArrowRightIcon size={20} className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
+        </Link>
       </section>
 
       <section aria-labelledby="rooms" className="relative mt-32 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">

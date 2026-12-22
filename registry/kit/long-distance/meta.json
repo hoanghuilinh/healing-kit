@@ -1,0 +1,19 @@
+{
+  "slug": "long-distance",
+  "title": "Long Distance",
+  "kind": "phone number input",
+  "description": "Type or paste a number in any form. It finds the country in the first digits, shows how many are missing, and what time it is where the phone will ring.",
+  "category": "forms",
+  "tags": ["phone number input", "telephone", "international", "country code", "dial code", "time zone", "mask", "form"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 22,
+  "tile": 640,
+  "controls": [
+    { "prop": "label", "type": "text", "default": "Phone number" },
+    { "prop": "showTime", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

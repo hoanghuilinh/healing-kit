@@ -1,0 +1,19 @@
+{
+  "slug": "who-to-ask",
+  "title": "Who to Ask",
+  "kind": "org chart",
+  "description": "An org chart that answers the real question. Search for a problem to find the person, or walk from one to the next: whoever you pick moves to the middle.",
+  "category": "data",
+  "tags": ["org chart", "organization chart", "team directory", "people", "hierarchy", "staff", "search"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 22,
+  "tile": 900,
+  "controls": [
+    { "prop": "placeholder", "type": "text", "default": "Who do I ask about…" },
+    { "prop": "ask", "type": "text", "default": "Ask about" }
+  ],
+  "source": { "id": "original" }
+}

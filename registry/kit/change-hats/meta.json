@@ -1,0 +1,18 @@
+{
+  "slug": "change-hats",
+  "title": "Change Hats",
+  "kind": "workspace switcher",
+  "description": "Goes from one workspace or account to another. The new one drops onto the button like a hat, a dot says when another one has news, and a new one is named right in the menu.",
+  "category": "navigation",
+  "tags": ["workspace", "account switcher", "team", "organization", "tenant", "sidebar", "menu"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 21,
+  "tile": 900,
+  "controls": [
+    { "prop": "noun", "type": "text", "default": "workspace" }
+  ],
+  "source": { "id": "original" }
+}

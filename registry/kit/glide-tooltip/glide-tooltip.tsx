@@ -186,7 +186,7 @@ function Keys({ keys }: { keys: string }) {
             held.includes(part.toLowerCase()) && "translate-y-[1.5px] bg-background/40 shadow-none",
           )}
         >
-          {part !== "Mod" ? part : mac ? <CommandIcon size={11} aria-label="Command" /> : "Ctrl"}
+          {part !== "Mod" ? part : mac ? <CommandIcon size={11} title="Command" /> : "Ctrl"}
         </kbd>
       ))}
     </kbd>

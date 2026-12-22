@@ -191,7 +191,7 @@ export function FileDrop({
                   <span className="block h-full origin-left rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${item.progress})` }} />
                 </span>
               </span>
-              {item.state === "done" && <CheckIcon size={18} aria-label="Sent" className="transition-[scale] duration-300 motion-reduce:transition-none starting:scale-0" />}
+              {item.state === "done" && <CheckIcon size={18} title="Sent" className="transition-[scale] duration-300 motion-reduce:transition-none starting:scale-0" />}
               {item.state === "failed" && (
                 <button type="button" onClick={() => send(item)} className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50">
                   <RefreshClockwiseIcon size={16} />

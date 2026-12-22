@@ -26,7 +26,10 @@ function* walk(dir) {
 for (const f of walk(ROOT)) {
   if (rel(f).startsWith("references/")) err(f, "mẫu gốc phải để ở repo private healing-references");
   if (!TEXT.test(f) || /(package-lock\.json|pnpm-lock\.yaml)$/.test(f)) continue;
-  readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+  const text = readFileSync(f, "utf8");
+  // Icon [HL] không có title thì luôn aria-hidden, nên aria-label trên icon không ai đọc được.
+  if (f.endsWith(".tsx")) for (const m of text.matchAll(/<(?:[A-Z]\w*)?Icon\b[^<>]*?\baria-label=/g)) err(f, `dòng ${text.slice(0, m.index).split("\n").length}: icon có aria-label vẫn bị ẩn với trình đọc màn hình, dùng title`);
+  text.split("\n").forEach((line, i) => {
     if (line.includes(LONG_DASH)) err(f, `dòng ${i + 1} có dấu gạch ngang dài`);
     if (/\.(tsx?|jsx?|mjs|cjs)$/.test(f) || path.basename(f) === "package.json" || path.basename(f) === "meta.json") {
       const m = line.match(BANNED_ICONS);

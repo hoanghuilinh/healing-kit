@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { MagnifierIcon, XmarkIcon } from "@healing-icons/react";
+import Link from "next/link";
+import { ArrowRightIcon, MagnifierIcon, XmarkIcon } from "@healing-icons/react";
 
-import { categories, ENGINES, type Category, type Engine, type Entry } from "@/lib/catalog";
+import { categories, ENGINES, type Category, type Engine, type Entry } from "@/lib/categories";
 import { search } from "@/lib/search";
+import type { Kit } from "@/lib/sets";
 import { cn } from "@/lib/utils";
 
 import { useTaken, useUrl } from "./use-url";
@@ -14,7 +16,7 @@ type Item = Entry & { size: string };
 const chip = "flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-label text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground lg:h-9 lg:justify-between lg:rounded-lg lg:px-3 lg:aria-pressed:bg-secondary lg:aria-pressed:font-medium lg:aria-pressed:text-foreground";
 
 /** The whole collection, with search and filters kept in the URL. */
-export function Browser({ entries }: { entries: Item[] }) {
+export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
   const [params, patch] = useUrl();
   const [taken] = useTaken();
   const query = params.get("q") ?? "";
@@ -25,9 +27,11 @@ export function Browser({ entries }: { entries: Item[] }) {
   const fresh = params.has("new");
 
   const inScope = entries.filter((e) => (!category || e.category === category) && (!engine || e.engine === engine) && (!mine || taken.has(e.slug)) && (!fresh || e.batch === latest));
-  const found = search(inScope, query) as { exact: boolean; entries: Item[] };
-  const elsewhere = query && !found.exact ? (search(entries, query) as { exact: boolean; entries: Item[] }) : null;
+  const found = search(inScope, query);
+  const elsewhere = query && !found.exact ? search(entries, query) : null;
   const shown = elsewhere?.exact ? elsewhere.entries : found.entries.length ? found.entries : elsewhere?.entries ?? [];
+  // Gõ "shop" thì ngoài từng món còn có cả bộ cho một cửa hàng.
+  const whole = query ? search(kits, query) : null;
   const groups = !query && !category && shown.length > 20 ? (Object.keys(categories) as Category[]).map((key) => [key, shown.filter((e) => e.category === key)] as const).filter(([, list]) => list.length) : null;
   const filtered = Boolean(query || category || engine || mine || fresh);
   const count = (key: Category) => entries.filter((e) => e.category === key).length;
@@ -88,6 +92,20 @@ export function Browser({ entries }: { entries: Item[] }) {
             </button>
           )}
         </p>
+        {whole?.exact && whole.entries.slice(0, 2).map((kit) => (
+          <Link key={kit.slug} href={`/sets/${kit.slug}`} className="group mt-5 flex max-w-2xl items-center gap-4 rounded-xl bg-secondary p-3 pr-5 sm:gap-6">
+            <span aria-hidden className="flex shrink-0 pl-9">
+              {kit.cover.map((slug, i) => (
+                <img key={slug} src={`/thumbs/small/${slug}-light.webp`} alt="" width={80} height={60} style={{ zIndex: 3 - i }} className="relative -ml-9 aspect-[4/3] w-18 max-w-none rounded-[3px] object-cover shadow-work max-sm:not-first:hidden" />
+              ))}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-medium underline-offset-4 group-hover:underline">{kit.title}</span>
+              <span className="block text-label text-pretty text-muted-foreground">{kit.kind}, installed with one command</span>
+            </span>
+            <ArrowRightIcon size={18} className="shrink-0" />
+          </Link>
+        ))}
         {groups ? (
           groups.map(([key, list], i) => (
             <section key={key} aria-labelledby={`room-${key}`} className={cn(i > 0 && "mt-16")}>

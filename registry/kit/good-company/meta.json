@@ -1,0 +1,20 @@
+{
+  "slug": "good-company",
+  "title": "Good Company",
+  "kind": "logo cloud",
+  "description": "A wall of logos that take turns, one place at a time. Point at a logo and the heading turns into what that company has to say, while the others step back.",
+  "category": "blocks",
+  "tags": ["logos", "logo wall", "customers", "clients", "social proof", "testimonials", "brands"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 21,
+  "tile": 960,
+  "controls": [
+    { "prop": "heading", "type": "text", "default": "In good company" },
+    { "prop": "places", "type": "range", "min": 4, "max": 12, "step": 1, "default": 8 },
+    { "prop": "every", "type": "range", "min": 1, "max": 6, "step": 0.2, "default": 2.4 }
+  ],
+  "source": { "id": "original" }
+}

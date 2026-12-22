@@ -1,10 +1,10 @@
 [
-  { "slug": "landing-page", "title": "A landing page", "line": "Everything in the order people read it, from the first screen to the footer.", "cover": ["bento-wall", "step-inside", "word-of-mouth"], "items": [
+  { "slug": "landing-page", "title": "A landing page", "line": "Everything in the order people read it, from the first screen to the footer.", "also": ["startup", "marketing", "saas", "homepage", "website", "product", "hero"], "cover": ["bento-wall", "step-inside", "word-of-mouth"], "items": [
     ["heads-up", "News that cannot wait, above everything"],
     ["mega-nav", "For a product with more than one door"],
     ["step-inside", "The first screen"],
     ["quicksilver", "The one button you hope they press"],
-    ["marquee", "Names of people who already use it"],
+    ["good-company", "Who already uses it, and how it went for them"],
     ["bento-wall", "What it does, at a glance"],
     ["feature-loop", "How it works, one thing at a time"],
     ["dry-run", "Or as commands, if that is who it is for"],
@@ -14,25 +14,38 @@
     ["postmarked", "For people who are not ready yet"],
     ["sign-off", "The bottom of every page"]
   ] },
-  { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "cover": ["sign-in-page", "command-bar", "measure-up"], "items": [
+  { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "also": ["software", "admin", "account", "login", "onboarding", "settings"], "cover": ["sign-in-page", "command-bar", "change-hats"], "items": [
     ["sign-in-page", "The way in"],
+    ["change-hats", "One account, and every team it belongs to"],
     ["fold-sidebar", "The frame around every screen"],
     ["command-bar", "Everything, two keys away"],
+    ["cheat-sheet", "All the other keys, on one sheet"],
     ["first-steps", "The first ten minutes of a new account"],
     ["nothing-yet", "A list before it has anything in it"],
     ["ledger-table", "The same list, a year later"],
     ["sift-through", "And a way to find one thing in it"],
-    ["measure-up", "How this month compares with the last"],
-    ["river-delta", "Where it all comes from, and where it goes"],
-    ["moving-boxes", "What takes up the most room, and what is in it"],
-    ["quiet-dial", "One number, and whether it is fine"],
-    ["small-world", "Where everyone is, and what time it is there"],
+    ["call-by-name", "A comment that reaches the right person"],
     ["card-on-file", "The card for next month"],
     ["news-tray", "What happened while they were away"],
+    ["quick-word", "A way to say what is wrong, right where it is"],
     ["toast-stack", "A short answer after every action"],
     ["settings-page", "Where people go when something is off"]
   ] },
-  { "slug": "ai-chat", "title": "An AI chat", "line": "From the first question to an answer people can check, with a person in charge of both.", "cover": ["long-talk", "prompt-box", "voice-pebble"], "items": [
+  { "slug": "dashboard", "title": "A dashboard", "line": "Numbers people look at every morning, and what is behind them.", "also": ["analytics", "charts", "graphs", "metrics", "statistics", "report"], "cover": ["river-delta", "scrub-chart", "fair-slice"], "items": [
+    ["number-roll", "The one number everybody asks about"],
+    ["scrub-chart", "How it got there, day by day"],
+    ["measure-up", "This month next to the last"],
+    ["quiet-dial", "Whether it is fine, or needs someone"],
+    ["fair-slice", "What it is made of"],
+    ["moving-boxes", "What takes up the most room, and what is in it"],
+    ["river-delta", "Where it comes from, and where it goes"],
+    ["heat-calendar", "A whole year of it, one square a day"],
+    ["small-world", "Where everyone is, and what time it is there"],
+    ["day-log", "Who did what, and when"],
+    ["ledger-table", "The rows behind all of it"],
+    ["sift-through", "And a way to find one of them"]
+  ] },
+  { "slug": "ai-chat", "title": "An AI chat", "line": "From the first question to an answer people can check, with a person in charge of both.", "also": ["assistant", "chatbot", "agent", "llm", "copilot", "conversation"], "cover": ["long-talk", "prompt-box", "voice-pebble"], "items": [
     ["prompt-box", "Where the question is written"],
     ["finish-my-line", "The rest of a sentence, offered while they type"],
     ["right-size", "Which model answers, and what it costs"],
@@ -43,32 +56,38 @@
     ["ask-first", "Before it touches anything real"],
     ["draft-review", "Its edits, accepted one by one"],
     ["four-takes", "Pictures, when words are not enough"],
+    ["paint-and-ask", "And a way to change one part of them"],
     ["room-left", "How much it can still remember"],
     ["voice-pebble", "For hands that are busy"]
   ] },
-  { "slug": "shop", "title": "A shop", "line": "Look closely, choose a size, pay, and see that it worked.", "cover": ["shelf-card", "slide-tray", "range-hills"], "items": [
+  { "slug": "shop", "title": "A shop", "line": "Look closely, choose a size, pay, and see that it worked.", "also": ["store", "ecommerce", "cart", "checkout", "product", "retail"], "cover": ["shelf-card", "slide-tray", "range-hills"], "items": [
     ["shelf-card", "One thing for sale"],
+    ["frame-by-frame", "The best one, taken apart as they scroll"],
     ["range-hills", "A price range that shows where things are"],
     ["slide-tray", "The other photos"],
     ["lens-zoom", "The stitching, up close"],
+    ["look-closer", "A whole room, and each thing in it"],
     ["rating-input", "What buyers thought"],
     ["small-cheer", "Saved for later"],
     ["checkout-page", "Paying, on one page"],
     ["follow-through", "A button that says how the order went"],
-    ["step-progress", "Where the parcel is"]
+    ["step-progress", "Where the parcel is"],
+    ["lucky-coin", "Something to scratch, for next time"]
   ] },
-  { "slug": "booking", "title": "A booking site", "line": "Dates, times and places to stay, and a ticket at the end.", "cover": ["open-frame", "tear-ticket", "stay-picker"], "items": [
+  { "slug": "booking", "title": "A booking site", "line": "Dates, times and places to stay, and a ticket at the end.", "also": ["hotel", "travel", "trip", "reservation", "flight", "rental"], "cover": ["open-frame", "tear-ticket", "stay-picker"], "items": [
     ["open-frame", "The rooms, before anything else"],
+    ["open-hours", "When somebody is there, right now and next week"],
     ["stay-picker", "Two dates and the nights between"],
     ["clock-hands", "A time of arrival"],
     ["week-grid", "What is free this week"],
     ["dots-left", "How long the seat is held"],
     ["code-input", "Proof that it is them"],
+    ["long-distance", "Where to call if plans change"],
     ["point-here", "A code to scan, at the table or at the door"],
     ["tear-ticket", "Something to show at the door"],
     ["paper-pop", "A small party when it is booked"]
   ] },
-  { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
+  { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "also": ["designer", "photographer", "personal", "agency", "freelance", "cv"], "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
     ["portfolio-page", "A whole page to start from"],
     ["through-letters", "Your name, with the work inside it"],
     ["fine-sand", "Or in loose sand, if it is that kind of work"],
@@ -87,7 +106,7 @@
     ["dear-you", "A letter instead of a form"],
     ["one-link-page", "One link for every place that only takes one"]
   ] },
-  { "slug": "reading", "title": "A place to read", "line": "Blogs, docs and long stories, for people who read to the end.", "cover": ["article-page", "small-cinema", "margin-note"], "items": [
+  { "slug": "reading", "title": "A place to read", "line": "Blogs, docs and long stories, for people who read to the end.", "also": ["blog", "article", "magazine", "news", "essay", "editorial"], "cover": ["article-page", "small-cinema", "margin-note"], "items": [
     ["article-page", "The article"],
     ["low-tide", "A header that steps aside while they read"],
     ["way-back", "Where this page lives"],
@@ -101,7 +120,7 @@
     ["page-dial", "The next page, or the ninth"],
     ["way-up", "Back to the top, and back to where they were"]
   ] },
-  { "slug": "phone-app", "title": "Something for phones", "line": "Everything here is made for a thumb, and works just as well with a mouse.", "cover": ["peek-sheet", "stack-deck", "slide-over"], "items": [
+  { "slug": "phone-app", "title": "Something for phones", "line": "Everything here is made for a thumb, and works just as well with a mouse.", "also": ["mobile", "touch", "ios", "android", "thumb"], "cover": ["peek-sheet", "stack-deck", "slide-over"], "items": [
     ["thumb-bar", "Five places, within reach"],
     ["clear-pebble", "Or one the pictures show through"],
     ["small-island", "What is still going on, on every screen"],
@@ -115,5 +134,106 @@
     ["hold-to-confirm", "A delete that takes a second"],
     ["skeleton-swap", "While the signal is weak"],
     ["save-status", "Whether it was saved after all"]
+  ] },
+  { "slug": "form", "title": "A form people finish", "line": "Every question in the shape that is quickest to answer.", "also": ["survey", "signup", "contact", "registration", "questionnaire", "application"], "cover": ["one-question", "signed-here", "stay-picker"], "items": [
+    ["one-question", "One thing at a time, if there is a lot to ask"],
+    ["full-plate", "Several from a long list"],
+    ["tag-input", "Or words of their own"],
+    ["long-distance", "A phone number, from anywhere"],
+    ["stay-picker", "Two dates"],
+    ["clock-hands", "A time"],
+    ["range-hills", "From here to there"],
+    ["turn-it-up", "How much, by feel"],
+    ["color-field", "A color that can still be read on"],
+    ["file-drop", "Papers and pictures"],
+    ["true-crop", "The right part of a picture"],
+    ["signed-here", "A name, by hand"],
+    ["code-input", "The code from the message"],
+    ["save-status", "So nobody loses a word"],
+    ["follow-through", "The button at the end"]
+  ] },
+  { "slug": "party", "title": "A launch or a party", "line": "Something with a date on it, from the first invitation to the day itself.", "also": ["event", "wedding", "conference", "invitation", "birthday", "countdown"], "cover": ["flip-board", "tear-ticket", "unfold-card"], "items": [
+    ["waitlist-page", "A page to leave an address on"],
+    ["long-exposure", "A night sky behind it, if it starts late"],
+    ["dots-left", "How long it still is"],
+    ["flip-board", "The program, the way stations used to show it"],
+    ["unfold-card", "How to find the place"],
+    ["tear-ticket", "A ticket to hold on to"],
+    ["point-here", "A code for the poster"],
+    ["pass-it-on", "For bringing a friend"],
+    ["lucky-coin", "A small win for everyone who came"],
+    ["paper-pop", "Paper in the air"],
+    ["postmarked", "Word about the next one"]
+  ] },
+  { "slug": "music-and-film", "title": "Music and film", "line": "For things that play, and the pictures and words that go with them.", "also": ["audio", "video", "podcast", "player", "movie", "band"], "cover": ["ring-gallery", "wave-player", "story-time"], "items": [
+    ["wave-player", "A song, and the shape of it"],
+    ["turn-it-up", "A knob for the volume"],
+    ["sing-along", "The words, one line at a time"],
+    ["small-island", "What is playing, on every screen"],
+    ["ring-gallery", "Covers in a ring, to spin through"],
+    ["small-cinema", "A film, with captions"],
+    ["frame-by-frame", "Or one that runs on the scroll wheel"],
+    ["story-time", "Short ones, one tap at a time"],
+    ["open-frame", "The photos from backstage"],
+    ["marquee", "Every name on the bill"],
+    ["small-cheer", "A heart for the good ones"]
+  ] },
+  { "slug": "docs", "title": "A docs site", "line": "Pages people read with a terminal open next to them.", "also": ["documentation", "developer", "api", "guide", "manual", "help", "tutorial"], "cover": ["docs-page", "dry-run", "branch-tree"], "items": [
+    ["docs-page", "A guide that remembers which step you are on"],
+    ["command-bar", "Find a page without leaving the keyboard"],
+    ["your-name-here", "Commands with your own names already in them"],
+    ["dry-run", "What it looks like when it works"],
+    ["branch-tree", "Which file goes where"],
+    ["line-by-line", "The code, and what each part of it does"],
+    ["sliding-tabs", "One example, in a few languages"],
+    ["copy-chip", "A value to take along"],
+    ["reading-trail", "Where you are on a long page"],
+    ["cheat-sheet", "Every shortcut, one key away"],
+    ["quick-word", "For the sentence that made no sense"],
+    ["changelog-page", "What changed since you last looked"]
+  ] },
+  { "slug": "scroll-story", "title": "A story that scrolls", "line": "One long page that goes somewhere, for an essay, a case study or a year in review.", "also": ["storytelling", "longform", "essay", "case study", "scrollytelling", "annual report"], "cover": ["paper-valley", "side-scroll", "sticky-steps"], "items": [
+    ["paper-valley", "An opening with some depth to it"],
+    ["word-reveal", "The first sentence, a word at a time"],
+    ["marker-sweep", "The part worth underlining"],
+    ["frame-by-frame", "A film that moves when you do"],
+    ["sticky-steps", "A picture that stays while the text goes by"],
+    ["open-wide", "One photo, all the way to the edges"],
+    ["side-scroll", "A walk to the side"],
+    ["pile-up", "Chapters that stack like paper"],
+    ["out-of-step", "Pictures that do not walk in line"],
+    ["route-line", "The way from start to end, drawn as you read"],
+    ["through-letters", "A look at what comes next, through a word"],
+    ["way-up", "And back to the top"]
+  ] },
+  { "slug": "place", "title": "A place to visit", "line": "For a café, a studio, a gallery: anywhere with a door that opens.", "also": ["restaurant", "cafe", "coffee", "museum", "gallery", "local business", "salon", "bakery"], "cover": ["look-closer", "open-hours", "unfold-card"], "items": [
+    ["window-light", "Morning sun on the first page"],
+    ["open-hours", "Whether it is worth going now"],
+    ["look-closer", "A look around the room"],
+    ["open-hand", "Tonight's menu, or five things on the wall"],
+    ["turn-over", "A card with the story on its back"],
+    ["unfold-card", "The way there"],
+    ["week-grid", "What is on this week"],
+    ["long-distance", "A number to call back"],
+    ["point-here", "A code for the table"],
+    ["face-stack", "The people behind it"],
+    ["small-print", "Asking about cookies, politely"],
+    ["wrong-turn-page", "For an address that has moved"]
+  ] },
+  { "slug": "team-tool", "title": "A tool for a team", "line": "The page everyone at work has open all day.", "also": ["intranet", "internal", "crm", "project management", "office", "admin", "workspace"], "cover": ["fold-sidebar", "who-to-ask", "lane-board"], "items": [
+    ["fold-sidebar", "Everything, one click to the left"],
+    ["inbox-page", "What came in"],
+    ["lane-board", "What is being done about it"],
+    ["day-log", "And who did what"],
+    ["who-to-ask", "Who knows, and who they work with"],
+    ["face-stack", "Who is here now"],
+    ["near-hand", "The right things under a right click"],
+    ["drill-menu", "A menu with menus in it"],
+    ["glide-tooltip", "A name for every icon"],
+    ["split-action", "The usual way to save, and the others"],
+    ["write-over", "Change a title where it stands"],
+    ["morph-dialog", "Open one thing without leaving the list"],
+    ["spot-tour", "A short walk for the new ones"],
+    ["studio-dashboard", "How it is all going"]
   ] }
 ]

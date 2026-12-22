@@ -1,4 +1,13 @@
-import { categories, type Entry } from "./catalog";
+import { categories, type Category } from "./categories";
+
+/** Thứ tìm được: một component, hoặc cả một bộ. */
+export interface Findable {
+  title: string;
+  kind: string;
+  description: string;
+  tags: string[];
+  category?: Category;
+}
 
 /** Số lần gõ sai giữa hai từ: thêm, bớt, đổi, hoặc đảo hai chữ cạnh nhau. */
 function distance(a: string, b: string) {
@@ -16,9 +25,13 @@ function distance(a: string, b: string) {
 const split = (text: string) => text.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
 const FILLER = new Set(["a", "an", "the", "for", "to", "with", "of", "in", "component", "components", "react", "ui"]);
 
-function rank(entry: Entry, term: string) {
-  const name = split(entry.title);
-  const tags = [...split(`${entry.kind} ${entry.tags.join(" ")}`), ...split(categories[entry.category])];
+const room = (entry: Findable) => split(entry.category ? categories[entry.category] : "");
+
+function rank(entry: Findable, term: string) {
+  const words = split(entry.title);
+  // "A shop" được tìm bằng chữ "shop".
+  const name = words.length > 1 && words[0] === "a" ? words.slice(1) : words;
+  const tags = [...split(`${entry.kind} ${entry.tags.join(" ")}`), ...room(entry)];
   const text = split(entry.description);
   if (name[0].startsWith(term)) return 100;
   if (name.some((w) => w.startsWith(term))) return 90;
@@ -31,7 +44,7 @@ function rank(entry: Entry, term: string) {
 }
 
 /** Kết quả tìm kiếm. Không có gì khớp thì `exact` là false và trả về vài mục gần nhất. */
-export function search(entries: Entry[], query: string): { exact: boolean; entries: Entry[] } {
+export function search<T extends Findable>(entries: T[], query: string): { exact: boolean; entries: T[] } {
   const all = split(query);
   const terms = all.filter((t) => !FILLER.has(t));
   const used = terms.length ? terms : all;
@@ -45,7 +58,7 @@ export function search(entries: Entry[], query: string): { exact: boolean; entri
   const near = entries
     .map((entry) => ({
       entry,
-      off: Math.min(...used.flatMap((t) => [...split(entry.title), ...split(entry.tags.join(" ")), ...split(categories[entry.category])].map((w) => distance(t, w) / Math.max(t.length, w.length)))),
+      off: Math.min(...used.flatMap((t) => [...split(entry.title), ...split(entry.tags.join(" ")), ...room(entry)].map((w) => distance(t, w) / Math.max(t.length, w.length)))),
     }))
     .sort((a, b) => a.off - b.off);
   return { exact: false, entries: near.slice(0, 3).map((n) => n.entry) };

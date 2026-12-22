@@ -124,6 +124,27 @@
     "tile": 420
   },
   {
+    "slug": "call-by-name",
+    "title": "Call by Name",
+    "kind": "mentions input",
+    "description": "A text field where you call people by name. Type @ and pick someone: the name gets a color, stays in one piece, and goes in one press of Backspace.",
+    "category": "forms",
+    "tags": [
+      "mention",
+      "@",
+      "tag people",
+      "comment",
+      "textarea",
+      "autocomplete",
+      "chat"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 760
+  },
+  {
     "slug": "card-on-file",
     "title": "Card on File",
     "kind": "credit card form",
@@ -143,6 +164,69 @@
     "addedAt": "2026-12-22",
     "batch": 20,
     "tile": 640
+  },
+  {
+    "slug": "change-hats",
+    "title": "Change Hats",
+    "kind": "workspace switcher",
+    "description": "Goes from one workspace or account to another. The new one drops onto the button like a hat, a dot says when another one has news, and a new one is named right in the menu.",
+    "category": "navigation",
+    "tags": [
+      "workspace",
+      "account switcher",
+      "team",
+      "organization",
+      "tenant",
+      "sidebar",
+      "menu"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 900
+  },
+  {
+    "slug": "changelog-page",
+    "title": "Changelog Page",
+    "kind": "changelog template",
+    "description": "Full page for releases that starts where you are. Pick the version you have in the headline: it lists what is new to you and what to do before you move.",
+    "category": "pages",
+    "tags": [
+      "changelog",
+      "release notes",
+      "what's new",
+      "updates",
+      "version history",
+      "migration",
+      "upgrade guide"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 1200
+  },
+  {
+    "slug": "cheat-sheet",
+    "title": "Cheat Sheet",
+    "kind": "keyboard shortcuts dialog",
+    "description": "Every shortcut on one sheet, with a keyboard that lights up. Look one up by its name, or press the keys and see what they do.",
+    "category": "overlays",
+    "tags": [
+      "keyboard shortcuts",
+      "hotkeys",
+      "help",
+      "cheatsheet",
+      "kbd",
+      "dialog",
+      "shortcut list"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 1100
   },
   {
     "slug": "checkout-page",
@@ -431,6 +515,27 @@
     "addedAt": "2026-12-22",
     "batch": 1,
     "tile": 640
+  },
+  {
+    "slug": "docs-page",
+    "title": "Docs Page",
+    "kind": "documentation template",
+    "description": "Full page of instructions. Names are filled in once for every command, finished steps are ticked off, and it remembers where you stopped.",
+    "category": "pages",
+    "tags": [
+      "documentation",
+      "docs site",
+      "developer docs",
+      "guide",
+      "tutorial",
+      "knowledge base",
+      "help center"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 1200
   },
   {
     "slug": "dots-left",
@@ -748,6 +853,27 @@
     "tile": 720
   },
   {
+    "slug": "frame-by-frame",
+    "title": "Frame by Frame",
+    "kind": "scroll video",
+    "description": "A film that runs on the scroll wheel: forward, back, or stopped halfway to read what is written next to it. It never jumps, however fast the hand.",
+    "category": "scroll",
+    "tags": [
+      "scroll video",
+      "scrub",
+      "product film",
+      "exploded view",
+      "sticky",
+      "storytelling",
+      "video"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 1100
+  },
+  {
     "slug": "full-circle",
     "title": "Full Circle",
     "kind": "rotating circular text",
@@ -809,6 +935,27 @@
     "addedAt": "2026-12-22",
     "batch": 7,
     "tile": 480
+  },
+  {
+    "slug": "good-company",
+    "title": "Good Company",
+    "kind": "logo cloud",
+    "description": "A wall of logos that take turns, one place at a time. Point at a logo and the heading turns into what that company has to say, while the others step back.",
+    "category": "blocks",
+    "tags": [
+      "logos",
+      "logo wall",
+      "customers",
+      "clients",
+      "social proof",
+      "testimonials",
+      "brands"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 960
   },
   {
     "slug": "heads-up",
@@ -1074,6 +1221,28 @@
     "tile": 800
   },
   {
+    "slug": "long-distance",
+    "title": "Long Distance",
+    "kind": "phone number input",
+    "description": "Type or paste a number in any form. It finds the country in the first digits, shows how many are missing, and what time it is where the phone will ring.",
+    "category": "forms",
+    "tags": [
+      "phone number input",
+      "telephone",
+      "international",
+      "country code",
+      "dial code",
+      "time zone",
+      "mask",
+      "form"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 640
+  },
+  {
     "slug": "long-exposure",
     "title": "Long Exposure",
     "kind": "starry night background",
@@ -1115,6 +1284,27 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 640
+  },
+  {
+    "slug": "look-closer",
+    "title": "Look Closer",
+    "kind": "image hotspots",
+    "description": "A picture that goes to what you point at. Press something in the scene or in the list, the camera flies there and the details open beside it.",
+    "category": "media",
+    "tags": [
+      "image hotspots",
+      "shop the look",
+      "product scene",
+      "zoom",
+      "lookbook",
+      "interactive image",
+      "annotations"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 1000
   },
   {
     "slug": "loose-ink",
@@ -1180,6 +1370,28 @@
     "addedAt": "2026-12-22",
     "batch": 18,
     "tile": 1100
+  },
+  {
+    "slug": "lucky-coin",
+    "title": "Lucky Coin",
+    "kind": "scratch card",
+    "description": "Foil over whatever you put in it, and a coin to scratch it off with. Crumbs fall and pile up, the rest comes off once enough is gone, and a press on the coin does it for you.",
+    "category": "cards",
+    "tags": [
+      "scratch",
+      "foil",
+      "reveal",
+      "coupon",
+      "gift",
+      "canvas",
+      "promo",
+      "reward"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 800
   },
   {
     "slug": "margin-note",
@@ -1535,6 +1747,28 @@
     "tile": 760
   },
   {
+    "slug": "open-hours",
+    "title": "Open Hours",
+    "kind": "opening hours",
+    "description": "The hours of a place, and whether the door is open right now over there. Point at any time in the week and the sign turns over to answer.",
+    "category": "cards",
+    "tags": [
+      "opening hours",
+      "store hours",
+      "business hours",
+      "schedule",
+      "open now",
+      "shop",
+      "restaurant",
+      "time zone"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 960
+  },
+  {
     "slug": "open-wide",
     "title": "Open Wide",
     "kind": "scroll expanding hero image",
@@ -1595,6 +1829,27 @@
     "addedAt": "2026-12-22",
     "batch": 11,
     "tile": 640
+  },
+  {
+    "slug": "paint-and-ask",
+    "title": "Paint and Ask",
+    "kind": "AI image editor",
+    "description": "Paint over a part of a picture, or tap a thing to take all of it, and say what should change. A cutout of it goes along with the question, and every answer is kept.",
+    "category": "ai",
+    "tags": [
+      "inpainting",
+      "image edit",
+      "mask",
+      "brush",
+      "generative fill",
+      "canvas",
+      "before after"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 1000
   },
   {
     "slug": "paper-pop",
@@ -1824,6 +2079,27 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 720
+  },
+  {
+    "slug": "quick-word",
+    "title": "Quick Word",
+    "kind": "feedback widget",
+    "description": "A word about the page, without leaving it. Point at the thing you mean and a small copy of it goes along, no screenshot needed.",
+    "category": "feedback",
+    "tags": [
+      "feedback widget",
+      "bug report",
+      "visual feedback",
+      "element picker",
+      "comment",
+      "survey",
+      "floating button"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 960
   },
   {
     "slug": "quicksilver",
@@ -2993,6 +3269,27 @@
     "tile": 900
   },
   {
+    "slug": "turn-it-up",
+    "title": "Turn It Up",
+    "kind": "rotary knob",
+    "description": "A knob that turns like the real thing. The marks lean out where it points, a hand further away gives finer steps, and you can simply type the number.",
+    "category": "forms",
+    "tags": [
+      "knob",
+      "dial",
+      "slider",
+      "volume",
+      "audio",
+      "rotary",
+      "range"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 21,
+    "tile": 820
+  },
+  {
     "slug": "turn-over",
     "title": "Turn Over",
     "kind": "3D flip card",
@@ -3160,6 +3457,27 @@
     "tile": 1000
   },
   {
+    "slug": "who-to-ask",
+    "title": "Who to Ask",
+    "kind": "org chart",
+    "description": "An org chart that answers the real question. Search for a problem to find the person, or walk from one to the next: whoever you pick moves to the middle.",
+    "category": "data",
+    "tags": [
+      "org chart",
+      "organization chart",
+      "team directory",
+      "people",
+      "hierarchy",
+      "staff",
+      "search"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 900
+  },
+  {
     "slug": "whole-wall",
     "title": "Whole Wall",
     "kind": "full screen menu",
@@ -3304,5 +3622,26 @@
     "addedAt": "2026-12-22",
     "batch": 13,
     "tile": 1200
+  },
+  {
+    "slug": "your-name-here",
+    "title": "Your Name Here",
+    "kind": "code block with editable values",
+    "description": "Instructions with gaps in them. Type your project name once and every command on the page is ready to copy. Pick your package manager once, too.",
+    "category": "data",
+    "tags": [
+      "code block",
+      "snippet",
+      "documentation",
+      "package manager tabs",
+      "npm pnpm yarn bun",
+      "variables",
+      "copy command"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 22,
+    "tile": 700
   }
 ]
