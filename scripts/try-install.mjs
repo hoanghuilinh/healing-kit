@@ -17,9 +17,19 @@ run(`npx --yes create-next-app@latest app-trong --ts --tailwind --eslint --app -
 const shadcn = path.join(ROOT, "node_modules/.bin/shadcn");
 run(`${shadcn} init --yes --defaults`);
 
-const server = spawn(path.join(ROOT, "node_modules/.bin/serve"), [path.join(ROOT, "public"), "-l", "3300", "-L"], { stdio: "ignore" });
+// Component dùng component khác trỏ về GitHub, tức là bản đã merge. Ở đây trỏ về chính bản đang thử.
+const repo = readFileSync(path.join(ROOT, "public/r", "pricing-fit.json"), "utf8").match(/"([\w-]+\/[\w-]+)\/number-roll"/)[1];
+const server = spawn(process.execPath, ["-e", `
+  const { readFileSync } = require("node:fs");
+  require("node:http").createServer((req, res) => {
+    const name = /^\\/r\\/([a-z-]+)\\.json$/.exec(req.url)?.[1];
+    if (!name) return res.writeHead(404).end();
+    res.setHeader("content-type", "application/json");
+    res.end(readFileSync(${JSON.stringify(path.join(ROOT, "public/r"))} + "/" + name + ".json", "utf8").replace(/"${repo.replace("/", "\\/")}\\/([a-z-]+)"/g, '"http://localhost:3300/r/$1.json"'));
+  }).listen(3300);
+`], { stdio: "ignore" });
 try {
-  await new Promise((done) => setTimeout(done, 1500));
+  await new Promise((done) => setTimeout(done, 1000));
   run(`${shadcn} add --yes --overwrite ${catalog.map((c) => `http://localhost:3300/r/${c.slug}.json`).join(" ")}`);
 } finally {
   server.kill();

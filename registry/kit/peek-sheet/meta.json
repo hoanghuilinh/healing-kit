@@ -1,0 +1,17 @@
+{
+  "slug": "peek-sheet",
+  "title": "Peek Sheet",
+  "description": "Bottom sheet with two stops: a short look first, and full height when you pull it up.",
+  "category": "overlays",
+  "tags": ["bottom sheet", "drawer", "mobile", "snap points", "swipe", "details"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "peek", "type": "range", "min": 18, "max": 36, "step": 1, "default": 26, "unit": "rem" },
+    { "prop": "dim", "type": "range", "min": 0, "max": 0.8, "step": 0.05, "default": 0.35 }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "marker-sweep",
+  "title": "Marker Sweep",
+  "description": "Highlighter for the words that matter, drawn line by line in reading order as they come on screen.",
+  "category": "text",
+  "tags": ["highlight", "marker", "underline", "quote", "emphasis"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 660,
+  "controls": [
+    { "prop": "shape", "type": "select", "options": ["marker", "underline"], "default": "marker" },
+    { "prop": "color", "type": "text", "default": "#ffc21a" },
+    { "prop": "speed", "type": "range", "min": 200, "max": 3000, "step": 50, "default": 900, "unit": "px/s" },
+    { "prop": "delay", "type": "range", "min": 0, "max": 2000, "step": 50, "default": 200, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

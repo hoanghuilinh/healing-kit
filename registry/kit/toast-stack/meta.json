@@ -1,0 +1,18 @@
+{
+  "slug": "toast-stack",
+  "title": "Toast Stack",
+  "description": "Short messages that pile up neatly, merge repeats into one count, and swipe away.",
+  "category": "overlays",
+  "tags": ["toast", "notification", "snackbar", "undo", "alert"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 600,
+  "controls": [
+    { "prop": "position", "type": "select", "options": ["bottom-right", "bottom-center", "top-center"], "default": "bottom-right" },
+    { "prop": "peek", "type": "range", "min": 4, "max": 24, "step": 1, "default": 10, "unit": "px" },
+    { "prop": "timeout", "type": "range", "min": 0, "max": 15000, "step": 500, "default": 5000, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "code-input",
+  "title": "Code Input",
+  "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
+  "category": "forms",
+  "tags": ["otp", "2fa", "verification", "pin", "login", "sms code"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 560,
+  "controls": [
+    { "prop": "length", "type": "range", "min": 4, "max": 8, "step": 1, "default": 6 },
+    { "prop": "group", "type": "range", "min": 0, "max": 4, "step": 1, "default": 3 },
+    { "prop": "mask", "type": "switch", "default": false },
+    { "prop": "successLabel", "type": "text", "default": "Verified" }
+  ],
+  "source": { "id": "original" }
+}

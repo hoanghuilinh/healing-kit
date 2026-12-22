@@ -12,5 +12,5 @@ export function generateStaticParams() {
 
 export default async function PreviewPage({ params }: PageProps<"/preview/[slug]">) {
   const { slug } = await params;
-  return <PreviewStage slug={slug} />;
+  return <PreviewStage slug={slug} page={catalog.some((item) => item.slug === slug && item.category === "pages")} />;
 }

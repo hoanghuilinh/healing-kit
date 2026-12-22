@@ -1,0 +1,17 @@
+{
+  "slug": "waitlist-page",
+  "title": "Waitlist Page",
+  "description": "Full page for a product that is not out yet. People leave an address and get a numbered ticket to share.",
+  "category": "pages",
+  "tags": ["waitlist", "coming soon", "launch", "email capture", "landing page", "signup"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1200,
+  "controls": [
+    { "prop": "promise", "type": "text", "default": "Early access" },
+    { "prop": "action", "type": "text", "default": "Save my place" }
+  ],
+  "source": { "id": "original" }
+}

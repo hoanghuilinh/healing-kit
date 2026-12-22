@@ -1,0 +1,17 @@
+{
+  "slug": "thinking-steps",
+  "title": "Thinking Steps",
+  "description": "One calm line that says what an assistant is doing, and opens into the full list of steps.",
+  "category": "ai",
+  "tags": ["reasoning", "chain of thought", "agent", "progress", "chat", "loading"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 600,
+  "controls": [
+    { "prop": "shimmer", "type": "range", "min": 0, "max": 5, "step": 0.2, "default": 2.2, "unit": "s" },
+    { "prop": "summary", "type": "text", "default": "See how I got here" }
+  ],
+  "source": { "id": "original" }
+}

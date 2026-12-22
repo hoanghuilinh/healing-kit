@@ -16,7 +16,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 async function sheet(slug) {
   const files = [];
   await Promise.all(
-    (frames ? [[1000, 600, "light"]] : [[1280, 800, "light"], [1280, 800, "dark"], [375, 700, "light"], [375, 700, "dark"]]).map(async ([width, height, theme]) => {
+    (frames ? [[1000, 600, "light"]] : [[1100, 700, "light"], [1100, 700, "dark"], [375, 700, "light"], [375, 700, "dark"]]).map(async ([width, height, theme]) => {
       const page = await browser.newPage({ viewport: { width, height } });
       page.on("pageerror", (e) => console.log(slug, "LỖI", e.message.slice(0, 200)));
       page.on("console", (m) => m.type() === "error" && console.log(slug, "console:", m.text().slice(0, 300)));
@@ -40,7 +40,7 @@ async function sheet(slug) {
     }),
   );
   files.sort();
-  execFileSync("montage", [...files, "-tile", "4x", "-geometry", "x420+6+6", "-background", "#888", `${out}/${slug}.png`]);
+  execFileSync("convert", [...files, "-resize", "x480", "-bordercolor", "#888", "-border", "4", "+append", `${out}/${slug}.png`]);
 }
 for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(sheet));
 await browser.close();

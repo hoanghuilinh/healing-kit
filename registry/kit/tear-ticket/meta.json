@@ -1,0 +1,17 @@
+{
+  "slug": "tear-ticket",
+  "title": "Tear Ticket",
+  "description": "Ticket with a stub people pull off to check in, claim a gift or redeem an offer.",
+  "category": "cards",
+  "tags": ["ticket", "coupon", "event", "check-in", "drag", "voucher"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 700,
+  "controls": [
+    { "prop": "pull", "type": "range", "min": 40, "max": 200, "step": 5, "default": 90, "unit": "px" },
+    { "prop": "hole", "type": "range", "min": 3, "max": 14, "step": 1, "default": 5, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

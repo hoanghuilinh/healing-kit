@@ -88,6 +88,8 @@ const catalog = slugs.map((slug) => {
   }
   for (const group of groups) for (const prop of group.props) prop.default = findDefault(source, tree, prop.name)?.text.replace(/\s+/g, " ");
   if (/\bprops\b/.test(demo.replace("{...props}", "").replace(/\(props: Partial<\w+>\)/, ""))) problems.push(`${slug}: demo chỉ được dùng props ở một chỗ {...props}`);
+  const lost = usage(demo).match(/\b\w+Props\b/);
+  if (lost) problems.push(`${slug}: demo dùng type ${lost[0]}, mà đoạn Usage đưa cho người dùng không import type này`);
   if (!demo.includes("{...props}")) problems.push(`${slug}: demo thiếu {...props}`);
   const used = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
   const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && p !== "react").map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();

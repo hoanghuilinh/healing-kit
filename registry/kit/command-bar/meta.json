@@ -1,0 +1,17 @@
+{
+  "slug": "command-bar",
+  "title": "Command Bar",
+  "description": "Search for actions and pages that forgives skipped letters, initials and missing accents.",
+  "category": "forms",
+  "tags": ["command palette", "search", "fuzzy", "autocomplete", "combobox", "cmdk"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 620,
+  "controls": [
+    { "prop": "placeholder", "type": "text", "default": "Search or type a command" },
+    { "prop": "rows", "type": "range", "min": 3, "max": 10, "step": 1, "default": 7 }
+  ],
+  "source": { "id": "original" }
+}

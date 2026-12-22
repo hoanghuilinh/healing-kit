@@ -1,0 +1,21 @@
+{
+  "slug": "sticky-steps",
+  "title": "Sticky Steps",
+  "description": "Scrolling story for a process or product tour, where each step wipes a new picture over the last.",
+  "category": "scroll",
+  "tags": ["scrollytelling", "product tour", "sticky", "process", "features"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1000,
+  "controls": [
+    { "prop": "length", "type": "range", "min": 0.5, "max": 1.6, "step": 0.1, "default": 0.8, "unit": "screens" },
+    { "prop": "drift", "type": "range", "min": 0, "max": 0.5, "step": 0.02, "default": 0.18 }
+  ],
+  "source": {
+    "id": "aceternity",
+    "url": "https://ui.aceternity.com/components/sticky-scroll-reveal",
+    "changes": ["Ảnh sau trùm lên ảnh trước theo đúng quãng cuộn, không đổi nội dung đột ngột", "Cuộn theo trang, không có khung cuộn riêng bên trong", "Điện thoại có bố cục riêng: ảnh ghim ở trên, chữ chạy ở dưới", "Nền giữ theo theme, không đổi màu theo bước"]
+  }
+}

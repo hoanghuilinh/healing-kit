@@ -1,0 +1,17 @@
+{
+  "slug": "sliding-tabs",
+  "title": "Sliding Tabs",
+  "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
+  "category": "navigation",
+  "tags": ["tabs", "segmented control", "pill", "switcher", "sections"],
+  "dependencies": ["@base-ui/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "stretch", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 1 },
+    { "prop": "duration", "type": "range", "min": 150, "max": 1200, "step": 10, "default": 420, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

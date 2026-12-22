@@ -1,0 +1,18 @@
+{
+  "slug": "copy-chip",
+  "title": "Copy Chip",
+  "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
+  "category": "buttons",
+  "tags": ["copy", "clipboard", "share link", "api key", "invite", "truncate"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 520,
+  "controls": [
+    { "prop": "done", "type": "text", "default": "Copied" },
+    { "prop": "tail", "type": "range", "min": 0, "max": 20, "step": 1, "default": 6 },
+    { "prop": "hold", "type": "range", "min": 600, "max": 5000, "step": 100, "default": 1600, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

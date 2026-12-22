@@ -1,0 +1,18 @@
+{
+  "slug": "scrub-chart",
+  "title": "Scrub Chart",
+  "description": "Line chart for one number over time. Move to read a day, drag to measure the change between two.",
+  "category": "data",
+  "tags": ["line chart", "area chart", "analytics", "trend", "graph", "sales"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 660,
+  "controls": [
+    { "prop": "color", "type": "text", "default": "var(--primary)" },
+    { "prop": "height", "type": "range", "min": 140, "max": 420, "step": 10, "default": 240, "unit": "px" },
+    { "prop": "smooth", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

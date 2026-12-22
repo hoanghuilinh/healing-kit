@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "copy-chip",
+  "type": "registry:ui",
+  "title": "Copy Chip",
+  "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
+  "dependencies": [
+    "@healing-icons/react"
+  ],
+  "files": [
+    {
+      "path": "registry/kit/copy-chip/copy-chip.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, CopyIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface CopyChipProps extends Omit<React.ComponentProps<\"button\">, \"children\" | \"value\" | \"onCopy\"> {\n  /** What gets copied. Long values lose their middle, never their ending. */\n  value: string;\n  /** Text shown once it is copied. */\n  done?: string;\n  /** Letters kept at the end when the value is too long. */\n  tail?: number;\n  /** Milliseconds before it goes back. */\n  hold?: number;\n  onCopy?: (value: string) => void;\n}\n\n/** A value you can copy with one press. Ink spreads from your finger, so you know it worked. */\nexport function CopyChip({ value, done = \"Copied\", tail = 6, hold = 1600, onCopy, onClick, className, ...props }: CopyChipProps) {\n  const [state, setState] = React.useState<\"idle\" | \"done\" | \"failed\">(\"idle\");\n  const [spot, setSpot] = React.useState(\"50% 50%\");\n  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);\n  React.useEffect(() => () => clearTimeout(timer.current), []);\n\n  const copy = async (event: React.MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    const box = event.currentTarget.getBoundingClientRect();\n    // A key press has no position, so the ink starts at the icon.\n    setSpot(event.detail ? `${event.clientX - box.left}px ${event.clientY - box.top}px` : `calc(100% - 1.5rem) 50%`);\n    clearTimeout(timer.current);\n    try {\n      await navigator.clipboard.writeText(value);\n      setState(\"done\");\n      onCopy?.(value);\n    } catch {\n      setState(\"failed\");\n    }\n    timer.current = setTimeout(() => setState(\"idle\"), hold);\n  };\n\n  const cut = Math.max(0, value.length - tail);\n  const on = state !== \"idle\";\n  return (\n    <button\n      type=\"button\"\n      onClick={copy}\n      aria-label={`Copy ${value}`}\n      className={cn(\"group relative inline-flex h-12 max-w-full min-w-36 items-center overflow-hidden rounded-full border bg-card pr-4 pl-5 text-left font-mono text-sm text-card-foreground transition-[scale] duration-150 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-98 motion-reduce:transition-none\", className)}\n      {...props}\n    >\n      <span aria-hidden className=\"flex min-w-0 flex-1\">\n        <span className=\"truncate\">{value.slice(0, cut)}</span>\n        <span className=\"shrink-0 whitespace-pre\">{value.slice(cut)}</span>\n      </span>\n      <CopyIcon size={17} className=\"ml-4 shrink-0 text-muted-foreground group-hover:text-foreground\" />\n      <span\n        aria-hidden\n        className={cn(\n          \"absolute -inset-px flex items-center justify-center gap-2 bg-primary font-sans font-medium text-primary-foreground transition-[clip-path,opacity] ease-out motion-reduce:transition-none\",\n          on ? \"duration-450\" : \"opacity-0 duration-250\",\n        )}\n        // Leaving fades in place, so the ink never seems to run backwards.\n        style={{ clipPath: `circle(${on ? \"150%\" : \"0%\"} at ${spot})`, transitionProperty: on ? \"clip-path\" : \"opacity\", transitionDelay: \"0ms\" }}\n      >\n        {state === \"failed\" ? (\n          \"Press and hold to copy\"\n        ) : (\n          <>\n            <CheckIcon size={17} /> {done}\n          </>\n        )}\n      </span>\n      <span role=\"status\" className=\"sr-only\">\n        {state === \"done\" ? done : state === \"failed\" ? \"Copying is blocked here. Select the text to copy it.\" : \"\"}\n      </span>\n    </button>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "buttons"
+  ]
+}

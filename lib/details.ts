@@ -20,6 +20,16 @@ export interface Detail {
 const details = data as unknown as Record<string, Detail>;
 export const detail = (slug: string) => details[slug];
 
+/** Mọi component khác trong kho mà file này dùng tới, kể cả gián tiếp. */
+export function partsOf(slug: string): string[] {
+  const seen = new Set<string>();
+  const walk = (at: string) => details[at].kitUses.forEach((next) => {
+    if (!seen.has(next)) walk((seen.add(next), next));
+  });
+  walk(slug);
+  return [...seen];
+}
+
 /** Dung lượng file component sau khi nén, là con số người dùng thật sự tải. */
 export const sizeOf = (slug: string) => `${(gzipSync(details[slug].code).length / 1024).toFixed(1)} KB`;
 export const tile = ({ slug, title, description, engine, tile }: Entry): TileEntry => ({ slug, title, description, engine, tile, size: sizeOf(slug) });

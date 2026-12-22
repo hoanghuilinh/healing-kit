@@ -1,0 +1,18 @@
+{
+  "slug": "file-drop",
+  "title": "File Drop",
+  "description": "Upload area with previews, progress and retry, and a paper stack that fans out as files arrive.",
+  "category": "forms",
+  "tags": ["upload", "drag and drop", "dropzone", "files", "images", "attachment"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 560,
+  "controls": [
+    { "prop": "title", "type": "text", "default": "Drop files here" },
+    { "prop": "maxFiles", "type": "range", "min": 1, "max": 12, "step": 1, "default": 6 },
+    { "prop": "maxSize", "type": "range", "min": 1, "max": 50, "step": 1, "default": 10, "unit": "MB" }
+  ],
+  "source": { "id": "original" }
+}
