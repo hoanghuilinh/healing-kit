@@ -9,16 +9,17 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
 - Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour.
 - Lô 8 xong: Stay Picker, Range Hills, Theme Wipe, Mega Nav, Fold Sidebar, Feature Loop, Word of Mouth, Sign Off.
-- Lô 9 xong: Flip Board, Word Wheel, Unfold Card, Turn Over, Wave Player, Ring Gallery, Window Light, Needle Field. Tổng 72 component `stable`.
+- Lô 9 xong: Flip Board, Word Wheel, Unfold Card, Turn Over, Wave Player, Ring Gallery, Window Light, Needle Field.
+- Lô 10 xong: Follow Through, Small Cheer, Color Field, Week Grid, Branch Tree, Article Page, Settings Page, Checkout Page. Tổng 80 component `stable`.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 43 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 51 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 10: Buttons và Pages mới có 4, các mục khác từ 5 trở lên.
+3. Lô 11: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -69,3 +70,6 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Đoạn nhạc demo tự tổng hợp bằng script | Không phải xin quyền nhạc của ai, ai cũng dùng lại được |
 | 22/12/2026 | Word Wheel tự dừng sau hai vòng, mặc định | Chữ chuyển động mãi cạnh nội dung cần đọc là lỗi WCAG 2.2.2; `rounds={0}` để chạy mãi |
 | 22/12/2026 | `react-dom` không cần khai trong `dependencies` | Mọi dự án React trên web đều đã có |
+| 22/12/2026 | Checkout Page không có ô nhập thẻ, chỉ có chỗ đặt ô của bên thanh toán (`payment`) | Tự làm ô số thẻ là mời người ta gửi số thẻ qua máy chủ của mình, sai chuẩn PCI |
+| 22/12/2026 | Settings Page gom mọi thay đổi vào một thanh lưu, liệt kê từng thay đổi | Người dùng thấy mình sắp lưu gì và lấy lại từng cái, không phải nhớ |
+| 22/12/2026 | Follow Through báo hỏng ngay, chỉ báo xong mới chờ `least` | Form thiếu ô mà vẫn hiện "Paying" nửa giây là nói sai |

@@ -63,3 +63,12 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `rotateX` có phối cảnh làm chữ dài bị nghiêng như in nghiêng. Chữ trên trống thì bỏ phối cảnh, chỉ giữ độ dẹt.
 - `<audio>` và `<img>` có thể tải xong trước khi React gắn sự kiện: đọc `readyState` lúc mount, đừng chỉ chờ `onLoadedMetadata`.
 - Ảnh nhỏ của component kéo được: `SPECIAL.drag` trong `scripts/thumbs.mjs` giữ tay giữa chừng khi chụp.
+
+## Từ lô 10
+
+- Phần tử đổi cột (đổi cha) thì React vẽ lại từ đầu và mất focus. Nhớ `id` rồi trả focus trong `useLayoutEffect`. Test bàn phím bấm liền ba phím đã bắt được lỗi này ở Week Grid.
+- `role="tree"` chỉ được chứa `treeitem` và `group`: dòng báo cho trình đọc màn hình phải nằm ngoài, cạnh cây.
+- Nút có nhiều chữ bên trong thì bỏ `aria-label`, dùng chữ thật cộng một đoạn `sr-only`; chữ bị ẩn vì hẹp thì đặt `aria-hidden`.
+- Gam màu sRGB trong OKLCH gần màu đen là hình nón: dưới độ sáng 0.08 số quá nhỏ để so, lấy mép ở 0.08 rồi thu theo tỉ lệ.
+- Hình vẽ từng điểm trên canvas nhỏ rồi phóng to thì mép răng cưa: tô kín rồi `clip` bằng đường tính ở cỡ thật.
+- Chữ cái lớn đầu đoạn: dùng `initial-letter`, đừng tự canh `float` với `line-height`.
