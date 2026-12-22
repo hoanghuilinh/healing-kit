@@ -134,7 +134,8 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
     };
     const up = (event: PointerEvent) => {
       if (!hold) return;
-      const [[since, from]] = hold.trail;
+      // Only the last moment counts. Someone who stops first and lets go then has not thrown it.
+      const [since, from] = hold.trail.find(([time]) => event.timeStamp - time < 90) ?? [0, at];
       const time = (event.timeStamp - since) / 1000;
       speed = event.type === "pointerup" && time > 0.004 && !calm.matches ? Math.max(-900, Math.min(900, (at - from) / time)) : 0;
       hold = undefined;
@@ -251,7 +252,7 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
               </span>
             ),
         )}
-        <span aria-hidden className={cn("pointer-events-none absolute top-4 left-5 text-sm font-medium text-black/60 transition-opacity duration-500", touched && "opacity-0")}>
+        <span aria-hidden className={cn("pointer-events-none absolute bottom-2.5 left-4 text-xs font-medium text-black/60 @md:bottom-4 @md:left-5 @md:text-sm transition-opacity duration-500", touched && "opacity-0")}>
           Drag to turn it
         </span>
       </div>

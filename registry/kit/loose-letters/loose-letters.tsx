@@ -251,7 +251,7 @@ export function LooseLetters({ ref, children, as: Tag = "h2", nail = children.le
 
     const tick = (now: number) => {
       const { pull, bounce } = world();
-      spare = Math.min(0.05, spare + (now - last) / 1000);
+      spare = Math.min(0.25, spare + (now - last) / 1000);
       last = now;
       const boxes = [...walls, ...letters];
       for (const dt = 1 / 120; spare >= dt; spare -= dt) {

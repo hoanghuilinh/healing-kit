@@ -204,3 +204,20 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Nút thu còn mỗi icon trên điện thoại: giấu chữ bằng `max-lg:sr-only`, đừng dùng `hidden` kèm `aria-label`. Trên màn rộng axe so chữ nhìn thấy với `aria-label`, thừa một phím tắt "⌘K" cũng là lệch.
 - `text-muted-foreground` trên `bg-muted` hay `bg-accent` chỉ được 4,34:1. Trên nền xám dùng `text-foreground/70`; dòng đang được chọn trong danh sách thì cho cả chữ phụ về màu chữ chính.
 - Test "đứng yên" so hai ảnh chụp: để Playwright giấu con trỏ chữ lúc chụp thì Chrome vẽ lại ô nhập và góc bo lệch vài điểm màu. Tự chèn `caret-color: transparent` từ đầu rồi chụp với `caret: "initial"`.
+
+## Từ lô 23
+
+- Đơn vị `cqw` đặt trên chính phần tử `@container` thì tính theo khung cha. `perspective` theo `cqw` phải nằm ở phần tử con.
+- Thuộc tính `scale` nhân luôn cả quãng dời của `transform`. Vừa dời vừa phóng thì dùng `translate`, `rotate`, `scale` riêng, đừng trộn với `transform`.
+- `transform-style: preserve-3d` để Chrome tự sắp lớp thì mặt phẳng lớn bị cắt hoặc biến mất. Cảnh vài mặt phẳng: mỗi mặt tự mang camera trong `transform` của nó và đặt thứ tự từ xa tới gần trong HTML.
+- `container-type` ở gốc biến gốc thành khung neo của mọi phần tử `fixed` bên trong. Trang mẫu dùng `md:`, `lg:`, không đặt `@container` ở gốc.
+- Khối `sticky` chỉ dính trong khung cha của nó. Giỏ hàng nằm trong phần đầu trang thì trôi mất khi cuộn qua phần đó.
+- Vật lý hộp chồng nhau: tính độ nảy của mọi điểm chạm trước, rồi mới cộng lại lực đỡ của bước trước. Làm ngược thì đống vật tự sinh năng lượng và rung mãi.
+- Hàm `useEffectEvent` gọi từ `requestAnimationFrame` có thể chạy sau khi component đã gỡ. Truyền phần tử vào, đừng đọc `ref.current!` trong đó; ESLint (`kit/late-ref`) giờ bắt cả lỗi này.
+- Người dùng dừng tay rồi mới thả thì không phải là ném. Vận tốc chỉ tính từ chuyển động trong 90 mili giây cuối trước lúc thả.
+- `listbox` luôn phải có ít nhất một `option`. Bản đồ trăm ghế chỉ đưa ra một lựa chọn là nhóm đang trỏ, còn lúc chưa trỏ thì là nhóm tốt nhất.
+- `<style>` có `precedence` ở lại trang sau khi component đã gỡ. `@page` thì đừng dùng `precedence`, nếu không mọi trang khác của website cũng in không có lề.
+- In một trang: đo bằng bản dàn ẩn ở sự kiện `beforeprint`, tìm `zoom` lớn nhất còn vừa. Kiểm bằng `page.pdf()` rồi đếm số tờ.
+- Trang hứa ngày giao phải biết cuối tuần và ngày nghỉ. Bản đầu của Product Page hứa giao đúng Giáng sinh.
+- Số năm kinh nghiệm thì làm tròn xuống.
+- Đặt biến đường dẫn trước khi ghi file trong script. Biến rỗng thì ảnh rơi vào thư mục gốc.

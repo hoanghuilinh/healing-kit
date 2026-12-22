@@ -1,5 +1,6 @@
 [
-  { "slug": "landing-page", "title": "A landing page", "line": "Everything in the order people read it, from the first screen to the footer.", "also": ["startup", "marketing", "saas", "homepage", "website", "product", "hero"], "cover": ["bento-wall", "step-inside", "word-of-mouth"], "items": [
+  { "slug": "landing-page", "title": "A landing page", "line": "Everything in the order people read it, from the first screen to the footer.", "also": ["startup", "marketing", "saas", "homepage", "website", "product"], "cover": ["bento-wall", "step-inside", "word-of-mouth"], "items": [
+    ["landing-page", "A whole page to start from"],
     ["heads-up", "News that cannot wait, above everything"],
     ["mega-nav", "For a product with more than one door"],
     ["step-inside", "The first screen"],
@@ -10,9 +11,27 @@
     ["dry-run", "Or as commands, if that is who it is for"],
     ["word-of-mouth", "What others say about it"],
     ["pricing-fit", "The price, without a call to sales"],
+    ["side-by-side", "What each plan has, line by line"],
     ["answer-list", "The questions that come before paying"],
     ["postmarked", "For people who are not ready yet"],
     ["sign-off", "The bottom of every page"]
+  ] },
+  { "slug": "first-screen", "title": "A first screen", "line": "Something behind the words, and words that do something. For the moment before anyone scrolls.", "also": ["hero", "background", "headline", "header", "cover", "intro", "above the fold"], "cover": ["tall-grass", "loose-letters", "rainy-pane"], "items": [
+    ["tall-grass", "A field at the end of the day"],
+    ["rainy-pane", "Or a window at night, with rain on it"],
+    ["still-water", "Or water that mirrors the evening"],
+    ["curtain-call", "Northern lights, on a dark page or a white one"],
+    ["mesh-drift", "Only color, folding slowly"],
+    ["dither-sky", "A sky printed in a few flat colors"],
+    ["contour-lines", "Hills that rise under the pointer"],
+    ["needle-field", "Needles that turn to whoever comes near"],
+    ["word-wheel", "A headline with a wheel in it"],
+    ["letter-swap", "Or one whose last word turns into the next"],
+    ["second-draft", "Or one that thinks again"],
+    ["soft-press", "Letters that give way under the pointer"],
+    ["loose-letters", "Or fall down, once somebody touches them"],
+    ["tilt-card", "One thing to look into"],
+    ["lamp-lit", "And three reasons to go on, under one lamp"]
   ] },
   { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "also": ["software", "admin", "account", "login", "onboarding", "settings"], "cover": ["sign-in-page", "command-bar", "change-hats"], "items": [
     ["sign-in-page", "The way in"],
@@ -60,9 +79,12 @@
     ["room-left", "How much it can still remember"],
     ["voice-pebble", "For hands that are busy"]
   ] },
-  { "slug": "shop", "title": "A shop", "line": "Look closely, choose a size, pay, and see that it worked.", "also": ["store", "ecommerce", "cart", "checkout", "product", "retail"], "cover": ["shelf-card", "slide-tray", "range-hills"], "items": [
+  { "slug": "shop", "title": "A shop", "line": "Look closely, choose a size, pay, and see that it worked.", "also": ["store", "ecommerce", "cart", "checkout", "product", "retail"], "cover": ["product-page", "shelf-card", "range-hills"], "items": [
+    ["product-page", "A whole page for one thing you sell"],
     ["shelf-card", "One thing for sale"],
     ["frame-by-frame", "The best one, taken apart as they scroll"],
+    ["all-around", "Or turned by hand, from every side"],
+    ["life-size", "And as big as it really is"],
     ["range-hills", "A price range that shows where things are"],
     ["slide-tray", "The other photos"],
     ["lens-zoom", "The stitching, up close"],
@@ -74,10 +96,11 @@
     ["step-progress", "Where the parcel is"],
     ["lucky-coin", "Something to scratch, for next time"]
   ] },
-  { "slug": "booking", "title": "A booking site", "line": "Dates, times and places to stay, and a ticket at the end.", "also": ["hotel", "travel", "trip", "reservation", "flight", "rental"], "cover": ["open-frame", "tear-ticket", "stay-picker"], "items": [
+  { "slug": "booking", "title": "A booking site", "line": "Dates, times and places to stay, and a ticket at the end.", "also": ["hotel", "travel", "trip", "reservation", "flight", "rental"], "cover": ["open-frame", "good-seats", "stay-picker"], "items": [
     ["open-frame", "The rooms, before anything else"],
     ["open-hours", "When somebody is there, right now and next week"],
     ["stay-picker", "Two dates and the nights between"],
+    ["good-seats", "Or a seat, with the view from it"],
     ["clock-hands", "A time of arrival"],
     ["week-grid", "What is free this week"],
     ["dots-left", "How long the seat is held"],
@@ -85,6 +108,7 @@
     ["long-distance", "Where to call if plans change"],
     ["point-here", "A code to scan, at the table or at the door"],
     ["tear-ticket", "Something to show at the door"],
+    ["save-the-date", "And in their calendar, before they forget"],
     ["paper-pop", "A small party when it is booked"]
   ] },
   { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "also": ["designer", "photographer", "personal", "agency", "freelance", "cv"], "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
@@ -93,6 +117,7 @@
     ["fine-sand", "Or in loose sand, if it is that kind of work"],
     ["loose-ink", "Or in water, with ink they can stir"],
     ["whole-wall", "A menu with a picture behind every word"],
+    ["dock", "Or a dock, with the few things they look for"],
     ["open-wide", "One project that fills the screen"],
     ["image-accordion", "Five projects in one row"],
     ["loose-prints", "All the rest, thrown on a table"],
@@ -100,6 +125,7 @@
     ["radio-check", "A list of links that answers when pointed at"],
     ["compare-slider", "Before and after"],
     ["route-line", "Where you have been"],
+    ["resume-page", "And the same thing for a job, on one sheet"],
     ["full-circle", "A stamp in the corner that turns as they scroll"],
     ["pull-near", "A button worth reaching for"],
     ["theme-wipe", "Day and night"],
@@ -149,15 +175,19 @@
     ["true-crop", "The right part of a picture"],
     ["signed-here", "A name, by hand"],
     ["code-input", "The code from the message"],
+    ["strong-word", "A password, and what would make it better"],
     ["save-status", "So nobody loses a word"],
     ["follow-through", "The button at the end"]
   ] },
   { "slug": "party", "title": "A launch or a party", "line": "Something with a date on it, from the first invitation to the day itself.", "also": ["event", "wedding", "conference", "invitation", "birthday", "countdown"], "cover": ["flip-board", "tear-ticket", "unfold-card"], "items": [
     ["waitlist-page", "A page to leave an address on"],
+    ["save-the-date", "The date, in anyone's calendar"],
     ["long-exposure", "A night sky behind it, if it starts late"],
     ["dots-left", "How long it still is"],
     ["flip-board", "The program, the way stations used to show it"],
+    ["show-of-hands", "What they would like to hear, by show of hands"],
     ["unfold-card", "How to find the place"],
+    ["good-seats", "Who sits where"],
     ["tear-ticket", "A ticket to hold on to"],
     ["point-here", "A code for the poster"],
     ["pass-it-on", "For bringing a friend"],
@@ -225,6 +255,7 @@
     ["inbox-page", "What came in"],
     ["lane-board", "What is being done about it"],
     ["day-log", "And who did what"],
+    ["show-of-hands", "A vote, without a meeting"],
     ["who-to-ask", "Who knows, and who they work with"],
     ["face-stack", "Who is here now"],
     ["near-hand", "The right things under a right click"],

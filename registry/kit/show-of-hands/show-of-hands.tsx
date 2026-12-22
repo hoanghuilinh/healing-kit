@@ -87,9 +87,8 @@ export function ShowOfHands({ question, options, vote, defaultVote = null, onVot
       });
       pen.globalAlpha = 1;
     };
-    const tick = (now: number) => {
-      const step = Math.min(0.033, (now - last) / 1000);
-      last = now;
+    /** Small steps, or a spring this quick would shoot past where it is going. */
+    const walk = (step: number) => {
       let busy = false;
       for (const dot of hall.dots) {
         if (dot.wait > 0) {
@@ -104,6 +103,14 @@ export function ShowOfHands({ question, options, vote, defaultVote = null, onVot
         if (Math.abs(dx) + Math.abs(dy) + Math.abs(dot.vx) + Math.abs(dot.vy) > 0.4) busy = true;
         else [dot.x, dot.y, dot.vx, dot.vy] = [dot.to[0], dot.to[1], 0, 0];
       }
+      return busy;
+    };
+    const tick = (now: number) => {
+      const past = Math.min(0.25, (now - last) / 1000);
+      last = now;
+      const steps = Math.max(1, Math.ceil(past / 0.02));
+      let busy = false;
+      for (let i = 0; i < steps; i++) busy = walk(past / steps);
       paint();
       frame = busy && seen ? requestAnimationFrame(tick) : 0;
     };

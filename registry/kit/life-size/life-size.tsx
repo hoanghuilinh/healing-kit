@@ -74,6 +74,8 @@ export function LifeSize({ ref, src, alt, width, height, mates = known, unit = "
   const [mate, setMate] = React.useState(-1);
   const [whole, setWhole] = React.useState(false);
   const [holding, setHolding] = React.useState<number | null>(null);
+  /** The button is gone while the card is up. When it returns, so does the focus. */
+  const [back, setBack] = React.useState(false);
   const [space, setSpace] = React.useState<[number, number]>([9999, 9999]);
 
   const real = Number(scale);
@@ -245,7 +247,7 @@ export function LifeSize({ ref, src, alt, width, height, mates = known, unit = "
               <button type="button" onClick={() => setOwn(count === "cm" ? "in" : "cm")} className={cn(chip, "border-transparent hover:border-transparent hover:bg-muted")}>
                 Use {count === "cm" ? "inches" : "centimetres"}
               </button>
-              <button type="button" onClick={() => setHolding(Math.min(real, most))} className={cn(chip, "border-transparent bg-secondary text-secondary-foreground hover:border-transparent hover:bg-secondary/70")}>
+              <button type="button" autoFocus={back} onClick={() => (setHolding(Math.min(real, most)), setBack(true))} className={cn(chip, "border-transparent bg-secondary text-secondary-foreground hover:border-transparent hover:bg-secondary/70")}>
                 <RulerIcon size={18} />
                 {how === "exact" ? "Check it again" : "Make it exact"}
               </button>

@@ -22,19 +22,20 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy).
 - Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio).
 - Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách).
-- Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng). Tổng 176 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 16 bộ theo việc đang làm (mới: trang tài liệu, câu chuyện cuộn, nơi để ghé, công cụ cho nhóm), một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng).
+- Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ). Tổng 184 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 17 bộ theo việc đang làm (mới: màn hình đầu tiên), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 146 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 154 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 23: trang CV (in ra đúng một trang A4), cùng các ý mới.
+3. Lô 24: nền ánh nước hồ bơi, so hai câu trả lời của AI, trang trạng thái dịch vụ, hộp xác nhận xoá, khối số liệu, trang công thức nấu ăn, màn chờ mở trang, cùng các ý mới.
 
 ## Chờ Linh
 
@@ -128,3 +129,10 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Your Name Here: còn chỗ trống thì nút Copy không chép mà dẫn tới chỗ trống | Lệnh thủng một lỗ dán vào terminal là lỗi khó hiểu nhất với người mới |
 | 23/12/2026 | Ảnh demo tĩnh dựng từ shader bằng cùng công cụ làm phim | Bộ ảnh cùng một giọng, không mượn ảnh ai, và sửa được từng vật trong cảnh |
 | 23/12/2026 | Trang CV dời sang lô 23, thay bằng Your Name Here | Trang tài liệu cần khối code điền được tên, và khối đó đáng đứng riêng |
+| 23/12/2026 | All Around dùng một đoạn phim quay một vòng, không dùng bộ 36 ảnh | Người dùng chỉ cần điện thoại và một cái bàn xoay; một file nhẹ hơn bộ ảnh nhiều lần và xoay mịn từng độ |
+| 23/12/2026 | Life Size lấy thẻ ngân hàng làm thước | Trình duyệt không cho biết một milimét bằng bao nhiêu điểm. Thẻ nào trên thế giới cũng 85,6 mm. Chưa so thẻ thì nói rõ là "about" |
+| 23/12/2026 | Good Seats chọn cả nhóm ghế liền nhau, không chọn từng ghế | Người ta đi hai người thì cần hai ghế cạnh nhau; đánh đổi: không chọn được ghế rời |
+| 23/12/2026 | Show Of Hands giấu kết quả tới khi trả lời xong | Thấy trước đám đông thì người ta hùa theo; `closed` để chỉ xem kết quả |
+| 23/12/2026 | Loose Letters tự viết bộ vật lý hộp (khoảng 180 dòng), không dùng matter.js | Một file dán vào là chạy, nhẹ hơn khoảng 80 KB. Thử 60 lượt rơi ngoài trình duyệt, lượt nào cũng nằm yên |
+| 23/12/2026 | Product Page mở giỏ hàng nổi trong góc, không khoá trang | Bỏ hàng vào giỏ không phải là muốn trả tiền ngay; người mua ở lại đúng chỗ đang đọc |
+| 23/12/2026 | Resume Page in từ một bản dàn riêng, tự tìm cỡ chữ lớn nhất còn vừa một tờ | In thẳng trang web thì gãy trang và phí mực. `@page` nằm trong component nên rời trang là hết tác dụng |
