@@ -1,0 +1,18 @@
+{
+  "slug": "article-page",
+  "title": "Article Page",
+  "kind": "blog article template",
+  "description": "Full page for a story: a wide opening, one good column, notes in the margin, audio, and something to read next.",
+  "category": "pages",
+  "tags": ["blog post", "article", "magazine", "editorial", "long read", "margin notes", "sidenotes"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 1200,
+  "controls": [
+    { "prop": "nextTitle", "type": "text", "default": "Read next" }
+  ],
+  "source": { "id": "original" }
+}

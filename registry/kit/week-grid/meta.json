@@ -1,0 +1,21 @@
+{
+  "slug": "week-grid",
+  "title": "Week Grid",
+  "kind": "calendar week view",
+  "description": "Week calendar you can write on. Drag an empty spot to add, drag a card to move it, pull its edge to make it longer.",
+  "category": "data",
+  "tags": ["calendar", "week view", "schedule", "events", "drag and drop", "planner", "timetable"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 1000,
+  "controls": [
+    { "prop": "step", "type": "range", "min": 5, "max": 60, "step": 5, "default": 15, "unit": " min" },
+    { "prop": "hour", "type": "range", "min": 40, "max": 96, "step": 4, "default": 52, "unit": "px" },
+    { "prop": "from", "type": "range", "min": 5, "max": 9, "step": 1, "default": 8 },
+    { "prop": "to", "type": "range", "min": 18, "max": 24, "step": 1, "default": 19 }
+  ],
+  "source": { "id": "original" }
+}

@@ -20,6 +20,27 @@
     "tile": 960
   },
   {
+    "slug": "article-page",
+    "title": "Article Page",
+    "kind": "blog article template",
+    "description": "Full page for a story: a wide opening, one good column, notes in the margin, audio, and something to read next.",
+    "category": "pages",
+    "tags": [
+      "blog post",
+      "article",
+      "magazine",
+      "editorial",
+      "long read",
+      "margin notes",
+      "sidenotes"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 1200
+  },
+  {
     "slug": "bento-wall",
     "title": "Bento Wall",
     "kind": "bento grid section",
@@ -40,6 +61,48 @@
     "tile": 1080
   },
   {
+    "slug": "branch-tree",
+    "title": "Branch Tree",
+    "kind": "file tree",
+    "description": "File tree that draws the branch to what you picked in ink. Drag to move, F2 to rename, type to jump.",
+    "category": "data",
+    "tags": [
+      "file tree",
+      "tree view",
+      "folders",
+      "explorer",
+      "nested list",
+      "drag and drop",
+      "rename"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 420
+  },
+  {
+    "slug": "checkout-page",
+    "title": "Checkout Page",
+    "kind": "checkout template",
+    "description": "Full checkout on one page. The bill sits beside it like a paper receipt and stays right while people change their mind.",
+    "category": "pages",
+    "tags": [
+      "checkout",
+      "cart",
+      "ecommerce",
+      "payment",
+      "order summary",
+      "shop",
+      "receipt"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 1200
+  },
+  {
     "slug": "code-input",
     "title": "Code Input",
     "kind": "OTP input",
@@ -58,6 +121,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 560
+  },
+  {
+    "slug": "color-field",
+    "title": "Color Field",
+    "kind": "color picker with contrast check",
+    "description": "OKLCH color picker drawn in the shape of what a screen can show, with a line where text on it becomes readable.",
+    "category": "forms",
+    "tags": [
+      "color picker",
+      "oklch",
+      "contrast",
+      "accessibility",
+      "hex",
+      "eyedropper",
+      "theme"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 760
   },
   {
     "slug": "command-bar",
@@ -303,6 +387,27 @@
     "addedAt": "2026-12-22",
     "batch": 8,
     "tile": 900
+  },
+  {
+    "slug": "follow-through",
+    "title": "Follow Through",
+    "kind": "loading button",
+    "description": "Button that waits for your promise, shows how it went, and offers another go when it fails. Focus stays put.",
+    "category": "buttons",
+    "tags": [
+      "loading button",
+      "async button",
+      "submit",
+      "progress",
+      "success state",
+      "error",
+      "retry"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 480
   },
   {
     "slug": "glide-tooltip",
@@ -898,6 +1003,27 @@
     "tile": 660
   },
   {
+    "slug": "settings-page",
+    "title": "Settings Page",
+    "kind": "account settings template",
+    "description": "Full settings page that keeps count. Every change is listed at the bottom, one tap from being taken back, until you save.",
+    "category": "pages",
+    "tags": [
+      "settings",
+      "account",
+      "preferences",
+      "profile",
+      "form",
+      "unsaved changes",
+      "dashboard"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 1100
+  },
+  {
     "slug": "side-scroll",
     "title": "Side Scroll",
     "kind": "horizontal scroll section",
@@ -975,6 +1101,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 640
+  },
+  {
+    "slug": "small-cheer",
+    "title": "Small Cheer",
+    "kind": "like button animation",
+    "description": "Like button for people who really mean it. Press again or hold it down until the ring is full, and take it back anytime.",
+    "category": "buttons",
+    "tags": [
+      "like button",
+      "clap",
+      "heart",
+      "reaction",
+      "favorite",
+      "particles",
+      "burst"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 520
   },
   {
     "slug": "source-notes",
@@ -1379,6 +1526,27 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 640
+  },
+  {
+    "slug": "week-grid",
+    "title": "Week Grid",
+    "kind": "calendar week view",
+    "description": "Week calendar you can write on. Drag an empty spot to add, drag a card to move it, pull its edge to make it longer.",
+    "category": "data",
+    "tags": [
+      "calendar",
+      "week view",
+      "schedule",
+      "events",
+      "drag and drop",
+      "planner",
+      "timetable"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 10,
+    "tile": 1000
   },
   {
     "slug": "window-light",

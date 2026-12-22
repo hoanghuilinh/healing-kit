@@ -1,0 +1,18 @@
+{
+  "slug": "checkout-page",
+  "title": "Checkout Page",
+  "kind": "checkout template",
+  "description": "Full checkout on one page. The bill sits beside it like a paper receipt and stays right while people change their mind.",
+  "category": "pages",
+  "tags": ["checkout", "cart", "ecommerce", "payment", "order summary", "shop", "receipt"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 1200,
+  "controls": [
+    { "prop": "currency", "type": "select", "options": ["EUR", "USD", "GBP", "VND"], "default": "EUR" }
+  ],
+  "source": { "id": "original" }
+}

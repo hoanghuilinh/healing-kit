@@ -22,6 +22,26 @@
       ]
     },
     {
+      "name": "article-page",
+      "type": "registry:ui",
+      "title": "Article Page",
+      "description": "Full page for a story: a wide opening, one good column, notes in the margin, audio, and something to read next.",
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/reading-trail",
+        "hoanghuilinh/healing-kit/small-cheer",
+        "hoanghuilinh/healing-kit/wave-player"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/article-page/article-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "bento-wall",
       "type": "registry:ui",
       "title": "Bento Wall",
@@ -37,6 +57,46 @@
       ]
     },
     {
+      "name": "branch-tree",
+      "type": "registry:ui",
+      "title": "Branch Tree",
+      "description": "File tree that draws the branch to what you picked in ink. Drag to move, F2 to rename, type to jump.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/branch-tree/branch-tree.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "checkout-page",
+      "type": "registry:ui",
+      "title": "Checkout Page",
+      "description": "Full checkout on one page. The bill sits beside it like a paper receipt and stays right while people change their mind.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/follow-through",
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/checkout-page/checkout-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "code-input",
       "type": "registry:ui",
       "title": "Code Input",
@@ -47,6 +107,24 @@
       "files": [
         {
           "path": "registry/kit/code-input/code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "color-field",
+      "type": "registry:ui",
+      "title": "Color Field",
+      "description": "OKLCH color picker drawn in the shape of what a screen can show, with a line where text on it becomes readable.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/color-field/color-field.tsx",
           "type": "registry:ui"
         }
       ],
@@ -255,6 +333,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "follow-through",
+      "type": "registry:ui",
+      "title": "Follow Through",
+      "description": "Button that waits for your promise, shows how it went, and offers another go when it fails. Focus stays put.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/follow-through/follow-through.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -751,6 +847,28 @@
       ]
     },
     {
+      "name": "settings-page",
+      "type": "registry:ui",
+      "title": "Settings Page",
+      "description": "Full settings page that keeps count. Every change is listed at the bottom, one tap from being taken back, until you save.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/follow-through",
+        "hoanghuilinh/healing-kit/hold-to-confirm"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/settings-page/settings-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "side-scroll",
       "type": "registry:ui",
       "title": "Side Scroll",
@@ -814,6 +932,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "small-cheer",
+      "type": "registry:ui",
+      "title": "Small Cheer",
+      "description": "Like button for people who really mean it. Press again or hold it down until the ring is full, and take it back anytime.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/small-cheer/small-cheer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -1176,6 +1312,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "week-grid",
+      "type": "registry:ui",
+      "title": "Week Grid",
+      "description": "Week calendar you can write on. Drag an empty spot to add, drag a card to move it, pull its edge to make it longer.",
+      "files": [
+        {
+          "path": "registry/kit/week-grid/week-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {

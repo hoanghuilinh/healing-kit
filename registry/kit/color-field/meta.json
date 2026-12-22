@@ -1,0 +1,20 @@
+{
+  "slug": "color-field",
+  "title": "Color Field",
+  "kind": "color picker with contrast check",
+  "description": "OKLCH color picker drawn in the shape of what a screen can show, with a line where text on it becomes readable.",
+  "category": "forms",
+  "tags": ["color picker", "oklch", "contrast", "accessibility", "hex", "eyedropper", "theme"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 760,
+  "controls": [
+    { "prop": "target", "type": "range", "min": 3, "max": 7, "step": 0.5, "default": 4.5 },
+    { "prop": "height", "type": "range", "min": 140, "max": 320, "step": 10, "default": 200, "unit": "px" },
+    { "prop": "against", "type": "palette", "default": "White", "options": { "White": "#ffffff", "Cream": "#f6efe2", "Ink": "#14141a" } }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,20 @@
+{
+  "slug": "small-cheer",
+  "title": "Small Cheer",
+  "kind": "like button animation",
+  "description": "Like button for people who really mean it. Press again or hold it down until the ring is full, and take it back anytime.",
+  "category": "buttons",
+  "tags": ["like button", "clap", "heart", "reaction", "favorite", "particles", "burst"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 10,
+  "tile": 520,
+  "controls": [
+    { "prop": "max", "type": "range", "min": 1, "max": 50, "step": 1, "default": 12 },
+    { "prop": "bits", "type": "range", "min": 0, "max": 24, "step": 1, "default": 7 },
+    { "prop": "color", "type": "palette", "default": "Red", "options": { "Red": "#e5484d", "Orange": "#f76b15", "Green": "#30a46c", "Blue": "#3e63dd" } }
+  ],
+  "source": { "id": "original" }
+}
