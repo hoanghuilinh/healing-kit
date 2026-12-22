@@ -136,3 +136,13 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Chữ `muted-foreground` trên nền `secondary` ở theme sáng chỉ đạt 4,34:1. Trên nền đó dùng `text-secondary-foreground/75`.
 - Bộ lọc số: ghi "at least" và "at most" vì hai chữ này nói rõ có tính cả số đó; gợi ý không làm đổi kết quả thì xếp cuối.
 - Website: Next có sẵn một phần tử `role="alert"` (route announcer), nên test tìm `alert` phải giới hạn trong form.
+
+## Từ lô 18
+
+- Hình chậm (địa cầu tự xoay) vẽ cách một khung hình là đủ, mắt không thấy khác. Lớp bóng đổ tính ở cỡ nhỏ rồi phóng to; riêng mép cầu quá dốc nên thành răng cưa, phải tách ra vẽ bằng gradient. TBT từ 570 xuống khoảng 330 ms.
+- Chữ trên kính trong: thay nền bằng đen, trắng, đỏ, vàng rồi đọc màu pixel để đo tương phản. Đặt `contrast()` và `brightness()` ngay trong `backdrop-filter` giữ được 4,5:1 mà kính vẫn trong.
+- `CSS.supports("backdrop-filter", "url(#a)")` đúng không có nghĩa là trình duyệt vẽ được. Phải nhận diện Chromium và có bản kính mờ thay thế.
+- Nhận `style` từ người dùng thì tách riêng rồi gộp. Để nó trong `{...props}` đứng sau là mất hết biến CSS của component.
+- Component hiện giờ thật: test khoá đồng hồ bằng `page.clock.setFixedTime`, nếu không sẽ đỏ ngẫu nhiên đúng lúc sang phút.
+- Trang đang trượt mượt tới một mục thì cú cuộn chuột bị nuốt. Test phải đợi `scrollY` đứng yên rồi mới cuộn tiếp.
+- Hai mẩu chữ trong một nút đặt cạnh nhau bằng `gap` vẫn dính nhau khi lấy chữ ra ("Lisbon13:00"). Thêm `{" "}` giữa chúng.

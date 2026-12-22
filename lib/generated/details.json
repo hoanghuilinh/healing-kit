@@ -110,6 +110,126 @@
       "id": "original"
     }
   },
+  "arms-reach": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 4,
+        "max": 28,
+        "step": 2,
+        "default": 10,
+        "unit": "px"
+      },
+      {
+        "prop": "stagger",
+        "type": "range",
+        "min": 0,
+        "max": 120,
+        "step": 4,
+        "default": 28,
+        "unit": "ms"
+      },
+      {
+        "prop": "label",
+        "type": "text",
+        "default": "Add"
+      }
+    ],
+    "spots": {
+      "gap": [
+        886,
+        888
+      ],
+      "stagger": [
+        900,
+        902
+      ],
+      "label": [
+        867,
+        872
+      ]
+    },
+    "groups": [
+      {
+        "name": "ReachAction",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "",
+            "default": "\"Add\""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ArmsReachProps",
+        "props": [
+          {
+            "name": "actions",
+            "type": "ReachAction[]",
+            "required": true,
+            "description": "The one used most comes first, and sits closest to the thumb."
+          },
+          {
+            "name": "onSelect",
+            "type": "(id: string) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "Name of the round button.",
+            "default": "\"Add\""
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Pixels between two actions.",
+            "default": "10"
+          },
+          {
+            "name": "stagger",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds between one action and the next on the way out.",
+            "default": "28"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { PlusIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ReachAction {\n  id: string;\n  label: string;\n  icon: React.ReactNode;\n}\n\nexport interface ArmsReachProps extends Omit<React.ComponentProps<\"button\">, \"children\" | \"onSelect\"> {\n  /** The one used most comes first, and sits closest to the thumb. */\n  actions: ReachAction[];\n  onSelect?: (id: string) => void;\n  /** Name of the round button. */\n  label?: string;\n  icon?: React.ReactNode;\n  /** Pixels between two actions. */\n  gap?: number;\n  /** Milliseconds between one action and the next on the way out. */\n  stagger?: number;\n}\n\n/** One round button with the things people add most. Tap it and choose, or press, slide up and let go in a single move. */\nexport function ArmsReach({ ref, actions, onSelect, label = \"Add\", icon, gap = 10, stagger = 28, className, ...props }: ArmsReachProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const button = React.useRef<HTMLButtonElement>(null);\n  React.useImperativeHandle(ref, () => button.current!);\n  const [open, setOpen] = React.useState(false);\n  /** The action under the thumb while it slides. */\n  const [over, setOver] = React.useState<string | null>(null);\n  const press = React.useRef<{ x: number; y: number; was: boolean; slid: boolean } | null>(null);\n  const id = React.useId();\n\n  React.useEffect(() => {\n    if (!open) return;\n    const away = (event: PointerEvent) => !root.current?.contains(event.target as Node) && setOpen(false);\n    document.addEventListener(\"pointerdown\", away);\n    return () => document.removeEventListener(\"pointerdown\", away);\n  }, [open]);\n\n  const close = (focus: boolean) => {\n    setOpen(false);\n    setOver(null);\n    if (focus) button.current?.focus({ preventScroll: true });\n  };\n  const choose = (action: string) => {\n    close(true);\n    onSelect?.(action);\n  };\n  const items = () => Array.from(root.current!.querySelectorAll<HTMLElement>(\"[role=menuitem]\"));\n  const under = (event: React.PointerEvent) => {\n    // The whole row counts, and a thumb that is a little to the side still means it.\n    const hit = items().find((item) => {\n      const box = item.getBoundingClientRect();\n      return event.clientY > box.top - gap / 2 && event.clientY < box.bottom + gap / 2 && event.clientX > box.left - 40 && event.clientX < box.right + 60;\n    });\n    return hit?.dataset.action ?? null;\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    if (event.key === \"Escape\" && open) {\n      event.stopPropagation();\n      return close(true);\n    }\n    if (event.key === \"Tab\" && open) return close(false);\n    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];\n    if (!step && event.key !== \"Home\" && event.key !== \"End\") return;\n    event.preventDefault();\n    if (!open) return setOpen(true), requestAnimationFrame(() => items()[0]?.focus());\n    const all = items();\n    const from = all.indexOf(document.activeElement as HTMLElement);\n    all[event.key === \"Home\" ? 0 : event.key === \"End\" ? all.length - 1 : (from + step! + all.length) % all.length].focus();\n  };\n\n  return (\n    <div ref={root} onKeyDown={keys} className=\"relative inline-grid\">\n      <ul id={`${id}list`} role=\"menu\" aria-label={label} inert={!open} className=\"pointer-events-none absolute right-0 bottom-full flex w-max flex-col-reverse items-end pr-1\" style={{ gap, paddingBottom: gap + 6 }}>\n        {actions.map((action, i) => (\n          <li key={action.id} role=\"none\" className={cn(\"transition-[opacity,translate,scale] ease-[cubic-bezier(0.25,1.4,0.5,1)] motion-reduce:transition-none\", open ? \"duration-400\" : \"translate-y-6 scale-80 opacity-0 duration-150\")} style={{ transitionDelay: open ? `${i * stagger}ms` : \"0ms\" }}>\n            <button\n              type=\"button\"\n              role=\"menuitem\"\n              tabIndex={-1}\n              data-action={action.id}\n              data-over={over === action.id || undefined}\n              onClick={() => choose(action.id)}\n              className=\"group flex items-center gap-3 rounded-full outline-none\"\n              style={{ pointerEvents: open ? \"auto\" : \"none\" }}\n            >\n              <span className=\"rounded-full bg-popover px-3.5 py-2 text-sm font-medium text-popover-foreground shadow-md ring-1 ring-border transition-[translate] duration-150 group-hover:-translate-x-1 group-focus-visible:-translate-x-1 group-data-over:-translate-x-2 motion-reduce:transition-none\">{action.label}</span>\n              <span className=\"grid size-12 place-items-center rounded-full bg-popover text-popover-foreground shadow-md ring-1 ring-border transition-[scale,background-color,color] duration-150 group-hover:bg-accent group-focus-visible:ring-3 group-focus-visible:ring-ring group-data-over:scale-115 group-data-over:bg-primary group-data-over:text-primary-foreground motion-reduce:transition-none\">{action.icon}</span>\n            </button>\n          </li>\n        ))}\n      </ul>\n      <button\n        ref={button}\n        type=\"button\"\n        aria-label={label}\n        aria-haspopup=\"menu\"\n        aria-expanded={open}\n        aria-controls={`${id}list`}\n        onPointerDown={(event) => {\n          if (event.button) return;\n          event.currentTarget.setPointerCapture(event.pointerId);\n          press.current = { x: event.clientX, y: event.clientY, was: open, slid: false };\n          setOpen(true);\n        }}\n        onPointerMove={(event) => {\n          const hold = press.current;\n          if (!hold) return;\n          if (Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 14) hold.slid = true;\n          if (!hold.slid) return;\n          const next = under(event);\n          if (next && next !== over) navigator.vibrate?.(8);\n          setOver(next);\n        }}\n        onPointerUp={(event) => {\n          const hold = press.current;\n          press.current = null;\n          if (!hold) return;\n          const hit = hold.slid ? under(event) : null;\n          if (hit) return choose(hit);\n          // A tap leaves it open. A second tap, or a slide that ends nowhere, closes it.\n          if (hold.was || hold.slid) close(false);\n        }}\n        onPointerCancel={() => {\n          press.current = null;\n          close(false);\n        }}\n        onClick={(event) => {\n          if (event.detail !== 0) return;\n          setOpen(!open);\n          if (!open) requestAnimationFrame(() => items()[0]?.focus());\n        }}\n        className={cn(\"grid size-14 touch-none place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-black/20 transition-[scale] duration-150 outline-none select-none hover:bg-primary/90 focus-visible:ring-4 focus-visible:ring-ring/50 active:scale-94 motion-reduce:transition-none\", className)}\n        {...props}\n      >\n        <span className={cn(\"transition-[rotate] duration-300 ease-[cubic-bezier(0.25,1.4,0.5,1)] motion-reduce:transition-none\", open && \"rotate-135\")}>{icon ?? <PlusIcon size={26} />}</span>\n      </button>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { AlarmClockIcon, CameraIcon, MicrophoneIcon, NoteIcon } from \"@healing-icons/react\";\n\nimport { ArmsReach } from \"@/components/ui/arms-reach\";\n\nconst kinds = [\n  { id: \"note\", label: \"Note\", icon: <NoteIcon size={21} />, title: \"New note\", text: \"What did you see?\" },\n  { id: \"photo\", label: \"Photo\", icon: <CameraIcon size={21} />, title: \"New photo\", text: \"Waiting for the camera\" },\n  { id: \"voice\", label: \"Voice note\", icon: <MicrophoneIcon size={21} />, title: \"New voice note\", text: \"Listening\" },\n  { id: \"remind\", label: \"Reminder\", icon: <AlarmClockIcon size={21} />, title: \"New reminder\", text: \"When should it ring?\" },\n];\n\nexport default function ArmsReachDemo() {\n  const [notes, setNotes] = React.useState([\n    { id: 1, kind: \"note\", title: \"Tomatoes, second row\", text: \"Tie them up before the weekend. The left one has a friend.\" },\n    { id: 2, kind: \"photo\", title: \"Whatever this is\", text: \"Came up by the fence. Leaves like a hand.\" },\n    { id: 3, kind: \"remind\", title: \"Water the figs\", text: \"Sunday, before it gets hot\" },\n  ]);\n  const add = (id: string) => {\n    const { title, text } = kinds.find((one) => one.id === id)!;\n    setNotes((all) => [{ id: Date.now(), kind: id, title, text }, ...all].slice(0, 5));\n  };\n\n  return (\n    <div className=\"mx-auto flex h-svh max-w-md flex-col px-5 pt-10\">\n      <h2 className=\"text-3xl font-semibold tracking-tight\">Garden notes</h2>\n      <ul aria-live=\"polite\" className=\"mt-6 space-y-2.5\">\n        {notes.map((note) => (\n          <li key={note.id} className=\"flex gap-4 rounded-2xl bg-secondary p-4 text-secondary-foreground transition-[opacity,translate] duration-400 ease-out motion-reduce:transition-none starting:-translate-y-4 starting:opacity-0\">\n            <span className=\"shrink-0 pt-0.5\">{kinds.find((one) => one.id === note.kind)!.icon}</span>\n            <div className=\"min-w-0\">\n              <p className=\"font-medium\">{note.title}</p>\n              <p className=\"text-secondary-foreground/75\">{note.text}</p>\n            </div>\n          </li>\n        ))}\n      </ul>\n      <div className=\"fixed right-5 bottom-5 sm:right-[max(1.25rem,calc(50%-13rem))]\">\n        <ArmsReach actions={kinds} label=\"Add to your notes\" onSelect={add} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "article-page": {
     "dependencies": [],
     "kitUses": [
@@ -875,6 +995,124 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDownIcon, LockIcon, MinusIcon, PlusIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { FollowThrough } from \"@/components/ui/follow-through\";\nimport { NumberRoll } from \"@/components/ui/number-roll\";\n\nexport interface CheckoutPageItem {\n  id: string;\n  name: string;\n  text?: string;\n  image: string;\n  price: number;\n  count: number;\n}\n\nexport interface CheckoutPageOrder {\n  email: string;\n  name: string;\n  street: string;\n  city: string;\n  postcode: string;\n  delivery: string;\n  items: { id: string; count: number }[];\n  total: number;\n}\n\nexport interface CheckoutPageProps extends Omit<React.ComponentProps<\"main\">, \"children\"> {\n  /** Name of the shop. */\n  brand: string;\n  /** Where the way back goes. */\n  back?: string;\n  items: CheckoutPageItem[];\n  delivery: { id: string; name: string; text: string; price: number }[];\n  /** ISO code of the currency. */\n  currency?: string;\n  /** Sends the order. Card details stay in your payment provider's fields, never in here. */\n  onPay: (order: CheckoutPageOrder) => Promise<unknown>;\n  /** The payment provider's own fields. */\n  payment?: React.ReactNode;\n  /** What people read under the button. */\n  promise?: string;\n}\n\nconst FIELDS = [\n  { id: \"email\", label: \"Email\", type: \"email\", auto: \"email\", wide: true, help: \"For the receipt and the tracking link\", wrong: \"This address looks unfinished\" },\n  { id: \"name\", label: \"Full name\", type: \"text\", auto: \"name\", wide: true, wrong: \"Who is it for?\" },\n  { id: \"street\", label: \"Street and number\", type: \"text\", auto: \"street-address\", wide: true, wrong: \"Where should it go?\" },\n  { id: \"postcode\", label: \"Postcode\", type: \"text\", auto: \"postal-code\", wrong: \"Add the postcode\" },\n  { id: \"city\", label: \"City\", type: \"text\", auto: \"address-level2\", wrong: \"Add the city\" },\n] as const;\ntype Key = (typeof FIELDS)[number][\"id\"];\n\n/** A checkout on one page. The bill sits beside it like a receipt, and stays right while you change your mind. */\nexport function CheckoutPage({ brand, back = \"#\", items, delivery, currency = \"EUR\", onPay, payment, promise, className, ...props }: CheckoutPageProps) {\n  const id = React.useId();\n  const [counts, setCounts] = React.useState<Record<string, number>>(() => Object.fromEntries(items.map((item) => [item.id, item.count])));\n  const [way, setWay] = React.useState(delivery[0].id);\n  const [form, setForm] = React.useState<Record<Key, string>>({ email: \"\", name: \"\", street: \"\", postcode: \"\", city: \"\" });\n  const [left, setLeft] = React.useState<Partial<Record<Key, boolean>>>({});\n  const [open, setOpen] = React.useState(false);\n  const [paid, setPaid] = React.useState(false);\n  const done = React.useRef<HTMLHeadingElement>(null);\n\n  const money = (value: number) => new Intl.NumberFormat(\"en\", { style: \"currency\", currency }).format(value);\n  const list = items.filter((item) => counts[item.id] > 0);\n  const sum = list.reduce((all, item) => all + item.price * counts[item.id], 0);\n  const ship = delivery.find((one) => one.id === way)!;\n  const total = list.length ? sum + ship.price : 0;\n  const good = (key: Key) => (key === \"email\" ? /^\\S+@\\S+\\.\\S{2,}$/.test(form.email.trim()) : form[key].trim().length > 1);\n\n  const pay = async () => {\n    const missing = FIELDS.filter((field) => !good(field.id));\n    if (missing.length) {\n      setLeft(Object.fromEntries(FIELDS.map((field) => [field.id, true])));\n      document.getElementById(id + missing[0].id)?.focus();\n      throw new Error(\"missing\");\n    }\n    await onPay({ ...form, delivery: way, items: list.map((item) => ({ id: item.id, count: counts[item.id] })), total });\n    setTimeout(() => {\n      setPaid(true);\n      requestAnimationFrame(() => done.current?.focus());\n    }, 900);\n  };\n\n  const ring = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\";\n  const step = cn(\"grid size-9 place-items-center rounded-full hover:bg-foreground/10 pointer-coarse:size-11\", ring);\n  const heading = \"text-xl font-semibold tracking-tight\";\n\n  const receipt = (\n    <div className=\"relative bg-card text-card-foreground [--bite:7px] [mask:conic-gradient(from_-45deg_at_bottom,#0000,#000_1deg_89deg,#0000_90deg)_50%/calc(2*var(--bite))_100%] px-5 pt-6 pb-9 md:px-7\">\n      <ul className=\"space-y-5\">\n        {items.map((item) => {\n          const count = counts[item.id];\n          return (\n            <li key={item.id} className={cn(\"flex gap-4 transition-opacity duration-200 motion-reduce:transition-none\", !count && \"opacity-60\")}>\n              <img src={item.image} alt=\"\" className=\"size-18 shrink-0 rounded-lg object-cover\" />\n              <div className=\"min-w-0 flex-1\">\n                <div className=\"flex justify-between gap-3\">\n                  <p className={cn(\"font-medium\", !count && \"line-through\")}>{item.name}</p>\n                  <p className=\"tabular-nums\">{money(item.price * count)}</p>\n                </div>\n                {item.text && <p className=\"text-sm text-muted-foreground\">{item.text}</p>}\n                {!paid && (\n                  <div role=\"group\" aria-label={`How many: ${item.name}`} className=\"mt-1 -ml-2 flex items-center\">\n                    <button type=\"button\" aria-label=\"One less\" disabled={!count} onClick={() => setCounts({ ...counts, [item.id]: count - 1 })} className={cn(step, \"disabled:opacity-40\")}>\n                      <MinusIcon size={16} />\n                    </button>\n                    <span role=\"status\" className=\"w-6 text-center text-sm font-medium tabular-nums\">\n                      {count}\n                    </span>\n                    <button type=\"button\" aria-label=\"One more\" onClick={() => setCounts({ ...counts, [item.id]: count + 1 })} className={step}>\n                      <PlusIcon size={16} />\n                    </button>\n                  </div>\n                )}\n              </div>\n            </li>\n          );\n        })}\n      </ul>\n      <dl className=\"mt-6 space-y-1.5 border-t border-dashed border-foreground/30 pt-5 text-sm [&>div]:flex [&>div]:justify-between\">\n        <div>\n          <dt className=\"text-muted-foreground\">Goods</dt>\n          <dd className=\"tabular-nums\">{money(sum)}</dd>\n        </div>\n        <div>\n          <dt className=\"text-muted-foreground\">{ship.name}</dt>\n          <dd className=\"tabular-nums\">{ship.price ? money(ship.price) : \"Free\"}</dd>\n        </div>\n        <div className=\"items-baseline pt-3 text-base font-semibold\">\n          <dt>Total</dt>\n          <dd className=\"text-2xl tracking-tight\">\n            <NumberRoll value={total} format={{ style: \"currency\", currency }} announce />\n          </dd>\n        </div>\n      </dl>\n    </div>\n  );\n\n  return (\n    <main className={cn(\"min-h-svh bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(24rem,42%)]\", className)} {...props}>\n      <div className=\"px-5 pt-6 pb-16 md:px-10 md:pt-10 lg:justify-self-end lg:pr-16\">\n        <div className=\"mx-auto max-w-lg lg:mx-0 lg:w-[32rem]\">\n          <a href={back} className={cn(\"-m-2 inline-block rounded-md p-2 text-lg font-semibold tracking-tight\", ring)}>\n            {brand}\n          </a>\n\n          {paid ? (\n            <div className=\"pt-16 transition-[opacity,translate] duration-500 motion-reduce:transition-none starting:translate-y-3 starting:opacity-0\">\n              <h1 ref={done} tabIndex={-1} className=\"text-4xl font-semibold tracking-tight text-balance outline-none\">\n                Thank you, {form.name.trim().split(/\\s+/)[0]}\n              </h1>\n              <p className=\"mt-4 max-w-md text-lg leading-8 text-muted-foreground\">\n                {ship.name} to {form.street}, {form.city}. The receipt is on its way to {form.email}.\n              </p>\n            </div>\n          ) : (\n            <form noValidate onSubmit={(event) => event.preventDefault()}>\n              <h1 className=\"mt-8 text-4xl font-semibold tracking-tight md:mt-12\">Checkout</h1>\n\n              {/* On a phone the bill folds into one line. */}\n              <div className=\"-mx-5 mt-6 bg-muted lg:hidden\">\n                <button type=\"button\" aria-expanded={open} aria-controls={`${id}bill`} onClick={() => setOpen(!open)} className={cn(\"flex h-14 w-full items-center gap-2 px-5\", ring)}>\n                  {open ? \"Hide the bill\" : \"Show the bill\"}\n                  <ChevronDownIcon size={18} className={cn(\"transition-[rotate] duration-200 motion-reduce:transition-none\", open && \"rotate-180\")} />\n                  <span className=\"ml-auto font-semibold tabular-nums\">{money(total)}</span>\n                </button>\n                <div id={`${id}bill`} inert={!open} className={cn(\"grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none\", open ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr]\")}>\n                  <div className=\"min-h-0 overflow-clip\">\n                    <div className=\"px-5 pb-6\">{receipt}</div>\n                  </div>\n                </div>\n              </div>\n\n              <h2 className={cn(heading, \"mt-10\")}>Where to</h2>\n              <div className=\"mt-4 grid grid-cols-2 gap-x-3 gap-y-4\">\n                {FIELDS.map((field) => {\n                  const wrong = left[field.id] && !good(field.id);\n                  const note = wrong ? field.wrong : \"help\" in field ? field.help : null;\n                  return (\n                    <div key={field.id} className={\"wide\" in field ? \"col-span-2\" : undefined}>\n                      <label htmlFor={id + field.id} className=\"mb-1.5 block text-sm font-medium\">\n                        {field.label}\n                      </label>\n                      <input\n                        id={id + field.id}\n                        type={field.type}\n                        autoComplete={field.auto}\n                        value={form[field.id]}\n                        aria-invalid={wrong || undefined}\n                        aria-describedby={note ? `${id}${field.id}note` : undefined}\n                        onChange={(event) => setForm({ ...form, [field.id]: event.target.value })}\n                        onBlur={() => form[field.id] && setLeft({ ...left, [field.id]: true })}\n                        className={cn(\"h-12 w-full rounded-lg border bg-background px-3.5 text-base aria-invalid:border-destructive\", ring)}\n                      />\n                      {note && (\n                        <p id={`${id}${field.id}note`} className={cn(\"mt-1.5 text-sm\", wrong ? \"text-destructive\" : \"text-muted-foreground\")}>\n                          {note}\n                        </p>\n                      )}\n                    </div>\n                  );\n                })}\n              </div>\n\n              <fieldset className=\"mt-10\">\n                <legend className={heading}>How fast</legend>\n                <div className=\"mt-4 divide-y rounded-xl border\">\n                  {delivery.map((one) => (\n                    <label key={one.id} className=\"flex cursor-pointer items-center gap-4 p-4 first:rounded-t-xl last:rounded-b-xl hover:bg-accent has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50\">\n                      <input type=\"radio\" name={`${id}way`} checked={way === one.id} onChange={() => setWay(one.id)} className=\"peer sr-only\" />\n                      <span aria-hidden className=\"size-5 shrink-0 rounded-full border-2 border-foreground/50 transition-[border-width,border-color] duration-150 peer-checked:border-6 peer-checked:border-primary motion-reduce:transition-none\" />\n                      <span className=\"flex-1\">\n                        <span className=\"block font-medium\">{one.name}</span>\n                        <span className=\"text-sm text-foreground/75\">{one.text}</span>\n                      </span>\n                      <span className=\"tabular-nums\">{one.price ? money(one.price) : \"Free\"}</span>\n                    </label>\n                  ))}\n                </div>\n              </fieldset>\n\n              {payment && (\n                <>\n                  <h2 className={cn(heading, \"mt-10\")}>Payment</h2>\n                  <div className=\"mt-4\">{payment}</div>\n                </>\n              )}\n\n              <FollowThrough type=\"submit\" onPress={pay} disabled={!list.length} busy=\"Paying\" done=\"Paid\" failed=\"Check and try again\" rest={0} className=\"mt-8 h-14 w-full text-lg disabled:opacity-50\">\n                <LockIcon size={18} />\n                {list.length ? `Pay ${money(total)}` : \"Your bag is empty\"}\n              </FollowThrough>\n              {promise && <p className=\"mt-4 text-center text-sm leading-6 text-muted-foreground\">{promise}</p>}\n            </form>\n          )}\n        </div>\n      </div>\n      <aside aria-label=\"Your bill\" className=\"bg-muted px-10 pt-28 max-lg:hidden\">\n        <div className=\"sticky top-16 max-w-md drop-shadow-lg drop-shadow-black/8\">{receipt}</div>\n      </aside>\n    </main>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport { CreditCardIcon } from \"@healing-icons/react\";\n\nimport { CheckoutPage } from \"@/components/ui/checkout-page\";\n\nexport default function CheckoutPageDemo() {\n  return (\n    <CheckoutPage\n      brand=\"Kiln & Co\"\n      items={[\n        { id: \"vase\", name: \"Branch vase\", text: \"Bottle green, 24 cm\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", price: 68, count: 1 },\n        { id: \"cup\", name: \"Morning cup\", text: \"Speckled, 300 ml\", image: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\", price: 24, count: 2 },\n      ]}\n      delivery={[\n        { id: \"post\", name: \"By post\", text: \"Three to five days\", price: 0 },\n        { id: \"bike\", name: \"Bike courier\", text: \"Tomorrow, in the city\", price: 9.5 },\n      ]}\n      payment={\n        <p className=\"flex items-center gap-3 rounded-xl border border-dashed p-4 leading-6 text-muted-foreground\">\n          <CreditCardIcon size={22} className=\"shrink-0\" />\n          The card fields of your payment provider go here.\n        </p>\n      }\n      promise=\"Broken in the post? We make you another one.\"\n      onPay={() => new Promise((ready) => setTimeout(ready, 1400))}\n      data-kit-props\n    />\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "clear-pebble": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "bend",
+        "type": "range",
+        "min": 0,
+        "max": 80,
+        "step": 2,
+        "default": 34,
+        "unit": "px"
+      },
+      {
+        "prop": "rim",
+        "type": "range",
+        "min": 4,
+        "max": 40,
+        "step": 1,
+        "default": 20,
+        "unit": "px"
+      },
+      {
+        "prop": "frost",
+        "type": "range",
+        "min": 0,
+        "max": 16,
+        "step": 0.5,
+        "default": 2,
+        "unit": "px"
+      },
+      {
+        "prop": "prism",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.35
+      },
+      {
+        "prop": "tint",
+        "type": "range",
+        "min": 0,
+        "max": 0.9,
+        "step": 0.05,
+        "default": 0.35
+      }
+    ],
+    "spots": {
+      "bend": [
+        2257,
+        2259
+      ],
+      "rim": [
+        2267,
+        2269
+      ],
+      "frost": [
+        2279,
+        2280
+      ],
+      "prism": [
+        2290,
+        2294
+      ],
+      "tint": [
+        2303,
+        2307
+      ]
+    },
+    "groups": [
+      {
+        "name": "ClearPebbleProps",
+        "props": [
+          {
+            "name": "bend",
+            "type": "number",
+            "required": false,
+            "description": "How far the rim pulls what is behind it, in pixels.",
+            "default": "34"
+          },
+          {
+            "name": "rim",
+            "type": "number",
+            "required": false,
+            "description": "Width of the rounded rim, in pixels.",
+            "default": "20"
+          },
+          {
+            "name": "frost",
+            "type": "number",
+            "required": false,
+            "description": "Blur behind the glass, in pixels.",
+            "default": "2"
+          },
+          {
+            "name": "prism",
+            "type": "number",
+            "required": false,
+            "description": "Splits the light into colors at the rim, from 0 to 1.",
+            "default": "0.35"
+          },
+          {
+            "name": "tint",
+            "type": "number",
+            "required": false,
+            "description": "How much color sits in the glass, from 0 to 1. More makes text easier to read.",
+            "default": "0.35"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ClearPebbleProps extends React.ComponentProps<\"div\"> {\n  /** How far the rim pulls what is behind it, in pixels. */\n  bend?: number;\n  /** Width of the rounded rim, in pixels. */\n  rim?: number;\n  /** Blur behind the glass, in pixels. */\n  frost?: number;\n  /** Splits the light into colors at the rim, from 0 to 1. */\n  prism?: number;\n  /** How much color sits in the glass, from 0 to 1. More makes text easier to read. */\n  tint?: number;\n}\n\n/** Red and green say how far to look sideways and up for every pixel. Flat in the middle, steep at the rim. */\nfunction lens(width: number, height: number, radius: number, rim: number) {\n  const canvas = Object.assign(document.createElement(\"canvas\"), { width, height });\n  const pen = canvas.getContext(\"2d\")!;\n  const image = pen.createImageData(width, height);\n  const r = Math.min(radius, width / 2, height / 2);\n  const [halfX, halfY] = [width / 2 - r, height / 2 - r];\n  for (let y = 0; y < height; y++) {\n    for (let x = 0; x < width; x++) {\n      const [px, py] = [x + 0.5 - width / 2, y + 0.5 - height / 2];\n      const [qx, qy] = [Math.abs(px) - halfX, Math.abs(py) - halfY];\n      const out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));\n      const inside = r - out - Math.min(Math.max(qx, qy), 0);\n      const slope = Math.max(0, 1 - inside / rim);\n      const pull = 1 - Math.sqrt(1 - Math.min(1, slope) ** 2);\n      // Straight in from the nearest edge, or toward the center of a corner.\n      const [nx, ny] = out ? [(Math.max(qx, 0) / out) * Math.sign(px), (Math.max(qy, 0) / out) * Math.sign(py)] : qx > qy ? [Math.sign(px), 0] : [0, Math.sign(py)];\n      image.data.set([128 - nx * pull * 127, 128 - ny * pull * 127, 128, 255], (y * width + x) * 4);\n    }\n  }\n  pen.putImageData(image, 0, 0);\n  return canvas.toDataURL();\n}\n\n/** Only Chromium bends a backdrop. Everyone else gets clear frosted glass with the same light on it. */\nconst bends = () => /Chrom(e|ium)\\//.test(navigator.userAgent) && CSS.supports(\"backdrop-filter\", \"url(#a)\");\n\n/** A piece of clear glass for anything that floats over a picture. What is behind it bends at the rim. */\nexport function ClearPebble({ ref, bend = 34, rim = 20, frost = 2, prism = 0.35, tint = 0.35, className, style, children, ...props }: ClearPebbleProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const id = `pebble${React.useId().replace(/\\W/g, \"\")}`;\n  const [glass, setGlass] = React.useState<{ map: string; width: number; height: number } | null>(null);\n\n  React.useEffect(() => {\n    const node = host.current!;\n    if (!bends()) return;\n    const measure = () => {\n      const [width, height] = [Math.round(node.offsetWidth), Math.round(node.offsetHeight)];\n      if (!width || !height) return;\n      setGlass({ map: lens(width, height, parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0, rim), width, height });\n    };\n    const resize = new ResizeObserver(measure);\n    resize.observe(node);\n    return () => resize.disconnect();\n  }, [rim]);\n\n  // The last step evens out what is behind, so words stay readable over black and over snow.\n  const soft = `blur(${frost * 3}px) saturate(1.5) var(--even)`;\n  const behind = glass && bend > 0 ? `${frost ? `blur(${frost}px) ` : \"\"}url(#${id}) saturate(1.5) var(--even)` : soft;\n  const size = glass && { x: 0, y: 0, width: glass.width, height: glass.height };\n  return (\n    <div ref={host} className={cn(\"relative rounded-full [--even:contrast(0.7)_brightness(1.3)] dark:[--even:brightness(0.5)]\", className)} style={{ \"--tint\": `${tint * 100}%`, ...style } as React.CSSProperties} {...props}>\n      {glass && size && (\n        <svg aria-hidden className=\"pointer-events-none absolute size-0\">\n          <filter id={id} filterUnits=\"userSpaceOnUse\" primitiveUnits=\"userSpaceOnUse\" colorInterpolationFilters=\"sRGB\" {...size}>\n            <feImage href={glass.map} preserveAspectRatio=\"none\" result=\"map\" {...size} />\n            {[\"1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\", \"0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0\", \"0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0\"].map((only, i) => (\n              <React.Fragment key={only}>\n                <feDisplacementMap in=\"SourceGraphic\" in2=\"map\" scale={bend * 2 * (1 + (i - 1) * prism * 0.35)} xChannelSelector=\"R\" yChannelSelector=\"G\" />\n                <feColorMatrix values={only} result={`c${i}`} />\n              </React.Fragment>\n            ))}\n            <feBlend in=\"c0\" in2=\"c1\" mode=\"screen\" result=\"rg\" />\n            <feBlend in=\"rg\" in2=\"c2\" mode=\"screen\" />\n          </filter>\n        </svg>\n      )}\n      <span\n        aria-hidden\n        className=\"pointer-events-none absolute inset-0 rounded-[inherit] bg-[color-mix(in_oklab,white_var(--tint),transparent)] shadow-[0_10px_30px_-8px_rgb(0_0_0/0.35)] dark:bg-[color-mix(in_oklab,black_var(--tint),transparent)] [@media(prefers-reduced-transparency:reduce)]:bg-background!\"\n        style={{ backdropFilter: behind, WebkitBackdropFilter: soft }}\n      />\n      {/* Light on the edge: bright where it comes in, a thinner answer on the far side. */}\n      <span\n        aria-hidden\n        className=\"pointer-events-none absolute inset-0 rounded-[inherit] p-px [background:linear-gradient(140deg,rgb(255_255_255/0.95),rgb(255_255_255/0.12)_32%,rgb(255_255_255/0.06)_62%,rgb(255_255_255/0.7))] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] dark:opacity-60\"\n      />\n      <span aria-hidden className=\"pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_2px_2px_6px_-2px_rgb(255_255_255/0.75),inset_-3px_-3px_8px_-3px_rgb(255_255_255/0.4)] dark:opacity-40\" />\n      <div className=\"relative\">{children}</div>\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { HeartIcon, MagnifierIcon, PhotoAlbumIcon, PlusIcon, UserIcon } from \"@healing-icons/react\";\n\nimport { ClearPebble } from \"@/components/ui/clear-pebble\";\n\nconst tabs = [\n  { label: \"Library\", icon: <PhotoAlbumIcon size={21} /> },\n  { label: \"Loved\", icon: <HeartIcon size={21} /> },\n  { label: \"Search\", icon: <MagnifierIcon size={21} /> },\n  { label: \"You\", icon: <UserIcon size={21} /> },\n];\nconst art = [\"petals\", \"tide\", \"arches\", \"blocks\", \"vase\", \"night\", \"meadow\", \"dunes\", \"cup\", \"stones\", \"silk\", \"ridges\"];\n\nexport default function ClearPebbleDemo() {\n  const [at, setAt] = React.useState(\"Library\");\n\n  return (\n    <div className=\"relative h-svh overflow-hidden bg-background\">\n      <div tabIndex={0} role=\"region\" aria-label=\"Pictures\" className=\"h-full overflow-y-auto p-1.5 outline-none\">\n        <div className=\"grid grid-cols-2 gap-1.5 sm:grid-cols-4\">\n          {[...art, ...art.toReversed()].map((name, i) => (\n            <img key={i} src={`https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/${name}.webp`} alt=\"\" className=\"aspect-square w-full rounded-lg object-cover\" />\n          ))}\n        </div>\n      </div>\n      <ClearPebble className=\"absolute top-5 left-5 rounded-3xl\">\n        <h2 className=\"px-5 pt-3 text-lg font-semibold tracking-tight\">A slow summer</h2>\n        <p className=\"px-5 pb-3.5 text-sm font-medium\">24 pictures</p>\n      </ClearPebble>\n      <div className=\"absolute inset-x-0 bottom-6 flex justify-center gap-2.5\">\n        <ClearPebble data-kit-props>\n          <nav aria-label=\"Main\" className=\"flex p-1.5\">\n            {tabs.map(({ label, icon }) => (\n              <button key={label} type=\"button\" aria-current={at === label ? \"page\" : undefined} onClick={() => setAt(label)} className=\"grid h-13 w-16 place-items-center rounded-full pt-0.5 text-xs font-medium outline-none hover:bg-white/25 focus-visible:ring-3 focus-visible:ring-ring aria-[current]:bg-white/45 dark:hover:bg-white/8 dark:aria-[current]:bg-white/15\">\n                {icon}\n                {label}\n              </button>\n            ))}\n          </nav>\n        </ClearPebble>\n        <ClearPebble className=\"aspect-square\">\n          <button type=\"button\" aria-label=\"Add a picture\" className=\"grid size-16 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring\">\n            <PlusIcon size={24} />\n          </button>\n        </ClearPebble>\n      </div>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -3071,6 +3309,117 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CheckIcon, FileIcon, RefreshClockwiseIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FileDropItem {\n  id: string;\n  file: File;\n  /** From 0 to 1. */\n  progress: number;\n  state: \"sending\" | \"done\" | \"failed\";\n  preview?: string;\n}\n\nexport interface FileDropProps extends Omit<React.ComponentProps<\"div\">, \"onChange\" | \"defaultValue\"> {\n  /** Same format as the accept attribute of a file input. */\n  accept?: string;\n  /** Largest file, in megabytes. */\n  maxSize?: number;\n  /** Most files at once. */\n  maxFiles?: number;\n  title?: string;\n  /** Sends one file. Call report with 0 to 1 as it goes, and throw to mark it failed. */\n  upload?: (file: File, report: (progress: number) => void) => Promise<void>;\n  onItemsChange?: (items: FileDropItem[]) => void;\n  /** Files to start with. */\n  defaultFiles?: File[];\n}\n\nconst sizeOf = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);\nconst fits = (file: File, accept: string) =>\n  !accept ||\n  accept.split(\",\").some((rule) => {\n    const want = rule.trim().toLowerCase();\n    if (want.startsWith(\".\")) return file.name.toLowerCase().endsWith(want);\n    return want.endsWith(\"/*\") ? file.type.startsWith(want.slice(0, -1)) : file.type === want;\n  });\n\n/** Upload area whose paper stack fans out when files hover over it. Shows previews, progress and a way to retry. */\nexport function FileDrop({\n  accept = \"image/*,application/pdf\",\n  maxSize = 10,\n  maxFiles = 6,\n  title = \"Drop files here\",\n  upload,\n  onItemsChange,\n  defaultFiles,\n  className,\n  ...props\n}: FileDropProps) {\n  const [items, setItems] = React.useState<FileDropItem[]>([]);\n  const [over, setOver] = React.useState(false);\n  const [problem, setProblem] = React.useState(\"\");\n  const depth = React.useRef(0);\n  const field = React.useRef<HTMLInputElement>(null);\n  const latest = React.useRef<FileDropItem[]>([]);\n  const id = React.useId();\n\n  const update = (change: (list: FileDropItem[]) => FileDropItem[]) => {\n    latest.current = change(latest.current);\n    setItems(latest.current);\n    onItemsChange?.(latest.current);\n  };\n  const patch = (key: string, next: Partial<FileDropItem>) => update((list) => list.map((item) => (item.id === key ? { ...item, ...next } : item)));\n\n  const send = async (item: FileDropItem) => {\n    patch(item.id, { state: \"sending\", progress: 0 });\n    try {\n      await upload?.(item.file, (progress) => patch(item.id, { progress: Math.min(1, progress) }));\n      patch(item.id, { state: \"done\", progress: 1 });\n    } catch {\n      patch(item.id, { state: \"failed\" });\n    }\n  };\n  const take = (files: File[]) => {\n    const room = maxFiles - latest.current.length;\n    const wrong = files.find((file) => !fits(file, accept));\n    const heavy = files.find((file) => file.size > maxSize * 1e6);\n    const good = files.filter((file) => fits(file, accept) && file.size <= maxSize * 1e6);\n    if (wrong) setProblem(`${wrong.name} is not a type we can take.`);\n    else if (heavy) setProblem(`${heavy.name} is over ${maxSize} MB. Try a smaller version.`);\n    else if (good.length > room) setProblem(`You can add up to ${maxFiles} files. The rest were left out.`);\n    else setProblem(\"\");\n    const added = good.slice(0, Math.max(0, room)).map((file) => ({\n      id: crypto.randomUUID(),\n      file,\n      progress: 0,\n      state: \"sending\" as const,\n      preview: file.type.startsWith(\"image/\") ? URL.createObjectURL(file) : undefined,\n    }));\n    update((list) => [...list, ...added]);\n    added.forEach(send);\n  };\n  const remove = (item: FileDropItem) => {\n    if (item.preview) URL.revokeObjectURL(item.preview);\n    update((list) => list.filter((other) => other.id !== item.id));\n    setProblem(\"\");\n    field.current?.focus();\n  };\n\n  const started = React.useRef(false);\n  const first = React.useEffectEvent(() => {\n    if (started.current || !defaultFiles?.length) return;\n    started.current = true;\n    take(defaultFiles);\n  });\n  React.useEffect(() => first(), [defaultFiles]);\n  React.useEffect(() => () => latest.current.forEach((item) => item.preview && URL.revokeObjectURL(item.preview)), []);\n\n  const limits = [accept.includes(\"image/\") && \"Photos\", accept.includes(\"pdf\") && \"PDF\"].filter(Boolean).join(\" or \") || \"Any type\";\n  const sheet = \"absolute inset-0 rounded-lg border bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.3,1.4,0.5,1)] motion-reduce:transition-none\";\n\n  return (\n    <div className={cn(\"w-full\", className)} {...props}>\n      <label\n        htmlFor={id}\n        data-over={over || undefined}\n        onDragEnter={(event) => {\n          event.preventDefault();\n          depth.current += 1;\n          setOver(true);\n        }}\n        onDragOver={(event) => event.preventDefault()}\n        onDragLeave={() => {\n          depth.current -= 1;\n          if (depth.current <= 0) setOver(false);\n        }}\n        onDrop={(event) => {\n          event.preventDefault();\n          depth.current = 0;\n          setOver(false);\n          take([...event.dataTransfer.files]);\n        }}\n        className={cn(\n          \"group flex cursor-pointer items-center gap-8 rounded-2xl bg-muted p-6 transition-[background-color,box-shadow] duration-200\",\n          \"hover:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50\",\n          over && \"bg-accent ring-2 ring-foreground\",\n        )}\n      >\n        <span aria-hidden className=\"relative ml-4 h-16 w-13 shrink-0\">\n          <span className={cn(sheet, \"-translate-x-1 -rotate-10 group-hover:-translate-x-1.5 group-hover:-rotate-14 group-data-over:-translate-x-4 group-data-over:-translate-y-1 group-data-over:-rotate-24\")} />\n          <span className={cn(sheet, \"translate-x-1 rotate-8 group-hover:translate-x-1.5 group-hover:rotate-12 group-data-over:translate-x-4 group-data-over:-translate-y-1 group-data-over:rotate-24\")} />\n          <span className={cn(sheet, \"grid place-items-center text-muted-foreground group-data-over:-translate-y-2\")}>\n            <FileIcon size={22} />\n          </span>\n        </span>\n        <span className=\"min-w-0\">\n          <span className=\"block text-lg font-medium\">{over ? \"Let go to add them\" : title}</span>\n          <span className=\"block text-sm text-foreground/75\">\n            or <span className=\"text-foreground underline underline-offset-4\">choose from your device</span>. {limits}, {maxSize} MB max.\n          </span>\n        </span>\n        <input\n          ref={field}\n          id={id}\n          type=\"file\"\n          multiple={maxFiles > 1}\n          accept={accept}\n          className=\"sr-only\"\n          onChange={(event) => {\n            take([...(event.target.files ?? [])]);\n            event.target.value = \"\";\n          }}\n        />\n      </label>\n\n      <p role=\"alert\" className={cn(\"text-sm text-destructive\", problem && \"mt-3\")}>\n        {problem}\n      </p>\n\n      {items.length > 0 && (\n        <ul className=\"mt-3\">\n          {items.map((item) => (\n            <li key={item.id} className=\"relative flex items-center gap-4 py-2.5 transition-[opacity,translate] duration-300 motion-reduce:transition-none starting:-translate-y-2 starting:opacity-0\">\n              <span className=\"grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted text-muted-foreground\">\n                {item.preview ? <img src={item.preview} alt=\"\" className={cn(\"size-full object-cover transition-opacity\", item.state === \"sending\" && \"opacity-50\")} /> : <FileIcon size={20} />}\n              </span>\n              <span className=\"min-w-0 flex-1\">\n                <span className=\"block truncate font-medium\">{item.file.name}</span>\n                <span className={cn(\"block text-sm tabular-nums\", item.state === \"failed\" ? \"text-destructive\" : \"text-muted-foreground\")}>\n                  {item.state === \"failed\" ? \"Did not go through\" : item.state === \"done\" ? sizeOf(item.file.size) : `${Math.round(item.progress * 100)}% of ${sizeOf(item.file.size)}`}\n                </span>\n                <span\n                  role=\"progressbar\"\n                  aria-label={`Sending ${item.file.name}`}\n                  aria-valuenow={Math.round(item.progress * 100)}\n                  className={cn(\"mt-1.5 block h-1 overflow-hidden rounded-full bg-muted transition-opacity duration-500\", item.state !== \"sending\" && \"hidden\")}\n                >\n                  <span className=\"block h-full origin-left rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none\" style={{ transform: `scaleX(${item.progress})` }} />\n                </span>\n              </span>\n              {item.state === \"done\" && <CheckIcon size={18} aria-label=\"Sent\" className=\"transition-[scale] duration-300 motion-reduce:transition-none starting:scale-0\" />}\n              {item.state === \"failed\" && (\n                <button type=\"button\" onClick={() => send(item)} className=\"flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n                  <RefreshClockwiseIcon size={16} />\n                  Try again\n                </button>\n              )}\n              <button type=\"button\" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item)} className=\"grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n                <XmarkIcon size={16} />\n              </button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { FileDrop } from \"@/components/ui/file-drop\";\n\nconst samples = [\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\"];\n\n// Stands in for a real request. The second file fails once, so you can see the retry.\nlet fail = true;\nasync function pretend(file: File, report: (progress: number) => void) {\n  const quick = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  for (let at = 0; at < 1 && !quick; at += 0.04 + Math.random() * 0.08) {\n    report(at);\n    await new Promise((done) => setTimeout(done, 130));\n    if (fail && file.name === \"stones.webp\" && at > 0.5) {\n      fail = false;\n      throw new Error(\"offline\");\n    }\n  }\n}\n\nexport default function FileDropDemo() {\n  const [files, setFiles] = React.useState<File[]>();\n  React.useEffect(() => {\n    const load = async (url: string) => {\n      const blob = await (await fetch(url)).blob();\n      return new File([blob], url.split(\"/\").pop()!, { type: \"image/webp\" });\n    };\n    Promise.all(samples.map(load)).then(setFiles, () => {});\n  }, []);\n\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-[10svh]\">\n      <div className=\"w-full max-w-lg\">\n        <h2 className=\"mb-5 text-xl font-semibold tracking-tight\">Photos for your shop page</h2>\n        <FileDrop upload={pretend} defaultFiles={files} data-kit-props />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "fine-sand": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "stay",
+        "type": "range",
+        "min": 0,
+        "max": 12,
+        "step": 0.5,
+        "default": 4,
+        "unit": "s"
+      },
+      {
+        "prop": "grain",
+        "type": "range",
+        "min": 1,
+        "max": 4,
+        "step": 0.1,
+        "default": 1.6,
+        "unit": "px"
+      },
+      {
+        "prop": "reach",
+        "type": "range",
+        "min": 20,
+        "max": 200,
+        "step": 5,
+        "default": 70,
+        "unit": "px"
+      },
+      {
+        "prop": "wind",
+        "type": "range",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.1,
+        "default": 1
+      }
+    ],
+    "spots": {
+      "stay": [
+        836,
+        837
+      ],
+      "grain": [
+        847,
+        850
+      ],
+      "reach": [
+        860,
+        862
+      ],
+      "wind": [
+        871,
+        872
+      ]
+    },
+    "groups": [
+      {
+        "name": "FineSandProps",
+        "props": [
+          {
+            "name": "lines",
+            "type": "string[]",
+            "required": true,
+            "description": "What is written. With more than one, the wind takes the sand from each to the next."
+          },
+          {
+            "name": "stay",
+            "type": "number",
+            "required": false,
+            "description": "Seconds each line stays.",
+            "default": "4"
+          },
+          {
+            "name": "grain",
+            "type": "number",
+            "required": false,
+            "description": "Size of a grain in large type, in pixels. Small type gets finer sand.",
+            "default": "1.6"
+          },
+          {
+            "name": "reach",
+            "type": "number",
+            "required": false,
+            "description": "How far the pointer pushes the sand, in pixels.",
+            "default": "70"
+          },
+          {
+            "name": "wind",
+            "type": "number",
+            "required": false,
+            "description": "Strength of the wind between two lines.",
+            "default": "1"
+          },
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "Colors mixed into the sand. Without them it takes the color of the text."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FineSandProps extends Omit<React.ComponentProps<\"span\">, \"children\"> {\n  /** What is written. With more than one, the wind takes the sand from each to the next. */\n  lines: string[];\n  /** Seconds each line stays. */\n  stay?: number;\n  /** Size of a grain in large type, in pixels. Small type gets finer sand. */\n  grain?: number;\n  /** How far the pointer pushes the sand, in pixels. */\n  reach?: number;\n  /** Strength of the wind between two lines. */\n  wind?: number;\n  /** Colors mixed into the sand. Without them it takes the color of the text. */\n  colors?: string[];\n}\n\n/** Words made of loose grains. Your pointer brushes them aside, and the wind carries them to the next line. */\nexport function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind = 1, colors, className, ...props }: FineSandProps) {\n  const host = React.useRef<HTMLSpanElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const canvas = React.useRef<HTMLCanvasElement>(null);\n  const [at, setAt] = React.useState(0);\n  const [ready, setReady] = React.useState(false);\n  const show = React.useRef<(line: number) => void>(() => {});\n  const shades = JSON.stringify(colors ?? []);\n  const words = JSON.stringify(lines);\n\n  React.useEffect(() => {\n    const node = host.current!;\n    const board = canvas.current!;\n    const pen = board.getContext(\"2d\")!;\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    // x, y, speed x, speed y, home x, home y, moment to leave, strength\n    const SIZE = 8;\n    let sand = new Float32Array();\n    let tones = new Uint32Array();\n    let [wide, tall, sharp, edge, frame, last, clock] = [0, 0, 1, 0, 0, 0, 0];\n    let picture: ImageData | null = null;\n    let pixels = new Uint32Array();\n    let [seen, line, size] = [true, 0, grain];\n    const hand = { x: -999, y: -999, on: false };\n\n    /** Every spot a grain could lie for one line, read from a drawing of the real text. */\n    const read = (index: number) => {\n      const text = node.querySelectorAll<HTMLElement>(\"[data-line]\")[index];\n      const style = getComputedStyle(text);\n      const frameBox = node.getBoundingClientRect();\n      const sheet = document.createElement(\"canvas\");\n      [sheet.width, sheet.height] = [Math.ceil(wide * 2), Math.ceil(tall * 2)];\n      const ink = sheet.getContext(\"2d\", { willReadFrequently: true })!;\n      ink.scale(2, 2);\n      ink.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;\n      ink.letterSpacing = style.letterSpacing === \"normal\" ? \"0px\" : style.letterSpacing;\n      const range = document.createRange();\n      const letters = text.firstChild!;\n      for (const match of (letters.textContent ?? \"\").matchAll(/\\S+/g)) {\n        range.setStart(letters, match.index);\n        range.setEnd(letters, match.index + match[0].length);\n        const box = range.getClientRects()[0];\n        if (box) ink.fillText(match[0], box.left - frameBox.left + edge, box.top - frameBox.top + edge + (box.height + ink.measureText(\"x\").fontBoundingBoxAscent - ink.measureText(\"x\").fontBoundingBoxDescent) / 2);\n      }\n      const { data, width, height } = ink.getImageData(0, 0, sheet.width, sheet.height);\n      const spots: number[] = [];\n      for (let y = 0; y < height; y += size * 2)\n        for (let x = 0; x < width; x += size * 2) {\n          const strength = data[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];\n          if (strength > 90) spots.push(x / 2, y / 2);\n        }\n      return spots;\n    };\n    const tint = () => {\n      const probe = document.createElement(\"canvas\").getContext(\"2d\", { willReadFrequently: true })!;\n      const list = JSON.parse(shades) as string[];\n      const palette = (list.length ? list : [getComputedStyle(node).color]).map((color) => {\n        probe.fillStyle = color === \"currentColor\" ? getComputedStyle(node).color : color;\n        probe.fillRect(0, 0, 1, 1);\n        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;\n        return (b << 16) | (g << 8) | r;\n      });\n      tones = Uint32Array.from({ length: sand.length / SIZE }, (_, i) => palette[(i * 7919) % palette.length]);\n    };\n    /** Gives every grain a new home. Spare ones share a spot, so nothing pops in or out. */\n    const settle = (index: number, jump: boolean) => {\n      const spots = read(index);\n      const many = spots.length / 2;\n      if (!many) return;\n      if (!sand.length) sand = new Float32Array(many * SIZE);\n      if (many > sand.length / SIZE) {\n        // More words, more sand: the new grains start inside the old ones.\n        const [old, count] = [sand, sand.length / SIZE];\n        sand = new Float32Array(many * SIZE);\n        for (let i = 0; i < many; i++) sand.set(old.subarray((i % count) * SIZE, (i % count) * SIZE + SIZE), i * SIZE);\n      }\n      tint();\n      const count = sand.length / SIZE;\n      for (let i = 0; i < count; i++) {\n        const spot = i < many ? i : Math.floor(((i * 0.61803) % 1) * many);\n        const k = i * SIZE;\n        const loose = (seed: number) => (((Math.sin(i * seed) * 43758.5) % 1) - 0.5) * size * 0.6;\n        sand[k + 4] = spots[spot * 2] + loose(12.9);\n        sand[k + 5] = spots[spot * 2 + 1] + loose(78.2);\n        sand[k + 7] = 0.7 + 0.3 * Math.abs(Math.sin(i * 3.7));\n        if (jump) [sand[k], sand[k + 1], sand[k + 2], sand[k + 3], sand[k + 6]] = [sand[k + 4], sand[k + 5], 0, 0, 0];\n        else sand[k + 6] = clock + (sand[k] / wide) * 0.7 + Math.random() * 0.25;\n      }\n    };\n\n    const draw = () => {\n      if (!picture) return;\n      pixels.fill(0);\n      const [across, down] = [board.width, board.height];\n      const dot = Math.max(1, Math.ceil(size * sharp));\n      for (let i = 0, k = 0; k < sand.length; i++, k += SIZE) {\n        const [x, y] = [Math.round(sand[k] * sharp), Math.round(sand[k + 1] * sharp)];\n        if (x < 0 || y < 0 || x + dot >= across || y + dot >= down) continue;\n        const tone = tones[i] | (Math.round(sand[k + 7] * 255) << 24);\n        for (let b = 0; b < dot; b++) for (let a = 0; a < dot; a++) pixels[(y + b) * across + x + a] = tone;\n      }\n      pen.putImageData(picture, 0, 0);\n    };\n    const step = (now: number) => {\n      const whole = Math.min(0.5, Math.max(0, now - last) / 1000);\n      last = now;\n      const steps = Math.max(1, Math.ceil(whole / 0.017));\n      const by = whole / steps;\n      let stir = hand.on;\n      for (let n = 0; n < steps; n++) {\n        clock += by;\n        for (let k = 0; k < sand.length; k += SIZE) {\n          const [x, y] = [sand[k], sand[k + 1]];\n          // Time since the gust reached this grain. Before that it lies still, right after it flies, later it comes down.\n          const age = clock - sand[k + 6];\n          const flying = sand[k + 6] > 0 && age > 0 && age < 0.55;\n          const waiting = sand[k + 6] > 0 && age <= 0;\n          let [ax, ay] = [0, 0];\n          if (flying) {\n            ax = (620 + 420 * Math.sin(k * 1.7)) * wind;\n            ay = (Math.sin(x * 0.021 + clock * 5 + k) * 520 - 190) * wind;\n          } else if (!waiting) {\n            const grip = sand[k + 6] > 0 ? Math.min(1, (age - 0.55) * 2.2) : 1;\n            ax = (sand[k + 4] - x) * 95 * grip;\n            ay = (sand[k + 5] - y) * 95 * grip;\n          }\n          const [dx, dy] = [x - hand.x, y - hand.y];\n          const near = dx * dx + dy * dy;\n          if (hand.on && near < reach * reach) {\n            const far = Math.sqrt(near) || 1;\n            const push = (1 - far / reach) * 9000;\n            ax += (dx / far) * push;\n            ay += (dy / far) * push;\n          }\n          const drag = Math.exp(-by * (flying ? 2.2 : 13));\n          sand[k + 2] = (sand[k + 2] + ax * by) * drag;\n          sand[k + 3] = (sand[k + 3] + ay * by) * drag;\n          sand[k] += sand[k + 2] * by;\n          sand[k + 1] += sand[k + 3] * by;\n          if (waiting || Math.abs(sand[k + 2]) + Math.abs(sand[k + 3]) > 1.5) stir = true;\n        }\n      }\n      draw();\n      frame = stir ? requestAnimationFrame(step) : 0;\n    };\n    const wake = () => {\n      if (frame || !seen || document.hidden) return;\n      if (calm.matches) return draw();\n      last = performance.now();\n      frame = requestAnimationFrame(step);\n    };\n    show.current = (index) => {\n      line = index;\n      settle(index, calm.matches);\n      wake();\n    };\n\n    const fit = () => {\n      const type = parseFloat(getComputedStyle(node).fontSize);\n      size = grain * Math.min(1.25, Math.max(0.6, type / 110));\n      // Room around the words, so flying sand is not cut off right at the letters.\n      edge = Math.round(type * 0.6);\n      sharp = Math.min(2, window.devicePixelRatio);\n      [wide, tall] = [node.offsetWidth + edge * 2, node.offsetHeight + edge * 2];\n      board.style.inset = `${-edge}px`;\n      board.style.width = `${wide}px`;\n      board.style.height = `${tall}px`;\n      [board.width, board.height] = [Math.round(wide * sharp), Math.round(tall * sharp)];\n      picture = pen.createImageData(board.width, board.height);\n      pixels = new Uint32Array(picture.data.buffer);\n      sand = new Float32Array();\n      settle(line, true);\n      draw();\n      setReady(true);\n    };\n    let gone = false;\n    const resize = new ResizeObserver(() => document.fonts.ready.then(() => gone || fit()));\n    resize.observe(node);\n    const watch = new IntersectionObserver(([entry]) => {\n      seen = entry.isIntersecting;\n      wake();\n    });\n    watch.observe(node);\n    const theme = new MutationObserver(() => {\n      tint();\n      draw();\n    });\n    theme.observe(document.documentElement, { attributeFilter: [\"class\", \"data-theme\", \"style\"] });\n    const move = (event: PointerEvent) => {\n      const box = node.getBoundingClientRect();\n      Object.assign(hand, { x: event.clientX - box.left + edge, y: event.clientY - box.top + edge, on: true });\n      if (!calm.matches) wake();\n    };\n    const leave = () => (hand.on = false);\n    node.addEventListener(\"pointermove\", move);\n    node.addEventListener(\"pointerleave\", leave);\n    node.addEventListener(\"pointercancel\", leave);\n    return () => {\n      gone = true;\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      watch.disconnect();\n      theme.disconnect();\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerleave\", leave);\n      node.removeEventListener(\"pointercancel\", leave);\n    };\n  }, [words, grain, reach, wind, shades]);\n\n  React.useEffect(() => {\n    if (lines.length < 2 || stay <= 0) return;\n    const timer = setInterval(() => {\n      const box = host.current!.getBoundingClientRect();\n      if (document.hidden || box.bottom < 0 || box.top > window.innerHeight || host.current!.matches(\":hover\")) return;\n      setAt((now) => (now + 1) % lines.length);\n    }, stay * 1000);\n    return () => clearInterval(timer);\n  }, [lines.length, stay]);\n  React.useEffect(() => {\n    if (ready) show.current(at);\n  }, [at, ready]);\n\n  return (\n    <span ref={host} className={cn(\"relative inline-grid\", className)} {...props}>\n      {lines.map((text, i) => (\n        // The real words stay where they are, only see-through, so they can still be read out, selected and printed.\n        <span\n          key={i}\n          data-line=\"\"\n          className={cn(\"col-start-1 row-start-1\", ready ? \"[-webkit-text-fill-color:transparent] print:[-webkit-text-fill-color:currentColor]\" : i > 0 && \"opacity-0\", i > 0 && \"pointer-events-none select-none print:hidden\")}\n        >\n          {`${text} `}\n        </span>\n      ))}\n      <canvas ref={canvas} aria-hidden className=\"pointer-events-none absolute max-w-none print:hidden\" />\n    </span>\n  );\n}\n",
+    "usage": "import { FineSand } from \"@/components/ui/fine-sand\";\n\nexport default function FineSandDemo() {\n  return (\n    <div className=\"flex min-h-svh flex-col justify-center p-6 sm:px-12\">\n      <h2 className=\"text-[clamp(3.25rem,13.5vw,10rem)] leading-[0.95] font-semibold tracking-tighter\">\n        <FineSand lines={[\"Written in sand\", \"Gone by dawn\"]} colors={[\"currentColor\", \"currentColor\", \"currentColor\", \"currentColor\", \"#e08a45\"]} data-kit-props />\n      </h2>\n      <p className=\"mt-8 max-w-md text-lg text-muted-foreground\">A festival on the beach at North Pier. Nothing we make this weekend is meant to last.</p>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -5573,6 +5922,123 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LoosePrintsProps extends React.ComponentProps<\"section\"> {\n  /** Six to ten pictures. They are decoration, so say what matters in the text. */\n  images: string[];\n  /** How far the pointer goes before the next print is laid down, in pixels. */\n  spacing?: number;\n  /** Width of a print, in pixels. */\n  size?: number;\n  /** How crooked the prints lie, in degrees. */\n  tilt?: number;\n}\n\n// Where the prints lie when nobody is playing: around the edges, clear of the middle.\nconst HOMES = [[9, 20], [89, 74], [80, 13], [25, 93], [98, 34], [0, 71], [52, 99], [58, 3], [33, 4], [70, 96]];\nconst lean = (i: number) => Math.sin(i * 12.9 + 1) * 1;\n\n/** The pointer lays pictures down like prints on a table. When it stops, they slide back out of the way. */\nexport function LoosePrints({ ref, images, spacing = 90, size = 190, tilt = 9, className, children, ...props }: LoosePrintsProps) {\n  const root = React.useRef<HTMLElement>(null);\n  const table = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n\n  React.useEffect(() => {\n    const host = root.current!;\n    const prints = Array.from(table.current!.children) as HTMLElement[];\n    let next = 0;\n    let top = 1;\n    let last: { x: number; y: number } | null = null;\n    let wait: ReturnType<typeof setTimeout>;\n    const put = (print: HTMLElement, left: string, up: string, turn: number) => {\n      print.style.left = left;\n      print.style.top = up;\n      print.style.rotate = `${turn}deg`;\n    };\n    const home = () => {\n      last = null;\n      prints.forEach((print, i) => {\n        if (!print.dataset.out) return;\n        delete print.dataset.out;\n        print.style.transitionDelay = `${(i % 5) * 45}ms`;\n        put(print, `${HOMES[i][0]}%`, `${HOMES[i][1]}%`, lean(i) * tilt);\n      });\n    };\n    const move = (event: PointerEvent) => {\n      clearTimeout(wait);\n      wait = setTimeout(home, 900);\n      const box = host.getBoundingClientRect();\n      const at = { x: event.clientX - box.left, y: event.clientY - box.top };\n      if (!last) {\n        last = at;\n        return;\n      }\n      if (Math.hypot(at.x - last.x, at.y - last.y) < spacing) return;\n      // A print leans into the direction it was thrown.\n      const throwing = Math.max(-1, Math.min(1, (at.x - last.x) / spacing));\n      last = at;\n      const print = prints[next];\n      next = (next + 1) % prints.length;\n      print.dataset.out = \"true\";\n      print.style.zIndex = String(++top);\n      print.style.transitionDelay = \"0ms\";\n      put(print, `${at.x}px`, `${at.y}px`, (throwing * 0.5 + lean(top) * 0.8) * tilt);\n      if (!window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches)\n        print.animate([{ scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 260, easing: \"cubic-bezier(.2,.8,.2,1)\" });\n    };\n    const leave = () => {\n      clearTimeout(wait);\n      wait = setTimeout(home, 250);\n    };\n    host.addEventListener(\"pointermove\", move, { passive: true });\n    host.addEventListener(\"pointerleave\", leave);\n    return () => {\n      clearTimeout(wait);\n      host.removeEventListener(\"pointermove\", move);\n      host.removeEventListener(\"pointerleave\", leave);\n    };\n  }, [images, spacing, tilt]);\n\n  return (\n    <section ref={root} className={cn(\"relative isolate touch-pan-y overflow-hidden\", className)} {...props}>\n      <div ref={table} aria-hidden className=\"pointer-events-none absolute inset-0 select-none\">\n        {images.slice(0, HOMES.length).map((src, i) => (\n          <img\n            key={src}\n            src={src}\n            alt=\"\"\n            draggable={false}\n            className=\"absolute aspect-[4/5] max-w-[34vw] -translate-1/2 rounded-md bg-muted object-cover shadow-lg ring-1 shadow-black/20 ring-black/10 transition-[left,top,rotate] duration-700 ease-[cubic-bezier(.3,.9,.3,1)] data-out:transition-none motion-reduce:transition-none\"\n            style={{ width: size, left: `${HOMES[i][0]}%`, top: `${HOMES[i][1]}%`, rotate: `${lean(i) * tilt}deg` }}\n          />\n        ))}\n      </div>\n      <div className=\"pointer-events-none relative z-[1] [&_a]:pointer-events-auto [&_button]:pointer-events-auto\">{children}</div>\n    </section>\n  );\n}\n",
     "usage": "import { LoosePrints } from \"@/components/ui/loose-prints\";\n\nconst images = [\"vase\", \"dunes\", \"night\", \"cup\", \"petals\", \"ridges\", \"arches\", \"tide\"].map((name) => `https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/${name}.webp`);\n\nexport default function LoosePrintsDemo() {\n  return (\n    <LoosePrints images={images} className=\"grid min-h-svh place-items-center p-6\" data-kit-props>\n      <div className=\"max-w-md text-center\">\n        <h2 className=\"text-4xl font-semibold tracking-tight text-balance sm:text-6xl\">Eight summers, one drawer</h2>\n        <p className=\"mx-auto mt-4 max-w-xs text-lg text-pretty text-muted-foreground\">Prints from a camera that never learned the date.</p>\n      </div>\n    </LoosePrints>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "low-tide": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "after",
+        "type": "range",
+        "min": 0,
+        "max": 600,
+        "step": 20,
+        "default": 140,
+        "unit": "px"
+      },
+      {
+        "prop": "width",
+        "type": "range",
+        "min": 640,
+        "max": 1400,
+        "step": 20,
+        "default": 1080,
+        "unit": "px"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 120,
+        "max": 1200,
+        "step": 20,
+        "default": 480,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "after": [
+        1109,
+        1112
+      ],
+      "width": [
+        1122,
+        1126
+      ],
+      "duration": [
+        1139,
+        1142
+      ]
+    },
+    "groups": [
+      {
+        "name": "LowTideLink",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": true,
+            "description": "\"#id\" follows that part of the page, and the small bar names it while you read it."
+          }
+        ]
+      },
+      {
+        "name": "LowTideProps",
+        "props": [
+          {
+            "name": "brand",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "Your logo or name, usually a link home."
+          },
+          {
+            "name": "links",
+            "type": "LowTideLink[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Sits at the end of the wide bar, such as a button."
+          },
+          {
+            "name": "after",
+            "type": "number",
+            "required": false,
+            "description": "Pixels to scroll before the bar gets small.",
+            "default": "140"
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "required": false,
+            "description": "Widest the bar gets, in pixels.",
+            "default": "1080"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds from wide to small.",
+            "default": "480"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDownIcon, MenuIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface LowTideLink {\n  label: string;\n  /** \"#id\" follows that part of the page, and the small bar names it while you read it. */\n  href: string;\n}\n\nexport interface LowTideProps extends Omit<React.ComponentProps<\"header\">, \"children\"> {\n  /** Your logo or name, usually a link home. */\n  brand: React.ReactNode;\n  links: LowTideLink[];\n  /** Sits at the end of the wide bar, such as a button. */\n  children?: React.ReactNode;\n  /** Pixels to scroll before the bar gets small. */\n  after?: number;\n  /** Widest the bar gets, in pixels. */\n  width?: number;\n  /** Milliseconds from wide to small. */\n  duration?: number;\n}\n\nconst focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\";\ntype Shape = \"wide\" | \"small\" | \"open\";\n\n/** A site header that pulls back to a small pill while you read down, tells you where you are, and comes back when you scroll up. */\nexport function LowTide({ ref, brand, links, children, after = 140, width = 1080, duration = 480, className, style, ...props }: LowTideProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [shape, setShape] = React.useState<Shape>(\"wide\");\n  const [at, setAt] = React.useState(-1);\n  const [sizes, setSizes] = React.useState<Record<Shape, [number, number]> | null>(null);\n  const now = React.useRef<Shape>(\"wide\");\n  const id = React.useId();\n  const go = React.useCallback((next: Shape) => {\n    now.current = next;\n    setShape(next);\n  }, []);\n\n  // The bar glides between three layouts, so it has to know how big each of them is.\n  React.useEffect(() => {\n    const layers = Array.from(root.current!.querySelectorAll<HTMLElement>(\"[data-layer]\"));\n    const watch = new ResizeObserver(() => setSizes(Object.fromEntries(layers.map((node) => [node.dataset.layer, [node.offsetWidth, node.offsetHeight]])) as Record<Shape, [number, number]>));\n    layers.forEach((node) => watch.observe(node));\n    return () => watch.disconnect();\n  }, []);\n\n  const hrefs = JSON.stringify(links.map((link) => link.href));\n  React.useEffect(() => {\n    let [last, turn, frame] = [window.scrollY, window.scrollY, 0];\n    const parts = (JSON.parse(hrefs) as string[]).map((href) => (href.startsWith(\"#\") && href.length > 1 ? document.getElementById(decodeURIComponent(href.slice(1))) : null));\n    const read = () => {\n      frame = 0;\n      const y = window.scrollY;\n      const whole = document.documentElement.scrollHeight - window.innerHeight;\n      root.current?.style.setProperty(\"--read\", String(whole > 0 ? Math.min(1, Math.max(0, y / whole)) : 0));\n      let current = -1;\n      parts.forEach((part, i) => part && part.getBoundingClientRect().top < window.innerHeight * 0.4 && (current = i));\n      setAt(current);\n      // `turn` is where the direction last changed. A nudge is not a decision.\n      if ((y > last && turn > last) || (y < last && turn < last)) turn = last;\n      last = y;\n      if (now.current === \"open\") {\n        if (Math.abs(y - turn) > 160) go(y > after ? \"small\" : \"wide\");\n      } else if (y <= after || y < turn - 70) go(\"wide\");\n      else if (y > turn + 20 && !root.current?.querySelector(\"[data-layer=wide] :focus-visible\")) go(\"small\");\n    };\n    const scrolled = () => (frame ||= requestAnimationFrame(read));\n    read();\n    window.addEventListener(\"scroll\", scrolled, { passive: true });\n    window.addEventListener(\"resize\", scrolled);\n    return () => {\n      cancelAnimationFrame(frame);\n      window.removeEventListener(\"scroll\", scrolled);\n      window.removeEventListener(\"resize\", scrolled);\n    };\n  }, [hrefs, after, go]);\n\n  React.useEffect(() => {\n    if (shape !== \"open\") return;\n    const list = root.current!.querySelector(\"[data-layer=open] nav\")!;\n    (list.querySelector<HTMLElement>(\"[aria-current]\") ?? list.querySelector(\"a\"))?.focus({ preventScroll: true });\n    const away = (event: PointerEvent) => !root.current?.contains(event.target as Node) && go(window.scrollY > after ? \"small\" : \"wide\");\n    document.addEventListener(\"pointerdown\", away);\n    return () => document.removeEventListener(\"pointerdown\", away);\n  }, [shape, after, go]);\n\n  const close = (focusBar: boolean) => {\n    go(window.scrollY > after ? \"small\" : \"wide\");\n    if (focusBar) requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-layer=${now.current}] [data-menu]`)?.focus());\n  };\n  const layer = (key: Shape, extra: string) => ({\n    \"data-layer\": key,\n    inert: shape !== key,\n    className: cn(\"absolute top-0 left-1/2 -translate-x-1/2 transition-[opacity,filter] motion-reduce:transition-none\", shape === key ? \"opacity-100 duration-300 delay-100\" : \"opacity-0 blur-xs duration-150\", extra),\n  });\n  const box = sizes?.[shape];\n\n  return (\n    <header\n      ref={root}\n      data-shape={shape}\n      onKeyDown={(event) => event.key === \"Escape\" && shape === \"open\" && close(true)}\n      className={cn(\"pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center text-foreground\", className)}\n      style={{ \"--glide\": `${duration}ms`, ...style } as React.CSSProperties}\n      {...props}\n    >\n      <div\n        className={cn(\n          \"pointer-events-auto relative overflow-hidden border bg-popover/90 shadow-lg shadow-black/5 backdrop-blur-xl transition-[width,height,border-radius] duration-(--glide) ease-[cubic-bezier(0.3,1.25,0.4,1)] motion-reduce:transition-none\",\n          shape === \"open\" ? \"rounded-[1.75rem]\" : \"rounded-[2rem]\",\n        )}\n        // Before the first measurement it is simply the wide bar.\n        style={box ? { width: box[0] + 2, height: box[1] + 2 } : { width: `min(100vw - 1.5rem, ${width}px)`, height: 66 }}\n      >\n        <div {...layer(\"wide\", \"flex h-16 items-center gap-2 pr-2.5 pl-5\")} style={{ width: `min(100vw - 1.5rem - 2px, ${width}px)` }}>\n          <div className=\"mr-auto shrink-0\">{brand}</div>\n          <nav aria-label=\"Main\" className=\"hidden md:block\">\n            <ul className=\"flex\">\n              {links.map((link, i) => (\n                <li key={link.href}>\n                  <a href={link.href} aria-current={i === at ? \"location\" : undefined} className={cn(\"flex h-11 items-center rounded-full px-3.5 text-sm font-medium text-muted-foreground hover:text-foreground aria-[current]:text-foreground\", focus)}>\n                    {link.label}\n                  </a>\n                </li>\n              ))}\n            </ul>\n          </nav>\n          {children}\n          <button type=\"button\" data-menu=\"\" aria-label=\"Menu\" aria-expanded={shape === \"open\"} aria-controls={`${id}list`} onClick={() => go(\"open\")} className={cn(\"grid size-11 place-items-center rounded-full hover:bg-accent md:hidden\", focus)}>\n            <MenuIcon size={21} />\n          </button>\n        </div>\n\n        <div {...layer(\"small\", \"w-max\")}>\n          <button type=\"button\" data-menu=\"\" aria-expanded={shape === \"open\"} aria-controls={`${id}list`} onClick={() => go(\"open\")} className={cn(\"flex h-12 items-center gap-3 rounded-full pr-4 pl-3 text-sm font-medium hover:bg-accent\", focus)}>\n            <svg aria-hidden viewBox=\"0 0 24 24\" className=\"size-6 -rotate-90\">\n              <circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"3\" className=\"opacity-15\" />\n              <circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"3\" strokeLinecap=\"round\" pathLength=\"1\" strokeDasharray=\"1.001\" style={{ strokeDashoffset: \"calc(1 - var(--read, 0))\" }} />\n            </svg>\n            <span className=\"max-w-[60vw] truncate\">\n              <span className=\"sr-only\">You are at </span>\n              {links[at]?.label ?? \"The beginning\"}\n            </span>\n            <ChevronDownIcon size={16} className=\"text-muted-foreground\" />\n          </button>\n        </div>\n\n        <div {...layer(\"open\", \"w-[min(21rem,100vw-1.5rem-2px)] p-2\")}>\n          <div className=\"flex items-center justify-between pl-3.5\">\n            {brand}\n            <button type=\"button\" aria-label=\"Close the menu\" onClick={() => close(true)} className={cn(\"grid size-11 place-items-center rounded-full hover:bg-accent\", focus)}>\n              <XmarkIcon size={20} />\n            </button>\n          </div>\n          <nav aria-label=\"Parts of this page\" id={`${id}list`} className=\"mt-1\">\n            <ul>\n              {links.map((link, i) => (\n                <li key={link.href}>\n                  <a\n                    href={link.href}\n                    aria-current={i === at ? \"location\" : undefined}\n                    onClick={() => close(false)}\n                    className={cn(\"flex min-h-12 items-center rounded-2xl px-3.5 text-lg font-medium text-muted-foreground hover:bg-accent hover:text-foreground aria-[current]:bg-accent aria-[current]:text-foreground\", focus)}\n                  >\n                    {link.label}\n                  </a>\n                </li>\n              ))}\n            </ul>\n          </nav>\n        </div>\n      </div>\n    </header>\n  );\n}\n",
+    "usage": "import { LowTide } from \"@/components/ui/low-tide\";\n\nconst parts = [\n  { id: \"route\", label: \"The route\", text: \"Five days and 61 kilometers, hut to hut, from the bus stop at Hollin to the lighthouse. No day is longer than seven hours, and the third is short on purpose: that is where the view is.\", more: \"Walk it south to north. The wind is behind you then, and the climb comes on a fresh pair of legs. Red and white marks lead the way, and where the fog hides them there are cairns every fifty steps.\" },\n  { id: \"pack\", label: \"What to pack\", text: \"Shoes you already know. One dry layer that stays dry. A sheet sleeping bag, because the huts have blankets but nothing under them.\", more: \"Leave the stove at home. Every hut cooks at six, and there is always soup left at nine. Bring cash for the small one on day two, which has never owned a card reader.\" },\n  { id: \"huts\", label: \"The huts\", text: \"Four of them, with twelve to forty beds each. They fill up on Fridays. Call a day ahead, and call again if you are not coming, because somebody else is still walking.\", more: \"Boots stay in the porch. Lights go out at ten. Whoever is last out in the morning closes the shutters and sweeps the stairs.\" },\n  { id: \"weather\", label: \"The weather\", text: \"It changes at noon. If the far ridge is gone, you have an hour. If the near one is gone, you should already be sitting down with a cup of something.\", more: \"June has snow in the shade, July has storms after three, and September has neither but gets dark early. Pick the one you would rather complain about.\" },\n  { id: \"there\", label: \"Getting there\", text: \"The 7:40 train from the coast meets the bus at Hollin. It waits for the train, even when the train is late, and the driver knows why you are there.\", more: \"At the far end, the lighthouse keeper sells ice cream and a boat ticket. The last boat leaves at five.\" },\n];\n\nexport default function LowTideDemo() {\n  return (\n    <div className=\"bg-background\">\n      <LowTide\n        brand={\n          <a href=\"#top\" className=\"rounded-md text-lg font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n            Ridgeline\n          </a>\n        }\n        links={parts.map(({ id, label }) => ({ href: `#${id}`, label }))}\n        data-kit-props\n      >\n        <a href=\"#there\" className=\"flex h-11 items-center rounded-full bg-primary px-4.5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50\">\n          Book a bed\n        </a>\n      </LowTide>\n      <div id=\"top\" className=\"relative grid h-[88svh] min-h-120 place-items-end overflow-hidden\">\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\" alt=\"Blue mountain ridges, one behind the other\" className=\"absolute inset-0 size-full object-cover\" />\n        <div className=\"absolute inset-0 bg-linear-to-t from-black/70 to-transparent to-60%\" />\n        <h2 className=\"relative mx-auto w-full max-w-3xl px-6 pb-14 text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl\">Five days on the ridge</h2>\n      </div>\n      <div className=\"mx-auto max-w-3xl px-6 pb-[40svh]\">\n        {parts.map(({ id, label, text, more }) => (\n          <section key={id} id={id} className=\"scroll-mt-8 pt-24\">\n            <h3 className=\"text-3xl font-semibold tracking-tight\">{label}</h3>\n            <p className=\"mt-5 text-xl leading-relaxed\">{text}</p>\n            <p className=\"mt-5 text-lg leading-relaxed text-muted-foreground\">{more}</p>\n          </section>\n        ))}\n      </div>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -8108,6 +8574,99 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface PileUpSheet {\n  title: string;\n  /** Short text at the far end of the edge. */\n  note?: React.ReactNode;\n  /** Any CSS color for the paper. Follows the card color when left out. */\n  color?: string;\n  /** Any CSS color for the text on it. */\n  ink?: string;\n  content: React.ReactNode;\n}\n\nexport interface PileUpProps extends Omit<React.ComponentProps<\"ol\">, \"children\"> {\n  sheets: PileUpSheet[];\n  /** Height of the edge that stays in sight, in pixels. */\n  edge?: number;\n  /** Space above the pile, in pixels. Raise it when your page has a fixed header. */\n  top?: number;\n  /** How much smaller a sheet gets with each one on top of it. 0 keeps them all the same width. */\n  shrink?: number;\n  /** Scroll between one sheet and the next, in pixels. */\n  gap?: number;\n}\n\n/** Sheets that pile up as you scroll. Every title stays in sight, and pressing one brings you back to it. */\nexport function PileUp({ sheets, edge = 64, top = 16, shrink = 0.025, gap = 96, className, style, ref, ...props }: PileUpProps) {\n  const root = React.useRef<HTMLOListElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const count = sheets.length;\n\n  // Every sheet is as tall as the tallest, so none peeks out from under the next.\n  React.useEffect(() => {\n    const list = root.current!;\n    const insides = Array.from(list.querySelectorAll<HTMLElement>(\"[data-inside]\"));\n    const measure = () => list.style.setProperty(\"--tall\", `${Math.max(...insides.map((node) => node.offsetHeight))}px`);\n    const resize = new ResizeObserver(measure);\n    insides.forEach((node) => resize.observe(node));\n    return () => resize.disconnect();\n  }, [count]);\n\n  React.useEffect(() => {\n    const list = root.current!;\n    const rows = Array.from(list.children) as HTMLElement[];\n    const papers = rows.map((row) => row.firstElementChild as HTMLElement);\n    let frame = 0;\n    let visible = false;\n    const paint = () => {\n      frame = 0;\n      const box = list.getBoundingClientRect();\n      const tall = rows[0].offsetHeight;\n      let above = 0;\n      for (let i = count - 1; i >= 0; i--) {\n        papers[i].style.transform = above ? `scale(${1 - above * shrink})` : \"\";\n        papers[i].style.setProperty(\"--shade\", String(Math.min(1, above) * 0.05 + above * 0.02));\n        // How far this one has come over the sheet before it.\n        const rest = parseFloat(getComputedStyle(rows[i]).top);\n        const natural = box.top + i * (tall + gap);\n        above += Math.min(1, Math.max(0, 1 - (natural - rest) / tall));\n      }\n    };\n    const ask = () => {\n      if (visible) frame ||= requestAnimationFrame(paint);\n    };\n    const seen = new IntersectionObserver(([entry]) => {\n      visible = entry.isIntersecting;\n      ask();\n    });\n    paint();\n    seen.observe(list);\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      cancelAnimationFrame(frame);\n      seen.disconnect();\n      window.removeEventListener(\"scroll\", ask);\n      window.removeEventListener(\"resize\", ask);\n    };\n  }, [count, gap, shrink, edge, top]);\n\n  const go = (i: number) => {\n    const list = root.current!;\n    const row = list.children[i] as HTMLElement;\n    const natural = list.getBoundingClientRect().top + window.scrollY + i * (row.offsetHeight + gap);\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    window.scrollTo({ top: natural - parseFloat(getComputedStyle(row).top), behavior: still ? \"instant\" : \"smooth\" });\n  };\n  const covered = (i: number) => {\n    const next = root.current!.children[i + 1]?.getBoundingClientRect();\n    const row = root.current!.children[i].getBoundingClientRect();\n    return !!next && next.top < row.top + row.height * 0.6;\n  };\n\n  // On a low screen the pile moves up until the last lines of the sheet fit.\n  const rest = (i: number) => `min(${top + i * edge}px, 100svh - var(--tall) - 16px)`;\n\n  return (\n    <ol\n      ref={root}\n      className={cn(\"flex flex-col\", className)}\n      style={{ \"--tall\": \"26rem\", ...style } as React.CSSProperties}\n      {...props}\n    >\n      {sheets.map((sheet, i) => {\n        // Space below, taken back above the next one, lets the whole pile leave together.\n        const below = (at: number) => `(${rest(count - 1)} - ${rest(at)})`;\n        return (\n          <li\n            key={sheet.title}\n            className=\"sticky\"\n            style={{ top: rest(i), marginBottom: `calc(${below(i)})`, marginTop: i ? `calc(${gap}px - ${below(i - 1)})` : undefined }}\n            onFocusCapture={(event) => {\n              if (!(event.target as Element).closest(\"[data-edge]\") && covered(i)) go(i);\n            }}\n          >\n            <article\n              className=\"relative min-h-(--tall) origin-top overflow-clip rounded-3xl border bg-card text-card-foreground shadow-[0_-6px_24px_-12px_#0003] after:pointer-events-none after:absolute after:inset-0 after:bg-black after:opacity-(--shade)\"\n              style={{ background: sheet.color, color: sheet.ink, borderColor: sheet.color && \"transparent\" }}\n            >\n              <div data-inside=\"\">\n                <h3 data-edge=\"\">\n                  <button\n                    type=\"button\"\n                    onClick={() => go(i)}\n                    className=\"flex w-full items-center justify-between gap-4 rounded-t-3xl px-5 text-left text-lg font-semibold tracking-tight -outline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-current md:px-8 md:text-xl\"\n                    style={{ height: edge }}\n                  >\n                    <span className=\"truncate\">{sheet.title}</span>\n                    {sheet.note && <span className=\"shrink-0 text-sm font-medium tracking-normal\">{sheet.note}</span>}\n                  </button>\n                </h3>\n                {sheet.content}\n              </div>\n            </article>\n          </li>\n        );\n      })}\n    </ol>\n  );\n}\n",
     "usage": "import { PileUp } from \"@/components/ui/pile-up\";\n\nfunction Day({ line, text, link, art, alt }: { line: string; text: string; link: string; art: string; alt: string }) {\n  return (\n    <div className=\"grid gap-6 px-5 pt-2 pb-5 md:grid-cols-2 md:gap-10 md:px-8 md:pb-8\">\n      <div className=\"flex flex-col\">\n        <p className=\"max-w-[16ch] text-3xl leading-[1.05] font-semibold tracking-tight text-balance md:text-5xl\">{line}</p>\n        <p className=\"mt-4 max-w-[38ch] md:text-lg md:leading-7\">{text}</p>\n        <a href=\"#book\" className=\"mt-auto w-fit pt-5 font-medium underline underline-offset-4 outline-offset-4 outline-current focus-visible:outline-2\">\n          {link}\n        </a>\n      </div>\n      <img src={art} alt={alt} className=\"h-44 w-full rounded-2xl object-cover md:h-72\" />\n    </div>\n  );\n}\n\nconst sheets = [\n  { title: \"Thursday\", note: \"Arrive\", color: \"#f3d9c0\", ink: \"#3b2415\", content: <Day line=\"Nothing is planned\" text=\"The gate is open from two. Find your bed, lose your shoes, and eat whenever the bell goes.\" link=\"How to get here\" art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\" alt=\"Orange dunes in low light\" /> },\n  { title: \"Friday\", note: \"Clay\", color: \"#e8674a\", ink: \"#2a0f08\", content: <Day line=\"Make one bad bowl\" text=\"Everybody's first bowl leans. We fire them all, and the worst one gets the best shelf.\" link=\"What to wear\" art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\" alt=\"A thick white cup on an orange saucer\" /> },\n  { title: \"Saturday\", note: \"Water\", color: \"#bcd8d6\", ink: \"#0f2d33\", content: <Day line=\"Walk out at low tide\" text=\"Leave at seven with Linus, who knows where the sand is firm. Back before the sea is.\" link=\"See the tide times\" art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" alt=\"Calm sea at sunset\" /> },\n  { title: \"Sunday\", note: \"Leave slowly\", color: \"#1f3a36\", ink: \"#f0ead9\", content: <Day line=\"Take the late train\" text=\"Breakfast runs until noon. Your bowl is wrapped in newspaper, next to the door.\" link=\"Book the weekend\" art=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\" alt=\"A green vase with one branch\" /> },\n];\n\nexport default function PileUpDemo() {\n  return (\n    <div className=\"mx-auto max-w-5xl px-4 md:px-8\">\n      <h2 className=\"flex min-h-[46svh] max-w-[14ch] items-end pb-10 text-5xl leading-none font-semibold tracking-tighter md:text-7xl\">Four days at the kiln</h2>\n      <PileUp sheets={sheets} data-kit-props />\n      <p className=\"flex min-h-[70svh] items-center text-lg text-muted-foreground\">Twelve beds, four weekends a year.</p>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "point-here": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "round",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.9
+      },
+      {
+        "prop": "level",
+        "type": "select",
+        "options": [
+          "L",
+          "M",
+          "Q",
+          "H"
+        ],
+        "default": "M"
+      }
+    ],
+    "spots": {
+      "round": [
+        2428,
+        2431
+      ],
+      "level": [
+        2477,
+        2480
+      ]
+    },
+    "groups": [
+      {
+        "name": "PointHereProps",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "What the code holds. A link also opens when the code is pressed, since nobody can scan their own screen."
+          },
+          {
+            "name": "round",
+            "type": "number",
+            "required": false,
+            "description": "How round the marks are, from 0 to 1.",
+            "default": "0.9"
+          },
+          {
+            "name": "ink",
+            "type": "string",
+            "required": false,
+            "description": "Color of the marks. Keep it dark, cameras look for dark on light.",
+            "default": "\"#171717\""
+          },
+          {
+            "name": "paper",
+            "type": "string",
+            "required": false,
+            "description": "Color behind the marks.",
+            "default": "\"#ffffff\""
+          },
+          {
+            "name": "level",
+            "type": "CodeLevel",
+            "required": false,
+            "description": "How much may wear off before it stops working: 7, 15, 25 or 30 percent.",
+            "default": "\"M\""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "A small mark for the middle, such as a logo. The code then uses the strongest level."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "Name for screen readers."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport type CodeLevel = \"L\" | \"M\" | \"Q\" | \"H\";\n\nexport interface PointHereProps extends Omit<React.ComponentProps<\"figure\">, \"children\"> {\n  /** What the code holds. A link also opens when the code is pressed, since nobody can scan their own screen. */\n  value: string;\n  /** How round the marks are, from 0 to 1. */\n  round?: number;\n  /** Color of the marks. Keep it dark, cameras look for dark on light. */\n  ink?: string;\n  /** Color behind the marks. */\n  paper?: string;\n  /** How much may wear off before it stops working: 7, 15, 25 or 30 percent. */\n  level?: CodeLevel;\n  /** A small mark for the middle, such as a logo. The code then uses the strongest level. */\n  children?: React.ReactNode;\n  /** Name for screen readers. */\n  label?: string;\n}\n\n/** Marks with a rounded corner wherever nothing touches it, so neighbors flow together. */\nfunction marksPath(size: number, on: (x: number, y: number) => boolean, round: number) {\n  const r = round / 2;\n  let path = \"\";\n  const corner = (x: number, y: number, dx: number, dy: number) => (r ? `a${r} ${r} 0 0 1 ${x * r} ${y * r}` : `l${dx} ${dy}`);\n  for (let y = 0; y < size; y++) {\n    for (let x = 0; x < size; x++) {\n      const [up, right, down, left] = [on(x, y - 1), on(x + 1, y), on(x, y + 1), on(x - 1, y)];\n      if (on(x, y)) {\n        const [tl, tr, br, bl] = [up || left, up || right, down || right, down || left].map((touched) => (touched ? 0 : r));\n        path += `M${x + tl} ${y}H${x + 1 - tr}${tr ? corner(1, 1, 0, 0) : \"\"}V${y + 1 - br}${br ? corner(-1, 1, 0, 0) : \"\"}H${x + bl}${bl ? corner(-1, -1, 0, 0) : \"\"}V${y + tl}${tl ? corner(1, -1, 0, 0) : \"\"}z`;\n      } else if (r) {\n        // The inside of a bend gets a little ink, the way two drops join.\n        const s = r * 0.7;\n        if (up && left && on(x - 1, y - 1)) path += `M${x} ${y}h${s}a${s} ${s} 0 0 0 ${-s} ${s}z`;\n        if (up && right && on(x + 1, y - 1)) path += `M${x + 1} ${y}v${s}a${s} ${s} 0 0 0 ${-s} ${-s}z`;\n        if (down && right && on(x + 1, y + 1)) path += `M${x + 1} ${y + 1}h${-s}a${s} ${s} 0 0 0 ${s} ${-s}z`;\n        if (down && left && on(x - 1, y + 1)) path += `M${x} ${y + 1}v${-s}a${s} ${s} 0 0 0 ${s} ${s}z`;\n      }\n    }\n  }\n  return path;\n}\n\n/** A code for a phone camera, with marks that flow together and room for your logo. */\nexport function PointHere({ value, round = 0.9, ink = \"#171717\", paper = \"#ffffff\", level = \"M\", children, label, className, style, ...props }: PointHereProps) {\n  const [was, setWas] = React.useState(value);\n  const middle = children !== undefined && children !== null;\n  const link = /^https?:\\/\\//i.test(value);\n\n  const draw = (text: string) => {\n    const cells = encode(text, middle ? \"H\" : level);\n    const size = cells.length;\n    // An odd number of cells, so the hole sits on the middle one.\n    const hole = middle ? Math.ceil(size * 0.22) | 1 : 0;\n    const from = (size - hole) / 2;\n    const eye = (x: number, y: number) => (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);\n    const on = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && cells[y][x] && !eye(x, y) && !(hole && x >= from && x < from + hole && y >= from && y < from + hole);\n    return { size, hole, path: marksPath(size, on, Math.min(1, Math.max(0, round))) };\n  };\n  const picture = (text: string) => {\n    const { size, hole, path } = draw(text);\n    const soft = Math.min(1, Math.max(0, round));\n    return (\n      <>\n        <svg viewBox={`-2 -2 ${size + 4} ${size + 4}`} className=\"block size-full\" xmlns=\"http://www.w3.org/2000/svg\">\n          <rect x=\"-2\" y=\"-2\" width={size + 4} height={size + 4} fill={paper} />\n          <path d={path} fill={ink} />\n          {[\n            [0, 0],\n            [size - 7, 0],\n            [0, size - 7],\n          ].map(([x, y]) => (\n            <g key={`${x}-${y}`}>\n              <rect x={x + 0.5} y={y + 0.5} width=\"6\" height=\"6\" rx={soft * 2} fill=\"none\" stroke={ink} />\n              <rect x={x + 2} y={y + 2} width=\"3\" height=\"3\" rx={soft * 1.1} fill={ink} />\n            </g>\n          ))}\n        </svg>\n        {middle && (\n          <span data-middle=\"\" className=\"absolute top-1/2 left-1/2 grid -translate-1/2 place-items-center [&>*]:size-full\" style={{ color: ink, width: `${((hole - 0.8) / (size + 4)) * 100}%`, aspectRatio: 1 }}>\n            {children}\n          </span>\n        )}\n      </>\n    );\n  };\n\n  const code = (\n    <span role=\"img\" aria-label={label ?? `Code for ${value}`} className=\"relative block aspect-square w-full overflow-hidden rounded-[inherit]\">\n      {was !== value && <span className=\"absolute inset-0\">{picture(was)}</span>}\n      <span\n        key={value}\n        data-code=\"\"\n        onTransitionEnd={() => setWas(value)}\n        className=\"absolute inset-0 transition-[clip-path] duration-500 ease-out [clip-path:circle(75%)] motion-reduce:transition-none starting:[clip-path:circle(0%)]\"\n      >\n        {picture(value)}\n      </span>\n    </span>\n  );\n  return (\n    <figure className={cn(\"w-56 rounded-2xl\", className)} style={{ background: paper, ...style }} {...props}>\n      {link ? (\n        <a href={value} className=\"block rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background\">\n          {code}\n        </a>\n      ) : (\n        code\n      )}\n    </figure>\n  );\n}\n\n/** Saves the code inside an element as a file. SVG for print, PNG for everything else. */\nexport async function saveCode(element: HTMLElement, name = \"code\", kind: \"svg\" | \"png\" = \"svg\", pixels = 1200) {\n  const layer = element.querySelector(\"[data-code]\");\n  const svg = layer?.querySelector(\"svg\")?.cloneNode(true) as SVGSVGElement | undefined;\n  if (!layer || !svg) return;\n  const logo = layer.querySelector(\"[data-middle] svg\");\n  if (logo) {\n    const [frame, box] = [layer.getBoundingClientRect(), logo.getBoundingClientRect()];\n    const view = svg.viewBox.baseVal;\n    const mark = logo.cloneNode(true) as SVGSVGElement;\n    const scale = view.width / frame.width;\n    Object.entries({ x: view.x + (box.x - frame.x) * scale, y: view.y + (box.y - frame.y) * scale, width: box.width * scale, height: box.height * scale }).forEach(([key, number]) => mark.setAttribute(key, number.toFixed(3)));\n    mark.setAttribute(\"color\", getComputedStyle(logo).color);\n    svg.append(mark);\n  }\n  svg.setAttribute(\"width\", String(pixels));\n  svg.setAttribute(\"height\", String(pixels));\n  let file = new Blob([new XMLSerializer().serializeToString(svg)], { type: \"image/svg+xml\" });\n  if (kind === \"png\") {\n    const image = new Image();\n    image.src = URL.createObjectURL(file);\n    await image.decode();\n    const canvas = Object.assign(document.createElement(\"canvas\"), { width: pixels, height: pixels });\n    canvas.getContext(\"2d\")!.drawImage(image, 0, 0, pixels, pixels);\n    URL.revokeObjectURL(image.src);\n    file = await new Promise((done) => canvas.toBlob((blob) => done(blob!), \"image/png\"));\n  }\n  const link = Object.assign(document.createElement(\"a\"), { href: URL.createObjectURL(file), download: `${name}.${kind}` });\n  link.click();\n  setTimeout(() => URL.revokeObjectURL(link.href), 1000);\n}\n\n/* From here on: turning text into cells, after the QR code standard (ISO 18004), versions 1 to 20. */\n\n/** For each level: its two bits, repair bytes in one block, and number of blocks, by version. */\nconst LEVELS: Record<CodeLevel, [number, number[], number[]]> = {\n  L: [1, [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28], [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8]],\n  M: [0, [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26], [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16]],\n  Q: [3, [13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30], [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20]],\n  H: [2, [17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28], [1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25]],\n};\nconst POWER = new Uint8Array(512);\nconst LOG = new Uint8Array(256);\nfor (let i = 0, x = 1; i < 255; i++) {\n  POWER[i] = POWER[i + 255] = x;\n  LOG[x] = i;\n  x = (x << 1) ^ (x & 128 ? 0x11d : 0);\n}\n\n/** Bytes that let a camera repair the ones it could not read. */\nfunction repair(data: number[], count: number) {\n  let rule = [1];\n  for (let i = 0; i < count; i++) {\n    const next = [...rule, 0];\n    rule.forEach((value, k) => value && (next[k + 1] ^= POWER[LOG[value] + i]));\n    rule = next;\n  }\n  const rest = [...data, ...Array<number>(count).fill(0)];\n  for (let i = 0; i < data.length; i++) {\n    const lead = rest[i];\n    if (lead) rule.forEach((value, k) => value && (rest[i + k] ^= POWER[LOG[value] + LOG[lead]]));\n  }\n  return rest.slice(data.length);\n}\n\n/** How many bytes fit in a code of this version, before any are set aside for repair. */\nfunction room(version: number) {\n  const steps = version > 1 ? Math.floor(version / 7) + 2 : 0;\n  const taken = steps ? (25 * steps - 10) * steps - 55 + (version > 6 ? 36 : 0) : 0;\n  return Math.floor(((16 * version + 128) * version + 64 - taken) / 8);\n}\n\nfunction encode(text: string, level: CodeLevel): boolean[][] {\n  const bytes = new TextEncoder().encode(text);\n  const [bits, perBlock, blockCount] = LEVELS[level];\n  let version = 1;\n  const holds = (v: number) => room(v) - perBlock[v - 1] * blockCount[v - 1];\n  while (version <= 20 && holds(version) * 8 < 4 + (version > 9 ? 16 : 8) + bytes.length * 8) version++;\n  if (version > 20) throw new Error(`Too long for one code: ${bytes.length} bytes at level ${level}.`);\n\n  // The message: kind, length, text, then filler.\n  const stream: number[] = [];\n  const write = (value: number, length: number) => {\n    for (let i = length - 1; i >= 0; i--) stream.push((value >> i) & 1);\n  };\n  write(4, 4);\n  write(bytes.length, version > 9 ? 16 : 8);\n  bytes.forEach((byte) => write(byte, 8));\n  write(0, Math.min(4, holds(version) * 8 - stream.length));\n  write(0, (8 - (stream.length % 8)) % 8);\n  for (let i = 0; stream.length < holds(version) * 8; i++) write(i % 2 ? 17 : 236, 8);\n  const message = Array.from({ length: stream.length / 8 }, (_, i) => stream.slice(i * 8, i * 8 + 8).reduce((sum, bit) => sum * 2 + bit, 0));\n\n  // Split in blocks, each with its own repair bytes, then dealt out like cards.\n  const [blocks, extra] = [blockCount[version - 1], perBlock[version - 1]];\n  const short = Math.floor(message.length / blocks);\n  const long = message.length % blocks;\n  let at = 0;\n  const parts = Array.from({ length: blocks }, (_, i) => message.slice(at, (at += short + (i >= blocks - long ? 1 : 0))));\n  const repairs = parts.map((part) => repair(part, extra));\n  const dealt: number[] = [];\n  for (let i = 0; i <= short; i++) parts.forEach((part) => i < part.length && dealt.push(part[i]));\n  for (let i = 0; i < extra; i++) repairs.forEach((part) => dealt.push(part[i]));\n\n  // The parts every code has: three eyes, small targets, and two dotted rulers.\n  const size = version * 4 + 17;\n  const cells = Array.from({ length: size }, () => Array<boolean>(size).fill(false));\n  const fixed = Array.from({ length: size }, () => Array<boolean>(size).fill(false));\n  const put = (x: number, y: number, on: boolean) => {\n    if (x < 0 || y < 0 || x >= size || y >= size) return;\n    cells[y][x] = on;\n    fixed[y][x] = true;\n  };\n  const target = (cx: number, cy: number, reach: number) => {\n    for (let y = -reach; y <= reach; y++)\n      for (let x = -reach; x <= reach; x++) {\n        const ring = Math.max(Math.abs(x), Math.abs(y));\n        put(cx + x, cy + y, reach === 4 ? ring !== 2 && ring !== 4 : ring !== 1);\n      }\n  };\n  for (let i = 0; i < size; i++) {\n    put(6, i, i % 2 === 0);\n    put(i, 6, i % 2 === 0);\n  }\n  if (version > 1) {\n    const many = Math.floor(version / 7) + 2;\n    const step = Math.ceil((size - 13) / (many * 2 - 2)) * 2;\n    const spots = [6, ...Array.from({ length: many - 1 }, (_, i) => size - 7 - (many - 2 - i) * step)];\n    const last = many - 1;\n    spots.forEach((x, i) => spots.forEach((y, k) => !((!i && !k) || (!i && k === last) || (i === last && !k)) && target(x, y, 2)));\n  }\n  for (const [x, y] of [\n    [3, 3],\n    [size - 4, 3],\n    [3, size - 4],\n  ])\n    target(x, y, 4);\n  const sign = (mask: number) => {\n    const data = (bits << 3) | mask;\n    let rest = data;\n    for (let i = 0; i < 10; i++) rest = (rest << 1) ^ ((rest >> 9) * 0x537);\n    const word = ((data << 10) | rest) ^ 0x5412;\n    for (let i = 0; i < 15; i++) {\n      const on = ((word >> i) & 1) === 1;\n      put(8, i < 6 ? i : i < 8 ? i + 1 : size - 15 + i, on);\n      put(i < 8 ? size - 1 - i : i === 8 ? 7 : 14 - i, 8, on);\n    }\n    put(8, size - 8, true);\n  };\n  sign(0);\n  if (version > 6) {\n    let rest = version;\n    for (let i = 0; i < 12; i++) rest = (rest << 1) ^ ((rest >> 11) * 0x1f25);\n    const word = (version << 12) | rest;\n    for (let i = 0; i < 18; i++) {\n      const [a, b] = [size - 11 + (i % 3), Math.floor(i / 3)];\n      put(a, b, ((word >> i) & 1) === 1);\n      put(b, a, ((word >> i) & 1) === 1);\n    }\n  }\n\n  // The message snakes up and down in columns of two, from the right.\n  let next = 0;\n  for (let right = size - 1; right > 0; right -= 2) {\n    if (right === 6) right = 5;\n    for (let i = 0; i < size; i++) {\n      const y = ((right + 1) & 2) === 0 ? size - 1 - i : i;\n      for (const x of [right, right - 1]) {\n        if (fixed[y][x]) continue;\n        cells[y][x] = next < dealt.length * 8 && ((dealt[next >> 3] >> (7 - (next & 7))) & 1) === 1;\n        next++;\n      }\n    }\n  }\n\n  // Eight patterns may be laid over it. The one with the fewest blotches is the easiest to read.\n  const masks = [\n    (x: number, y: number) => (x + y) % 2,\n    (_: number, y: number) => y % 2,\n    (x: number) => x % 3,\n    (x: number, y: number) => (x + y) % 3,\n    (x: number, y: number) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2,\n    (x: number, y: number) => ((x * y) % 2) + ((x * y) % 3),\n    (x: number, y: number) => (((x * y) % 2) + ((x * y) % 3)) % 2,\n    (x: number, y: number) => (((x + y) % 2) + ((x * y) % 3)) % 2,\n  ];\n  const lay = (mask: number) => {\n    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fixed[y][x] && masks[mask](x, y) === 0) cells[y][x] = !cells[y][x];\n  };\n  const blotches = () => {\n    let sum = 0;\n    let dark = 0;\n    for (const line of [cells, cells.map((_, x) => cells.map((row) => row[x]))]) {\n      for (const row of line) {\n        for (let i = 0, run = 0; i < size; i++) {\n          run = i && row[i] === row[i - 1] ? run + 1 : 1;\n          sum += run === 5 ? 3 : run > 5 ? 1 : 0;\n        }\n        const text = row.map(Number).join(\"\");\n        for (const eye of [\"10111010000\", \"00001011101\"]) for (let i = text.indexOf(eye); i >= 0; i = text.indexOf(eye, i + 1)) sum += 40;\n      }\n    }\n    for (let y = 0; y < size; y++)\n      for (let x = 0; x < size; x++) {\n        dark += Number(cells[y][x]);\n        if (x && y && cells[y][x] === cells[y][x - 1] && cells[y][x] === cells[y - 1][x] && cells[y][x] === cells[y - 1][x - 1]) sum += 3;\n      }\n    return sum + Math.floor(Math.abs((dark * 20) / (size * size) - 10)) * 10;\n  };\n  let [best, least] = [0, Infinity];\n  for (let mask = 0; mask < 8; mask++) {\n    lay(mask);\n    sign(mask);\n    const sum = blotches();\n    if (sum < least) [best, least] = [mask, sum];\n    lay(mask);\n  }\n  lay(best);\n  sign(best);\n  return cells;\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { DownloadIcon, KnifeForkIcon } from \"@healing-icons/react\";\n\nimport { PointHere, saveCode } from \"@/components/ui/point-here\";\n\nexport default function PointHereDemo() {\n  const [link, setLink] = React.useState(\"https://example.com/tonight\");\n  const card = React.useRef<HTMLDivElement>(null);\n\n  return (\n    <div className=\"mx-auto grid min-h-svh max-w-4xl items-center gap-10 p-6 sm:grid-cols-2\">\n      <div ref={card} className=\"mx-auto w-full max-w-80 -rotate-1 rounded-3xl bg-[#fbf0e0] p-7 text-center text-[#5c2410] shadow-2xl\">\n        <h2 className=\"text-2xl font-semibold tracking-tight text-balance\">Tonight at the long table</h2>\n        <PointHere value={link || \"https://example.com\"} label=\"Code that opens tonight's menu\" ink=\"#5c2410\" paper=\"#fbf0e0\" className=\"my-4 w-full\" data-kit-props>\n          <KnifeForkIcon />\n        </PointHere>\n        <p className=\"text-sm text-balance\">Point your phone here for the menu. It changes at four.</p>\n      </div>\n      <div>\n        <label htmlFor=\"where\" className=\"font-medium\">\n          Where should it lead?\n        </label>\n        <input id=\"where\" value={link} onChange={(event) => setLink(event.target.value.slice(0, 180))} spellCheck={false} className=\"mt-2 h-12 w-full rounded-xl border bg-background px-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50\" />\n        <div className=\"mt-3 flex gap-2\">\n          {([\"svg\", \"png\"] as const).map((kind) => (\n            <button key={kind} type=\"button\" onClick={() => saveCode(card.current!, \"tonight\", kind)} className=\"inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\">\n              <DownloadIcon size={17} /> {kind.toUpperCase()}\n            </button>\n          ))}\n        </div>\n      </div>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -11922,6 +12481,185 @@
       "id": "original"
     }
   },
+  "small-world": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "spin",
+        "type": "range",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "default": 5,
+        "unit": "°/s"
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 1.6,
+        "max": 5,
+        "step": 0.1,
+        "default": 2.2,
+        "unit": "°"
+      },
+      {
+        "prop": "dot",
+        "type": "range",
+        "min": 0.25,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.6
+      },
+      {
+        "prop": "night",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.7
+      }
+    ],
+    "spots": {
+      "spin": [
+        3873,
+        3874
+      ],
+      "gap": [
+        3884,
+        3887
+      ],
+      "dot": [
+        3897,
+        3900
+      ],
+      "night": [
+        3912,
+        3915
+      ]
+    },
+    "groups": [
+      {
+        "name": "WorldPlace",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "at",
+            "type": "[number, number]",
+            "required": true,
+            "description": "Latitude and longitude, in degrees."
+          },
+          {
+            "name": "zone",
+            "type": "string",
+            "required": false,
+            "description": "Time zone, such as \"Asia/Ho_Chi_Minh\". Puts the local time on the label."
+          }
+        ]
+      },
+      {
+        "name": "SmallWorldProps",
+        "props": [
+          {
+            "name": "places",
+            "type": "WorldPlace[]",
+            "required": false,
+            "description": "",
+            "default": "[]"
+          },
+          {
+            "name": "routes",
+            "type": "[string, string][]",
+            "required": false,
+            "description": "Pairs of place ids with a line between them.",
+            "default": "[]"
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "required": false,
+            "description": "Id of the place to turn to."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "description": "",
+            "default": "null"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: string | null) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "spin",
+            "type": "number",
+            "required": false,
+            "description": "Degrees it turns each second while nobody touches it.",
+            "default": "5"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Degrees between two dots.",
+            "default": "2.2"
+          },
+          {
+            "name": "dot",
+            "type": "number",
+            "required": false,
+            "description": "Size of a dot, as a share of the gap.",
+            "default": "0.6"
+          },
+          {
+            "name": "night",
+            "type": "number",
+            "required": false,
+            "description": "How dark the half is where it is night right now.",
+            "default": "0.7"
+          },
+          {
+            "name": "accent",
+            "type": "string",
+            "required": false,
+            "description": "Color of places and routes. Any CSS color.",
+            "default": "\"#e8562a\""
+          },
+          {
+            "name": "when",
+            "type": "Date",
+            "required": false,
+            "description": "The moment to show. Leave it out for right now."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "required": false,
+            "description": ""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WorldPlace {\n  id: string;\n  name: string;\n  /** Latitude and longitude, in degrees. */\n  at: [number, number];\n  /** Time zone, such as \"Asia/Ho_Chi_Minh\". Puts the local time on the label. */\n  zone?: string;\n}\n\nexport interface SmallWorldProps extends Omit<React.ComponentProps<\"div\">, \"children\" | \"defaultValue\" | \"onChange\"> {\n  places?: WorldPlace[];\n  /** Pairs of place ids with a line between them. */\n  routes?: [string, string][];\n  /** Id of the place to turn to. */\n  value?: string | null;\n  defaultValue?: string | null;\n  onValueChange?: (id: string | null) => void;\n  /** Degrees it turns each second while nobody touches it. */\n  spin?: number;\n  /** Degrees between two dots. */\n  gap?: number;\n  /** Size of a dot, as a share of the gap. */\n  dot?: number;\n  /** How dark the half is where it is night right now. */\n  night?: number;\n  /** Color of places and routes. Any CSS color. */\n  accent?: string;\n  /** The moment to show. Leave it out for right now. */\n  when?: Date;\n  \"aria-label\"?: string;\n}\n\nconst RAD = Math.PI / 180;\n/** Radius of the ball, as a share of the box. The rest is room for the routes. */\nconst SHARE = 0.43;\n/** Side of the small picture of light and shadow that is stretched over the ball. */\nconst SHADE = 64;\n\n/** Re-renders every minute. 0 on the server, so nothing there depends on the clock. */\nexport function useMinute() {\n  return React.useSyncExternalStore(\n    (changed) => {\n      const timer = setInterval(changed, 1000);\n      return () => clearInterval(timer);\n    },\n    () => Math.floor(Date.now() / 60000) * 60000,\n    () => 0,\n  );\n}\n\n/** A point on a ball of radius 1. Longitude 0 looks at you. */\nconst toBall = ([lat, lng]: [number, number]) => [Math.cos(lat * RAD) * Math.sin(lng * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lng * RAD)];\n\n/** Where on earth the sun is straight overhead. */\nfunction sunAt(time: number) {\n  const day = time / 864e5 - 10957.5;\n  const g = (357.529 + 0.98560028 * day) * RAD;\n  const along = (280.459 + 0.98564736 * day + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;\n  const lean = 23.439 * RAD;\n  const lng = Math.atan2(Math.cos(lean) * Math.sin(along), Math.cos(along)) / RAD - (18.697374558 + 24.06570982441908 * day) * 15;\n  return toBall([Math.asin(Math.sin(lean) * Math.sin(along)) / RAD, lng]);\n}\n\n/** True when the sun is down at a place. */\nexport function isDark(at: [number, number], time: number) {\n  const [a, b] = [toBall(at), sunAt(time)];\n  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0;\n}\n\n/** Rows of dots that fall on land, as x, y, z. */\nfunction landDots(gap: number) {\n  const digits = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_\";\n  const land = new Uint8Array(360 * 180);\n  let [at, dry, run, shift] = [0, 0, 0, 0];\n  for (const letter of LAND) {\n    const digit = digits.indexOf(letter);\n    run += (digit & 31) << shift;\n    shift += 5;\n    if (digit & 32) continue;\n    if (dry) land.fill(1, at, at + run);\n    at += run;\n    dry ^= 1;\n    run = shift = 0;\n  }\n  const dots: number[] = [];\n  const rows = Math.round(180 / gap);\n  for (let row = 0; row < rows; row++) {\n    const lat = 90 - ((row + 0.5) * 180) / rows;\n    const many = Math.max(1, Math.round((360 / gap) * Math.cos(lat * RAD)));\n    for (let i = 0; i < many; i++) {\n      const lng = ((i + (row % 2) / 2) * 360) / many - 180;\n      if (land[Math.floor(90 - lat) * 360 + Math.floor(lng + 180)]) dots.push(...toBall([lat, lng]));\n    }\n  }\n  return new Float32Array(dots);\n}\n\n/** A globe to turn with your hand. The dark side is where it is night at this moment, and places know what time it is there. */\nexport function SmallWorld({\n  ref,\n  places = [],\n  routes = [],\n  value,\n  defaultValue = null,\n  onValueChange,\n  spin = 5,\n  gap = 2.2,\n  dot = 0.6,\n  night = 0.7,\n  accent = \"#e8562a\",\n  when,\n  className,\n  style,\n  \"aria-label\": label = \"Globe\",\n  ...props\n}: SmallWorldProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const canvas = React.useRef<HTMLCanvasElement>(null);\n  const [own, setOwn] = React.useState(defaultValue);\n  const minute = useMinute();\n  const time = when?.getTime() ?? minute;\n  const picked = value === undefined ? own : value;\n  const pick = (id: string | null) => {\n    setOwn(id);\n    onValueChange?.(id);\n  };\n\n  // What the drawing loop reads. It outlives renders, so the globe keeps its place when a prop changes.\n  const view = React.useRef({ yaw: 0, pitch: 0, set: false, goal: null as [number, number] | null });\n  const wake = React.useRef(() => {});\n  const spots = JSON.stringify(places.map((place) => [place.id, ...place.at]));\n  const lines = JSON.stringify(routes);\n\n  React.useEffect(() => {\n    const node = host.current!;\n    const board = canvas.current!;\n    const pen = board.getContext(\"2d\")!;\n    const shade = document.createElement(\"canvas\");\n    shade.width = shade.height = SHADE;\n    const shadePen = shade.getContext(\"2d\", { willReadFrequently: true })!;\n    const pixels = shadePen.createImageData(SHADE, SHADE);\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const eye = view.current;\n    const spot = new Map((JSON.parse(spots) as [string, number, number][]).map(([id, lat, lng]) => [id, toBall([lat, lng])]));\n    const marks = Array.from(node.querySelectorAll<HTMLElement>(\"[data-place]\"));\n    const dots = landDots(gap);\n    const shadow = new Float32Array(dots.length / 3);\n    const sun = sunAt(time || Date.now());\n    const lit = (x: number, y: number, z: number) => Math.min(1, Math.max(0, (x * sun[0] + y * sun[1] + z * sun[2] + 0.1) / 0.28));\n    for (let i = 0; i < shadow.length; i++) shadow[i] = night * (1 - lit(dots[i * 3], dots[i * 3 + 1], dots[i * 3 + 2]));\n\n    let [size, sharp, frame, last, clock] = [0, 1, 0, 0, 0];\n    let [ink, pale] = [[0, 0, 0], false];\n    let [seen, held, rate, breeze] = [true, false, 0, 1];\n    let hand: { x: number; y: number; time: number; id: number } | null = null;\n    let [vx, vy] = [0, 0];\n    if (!eye.set) {\n      const start = spot.size ? (JSON.parse(spots) as [string, number, number][])[0] : null;\n      Object.assign(eye, { yaw: start ? start[2] + 24 : 20, pitch: 18, set: true });\n    }\n\n    const paint = () => {\n      const radius = size * SHARE;\n      const middle = size / 2;\n      const [cy, sy, cp, sp] = [Math.cos(eye.yaw * RAD), Math.sin(eye.yaw * RAD), Math.cos(eye.pitch * RAD), Math.sin(eye.pitch * RAD)];\n      const see = ([x, y, z]: number[]) => {\n        const back = x * sy + z * cy;\n        return [x * cy - z * sy, y * cp - back * sp, y * sp + back * cp];\n      };\n      pen.setTransform(sharp, 0, 0, sharp, 0, 0);\n      pen.clearRect(0, 0, size, size);\n\n      // The ball: a small picture of light and shadow, stretched over it.\n      const from = see(sun);\n      const [day, dark] = pale ? [0.16, 0.16 - night * 0.13] : [0.04, Math.min(0.94, 0.04 + night * 1.25)];\n      const half = SHADE / 2;\n      for (let row = 0, i = 3; row < SHADE; row++) {\n        const y = (half - 0.5 - row) / (half - 1);\n        for (let column = 0; column < SHADE; column++, i += 4) {\n          const x = (column + 0.5 - half) / (half - 1);\n          // Slightly flatter than a real ball, whose edge is too steep for so few pixels.\n          const flat = Math.sqrt(x * x + y * y) * 0.95;\n          const z = flat < 1 ? Math.sqrt(1 - flat * flat) : 0;\n          const near = flat > 1 ? flat : 1;\n          const sunny = Math.min(1, Math.max(0, (((x * from[0] + y * from[1]) * 0.95) / near + z * from[2] + 0.16) / 0.4));\n          pixels.data[i] = 255 * (dark + (day - dark) * sunny * sunny * (3 - 2 * sunny));\n        }\n      }\n      shadePen.putImageData(pixels, 0, 0);\n      pen.save();\n      pen.beginPath();\n      pen.arc(middle, middle, radius, 0, 7);\n      pen.clip();\n      const wide = (radius * half) / (half - 1);\n      pen.imageSmoothingQuality = \"high\";\n      pen.drawImage(shade, middle - wide, middle - wide, wide * 2, wide * 2);\n      // A little stronger toward the rim, so the bright side is still a ball.\n      const rim = pen.createRadialGradient(middle, middle, radius * 0.7, middle, middle, radius);\n      rim.addColorStop(0, `rgb(${ink.join(\" \")} / 0)`);\n      rim.addColorStop(0.7, `rgb(${ink.join(\" \")} / 0.03)`);\n      rim.addColorStop(1, `rgb(${ink.join(\" \")} / 0.13)`);\n      pen.fillStyle = rim;\n      pen.fill();\n      pen.restore();\n\n      // Dots share a few strengths, so the land takes a handful of fills. In deep shadow they turn white.\n      const levels = Array.from({ length: 12 }, () => new Path2D());\n      const grain = radius * gap * RAD * 0.5 * dot;\n      for (let i = 0; i < shadow.length; i++) {\n        const [x, y, z] = [dots[i * 3], dots[i * 3 + 1], dots[i * 3 + 2]];\n        const back = x * sy + z * cy;\n        const depth = y * sp + back * cp;\n        if (depth < 0.02) continue;\n        const px = middle + (x * cy - z * sy) * radius;\n        const py = middle - (y * cp - back * sp) * radius;\n        const white = !pale && shadow[i] > 0.4;\n        const strength = (white ? 0.55 : 1 - shadow[i] * (pale ? 1 : 0.4)) * (0.35 + 0.65 * Math.min(1, depth * 2));\n        const path = levels[Math.min(5, Math.floor(strength * 6)) + (white ? 6 : 0)];\n        const r = grain * (0.55 + 0.45 * Math.sqrt(depth));\n        path.moveTo(px + r, py);\n        path.arc(px, py, r, 0, 7);\n      }\n      levels.forEach((path, i) => {\n        pen.fillStyle = i < 6 ? `rgb(${ink.join(\" \")})` : \"#fff\";\n        pen.globalAlpha = 0.16 + (i % 6) * 0.155;\n        pen.fill(path);\n      });\n\n      // Routes leave the ground in the middle of the way.\n      pen.strokeStyle = pen.fillStyle = accent;\n      pen.lineCap = \"round\";\n      for (const [a, b] of JSON.parse(lines) as [string, string][]) {\n        const [from, to] = [spot.get(a), spot.get(b)];\n        if (!from || !to) continue;\n        const angle = Math.acos(Math.min(1, Math.max(-1, from[0] * to[0] + from[1] * to[1] + from[2] * to[2]))) || 0.001;\n        const along = (t: number) => {\n          const [p, q] = [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)];\n          const high = 1 + Math.sin(t * Math.PI) * Math.min(0.15, angle * 0.14);\n          const [x, y, z] = see([(from[0] * p + to[0] * q) * high, (from[1] * p + to[1] * q) * high, (from[2] * p + to[2] * q) * high]);\n          return { x: middle + x * radius, y: middle - y * radius, shown: z > 0 || Math.hypot(x, y) > 1 };\n        };\n        const draw = (start: number, end: number, width: number, strength: number) => {\n          pen.beginPath();\n          for (let i = 0, on = false; i <= 40; i++) {\n            const point = along(start + ((end - start) * i) / 40);\n            if (point.shown) pen[on ? \"lineTo\" : \"moveTo\"](point.x, point.y);\n            on = point.shown;\n          }\n          pen.globalAlpha = strength;\n          pen.lineWidth = width;\n          pen.stroke();\n        };\n        draw(0, 1, 1.5, 0.4);\n        if (!calm.matches) {\n          const head = ((clock * 0.35) / angle + a.length * 0.37) % 1.6;\n          draw(Math.min(1, Math.max(0, head - 0.22)), Math.min(1, head), 2.5, 1);\n        }\n      }\n      pen.globalAlpha = 1;\n\n      for (const mark of marks) {\n        const [x, y, z] = see(spot.get(mark.dataset.place!) ?? [0, 0, -1]);\n        mark.style.transform = `translate(${(middle + x * radius).toFixed(1)}px, ${(middle - y * radius).toFixed(1)}px)`;\n        mark.toggleAttribute(\"data-far\", z < 0.08);\n        mark.toggleAttribute(\"data-flip\", x > 0.25);\n      }\n    };\n    const step = (now: number) => {\n      // Drifting along on its own is slow enough for every other frame.\n      if (!held && !eye.goal && now - last < 24 && Math.abs(vx) + Math.abs(vy) < 20) return void (frame = requestAnimationFrame(step));\n      const by = Math.min(1, Math.max(0, now - last) / 1000);\n      last = now;\n      clock += by;\n      const goal = eye.goal;\n      if (goal && !held) {\n        // Starts gently, then closes in.\n        rate = Math.min(5, rate + by * 9);\n        const share = 1 - Math.exp(-by * rate);\n        const turn = ((((goal[1] - eye.yaw) % 360) + 540) % 360) - 180;\n        eye.yaw += turn * share;\n        eye.pitch += (goal[0] - eye.pitch) * share;\n        if (Math.abs(turn) + Math.abs(goal[0] - eye.pitch) < 0.05) eye.goal = null;\n      } else if (!held) {\n        const drag = Math.exp(-by * 2.6);\n        eye.yaw += vx * by;\n        eye.pitch = Math.min(70, Math.max(-70, eye.pitch + vy * by));\n        [vx, vy] = [vx * drag, vy * drag];\n        breeze = Math.min(1, breeze + by * 0.6);\n        if (!node.hasAttribute(\"data-picked\")) eye.yaw -= spin * breeze * breeze * by;\n      }\n      paint();\n      const alive = held || eye.goal || Math.abs(vx) + Math.abs(vy) > 0.4 || (spin && !node.hasAttribute(\"data-picked\")) || lines !== \"[]\";\n      frame = alive ? requestAnimationFrame(step) : 0;\n    };\n    const run = () => {\n      cancelAnimationFrame(frame);\n      frame = 0;\n      if (!seen || document.hidden || !size) return;\n      if (calm.matches) {\n        if (eye.goal) [eye.pitch, eye.yaw] = eye.goal;\n        eye.goal = null;\n        return paint();\n      }\n      last = performance.now();\n      frame = requestAnimationFrame(step);\n    };\n    wake.current = () => {\n      rate = vx = vy = 0;\n      run();\n    };\n\n    const down = (event: PointerEvent) => {\n      if (event.button || (event.target as Element).closest(\"[data-place]\")) return;\n      hand = { x: event.clientX, y: event.clientY, time: event.timeStamp, id: event.pointerId };\n      node.setPointerCapture(event.pointerId);\n      held = true;\n      node.toggleAttribute(\"data-held\", true);\n      eye.goal = null;\n      [vx, vy, breeze] = [0, 0, 0];\n      run();\n    };\n    const move = (event: PointerEvent) => {\n      if (!hand || event.pointerId !== hand.id) return;\n      // One radian of travel for one radius of the hand, so the ground stays under the finger.\n      const per = 1 / (size * SHARE) / RAD;\n      const [dx, dy] = [-(event.clientX - hand.x) * per, (event.clientY - hand.y) * per];\n      const took = Math.max(1, event.timeStamp - hand.time) / 1000;\n      eye.yaw += dx;\n      eye.pitch = Math.min(70, Math.max(-70, eye.pitch + dy));\n      [vx, vy] = [vx * 0.4 + (dx / took) * 0.6, vy * 0.4 + (dy / took) * 0.6];\n      hand = { ...hand, x: event.clientX, y: event.clientY, time: event.timeStamp };\n      if (calm.matches) paint();\n    };\n    const up = (event: PointerEvent) => {\n      if (!hand || event.pointerId !== hand.id) return;\n      if (event.timeStamp - hand.time > 80 || calm.matches) vx = vy = 0;\n      [vx, vy] = [Math.min(300, Math.max(-300, vx)), Math.min(200, Math.max(-200, vy))];\n      hand = null;\n      held = false;\n      node.removeAttribute(\"data-held\");\n      if (!frame) run();\n    };\n    const theme = () => {\n      // Painted once and read back, because a theme may write its color in any notation.\n      shadePen.clearRect(0, 0, 1, 1);\n      shadePen.fillStyle = getComputedStyle(node).color;\n      shadePen.fillRect(0, 0, 1, 1);\n      ink = Array.from(shadePen.getImageData(0, 0, 1, 1).data.slice(0, 3));\n      pale = ink[0] * 0.3 + ink[1] * 0.6 + ink[2] * 0.1 > 128;\n      for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(ink, i);\n    };\n\n    theme();\n    const resize = new ResizeObserver(() => {\n      size = node.clientWidth;\n      sharp = Math.min(2, window.devicePixelRatio);\n      board.width = board.height = size * sharp;\n      if (size) paint();\n      run();\n    });\n    resize.observe(node);\n    const watch = new IntersectionObserver(([entry]) => {\n      seen = entry.isIntersecting;\n      run();\n    });\n    watch.observe(node);\n    const look = new MutationObserver(() => {\n      theme();\n      if (size) paint();\n    });\n    look.observe(document.documentElement, { attributeFilter: [\"class\", \"data-theme\", \"style\"] });\n    const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up };\n    for (const [name, act] of Object.entries(events)) node.addEventListener(name, act as EventListener);\n    calm.addEventListener(\"change\", run);\n    document.addEventListener(\"visibilitychange\", run);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      watch.disconnect();\n      look.disconnect();\n      for (const [name, act] of Object.entries(events)) node.removeEventListener(name, act as EventListener);\n      calm.removeEventListener(\"change\", run);\n      document.removeEventListener(\"visibilitychange\", run);\n    };\n  }, [spots, lines, spin, gap, dot, night, accent, time]);\n\n  const chosen = places.find((place) => place.id === picked);\n  const [lat, lng] = chosen?.at ?? [];\n  React.useEffect(() => {\n    if (lat === undefined || lng === undefined) return wake.current();\n    view.current.goal = [Math.min(60, Math.max(-60, lat * 0.85)), lng];\n    wake.current();\n  }, [lat, lng]);\n\n  return (\n    <div\n      ref={host}\n      role=\"group\"\n      aria-label={label}\n      data-picked={picked ? \"\" : undefined}\n      className={cn(\"relative aspect-square w-full cursor-grab touch-pan-y select-none data-held:cursor-grabbing\", className)}\n      style={{ \"--accent-ink\": accent, ...style } as React.CSSProperties}\n      {...props}\n    >\n      <canvas ref={canvas} aria-hidden className=\"pointer-events-none absolute inset-0 size-full\" />\n      {places.map((place) => {\n        const dark = time > 0 && isDark(place.at, time);\n        return (\n          <button\n            key={place.id}\n            type=\"button\"\n            data-place={place.id}\n            aria-pressed={picked === place.id}\n            onClick={() => pick(picked === place.id ? null : place.id)}\n            onFocus={(event) => {\n              if (!event.currentTarget.matches(\":focus-visible\")) return;\n              view.current.goal = [Math.min(60, Math.max(-60, place.at[0] * 0.85)), place.at[1]];\n              wake.current();\n            }}\n            className=\"group absolute top-0 left-0 z-1 -mt-5.5 -ml-5.5 grid size-11 cursor-pointer place-items-center rounded-full outline-none hover:z-2 focus-visible:z-2 aria-pressed:z-2 data-far:pointer-events-none\"\n          >\n            <span\n              className={cn(\n                \"size-2.5 rounded-full bg-(--accent-ink) ring-2 ring-background transition-[scale,opacity,box-shadow] duration-300 group-hover:scale-130 group-focus-visible:scale-130 group-focus-visible:ring-4 group-focus-visible:ring-ring group-aria-pressed:scale-140 group-data-far:scale-0 group-data-far:opacity-0 motion-reduce:transition-none\",\n                dark && \"shadow-[0_0_12px_5px_color-mix(in_oklab,var(--accent-ink)_55%,transparent)]\",\n              )}\n            />\n            <span className=\"pointer-events-none absolute left-8 flex origin-left scale-92 items-baseline gap-2 rounded-full bg-foreground px-3 py-1.5 text-sm whitespace-nowrap text-background opacity-0 shadow-lg ring-1 ring-background/25 transition-[opacity,scale] duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 group-aria-pressed:scale-100 group-aria-pressed:opacity-100 group-data-far:opacity-0! group-data-flip:right-8 group-data-flip:left-auto group-data-flip:origin-right motion-reduce:transition-none\">\n              <span className=\"font-medium\">{place.name}</span>{\" \"}\n              {place.zone && time > 0 && <span className=\"opacity-75\">{new Intl.DateTimeFormat(\"en-GB\", { timeZone: place.zone, hour: \"2-digit\", minute: \"2-digit\" }).format(time)}</span>}\n            </span>\n          </button>\n        );\n      })}\n    </div>\n  );\n}\n\n/** Land on a grid of one degree, written as lengths of sea and land in turn. Outline from Natural Earth, public domain. */\nconst LAND =\n  \"_nCIzJUQXkJaErBBFlCBuGJBRCzBgCDDBBBDCeFnFWIvBeEBKjCH7EFDCCSDzBhBKuCFqEBDCXKHzBiBEDDuCDlEGBCDBFBCDCFBMJwBCBzCEfMkEKFHCFBGVnBtCGaZXI8CCHDWECCYlBsCDcYBB7DJICEDCFCDCDBDVjBrCDNBKmBFENC8CQBDDFBDDPUhBqCENECBBDBwBLGkBlLUJCBVBKPFFDVOdBCtBHlBGB2ClBYEBBNDQDHGDFJOCBbqBPQBKFCGB3CBHCHEjGVPBCDBHCECCBqD_FaDBDYCzD4FVBFEbCrDEE5FJDKFyEBHBBCBpCCEENNLTIZKDLCuESpCECCBJHOKVCaMC9EQoCJCECGEQIwBMD8EBBPoCQGXHvBMEoEDCCKVRC0BQJXDwBNEmEGGBCbJCBKtBRJEBlCOFDB_DFDnBEQtBPKBE6BCJDCGF4DRDoBCBCRrBQP4BEOFFBB0DRGlBCXvBLQ3BDLDCDF1DSHjBBcwBHS1BBBDKEBBH0DTGhBBiBwBDVxBDCDKBBBE5DTFiCBCwBDXuBEDDHmEBBNEoCvBCXuBECGCrENDpCoCzBGCqEBCMCqClCCBzBCEsEBC5C8BDCEE2BsECC7C9BFFyBwECB8C8BJBBByBuEDB9C8BDB6BmBCMD1CEB9C_B8BfDDBLE1CjD4BCC_BNDOFBDJE1CGB9C2B9BEDJDECNLID0CGE6C2B-BMGBBDEKNHEvCJE8C1B-BMKDDKDEFIFsCKB_CyBhCKHCFCCFCCBVDkCBHLC-CyBhCJICGBDDDXEiCCCCDMC_CwBiCJQBEDDWFgCHDLD_CvBjCIOCGCEXEhCBCEDKChDuBmCBGKSCBDB1CFDHFiDtBmCBEMZ0CGEDIiDsBmCRa0CGBEGpDnBnCTY2CJEtDlBnCYFDM2CJCvDCBhBnCaEHEBC4CIBxDBCgBnCjE8DBBSDDGCnC6BCoC8DBBQNClC9BCnC7DDBOODjCvBBODlC-DCBNPCiCwBCOH_BgEBCMQBhCyBCPH9BgECCKzCyBCPCDKzBDBgEBCJyC0BCVJxBDCkEIOBBD-B1BDVJuBFBlEJICIC8B2BCULRFQBDuEJHDJE5B2BDTOOGOhDByBJFEOD2B1BERPMJMDCxEKBFKBEE1B2BDQQLKMDBLBpENoC3BDNSKLNNCrELnC4BEKUJMCBLMCxEJjC5BDJWGSLLCyEJiC6BCGZGSLLC0EHiC7BBEcFSLOB1EDjC9BfFTBCHPB1ECLBBC1B7BHBYFTBDGNBCB0EDHKCBwBiCZESBFELBDB4ECCBDEBKvBhCZDBBRCFBRB5EDBTvB_BbBCBRCXD5EBCTuB_BeCRBWBBD7EUvB8BfCSCOCGC9EYrBKFsBuBBEDNDkFZsBBNBCnBwBCDCLElFa9BlByBCCCKFkFb9BkB0BDBCHHjFd7BkB2BDBBFJJB4Ee8BhB4BEGJDD7EhB5BhB6BEFJJBCBBByEkB2BhB6BFFHCDKCDBtEmB1Bf8BGDHCDKCCFqEqByBd-BEICDBBCDBDBCLnErByBc_BDQBMKHB-DuBvBbhCCNBSIEC_DuBvBbjCDZBEJkEtBwBbjCHYJmEsBwBaqCBBEBCDCNDDClErBxBbvCBEBWDkEqBxBbyHpBzBa6CBBBJBsEnBzBcIBxCGFBtElBzBdHCwCGFDsElBzBdHCsCCCGGDsEkBzBdFEqCMFEtEjBzBcEGqCODFuEhBzBaGFpCYvEf0BZHFpCYwEe1BWJFoCbuEe1BWJFlCftEd3BVIFjCiBQB8Dc4BWHFiCkBrEa7BWIEiClBqEY9BVJDiCnBpEX_BSMBkCnBoEWgCSxCnBoEX_BSxCnBoEWhCQyCoBnEVjCO0CmBnEVkCO0CmBnEUmCM1CmBnEUmCL3CKISoETnCJ4CJLCBOoEOBDpCC-CEQBBOoEQiGOWBxDQlGKYBvDRlGKZBuDQoGCBCcDtDLsHDtDMtHCtDJyGDYCBBuDKxGDXDxDIzGBWExDJpHDzDHqHEyDIrHC0DI-KK_KHhLGjLFJC4KFkLCBCkLBBEmLBp6CBiLDkLCkLExDGnBBBBBICFKCDI5EEvDPW-B0ECBBoDdIpCDBlECCG_CCEeH0C9DBDJ7BBJEBHCDFoBD5CBB6DHBGyBKBkCDkD6CDYDCGxBvCBmD_BCWSDVtB3F9BBDBCBBCCFCBKoBrB3F2BtCrBBB2FyBtCoBhGnBHCrCnBnGoBtCKBSGIoGBCdEJrCEDSILgGyBrCMDGHOhGtB6CXsGsB8CG-GdFBrKVL4iC\";\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\nimport { MoonIcon, SunIcon } from \"@healing-icons/react\";\n\nimport { isDark, SmallWorld, useMinute } from \"@/components/ui/small-world\";\n\nconst team = [\n  { id: \"mai\", who: \"Mai\", name: \"Đà Nẵng\", at: [16.05, 108.2], zone: \"Asia/Ho_Chi_Minh\" },\n  { id: \"tomas\", who: \"Tomás\", name: \"Lisbon\", at: [38.72, -9.14], zone: \"Europe/Lisbon\" },\n  { id: \"ama\", who: \"Ama\", name: \"Accra\", at: [5.6, -0.19], zone: \"Africa/Accra\" },\n  { id: \"yuki\", who: \"Yuki\", name: \"Sapporo\", at: [43.06, 141.35], zone: \"Asia/Tokyo\" },\n  { id: \"noor\", who: \"Noor\", name: \"Montréal\", at: [45.5, -73.57], zone: \"America/Toronto\" },\n  { id: \"ines\", who: \"Inés\", name: \"Valparaíso\", at: [-33.05, -71.61], zone: \"America/Santiago\" },\n] satisfies { id: string; who: string; name: string; at: [number, number]; zone: string }[];\n\nexport default function SmallWorldDemo() {\n  const [at, setAt] = React.useState<string | null>(null);\n  const now = useMinute();\n\n  return (\n    <div className=\"mx-auto grid min-h-svh max-w-6xl items-center gap-x-12 gap-y-6 p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]\">\n      <SmallWorld places={team} routes={[[\"mai\", \"tomas\"], [\"tomas\", \"noor\"], [\"yuki\", \"mai\"]]} value={at} onValueChange={setAt} aria-label=\"Where the team is\" className=\"mx-auto max-w-80 md:order-2 md:max-w-none\" data-kit-props />\n      <div>\n        <h2 className=\"mb-5 text-3xl font-semibold tracking-tight\">Who is up right now</h2>\n        <ul className=\"border-t\">\n          {team.map((one) => (\n            <li key={one.id} className=\"border-b\">\n              <button type=\"button\" aria-pressed={at === one.id} onClick={() => setAt(at === one.id ? null : one.id)} className=\"flex min-h-14 w-full items-center gap-3 px-2 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-accent\">\n                <span className=\"text-muted-foreground\">{now > 0 && isDark(one.at, now) ? <MoonIcon size={18} /> : <SunIcon size={18} />}</span>\n                <span className=\"font-medium\">{one.who}</span>\n                <span className=\"text-muted-foreground\">{one.name}</span>\n                <span className=\"ml-auto\">{now > 0 && new Intl.DateTimeFormat(\"en-GB\", { timeZone: one.zone, hour: \"2-digit\", minute: \"2-digit\" }).format(now)}</span>\n              </button>\n            </li>\n          ))}\n        </ul>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "soft-press": {
     "dependencies": [],
     "kitUses": [],
@@ -14962,6 +15700,89 @@
       "id": "original"
     }
   },
+  "way-up": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 0,
+        "max": 400,
+        "step": 20,
+        "default": 220,
+        "unit": "wpm"
+      },
+      {
+        "prop": "after",
+        "type": "range",
+        "min": 0.2,
+        "max": 3,
+        "step": 0.1,
+        "default": 0.8
+      },
+      {
+        "prop": "label",
+        "type": "text",
+        "default": "Back to the top"
+      }
+    ],
+    "spots": {
+      "pace": [
+        740,
+        743
+      ],
+      "after": [
+        753,
+        756
+      ],
+      "label": [
+        766,
+        783
+      ]
+    },
+    "groups": [
+      {
+        "name": "WayUpProps",
+        "props": [
+          {
+            "name": "target",
+            "type": "React.RefObject<HTMLElement | null>",
+            "required": false,
+            "description": "What is being read. Leave it out for the whole page."
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "Words a minute, to say how long is left. 0 leaves the time out.",
+            "default": "220"
+          },
+          {
+            "name": "after",
+            "type": "number",
+            "required": false,
+            "description": "Screens to scroll before the button shows up.",
+            "default": "0.8"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "What it says on the way up.",
+            "default": "\"Back to the top\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowDownIcon, ArrowUpIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WayUpProps extends Omit<React.ComponentProps<\"button\">, \"children\"> {\n  /** What is being read. Leave it out for the whole page. */\n  target?: React.RefObject<HTMLElement | null>;\n  /** Words a minute, to say how long is left. 0 leaves the time out. */\n  pace?: number;\n  /** Screens to scroll before the button shows up. */\n  after?: number;\n  /** What it says on the way up. */\n  label?: string;\n}\n\n/** Takes you to the top of a long page, shows how much is left on the way, and then offers to bring you back to your place. */\nexport function WayUp({ ref, target, pace = 220, after = 0.8, label = \"Back to the top\", className, onClick, ...props }: WayUpProps) {\n  const button = React.useRef<HTMLButtonElement>(null);\n  React.useImperativeHandle(ref, () => button.current!);\n  const [shown, setShown] = React.useState(false);\n  const [left, setLeft] = React.useState(\"\");\n  /** The place that was left, while standing at the top. */\n  const [place, setPlace] = React.useState<{ y: number; name: string } | null>(null);\n  const riding = React.useRef(false);\n\n  React.useEffect(() => {\n    let [frame, words] = [0, 0];\n    const count = () => (words = (target?.current ?? document.body).innerText.split(/\\s+/).length);\n    const read = () => {\n      frame = 0;\n      const box = (target?.current ?? document.documentElement).getBoundingClientRect();\n      const [far, whole] = [-box.top, Math.max(1, box.height - window.innerHeight)];\n      const done = Math.min(1, Math.max(0, far / whole));\n      button.current?.style.setProperty(\"--read\", String(done));\n      if (window.scrollY < 4) riding.current = false;\n      const deep = window.scrollY > window.innerHeight * after;\n      // On the way up the old place is kept. Scrolling down by hand means a new one is on its way.\n      if (deep && !riding.current) setPlace(null);\n      setShown(deep);\n      const minutes = pace > 0 ? ((1 - done) * words) / pace : 0;\n      setLeft(done > 0.985 ? \"That was all\" : minutes < 1 ? \"Less than a minute left\" : `${Math.round(minutes)} min left`);\n    };\n    const scrolled = () => (frame ||= requestAnimationFrame(read));\n    count();\n    read();\n    // Pictures and fonts that arrive late change where things are.\n    const watch = new ResizeObserver(() => {\n      count();\n      scrolled();\n    });\n    watch.observe(target?.current ?? document.body);\n    window.addEventListener(\"scroll\", scrolled, { passive: true });\n    return () => {\n      cancelAnimationFrame(frame);\n      watch.disconnect();\n      window.removeEventListener(\"scroll\", scrolled);\n    };\n  }, [target, pace, after]);\n\n  const ride = (top: number) => window.scrollTo({ top, behavior: window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"instant\" : \"smooth\" });\n  const press = () => {\n    if (place) {\n      ride(place.y);\n      return setPlace(null);\n    }\n    const above = Array.from((target?.current ?? document).querySelectorAll<HTMLElement>(\"h2, h3\")).filter((node) => node.getBoundingClientRect().top < window.innerHeight * 0.4);\n    riding.current = true;\n    setPlace({ y: window.scrollY, name: above.at(-1)?.innerText ?? \"\" });\n    ride(0);\n  };\n  const back = place !== null;\n  const open = shown || back;\n\n  return (\n    <button\n      ref={button}\n      type=\"button\"\n      inert={!open}\n      onClick={(event) => {\n        onClick?.(event);\n        if (!event.defaultPrevented) press();\n      }}\n      className={cn(\n        \"fixed right-4 bottom-4 z-30 flex h-13 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border bg-popover/90 pr-5 pl-1.5 text-sm font-medium text-foreground shadow-lg shadow-black/8 backdrop-blur-lg transition-[opacity,translate,scale] duration-300 ease-out outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-97 motion-reduce:transition-none sm:right-6 sm:bottom-6\",\n        !open && \"translate-y-4 opacity-0\",\n        className,\n      )}\n      {...props}\n    >\n      <span aria-hidden className=\"relative grid size-10 shrink-0 place-items-center\">\n        <svg viewBox=\"0 0 40 40\" className={cn(\"absolute inset-0 -rotate-90 transition-opacity duration-300\", back && \"opacity-0\")}>\n          <circle cx=\"20\" cy=\"20\" r=\"18\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.5\" className=\"opacity-12\" />\n          <circle cx=\"20\" cy=\"20\" r=\"18\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.5\" strokeLinecap=\"round\" pathLength=\"1\" strokeDasharray=\"1.001\" style={{ strokeDashoffset: \"calc(1 - var(--read, 0))\" }} />\n        </svg>\n        {[ArrowUpIcon, ArrowDownIcon].map((Icon, i) => (\n          <Icon key={i} size={19} className={cn(\"absolute transition-[opacity,rotate] duration-300 motion-reduce:transition-none\", Number(back) !== i && (i ? \"-rotate-90 opacity-0\" : \"rotate-90 opacity-0\"))} />\n        ))}\n      </span>\n      <span className=\"min-w-0 text-left\">\n        {back ? (\n          <span className=\"block truncate\">Back to {place.name ? `“${place.name}”` : \"where you were\"}</span>\n        ) : (\n          <>\n            <span className=\"sr-only\">{label}. </span>\n            {pace > 0 ? left : <span aria-hidden>{label}</span>}\n          </>\n        )}\n      </span>\n    </button>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { WayUp } from \"@/components/ui/way-up\";\n\nconst parts = [\n  [\"Start with the moon\", \"The sea moves because the moon asks it to. When the sun pulls the same way, twice a month, the water climbs higher and falls lower than usual. Those are the spring tides, and they have nothing to do with spring. In the weeks between, sun and moon argue, and the difference between high and low is small.\", \"So before you open the table, look up. A full moon or no moon at all means long walks at low water and wet shoes at high. A half moon means you can be careless.\"],\n  [\"Find your harbor\", \"Every table belongs to one place. The one for the next town may be forty minutes off, and forty minutes is the difference between a sandbank and an island. If your bay is not listed, there will be a line at the bottom telling you what to add.\", \"Write that number on the cover, in ink. You will look for it every morning for the rest of the week.\"],\n  [\"Read across, not down\", \"Each day has four times: two highs and two lows, about six hours and a bit apart. Next to them are heights in meters, measured from a line so low that the sea almost never reaches it. A low of 0.3 is a good day for looking under rocks. A low of 1.9 is a good day for a book.\", \"The times slide by about fifty minutes a day. If it was low at nine today, it will be low at ten tomorrow, more or less. After a week you will feel it without looking.\"],\n  [\"The rule of twelfths\", \"Water does not rise evenly. In the first hour it comes up one twelfth of the way, in the second two, in the third and fourth three each. Then it slows again. The middle two hours do half the work.\", \"This is why people are surprised. They sit on the sand for an hour, nothing happens, and then the sea is at the picnic.\"],\n  [\"Trust the wind more\", \"The table does not know about today. A strong wind from the sea can hold the water in the bay and add half a meter. High pressure pushes it down, a storm lets it up. The printed number is a promise made a year ago by somebody who could not see the clouds.\", \"If the wall by the pier is darker than the table says it should be, believe the wall.\"],\n  [\"Leave before you must\", \"Go out with the falling tide and turn around at low water, not after. Channels fill from behind. The way back is always wetter than the way out, and it is never shorter.\", \"Then sit somewhere dry and watch it come in. It takes six hours, it costs nothing, and nobody has ever regretted it.\"],\n];\n\nexport default function WayUpDemo() {\n  const story = React.useRef<HTMLElement>(null);\n\n  return (\n    <div>\n      <article ref={story} className=\"mx-auto max-w-2xl px-6 pt-16 pb-24\">\n        <h2 className=\"text-5xl font-semibold tracking-tight text-balance sm:text-6xl\">How to read a tide table</h2>\n        <p className=\"mt-6 text-xl leading-relaxed text-muted-foreground\">It looks like a page of phone numbers. It is really a letter from the moon, and you only need five minutes to learn the handwriting.</p>\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" alt=\"The sea at low sun, with a strip of sand\" className=\"mt-10 aspect-video w-full rounded-3xl object-cover\" />\n        {parts.map(([title, ...lines]) => (\n          <section key={title} className=\"mt-14\">\n            <h3 className=\"text-2xl font-semibold tracking-tight\">{title}</h3>\n            {lines.map((line) => (\n              <p key={line} className=\"mt-4 text-lg leading-relaxed\">\n                {line}\n              </p>\n            ))}\n          </section>\n        ))}\n      </article>\n      <WayUp target={story} data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "week-grid": {
     "dependencies": [],
     "kitUses": [],
@@ -15134,6 +15955,132 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WeekGridEvent {\n  id: string;\n  title: string;\n  /** Position in `days`, from 0. */\n  day: number;\n  /** Minutes since midnight. */\n  start: number;\n  end: number;\n  /** Any CSS color. It is mixed softly into the card. */\n  color?: string;\n}\n\nexport interface WeekGridProps extends Omit<React.ComponentProps<\"div\">, \"defaultValue\"> {\n  days: { label: string; date?: string }[];\n  events?: WeekGridEvent[];\n  defaultEvents?: WeekGridEvent[];\n  onEventsChange?: (events: WeekGridEvent[]) => void;\n  /** First and last hour on the grid. */\n  from?: number;\n  to?: number;\n  /** Everything snaps to this many minutes. */\n  step?: number;\n  /** Height of an hour, in pixels. */\n  hour?: number;\n  /** Position in `days` that is today. */\n  today?: number;\n  /** Minutes since midnight. Draws the line for now. */\n  now?: number;\n}\n\nconst clock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, \"0\")}`;\n\n/** Events that overlap stand side by side. Returns the place and the number of places for each. */\nfunction sort(events: WeekGridEvent[]) {\n  const spots = new Map<string, { at: number; of: number }>();\n  let group: WeekGridEvent[] = [];\n  let until = -1;\n  const close = () => {\n    const ends: number[] = [];\n    group.forEach((event) => {\n      const free = ends.findIndex((end) => end <= event.start);\n      const at = free < 0 ? ends.length : free;\n      ends[at] = event.end;\n      spots.set(event.id, { at, of: 0 });\n    });\n    group.forEach((event) => (spots.get(event.id)!.of = ends.length));\n    group = [];\n  };\n  [...events]\n    .sort((a, b) => a.start - b.start || b.end - a.end)\n    .forEach((event) => {\n      if (event.start >= until) close();\n      group.push(event);\n      until = Math.max(until, event.end);\n    });\n  close();\n  return spots;\n}\n\n/** A week you can write on. Drag an empty spot to add, drag a card to move it, pull its bottom edge to make it longer. */\nexport function WeekGrid({ days, events: controlled, defaultEvents = [], onEventsChange, from = 8, to = 19, step = 15, hour = 52, today, now, className, ...props }: WeekGridProps) {\n  const id = React.useId();\n  const [inner, setInner] = React.useState(defaultEvents);\n  const events = controlled ?? inner;\n  const [day, setDay] = React.useState(today ?? 0);\n  const [drag, setDrag] = React.useState<{ mode: \"add\" | \"move\" | \"size\"; event: WeekGridEvent; grab: number; x: number; y: number; moved: boolean } | null>(null);\n  const [naming, setNaming] = React.useState<string | null>(null);\n  const [said, setSaid] = React.useState(\"\");\n  const grid = React.useRef<HTMLDivElement>(null);\n  const next = React.useRef(0);\n  const follow = React.useRef<string | null>(null);\n\n  // A card that changes day is drawn again in another column. Focus goes along.\n  React.useLayoutEffect(() => {\n    if (!follow.current) return;\n    grid.current!.querySelector<HTMLElement>(`[data-event=\"${CSS.escape(follow.current)}\"]`)?.focus();\n    follow.current = null;\n  });\n\n  const [top, bottom] = [from * 60, to * 60];\n  const snap = (minutes: number) => Math.round(minutes / step) * step;\n  const save = (list: WeekGridEvent[]) => {\n    setInner(list);\n    onEventsChange?.(list);\n  };\n  const tell = (event: WeekGridEvent) => setSaid(`${event.title || \"New event\"}, ${days[event.day].label} ${clock(event.start)} to ${clock(event.end)}`);\n  const put = (event: WeekGridEvent) => save(events.some((one) => one.id === event.id) ? events.map((one) => (one.id === event.id ? event : one)) : [...events, event]);\n\n  /** Day and minute under the pointer. */\n  const find = (x: number, y: number) => {\n    const columns = [...grid.current!.querySelectorAll<HTMLElement>(\"[data-day]\")].filter((column) => column.offsetWidth);\n    const column = columns.find((one) => x < one.getBoundingClientRect().right) ?? columns.at(-1)!;\n    return { day: Number(column.dataset.day), minute: top + ((y - column.getBoundingClientRect().top) / hour) * 60 };\n  };\n  const place = (event: WeekGridEvent) => {\n    const long = event.end - event.start;\n    const start = Math.min(bottom - long, Math.max(top, event.start));\n    return { ...event, start, end: start + long, day: Math.min(days.length - 1, Math.max(0, event.day)) };\n  };\n\n  const down = (event: React.PointerEvent, mode: \"add\" | \"move\" | \"size\", card?: WeekGridEvent) => {\n    if (event.button !== 0 || naming) return;\n    event.stopPropagation();\n    const spot = find(event.clientX, event.clientY);\n    const start = Math.min(bottom - step, Math.max(top, Math.floor(spot.minute / step) * step));\n    const target = card ?? { id: `${id}${next.current++}`, title: \"\", day: spot.day, start, end: start + step };\n    // A finger on an empty spot is scrolling. It adds with a tap instead.\n    if (mode !== \"add\" || event.pointerType === \"mouse\") grid.current!.setPointerCapture(event.pointerId);\n    setDrag({ mode, event: target, grab: spot.minute - target.start, x: event.clientX, y: event.clientY, moved: false });\n  };\n  const move = (event: React.PointerEvent) => {\n    if (!drag) return;\n    if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4) return;\n    if (drag.mode === \"add\" && event.pointerType !== \"mouse\") return setDrag(null);\n    const spot = find(event.clientX, event.clientY);\n    const old = drag.event;\n    let card = old;\n    if (drag.mode === \"move\") {\n      const start = snap(spot.minute - drag.grab);\n      card = place({ ...old, day: spot.day, start, end: start + old.end - old.start });\n    } else {\n      card = { ...old, end: Math.min(bottom, Math.max(old.start + step, drag.mode === \"add\" ? Math.ceil(spot.minute / step) * step : snap(spot.minute))) };\n    }\n    setDrag({ ...drag, event: card, moved: true });\n  };\n  const up = () => {\n    if (!drag) return;\n    const { event, mode, moved } = drag;\n    setDrag(null);\n    if (mode === \"add\") {\n      put(moved ? event : place({ ...event, end: Math.min(bottom, event.start + 60) }));\n      return setNaming(event.id);\n    }\n    if (!moved) return;\n    put(event);\n    tell(event);\n  };\n\n  const key = (press: React.KeyboardEvent, card: WeekGridEvent) => {\n    if (press.target !== press.currentTarget) return;\n    const by = { ArrowUp: -step, ArrowDown: step }[press.key];\n    const side = { ArrowLeft: -1, ArrowRight: 1 }[press.key];\n    let result = card;\n    if (press.key === \"Enter\" || press.key === \"F2\") {\n      press.preventDefault();\n      return setNaming(card.id);\n    }\n    if (press.key === \"Delete\" || press.key === \"Backspace\") {\n      save(events.filter((one) => one.id !== card.id));\n      setSaid(`${card.title} removed`);\n      return grid.current!.focus();\n    }\n    if (by && press.shiftKey) result = { ...card, end: Math.min(bottom, Math.max(card.start + step, card.end + by)) };\n    else if (by) result = place({ ...card, start: card.start + by, end: card.end + by });\n    else if (side) result = place({ ...card, day: card.day + side });\n    else return;\n    press.preventDefault();\n    if (side) {\n      setDay(result.day);\n      follow.current = card.id;\n    }\n    put(result);\n    tell(result);\n  };\n  const name = (card: WeekGridEvent, title: string) => {\n    setNaming(null);\n    if (title.trim()) put({ ...card, title: title.trim() });\n    else if (!card.title) save(events.filter((one) => one.id !== card.id));\n    grid.current!.querySelector<HTMLElement>(`[data-event=\"${CSS.escape(card.id)}\"]`)?.focus();\n  };\n\n  const shown = drag ? (drag.mode === \"add\" ? (drag.moved ? [...events, drag.event] : events) : events.map((one) => (one.id === drag.event.id ? drag.event : one))) : events;\n  const hours = Array.from({ length: to - from + 1 }, (_, i) => from + i);\n  const focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/60\";\n\n  return (\n    <div className={cn(\"@container w-full overflow-hidden rounded-2xl border bg-card text-card-foreground\", className)} {...props}>\n      <div className=\"flex border-b pl-12 @max-2xl:pl-0\">\n        {days.map((one, i) => (\n          <div key={i} className=\"min-w-0 flex-1\">\n            <button type=\"button\" aria-pressed={day === i} onClick={() => setDay(i)} className={cn(\"hidden h-14 w-full flex-col items-center justify-center text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground @max-2xl:flex\", focus)}>\n              <span>{one.label.slice(0, 3)}</span>\n              <span className=\"font-semibold tabular-nums\">{one.date}</span>\n            </button>\n            <p className=\"px-3 py-3 @max-2xl:hidden\">\n              <span className=\"text-sm text-muted-foreground\">{one.label}</span>\n              <span className={cn(\"ml-1.5 text-sm font-semibold tabular-nums\", today === i && \"rounded-full bg-primary px-2 py-0.5 text-primary-foreground\")}>{one.date}</span>\n            </p>\n          </div>\n        ))}\n      </div>\n      <div\n        ref={grid}\n        tabIndex={-1}\n        className=\"relative flex outline-none select-none\"\n        onPointerMove={move}\n        onPointerUp={up}\n        onPointerCancel={() => setDrag(null)}\n        style={{ height: (to - from) * hour + 20, \"--hour\": `${hour}px` } as React.CSSProperties}\n      >\n        <div aria-hidden className=\"relative mt-2.5 w-12 shrink-0\">\n          {hours.map((one, i) => (\n            <span key={one} className=\"absolute right-2 -translate-y-1/2 text-xs text-muted-foreground tabular-nums\" style={{ top: i * hour }}>\n              {one}:00\n            </span>\n          ))}\n        </div>\n        {days.map((one, i) => {\n          const list = shown.filter((event) => event.day === i);\n          const spots = sort(list);\n          return (\n            <div\n              key={i}\n              data-day={i}\n              data-on={day === i || undefined}\n              role=\"group\"\n              aria-label={[one.label, one.date].filter(Boolean).join(\" \")}\n              onPointerDown={(event) => down(event, \"add\")}\n              className=\"relative mt-2.5 mb-2.5 min-w-0 flex-1 cursor-cell border-l bg-[linear-gradient(var(--border)_1px,transparent_1px)] bg-size-[100%_var(--hour)] @max-2xl:not-data-on:hidden\"\n            >\n              {today === i && now !== undefined && now >= top && now <= bottom && (\n                <span aria-hidden className=\"pointer-events-none absolute inset-x-0 h-0.5 bg-destructive before:absolute before:-top-[3px] before:-left-1 before:size-2 before:rounded-full before:bg-destructive\" style={{ top: ((now - top) / 60) * hour }} />\n              )}\n              {list.map((event) => {\n                const spot = spots.get(event.id)!;\n                const held = drag?.event.id === event.id && drag.moved;\n                const tall = ((event.end - event.start) / 60) * hour;\n                return (\n                  <div\n                    key={event.id}\n                    data-event={event.id}\n                    role=\"button\"\n                    tabIndex={0}\n                    aria-roledescription=\"event\"\n                    aria-describedby={`${id}how`}\n                    onPointerDown={(press) => down(press, \"move\", event)}\n                    onDoubleClick={() => setNaming(event.id)}\n                    onKeyDown={(press) => key(press, event)}\n                    className={cn(\n                      \"group/event @container/event absolute touch-none overflow-hidden rounded-lg text-left text-sm leading-tight shadow-[0_0_0_1.5px_var(--card)] transition-[top,left,width,height,box-shadow] duration-150 ease-out motion-reduce:transition-none\",\n                      held ? \"z-30 cursor-grabbing shadow-[0_0_0_1.5px_var(--card),0_12px_28px_-6px_#0005]\" : \"z-10 cursor-grab\",\n                      tall < 40 ? \"flex items-center gap-2 px-2\" : \"px-2.5 py-2\",\n                      focus,\n                      \"focus-visible:z-20\",\n                    )}\n                    style={{\n                      top: ((event.start - top) / 60) * hour + 1,\n                      height: tall - 2,\n                      left: `calc(${(spot.at / spot.of) * 100}% + 2px)`,\n                      width: `calc(${100 / spot.of}% - 5px)`,\n                      background: `color-mix(in oklab, ${event.color ?? \"var(--muted-foreground)\"} 24%, var(--card))`,\n                    }}\n                  >\n                    {naming === event.id ? (\n                      <input\n                        autoFocus\n                        aria-label=\"Name of the event\"\n                        defaultValue={event.title}\n                        placeholder=\"What is it?\"\n                        onPointerDown={(press) => press.stopPropagation()}\n                        onBlur={(leave) => name(event, leave.target.value)}\n                        onKeyDown={(press) => {\n                          if (press.key === \"Enter\") press.currentTarget.blur();\n                          if (press.key === \"Escape\") {\n                            press.currentTarget.value = event.title;\n                            press.currentTarget.blur();\n                          }\n                        }}\n                        className=\"w-full bg-transparent text-base font-medium outline-none placeholder:text-foreground/60 md:text-sm\"\n                      />\n                    ) : (\n                      <span className={cn(\"font-medium\", tall < 40 ? \"truncate\" : \"line-clamp-2\")}>{event.title || \"New event\"}</span>\n                    )}\n                    <span className=\"sr-only\">\n                      {clock(event.start)} to {clock(event.end)}\n                    </span>\n                    <span aria-hidden className={cn(\"block shrink-0 truncate text-xs text-foreground/75 tabular-nums\", tall < 40 && \"@max-[7rem]/event:hidden\")}>\n                      {clock(event.start)}\n                      {tall >= 40 && <span className=\"@max-[6rem]/event:hidden\"> to {clock(event.end)}</span>}\n                    </span>\n                    <span aria-hidden onPointerDown={(press) => down(press, \"size\", event)} className=\"absolute inset-x-0 bottom-0 grid h-2.5 cursor-ns-resize place-items-center pointer-coarse:h-4\">\n                      <span className=\"h-0.75 w-6 rounded-full bg-foreground/50 opacity-0 transition-opacity group-hover/event:opacity-100 group-focus-visible/event:opacity-100 pointer-coarse:opacity-100\" />\n                    </span>\n                  </div>\n                );\n              })}\n            </div>\n          );\n        })}\n      </div>\n      <p id={`${id}how`} hidden>\n        Arrow keys move it. Shift with up or down changes how long it is. Enter renames it, Delete removes it.\n      </p>\n      <p role=\"status\" className=\"sr-only\">\n        {said}\n      </p>\n    </div>\n  );\n}\n",
     "usage": "import { WeekGrid } from \"@/components/ui/week-grid\";\n\nconst at = (hours: number, minutes = 0) => hours * 60 + minutes;\nconst [clay, moss, sky, plum] = [\"#d9773f\", \"#5b8c4a\", \"#3f7fc1\", \"#9a5bb0\"];\n\nexport default function WeekGridDemo() {\n  return (\n    <div className=\"min-h-svh p-4 md:p-8\">\n      <div className=\"mx-auto max-w-5xl\">\n        <h2 className=\"mb-4 text-2xl font-semibold tracking-tight\">Studio week</h2>\n        <WeekGrid\n          days={[\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"].map((label, i) => ({ label, date: String(8 + i) }))}\n          today={1}\n          now={at(11, 20)}\n          defaultEvents={[\n            { id: \"kiln\", title: \"Fire the kiln\", day: 0, start: at(9), end: at(12), color: clay },\n            { id: \"mai\", title: \"Lunch with Mai\", day: 0, start: at(12, 30), end: at(13, 30), color: moss },\n            { id: \"class\", title: \"Beginners class\", day: 1, start: at(10), end: at(12, 30), color: sky },\n            { id: \"call\", title: \"Call the framer\", day: 1, start: at(11), end: at(11, 45), color: plum },\n            { id: \"glaze\", title: \"Glaze tests\", day: 2, start: at(13), end: at(16), color: clay },\n            { id: \"photos\", title: \"Photos for the shop\", day: 3, start: at(9, 30), end: at(11, 30), color: plum },\n            { id: \"pack\", title: \"Pack the orders\", day: 3, start: at(14), end: at(15, 30), color: moss },\n            { id: \"open\", title: \"Open studio\", day: 4, start: at(15), end: at(18, 30), color: sky },\n          ]}\n          data-kit-props\n        />\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "whole-wall": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 1400,
+        "step": 50,
+        "default": 650,
+        "unit": "ms"
+      },
+      {
+        "prop": "shade",
+        "type": "range",
+        "min": 0.3,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.55
+      },
+      {
+        "prop": "label",
+        "type": "text",
+        "default": "Menu"
+      }
+    ],
+    "spots": {
+      "duration": [
+        1138,
+        1141
+      ],
+      "shade": [
+        1151,
+        1155
+      ],
+      "label": [
+        1109,
+        1115
+      ]
+    },
+    "groups": [
+      {
+        "name": "WallLink",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "",
+            "default": "\"Menu\""
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "art",
+            "type": "string",
+            "required": false,
+            "description": "Fills the wall while this link is pointed at."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": "A few words that show next to the link while it is pointed at."
+          }
+        ]
+      },
+      {
+        "name": "WholeWallProps",
+        "props": [
+          {
+            "name": "links",
+            "type": "WallLink[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "current",
+            "type": "string",
+            "required": false,
+            "description": "href of the page you are on. Its picture is up when the menu opens."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Menu\""
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "Sits at the bottom of the wall, such as an address or a phone number."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the wall to come down.",
+            "default": "650"
+          },
+          {
+            "name": "shade",
+            "type": "number",
+            "required": false,
+            "description": "How dark the picture gets behind the words, from 0 to 1.",
+            "default": "0.55"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Dialog } from \"@base-ui/react/dialog\";\nimport { MenuIcon, XmarkIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WallLink {\n  label: string;\n  href: string;\n  /** Fills the wall while this link is pointed at. */\n  art?: string;\n  /** A few words that show next to the link while it is pointed at. */\n  note?: string;\n}\n\nexport interface WholeWallProps extends Omit<React.ComponentProps<\"button\">, \"children\"> {\n  links: WallLink[];\n  /** href of the page you are on. Its picture is up when the menu opens. */\n  current?: string;\n  label?: string;\n  /** Sits at the bottom of the wall, such as an address or a phone number. */\n  children?: React.ReactNode;\n  /** Milliseconds for the wall to come down. */\n  duration?: number;\n  /** How dark the picture gets behind the words, from 0 to 1. */\n  shade?: number;\n}\n\nconst EASE = \"ease-[cubic-bezier(0.7,0,0.15,1)]\";\n\n/** A menu that takes the whole screen. The page you point at fills the wall behind the words. */\nexport function WholeWall({ links, current, label = \"Menu\", children, duration = 650, shade = 0.55, className, ...props }: WholeWallProps) {\n  const start = Math.max(0, links.findIndex((link) => link.href === current));\n  const [open, setOpen] = React.useState(false);\n  const [at, setAt] = React.useState(start);\n  /** Pictures that have been up, oldest first. Each one is unrolled over the last. */\n  const [pile, setPile] = React.useState([start]);\n  const list = React.useRef<HTMLUListElement>(null);\n\n  const point = (index: number) => {\n    setAt(index);\n    if (links[index].art && pile.at(-1) !== index) setPile([...pile.filter((one) => one !== index).slice(-3), index]);\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];\n    if (!step) return;\n    event.preventDefault();\n    const items = Array.from(list.current!.querySelectorAll(\"a\"));\n    const from = items.indexOf(document.activeElement as HTMLAnchorElement);\n    items[(from + step + items.length) % items.length].focus();\n  };\n\n  return (\n    <Dialog.Root\n      open={open}\n      onOpenChange={(next) => {\n        setOpen(next);\n        if (next) {\n          setAt(start);\n          setPile([start]);\n        }\n      }}\n    >\n      <Dialog.Trigger className={cn(\"inline-flex h-11 items-center gap-2.5 rounded-full border bg-background px-4.5 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50\", className)} {...props}>\n        <MenuIcon size={18} />\n        {label}\n      </Dialog.Trigger>\n      <Dialog.Portal>\n        <Dialog.Popup\n          onKeyDown={keys}\n          initialFocus={() => list.current?.querySelectorAll(\"a\")[start]}\n          style={{ \"--fall\": `${duration}ms` } as React.CSSProperties}\n          className={cn(\"fixed inset-0 z-50 overflow-hidden bg-neutral-950 text-white outline-none transition-[clip-path] duration-(--fall) [clip-path:inset(0)] data-ending-style:duration-400 data-ending-style:[clip-path:inset(0_0_100%)] data-starting-style:[clip-path:inset(0_0_100%)] motion-reduce:transition-none\", EASE)}\n        >\n          <div aria-hidden className=\"absolute inset-0\">\n            {pile.map(\n              (index) =>\n                links[index]?.art && (\n                  <img\n                    key={index}\n                    src={links[index].art}\n                    alt=\"\"\n                    className={cn(\"absolute inset-0 size-full object-cover transition-[clip-path,scale] duration-700 [clip-path:inset(0)] motion-reduce:transition-none\", EASE, pile.length > 1 && \"starting:scale-112 starting:[clip-path:inset(100%_0_0)]\")}\n                  />\n                ),\n            )}\n            <div className=\"absolute inset-0 bg-black\" style={{ opacity: shade * 0.75 }} />\n            <div className=\"absolute inset-0 bg-linear-to-t from-black to-transparent sm:bg-linear-to-r\" style={{ opacity: shade }} />\n          </div>\n          <div className=\"relative flex h-full flex-col overflow-y-auto overscroll-contain p-5 sm:p-8\">\n            <div className=\"flex justify-end\">\n              <Dialog.Title className=\"sr-only\">{label}</Dialog.Title>\n              <Dialog.Close className=\"inline-flex h-11 items-center gap-2.5 rounded-full bg-white px-4.5 text-sm font-medium text-black outline-none hover:bg-white/85 focus-visible:ring-3 focus-visible:ring-white/60\">\n                <XmarkIcon size={18} />\n                Close\n              </Dialog.Close>\n            </div>\n            <nav aria-label={label} className=\"mt-auto py-10\">\n              <ul ref={list}>\n                {links.map((link, i) => (\n                  <li key={link.href} className=\"overflow-hidden\">\n                    <a\n                      href={link.href}\n                      aria-current={link.href === current ? \"page\" : undefined}\n                      onPointerMove={(event) => event.pointerType === \"mouse\" && at !== i && point(i)}\n                      onFocus={() => point(i)}\n                      onClick={() => setOpen(false)}\n                      className={cn(\n                        \"group flex w-fit items-baseline gap-5 rounded-xl py-0.5 text-[clamp(2.75rem,min(11vw,12.5svh),7rem)] leading-[1.08] font-semibold tracking-tighter outline-none focus-visible:underline focus-visible:decoration-[0.06em] focus-visible:underline-offset-[0.12em]\",\n                        \"transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] [[data-ending-style]_&]:translate-y-0! [[data-starting-style]_&]:translate-y-full motion-reduce:transition-none\",\n                        at !== i && \"sm:opacity-55\",\n                      )}\n                      style={{ transitionDelay: open ? `0ms, ${duration * 0.35 + i * 45}ms` : \"0ms\" }}\n                    >\n                      {link.label}\n                      {link.note && <span className={cn(\"hidden text-lg font-normal tracking-normal transition-[opacity,translate] duration-300 sm:inline motion-reduce:transition-none\", at !== i && \"-translate-x-3 opacity-0\")}>{link.note}</span>}\n                    </a>\n                  </li>\n                ))}\n              </ul>\n            </nav>\n            {children && <div className=\"text-sm\">{children}</div>}\n          </div>\n        </Dialog.Popup>\n      </Dialog.Portal>\n    </Dialog.Root>\n  );\n}\n",
+    "usage": "import { WholeWall } from \"@/components/ui/whole-wall\";\n\nexport default function WholeWallDemo() {\n  return (\n    <div className=\"flex min-h-svh flex-col p-5 sm:p-8\">\n      <div className=\"flex items-center justify-between\">\n        <a href=\"#home\" className=\"rounded-md text-xl font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n          Casa Duna\n        </a>\n        <WholeWall\n          current=\"#rooms\"\n          links={[\n            { label: \"Rooms\", href: \"#rooms\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\", note: \"Seven, all with a door to the sea\" },\n            { label: \"Kitchen\", href: \"#kitchen\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\", note: \"Breakfast until it is gone\" },\n            { label: \"Garden\", href: \"#garden\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\", note: \"Pick what you like\" },\n            { label: \"Walks\", href: \"#walks\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\", note: \"Two hours, or all day\" },\n            { label: \"Find us\", href: \"#find\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", note: \"The last house on the road\" },\n          ]}\n          data-kit-props\n        >\n          <p className=\"flex flex-wrap gap-x-8 gap-y-1\">\n            <span>12 Dune Road, North Pier</span>\n            <a href=\"#call\" className=\"underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white/60\">\n              Call the kitchen, someone is always there\n            </a>\n          </p>\n        </WholeWall>\n      </div>\n      <div className=\"my-auto max-w-2xl py-16\">\n        <h2 className=\"text-5xl font-semibold tracking-tight text-balance sm:text-7xl\">A small house at the end of the sand</h2>\n        <p className=\"mt-6 text-lg text-muted-foreground\">Seven rooms, one long table, and no clock in the hall.</p>\n      </div>\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }

@@ -17,18 +17,19 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 14 xong: Sing Along, Pull Near, Face Stack, Shelf Card, Clock Hands, Day Log, Nothing Yet, Long Talk.
 - Lô 15 xong: Small Cinema (video), Measure Up (bar chart), Write Over (sửa chữ tại chỗ), Full Plate (multi-select), Way Back (breadcrumb), Step Inside (hero), Through Letters (chữ cắt ảnh), Right Size (chọn model AI).
 - Lô 16 xong: Rainy Pane (nền mưa), Lamp Lit (card viền sáng), Dots Left (countdown), Small Print (cookie banner), Line by Line (code block), Slide Tray (carousel), Dear You (form liên hệ), Inbox Page (hộp thư).
-- Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter). Tổng 136 component `stable`.
+- Lô 17 xong: Tall Grass (nền đồng cỏ), One Question (form từng câu), Quiet Dial (gauge), Loose Prints (vệt ảnh theo con trỏ), Four Takes (ảnh AI bốn bản), Room Left (context meter), Sift Through (bộ lọc gõ như nói), Postmarked (newsletter).
+- Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi). Tổng 144 component `stable`.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 8 bộ theo việc đang làm, một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 106 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 114 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 18: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 19: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -94,3 +95,8 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Màu mặc định của biểu đồ (Fair Slice) đã qua kiểm tra phân biệt màu cho người mù màu, cả nền sáng và tối | shadcn mặc định chỉ có năm màu xám, không tách được các phần |
 | 22/12/2026 | CI chạy 2 trang cùng lúc, chia 4 máy (trước là 4 trang, 3 máy) | Máy CI không có GPU nên 4 trang cùng lúc chỉ còn vài khung hình mỗi giây; đánh đổi: thêm một máy, thời gian gần như cũ |
 | 22/12/2026 | Pull Near chỉ dịch tối đa khoảng một phần năm chiều cao nút | Dịch xa hơn thì chồng lên nút bên cạnh; đánh đổi: hiệu ứng kín đáo hơn |
+| 22/12/2026 | Point Here tự viết bộ tạo mã QR, không dùng thư viện | Dán một file là chạy. Đã đọc lại đúng 346 chuỗi (tiếng Việt, tiếng Nhật, wifi, dài tới 650 ký tự) bằng trình đọc độc lập |
+| 22/12/2026 | Thêm `jsqr` (chỉ dùng khi test) | Test chụp mã trên màn hình rồi đọc lại như camera điện thoại; người dùng không tải |
+| 22/12/2026 | Small World vẽ bằng canvas 2D, bản đồ đất liền nén còn 2,3 KB chữ từ Natural Earth (public domain) | Không kéo theo three.js; đánh đổi: chỉ có chấm, không có ảnh bề mặt trái đất |
+| 22/12/2026 | Clear Pebble chỉ bẻ cong nền trên Chrome, Edge; Safari và Firefox hiện kính mờ | Hai trình duyệt kia chưa vẽ được `backdrop-filter: url()`; nền sau kính được làm dịu để chữ luôn đạt 4,5:1 |
+| 22/12/2026 | Way Up lên đầu trang xong thì đổi thành "Back to" mục đang đọc | Bấm nhầm là mất chỗ đọc, lỗi hay gặp nhất của nút này |

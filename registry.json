@@ -22,6 +22,24 @@
       ]
     },
     {
+      "name": "arms-reach",
+      "type": "registry:ui",
+      "title": "Arm's Reach",
+      "description": "One round button with the things people add most. Tap and choose, or press, slide up and let go, all in one move of the thumb.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/arms-reach/arms-reach.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "article-page",
       "type": "registry:ui",
       "title": "Article Page",
@@ -112,6 +130,21 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "clear-pebble",
+      "type": "registry:ui",
+      "title": "Clear Pebble",
+      "description": "A surface of clear glass for things that float over pictures. What is behind it bends and splits into colors at the rim.",
+      "files": [
+        {
+          "path": "registry/kit/clear-pebble/clear-pebble.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -416,6 +449,21 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "fine-sand",
+      "type": "registry:ui",
+      "title": "Fine Sand",
+      "description": "Words made of loose grains. Your pointer brushes them aside, and between two lines the wind carries the sand across.",
+      "files": [
+        {
+          "path": "registry/kit/fine-sand/fine-sand.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -801,6 +849,24 @@
       ]
     },
     {
+      "name": "low-tide",
+      "type": "registry:ui",
+      "title": "Low Tide",
+      "description": "A site header that pulls back to a small pill while you read, names the part you are in, and opens again when you scroll up or press it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/low-tide/low-tide.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "margin-note",
       "type": "registry:ui",
       "title": "Margin Note",
@@ -1146,6 +1212,21 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "point-here",
+      "type": "registry:ui",
+      "title": "Point Here",
+      "description": "A code for phone cameras with marks that flow together, room for a logo, and a file to print. Pressing it opens the link too.",
+      "files": [
+        {
+          "path": "registry/kit/point-here/point-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
@@ -1724,6 +1805,21 @@
       ]
     },
     {
+      "name": "small-world",
+      "type": "registry:ui",
+      "title": "Small World",
+      "description": "A dotted globe to turn by hand. The dark half is where it is night right now, and every place shows its own time.",
+      "files": [
+        {
+          "path": "registry/kit/small-world/small-world.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "soft-press",
       "type": "registry:ui",
       "title": "Soft Press",
@@ -2231,6 +2327,24 @@
       ]
     },
     {
+      "name": "way-up",
+      "type": "registry:ui",
+      "title": "Way Up",
+      "description": "Takes you to the top of a long page and says how many minutes are left. Once up there, it offers to bring you back to your place.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/way-up/way-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
       "name": "week-grid",
       "type": "registry:ui",
       "title": "Week Grid",
@@ -2243,6 +2357,25 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "whole-wall",
+      "type": "registry:ui",
+      "title": "Whole Wall",
+      "description": "A menu that takes the whole screen. The page you point at fills the wall behind the words, and the arrow keys walk through it.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/whole-wall/whole-wall.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
       ]
     },
     {

@@ -42,6 +42,8 @@ for (const { slug } of catalog) {
     test("giảm chuyển động thì đứng yên", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 800, height: 600 });
+      // Địa cầu hiện giờ thật, đúng lúc sang phút thì số đổi. Giữ nguyên giờ để chỉ đo chuyển động.
+      if (slug === "small-world") await page.clock.setFixedTime(new Date());
       await page.goto(`/preview/${slug}`);
       await page.waitForTimeout(700);
       const first = await page.screenshot({ caret: "hide" });

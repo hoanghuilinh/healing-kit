@@ -20,6 +20,27 @@
     "tile": 960
   },
   {
+    "slug": "arms-reach",
+    "title": "Arm's Reach",
+    "kind": "floating action button",
+    "description": "One round button with the things people add most. Tap and choose, or press, slide up and let go, all in one move of the thumb.",
+    "category": "buttons",
+    "tags": [
+      "fab",
+      "speed dial",
+      "floating button",
+      "menu",
+      "mobile",
+      "thumb",
+      "gesture"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 520
+  },
+  {
     "slug": "article-page",
     "title": "Article Page",
     "kind": "blog article template",
@@ -122,6 +143,28 @@
     "addedAt": "2026-12-22",
     "batch": 10,
     "tile": 1200
+  },
+  {
+    "slug": "clear-pebble",
+    "title": "Clear Pebble",
+    "kind": "liquid glass effect",
+    "description": "A surface of clear glass for things that float over pictures. What is behind it bends and splits into colors at the rim.",
+    "category": "cards",
+    "tags": [
+      "glassmorphism",
+      "glass",
+      "liquid glass",
+      "backdrop",
+      "refraction",
+      "blur",
+      "toolbar",
+      "ios"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 860
   },
   {
     "slug": "clock-hands",
@@ -492,6 +535,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 560
+  },
+  {
+    "slug": "fine-sand",
+    "title": "Fine Sand",
+    "kind": "particle text effect",
+    "description": "Words made of loose grains. Your pointer brushes them aside, and between two lines the wind carries the sand across.",
+    "category": "text",
+    "tags": [
+      "particles",
+      "interactive text",
+      "canvas",
+      "morphing text",
+      "hero",
+      "cursor",
+      "animation"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 1100
   },
   {
     "slug": "first-steps",
@@ -947,6 +1011,28 @@
     "tile": 900
   },
   {
+    "slug": "low-tide",
+    "title": "Low Tide",
+    "kind": "navbar that shrinks on scroll",
+    "description": "A site header that pulls back to a small pill while you read, names the part you are in, and opens again when you scroll up or press it.",
+    "category": "navigation",
+    "tags": [
+      "header",
+      "sticky header",
+      "navbar",
+      "scroll spy",
+      "progress",
+      "hide on scroll",
+      "mobile menu",
+      "pill"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 1100
+  },
+  {
     "slug": "margin-note",
     "title": "Margin Note",
     "kind": "text highlighter with notes",
@@ -1380,6 +1466,28 @@
     "addedAt": "2026-12-22",
     "batch": 12,
     "tile": 900
+  },
+  {
+    "slug": "point-here",
+    "title": "Point Here",
+    "kind": "QR code generator",
+    "description": "A code for phone cameras with marks that flow together, room for a logo, and a file to print. Pressing it opens the link too.",
+    "category": "media",
+    "tags": [
+      "qr code",
+      "scan",
+      "share",
+      "link",
+      "print",
+      "ticket",
+      "svg",
+      "download"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 860
   },
   {
     "slug": "portfolio-page",
@@ -2061,6 +2169,28 @@
     "tile": 720
   },
   {
+    "slug": "small-world",
+    "title": "Small World",
+    "kind": "3D globe",
+    "description": "A dotted globe to turn by hand. The dark half is where it is night right now, and every place shows its own time.",
+    "category": "data",
+    "tags": [
+      "globe",
+      "earth",
+      "world map",
+      "time zones",
+      "locations",
+      "offices",
+      "canvas",
+      "routes"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 1040
+  },
+  {
     "slug": "soft-press",
     "title": "Soft Press",
     "kind": "variable font hover effect",
@@ -2649,6 +2779,27 @@
     "tile": 720
   },
   {
+    "slug": "way-up",
+    "title": "Way Up",
+    "kind": "back to top button with progress",
+    "description": "Takes you to the top of a long page and says how many minutes are left. Once up there, it offers to bring you back to your place.",
+    "category": "scroll",
+    "tags": [
+      "back to top",
+      "scroll to top",
+      "reading progress",
+      "progress ring",
+      "reading time",
+      "article",
+      "blog"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 860
+  },
+  {
     "slug": "week-grid",
     "title": "Week Grid",
     "kind": "calendar week view",
@@ -2668,6 +2819,27 @@
     "addedAt": "2026-12-22",
     "batch": 10,
     "tile": 1000
+  },
+  {
+    "slug": "whole-wall",
+    "title": "Whole Wall",
+    "kind": "full screen menu",
+    "description": "A menu that takes the whole screen. The page you point at fills the wall behind the words, and the arrow keys walk through it.",
+    "category": "navigation",
+    "tags": [
+      "fullscreen menu",
+      "hamburger menu",
+      "overlay menu",
+      "image hover",
+      "portfolio",
+      "hotel",
+      "dialog"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 18,
+    "tile": 1100
   },
   {
     "slug": "window-light",

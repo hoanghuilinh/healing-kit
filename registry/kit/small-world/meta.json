@@ -1,0 +1,21 @@
+{
+  "slug": "small-world",
+  "title": "Small World",
+  "kind": "3D globe",
+  "description": "A dotted globe to turn by hand. The dark half is where it is night right now, and every place shows its own time.",
+  "category": "data",
+  "tags": ["globe", "earth", "world map", "time zones", "locations", "offices", "canvas", "routes"],
+  "dependencies": [],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 1040,
+  "controls": [
+    { "prop": "spin", "type": "range", "min": 0, "max": 40, "step": 1, "default": 5, "unit": "°/s" },
+    { "prop": "gap", "type": "range", "min": 1.6, "max": 5, "step": 0.1, "default": 2.2, "unit": "°" },
+    { "prop": "dot", "type": "range", "min": 0.25, "max": 1, "step": 0.05, "default": 0.6 },
+    { "prop": "night", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.7 }
+  ],
+  "source": { "id": "original" }
+}

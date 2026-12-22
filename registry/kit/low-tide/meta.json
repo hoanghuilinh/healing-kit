@@ -1,0 +1,20 @@
+{
+  "slug": "low-tide",
+  "title": "Low Tide",
+  "kind": "navbar that shrinks on scroll",
+  "description": "A site header that pulls back to a small pill while you read, names the part you are in, and opens again when you scroll up or press it.",
+  "category": "navigation",
+  "tags": ["header", "sticky header", "navbar", "scroll spy", "progress", "hide on scroll", "mobile menu", "pill"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 1100,
+  "controls": [
+    { "prop": "after", "type": "range", "min": 0, "max": 600, "step": 20, "default": 140, "unit": "px" },
+    { "prop": "width", "type": "range", "min": 640, "max": 1400, "step": 20, "default": 1080, "unit": "px" },
+    { "prop": "duration", "type": "range", "min": 120, "max": 1200, "step": 20, "default": 480, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

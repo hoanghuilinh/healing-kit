@@ -1,0 +1,20 @@
+{
+  "slug": "whole-wall",
+  "title": "Whole Wall",
+  "kind": "full screen menu",
+  "description": "A menu that takes the whole screen. The page you point at fills the wall behind the words, and the arrow keys walk through it.",
+  "category": "navigation",
+  "tags": ["fullscreen menu", "hamburger menu", "overlay menu", "image hover", "portfolio", "hotel", "dialog"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 18,
+  "tile": 1100,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 200, "max": 1400, "step": 50, "default": 650, "unit": "ms" },
+    { "prop": "shade", "type": "range", "min": 0.3, "max": 1, "step": 0.05, "default": 0.55 },
+    { "prop": "label", "type": "text", "default": "Menu" }
+  ],
+  "source": { "id": "original" }
+}
