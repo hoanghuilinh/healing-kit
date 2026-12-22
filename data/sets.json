@@ -16,7 +16,7 @@
     ["postmarked", "For people who are not ready yet"],
     ["sign-off", "The bottom of every page"]
   ] },
-  { "slug": "first-screen", "title": "A first screen", "line": "Something behind the words, and words that do something. For the moment before anyone scrolls.", "also": ["hero", "background", "headline", "header", "cover", "intro", "above the fold"], "cover": ["tall-grass", "loose-letters", "rainy-pane"], "items": [
+  { "slug": "first-screen", "title": "A first screen", "line": "A scene behind the words, and words that do something.", "also": ["hero", "background", "headline", "header", "cover", "intro", "above the fold"], "cover": ["tall-grass", "loose-letters", "rainy-pane"], "items": [
     ["tall-grass", "A field at the end of the day"],
     ["rainy-pane", "Or a window at night, with rain on it"],
     ["still-water", "Or water that mirrors the evening"],
@@ -31,7 +31,7 @@
     ["soft-press", "Letters that give way under the pointer"],
     ["loose-letters", "Or fall down, once somebody touches them"],
     ["tilt-card", "One thing to look into"],
-    ["lamp-lit", "And three reasons to go on, under one lamp"]
+    ["lamp-lit", "And a few reasons to go on, under one lamp"]
   ] },
   { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "also": ["software", "admin", "account", "login", "onboarding", "settings"], "cover": ["sign-in-page", "command-bar", "change-hats"], "items": [
     ["sign-in-page", "The way in"],
