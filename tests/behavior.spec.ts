@@ -3563,3 +3563,83 @@ test("look-outside: rê để đọc, bấm thì ở lại, phím đi từng gi�
   await tune(page, { hours: day(18, []) });
   await expect(page.getByText("Dry all day. The warmest hour is 8 PM.")).toBeVisible();
 });
+
+test("pecking-order: kéo lên thì vạch dời theo, phím và menu cũng xếp được, Esc và Undo trả lại", async ({ page }) => {
+  await open(page, "pecking-order");
+  const rows = page.locator("li[data-row]");
+  const order = () => rows.evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.row));
+  const start = ["gate", "garlic", "roofer", "line", "fence", "knives", "photos"];
+  const grip = (name: string) => page.getByRole("button", { name: `Move ${name}` });
+  await expect(page.getByText("6 of 8 h")).toBeVisible();
+  // Phím mũi tên: đưa "Sharpen the knives" lên trên "Paint the fence" thì vừa đủ chỗ.
+  await expect(async () => {
+    if ((await order()).join() === start.join()) {
+      await grip("Sharpen the knives").focus();
+      await page.keyboard.press("ArrowUp");
+    }
+    await expect(page.getByText("7 of 8 h")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  expect(await order()).toEqual(["gate", "garlic", "roofer", "knives", "line", "fence", "photos"]);
+  await expect(grip("Sharpen the knives")).toBeFocused();
+  await page.keyboard.press("Control+z");
+  expect(await order()).toEqual(start);
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  // Kéo bằng chuột lên hàng 2, giữ thử, Esc thì về như cũ.
+  const drag = async (name: string, over: string) => {
+    const from = (await grip(name).boundingBox())!;
+    const to = (await grip(over).boundingBox())!;
+    await page.mouse.move(from.x - 200, from.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(from.x - 200, from.y, { steps: 3 });
+    await page.mouse.move(to.x - 200, to.y + 10, { steps: 6 });
+  };
+  await drag("Paint the fence", "Plant the garlic");
+  await expect(page.getByText("Now waiting: Plant the garlic and 1 more")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect.poll(order).toEqual(start);
+  await page.mouse.up();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await drag("Paint the fence", "Plant the garlic");
+  await expect(page.getByText("8 of 8 h")).toBeVisible();
+  await page.mouse.up();
+  await expect.poll(order).toEqual(["gate", "fence", "line", "garlic", "roofer", "knives", "photos"]);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(order).toEqual(start);
+  // Bấm tay nắm thì có menu, không cần kéo.
+  await grip("Sort the photos").click();
+  await page.getByRole("menuitem", { name: "To the top" }).click();
+  await expect.poll(order).toEqual(["photos", "gate", "line", "garlic", "roofer", "fence", "knives"]);
+  await expect(grip("Sort the photos")).toBeFocused();
+  await tune(page, { limit: 3 });
+  await expect(page.getByText("0 of 3 h")).toBeVisible();
+  expect((await order())[0]).toBe("line");
+});
+
+test("pecking-order trên màn cảm ứng: kéo hàng thì cuộn trang, kéo tay nắm thì xếp lại", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 480 } });
+  const page = await context.newPage();
+  await page.goto("/preview/pecking-order");
+  const rows = page.locator("li[data-row]");
+  const order = () => rows.evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.row));
+  const touch = await context.newCDPSession(page);
+  const swipe = async (x: number, from: number, to: number) => {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] });
+    for (let i = 1; i <= 8; i++) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: from + ((to - from) * i) / 8 }] });
+      await page.waitForTimeout(30);
+    }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const start = await order();
+  const grip = page.getByRole("button", { name: "Move Fix the garden gate" });
+  const box = (await grip.boundingBox())!;
+  await swipe(120, box.y + 200, box.y + 20);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(20);
+  expect(await order()).toEqual(start);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(async () => {
+    if ((await order()).join() === start.join()) await swipe(box.x + 20, box.y + 20, box.y + 105);
+    expect(await order()).toEqual(["garlic", "gate", "roofer", "line", "fence", "knives", "photos"]);
+  }).toPass();
+  await context.close();
+});

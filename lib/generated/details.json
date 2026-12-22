@@ -11633,6 +11633,156 @@
       "id": "original"
     }
   },
+  "pecking-order": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "limit",
+        "type": "range",
+        "min": 2,
+        "max": 20,
+        "step": 1,
+        "default": 8,
+        "unit": "h"
+      },
+      {
+        "prop": "heading",
+        "type": "text",
+        "default": "In this order"
+      },
+      {
+        "prop": "end",
+        "type": "text",
+        "default": "Time runs out here"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 0,
+        "max": 800,
+        "step": 20,
+        "default": 280,
+        "unit": "ms"
+      }
+    ],
+    "spots": {
+      "limit": [
+        1800,
+        1801
+      ],
+      "heading": [
+        1825,
+        1840
+      ],
+      "end": [
+        1848,
+        1868
+      ],
+      "duration": [
+        1881,
+        1884
+      ]
+    },
+    "groups": [
+      {
+        "name": "PeckingItem",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": true,
+            "description": "How much of the limit it takes, such as the hours it needs."
+          }
+        ]
+      },
+      {
+        "name": "PeckingOrderProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "PeckingItem[]",
+            "required": false,
+            "description": "The list, if you keep it yourself. The first one matters most."
+          },
+          {
+            "name": "defaultItems",
+            "type": "PeckingItem[]",
+            "required": false,
+            "description": "",
+            "default": "[]"
+          },
+          {
+            "name": "onItemsChange",
+            "type": "(items: PeckingItem[]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "required": false,
+            "description": "How much fits. The line goes under the last thing that does.",
+            "default": "8"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "description": "What sizes are counted in.",
+            "default": "\"h\""
+          },
+          {
+            "name": "heading",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"In this order\""
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "required": false,
+            "description": "The words on the line.",
+            "default": "\"Time runs out here\""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for the others to make room.",
+            "default": "280"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Menu } from \"@base-ui/react/menu\";\nimport { GripDotsVerticalIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface PeckingItem {\n  id: string;\n  title: string;\n  note?: string;\n  /** How much of the limit it takes, such as the hours it needs. */\n  size: number;\n}\n\nexport interface PeckingOrderProps extends Omit<React.ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** The list, if you keep it yourself. The first one matters most. */\n  items?: PeckingItem[];\n  defaultItems?: PeckingItem[];\n  onItemsChange?: (items: PeckingItem[]) => void;\n  /** How much fits. The line goes under the last thing that does. */\n  limit?: number;\n  /** What sizes are counted in. */\n  unit?: string;\n  heading?: string;\n  /** The words on the line. */\n  end?: string;\n  /** Milliseconds for the others to make room. */\n  duration?: number;\n}\n\nconst focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/80\";\nconst ease = \"cubic-bezier(0.3, 0.9, 0.2, 1)\";\nconst move = (items: PeckingItem[], id: string, to: number) => {\n  const rest = items.filter((item) => item.id !== id);\n  return [...rest.slice(0, to), items.find((item) => item.id === id)!, ...rest.slice(to)];\n};\n/** How many fit before the first one that does not, and how much they take together. */\nconst measure = (items: PeckingItem[], limit: number) => {\n  let [count, sum] = [0, 0];\n  for (const { size } of items) {\n    if (sum + size > limit + 1e-9) break;\n    [count, sum] = [count + 1, sum + size];\n  }\n  return [count, sum];\n};\n\n/** A list you put in order, with a line where the time runs out. Move something up, and see what has to wait. */\nexport function PeckingOrder({ ref, items: controlled, defaultItems = [], onItemsChange, limit = 8, unit = \"h\", heading = \"In this order\", end = \"Time runs out here\", duration = 280, className, onKeyDown, ...props }: PeckingOrderProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const list = React.useRef<HTMLOListElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [name, help] = [React.useId(), React.useId()];\n\n  const [inner, setInner] = React.useState(defaultItems);\n  const kept = controlled ?? inner;\n  const [draft, setDraft] = React.useState<PeckingItem[] | null>(null);\n  const [held, setHeld] = React.useState<string | null>(null);\n  const [past, setPast] = React.useState<PeckingItem[][]>([]);\n  const [waits, setWaits] = React.useState<string[]>([]);\n  const [said, setSaid] = React.useState(\"\");\n  const [menu, setMenu] = React.useState<{ id: string; from: HTMLElement } | null>(null);\n  const items = draft ?? kept;\n  const [fits, used] = measure(items, limit);\n\n  const spots = React.useRef(new Map<string, number>());\n  const refocus = React.useRef<string | null>(null);\n  const carry = React.useRef<{ place: () => void; stop: () => void } | null>(null);\n  React.useEffect(() => () => carry.current?.stop(), []);\n\n  // Whatever changed place glides there from where it was, the line too.\n  React.useLayoutEffect(() => {\n    const rows = Array.from(list.current!.children) as HTMLElement[];\n    const before = spots.current;\n    spots.current = new Map(rows.map((row) => [row.dataset.row!, row.offsetTop]));\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    for (const row of rows) {\n      const from = before.get(row.dataset.row!);\n      if (from === undefined || from === row.offsetTop || still || row.dataset.held) continue;\n      const now = new DOMMatrix(getComputedStyle(row).transform).f;\n      row.animate([{ transform: `translateY(${from - row.offsetTop + now}px)` }, { transform: \"none\" }], { duration, easing: ease });\n    }\n    carry.current?.place();\n    if (refocus.current) list.current!.querySelector<HTMLElement>(`[data-row=\"${CSS.escape(refocus.current)}\"] [data-grip]`)?.focus();\n    refocus.current = null;\n  }, [items, fits, held, duration]);\n\n  /** What had a place before, and lost it to the one that moved. */\n  const pushed = (next: PeckingItem[], id: string) => {\n    const out = next.slice(measure(next, limit)[0]);\n    return kept.slice(0, measure(kept, limit)[0]).filter((item) => item.id !== id && out.includes(item)).map((item) => item.title);\n  };\n  const save = (next: PeckingItem[], id: string, back = false) => {\n    const at = next.findIndex((item) => item.id === id);\n    const out = back ? [] : pushed(next, id);\n    setPast(back ? past.slice(0, -1) : [...past.slice(-19), kept]);\n    setInner(next);\n    onItemsChange?.(next);\n    setWaits(out);\n    setSaid(`${next[at].title}, ${at + 1} of ${next.length}, ${at < measure(next, limit)[0] ? \"fits\" : \"has to wait\"}.${out.length ? ` Now waiting: ${out.join(\", \")}.` : \"\"}`);\n  };\n  const send = (id: string, to: number) => {\n    const from = kept.findIndex((item) => item.id === id);\n    if (to === from || to < 0 || to >= kept.length) return;\n    refocus.current = id;\n    save(move(kept, id, to), id);\n  };\n  const undo = () => {\n    const last = past.at(-1);\n    if (!last) return;\n    const id = (last.find((item, i) => item.id !== kept[i]?.id && kept.some((other) => other.id === item.id)) ?? last[0]).id;\n    // The button is gone after the last step, so the focus goes to what just moved.\n    if (past.length === 1 || !(document.activeElement as HTMLElement | null)?.dataset.undo) refocus.current = id;\n    save(last, id, true);\n  };\n\n  const grab = (event: React.PointerEvent<HTMLElement>, item: PeckingItem) => {\n    // A finger on the row scrolls the page. On the grip it carries the row.\n    const onGrip = Boolean((event.target as Element).closest(\"[data-grip]\"));\n    if (event.button !== 0 || held || (event.pointerType === \"touch\" && !onGrip)) return;\n    const [row, box, pointer, from] = [event.currentTarget, list.current!, event.pointerId, { x: event.clientX, y: event.clientY }];\n    const grip = event.clientY - row.getBoundingClientRect().top;\n    let [y, going, frame, next] = [event.clientY, false, 0, kept];\n\n    const top = () => {\n      const at = y - grip - box.getBoundingClientRect().top;\n      const most = box.offsetHeight - row.offsetHeight;\n      // Past either end it only gives a little.\n      return at < 0 ? at / 5 : at > most ? most + (at - most) / 5 : at;\n    };\n    const place = () => void (row.style.transform = `translateY(${top() - row.offsetTop}px)`);\n    const aim = () => {\n      const rows = next.map((one) => box.querySelector<HTMLElement>(`[data-row=\"${CSS.escape(one.id)}\"]`)!);\n      const own = rows.indexOf(row);\n      const at = top();\n      // A neighbor gives way once the row you hold covers its middle.\n      const to = rows.filter((other, i) => other !== row && (i > own ? at + row.offsetHeight : at) > other.offsetTop + other.offsetHeight / 2).length;\n      if (to === own) return;\n      next = move(next, item.id, to);\n      setDraft(next);\n      setWaits(pushed(next, item.id));\n    };\n    const run = () => {\n      // Near the top or the bottom of the window, the page comes along.\n      const pull = y < 56 ? y - 56 : window.innerHeight - y < 56 ? y - window.innerHeight + 56 : 0;\n      if (pull) window.scrollBy(0, pull / 5);\n      aim();\n      place();\n      frame = requestAnimationFrame(run);\n    };\n    const stop = () => {\n      cancelAnimationFrame(frame);\n      window.removeEventListener(\"pointermove\", onMove);\n      window.removeEventListener(\"pointerup\", onUp);\n      window.removeEventListener(\"pointercancel\", onUp);\n      window.removeEventListener(\"keydown\", onEscape, true);\n      carry.current = null;\n    };\n    const finish = (drop: boolean) => {\n      stop();\n      if (!going) return;\n      // The click that ends a drag should not open the menu.\n      const swallow = (click: MouseEvent) => click.stopPropagation();\n      window.addEventListener(\"click\", swallow, true);\n      setTimeout(() => window.removeEventListener(\"click\", swallow, true), 0);\n      const left = row.getBoundingClientRect().top;\n      row.style.transform = \"\";\n      setHeld(null);\n      setDraft(null);\n      if (drop && next !== kept) save(next, item.id);\n      else setWaits([]);\n      requestAnimationFrame(() => {\n        if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n        row.animate([{ transform: `translateY(${left - row.getBoundingClientRect().top}px)`, zIndex: 2 }, { transform: \"none\", zIndex: 2 }], { duration: 220, easing: ease });\n      });\n    };\n    const onMove = (moved: PointerEvent) => {\n      if (moved.pointerId !== pointer) return;\n      y = moved.clientY;\n      if (!going) {\n        if (Math.hypot(moved.clientX - from.x, y - from.y) < 5) return;\n        going = true;\n        setHeld(item.id);\n        setDraft(next);\n        frame = requestAnimationFrame(run);\n      }\n      moved.preventDefault();\n    };\n    const onUp = (up: PointerEvent) => up.pointerId === pointer && finish(up.type === \"pointerup\");\n    const onEscape = (key: KeyboardEvent) => {\n      if (key.key !== \"Escape\" || !going) return;\n      key.stopPropagation();\n      finish(false);\n    };\n    window.addEventListener(\"pointermove\", onMove, { passive: false });\n    window.addEventListener(\"pointerup\", onUp);\n    window.addEventListener(\"pointercancel\", onUp);\n    window.addEventListener(\"keydown\", onEscape, true);\n    carry.current = { place: () => going && place(), stop };\n  };\n\n  const much = (size: number) => `${Number(size.toFixed(2))} ${unit}`;\n  const line = (\n    <li key=\"line\" data-row=\"line\" className=\"relative py-3 select-none\">\n      {/* The line is a gauge: a stretch for each thing that fits, and dots for what is free. */}\n      <div aria-hidden className=\"flex h-1 items-center\">\n        {items.slice(0, fits).map((item) => (\n          <span\n            key={item.id}\n            className={cn(\"h-full border-r-2 border-background bg-foreground bg-clip-padding transition-[flex-grow,opacity] duration-300 first:rounded-l-full motion-reduce:transition-none motion-safe:starting:grow-0\", held && held !== item.id && \"opacity-30\")}\n            style={{ flex: `${item.size} 1 0` }}\n          />\n        ))}\n        <span className=\"min-w-0 border-t-2 border-dotted border-foreground/40 transition-[flex-grow] duration-300 motion-reduce:transition-none\" style={{ flex: `${Math.max(0, limit - used)} 1 0` }} />\n      </div>\n      <div className=\"mt-2 flex items-baseline justify-between gap-4 text-sm\">\n        <p className=\"min-w-0 truncate font-medium\">{waits.length ? `Now waiting: ${waits[0]}${waits.length > 1 ? ` and ${waits.length - 1} more` : \"\"}` : fits === items.length ? \"Everything fits\" : end}</p>\n        <p className=\"shrink-0 text-muted-foreground tabular-nums\">\n          {Number(used.toFixed(2))} of {much(limit)}\n        </p>\n      </div>\n    </li>\n  );\n  const asked = menu ? kept.findIndex((item) => item.id === menu.id) : -1;\n\n  return (\n    <div\n      ref={root}\n      role=\"group\"\n      aria-labelledby={name}\n      className={cn(\"w-full text-foreground\", held && \"cursor-grabbing select-none\", className)}\n      onKeyDown={(event) => {\n        onKeyDown?.(event);\n        if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === \"z\" && past.length) {\n          event.preventDefault();\n          undo();\n        }\n      }}\n      {...props}\n    >\n      <div className=\"flex h-11 items-center justify-between gap-4 pb-2\">\n        <h2 id={name} className=\"text-lg font-semibold tracking-tight\">\n          {heading}\n        </h2>\n        {past.length > 0 && !held && (\n          <button type=\"button\" data-undo onClick={undo} className={cn(\"h-9 rounded-full px-3 text-sm font-medium transition-[background-color,opacity] hover:bg-muted motion-safe:starting:opacity-0\", focus)}>\n            Undo\n          </button>\n        )}\n      </div>\n      <p id={help} className=\"sr-only\">\n        Arrow keys move it up or down. Enter opens a menu.\n      </p>\n      <p aria-live=\"assertive\" className=\"sr-only\">\n        {said}\n      </p>\n      <ol ref={list} className=\"relative\">\n        {fits === 0 && line}\n        {items.map((item, i) => (\n          <React.Fragment key={item.id}>\n            <li\n              data-row={item.id}\n              data-held={held === item.id || undefined}\n              onPointerDown={(event) => grab(event, item)}\n              onDragStart={(event) => event.preventDefault()}\n              className=\"group relative py-0.75 text-sm select-none data-held:z-10\"\n            >\n              <div\n                className={cn(\n                  \"flex items-center gap-3 rounded-xl border bg-card pl-3.5 text-card-foreground transition-[box-shadow,scale,background-color] duration-200 group-data-held:scale-[1.02] group-data-held:shadow-xl motion-reduce:transition-none\",\n                  !held && \"cursor-grab\",\n                  i >= fits && \"border-dashed bg-transparent group-data-held:border-solid group-data-held:bg-card\",\n                )}\n              >\n                <span aria-hidden className={cn(\"w-4 shrink-0 text-center tabular-nums\", i < fits ? \"font-medium\" : \"text-muted-foreground\")}>\n                  {i + 1}\n                </span>\n                <div className={cn(\"min-w-0 flex-1 py-2.5 transition-colors motion-reduce:transition-none\", i >= fits && \"text-muted-foreground\")}>\n                  <p className=\"truncate font-medium\">{item.title}</p>\n                  {item.note && <p className=\"truncate text-muted-foreground\">{item.note}</p>}\n                </div>\n                <span className={cn(\"shrink-0 tabular-nums\", i >= fits && \"text-muted-foreground\")}>{much(item.size)}</span>\n                <button\n                  type=\"button\"\n                  data-grip\n                  aria-label={`Move ${item.title}`}\n                  aria-describedby={help}\n                  aria-haspopup=\"menu\"\n                  aria-expanded={menu?.id === item.id}\n                  onClick={(event) => setMenu({ id: item.id, from: event.currentTarget })}\n                  onKeyDown={(event) => {\n                    const to = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: items.length - 1 }[event.key];\n                    if (to === undefined) return;\n                    event.preventDefault();\n                    send(item.id, to);\n                  }}\n                  className={cn(\"grid min-h-11 w-11 shrink-0 cursor-[inherit] touch-none place-items-center self-stretch rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:ring-inset\", focus)}\n                >\n                  <GripDotsVerticalIcon size={18} />\n                </button>\n              </div>\n            </li>\n            {i + 1 === fits && line}\n          </React.Fragment>\n        ))}\n      </ol>\n\n      <Menu.Root open={Boolean(menu)} onOpenChange={(open) => !open && setMenu(null)}>\n        <Menu.Portal>\n          <Menu.Positioner anchor={menu?.from} align=\"end\" sideOffset={4} collisionPadding={12} className=\"z-50\">\n            <Menu.Popup\n              finalFocus={() => menu?.from ?? true}\n              className=\"w-48 origin-(--transform-origin) rounded-2xl border bg-popover p-1.5 text-sm text-popover-foreground shadow-xl transition-[opacity,scale] duration-150 outline-none data-ending-style:scale-96 data-ending-style:opacity-0 data-starting-style:scale-96 data-starting-style:opacity-0 motion-reduce:transition-none\"\n            >\n              {(\n                [\n                  [\"To the top\", 0],\n                  [\"Up one\", asked - 1],\n                  [\"Down one\", asked + 1],\n                  [\"To the bottom\", kept.length - 1],\n                ] as const\n              ).map(([words, to]) => (\n                <Menu.Item\n                  key={words}\n                  disabled={to === asked || to < 0 || to >= kept.length}\n                  onClick={() => menu && send(menu.id, to)}\n                  className=\"flex min-h-10 cursor-default items-center rounded-xl px-3 outline-none data-disabled:opacity-40 data-highlighted:bg-accent data-highlighted:text-accent-foreground\"\n                >\n                  {words}\n                </Menu.Item>\n              ))}\n            </Menu.Popup>\n          </Menu.Positioner>\n        </Menu.Portal>\n      </Menu.Root>\n    </div>\n  );\n}\n",
+    "usage": "import { PeckingOrder } from \"@/components/ui/pecking-order\";\n\nconst chores = [\n  { id: \"gate\", title: \"Fix the garden gate\", note: \"It drags on the path\", size: 3 },\n  { id: \"garlic\", title: \"Plant the garlic\", note: \"Before the ground freezes\", size: 2 },\n  { id: \"roofer\", title: \"Call the roofer\", note: \"Ask about the gutter too\", size: 1 },\n  { id: \"fence\", title: \"Paint the fence\", note: \"Two coats\", size: 5 },\n  { id: \"knives\", title: \"Sharpen the knives\", note: \"And the scissors\", size: 1 },\n  { id: \"photos\", title: \"Sort the photos\", note: \"Only last summer, for now\", size: 4 },\n];\n\nexport default function PeckingOrderDemo() {\n  return (\n    <div className=\"grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center p-4 sm:p-6\">\n      <PeckingOrder defaultItems={chores} heading=\"Saturday\" end=\"Saturday ends here\" className=\"max-w-lg\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "peek-sheet": {
     "dependencies": [
       "@base-ui/react",

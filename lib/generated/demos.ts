@@ -98,6 +98,7 @@ export const demos = {
   "paper-pop": dynamic(() => import("@/registry/kit/paper-pop/demo")),
   "paper-valley": dynamic(() => import("@/registry/kit/paper-valley/demo")),
   "pass-it-on": dynamic(() => import("@/registry/kit/pass-it-on/demo")),
+  "pecking-order": dynamic(() => import("@/registry/kit/pecking-order/demo")),
   "peek-sheet": dynamic(() => import("@/registry/kit/peek-sheet/demo")),
   "pile-up": dynamic(() => import("@/registry/kit/pile-up/demo")),
   "point-here": dynamic(() => import("@/registry/kit/point-here/demo")),

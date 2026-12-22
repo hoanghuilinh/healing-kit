@@ -2025,6 +2025,29 @@
     "tile": 860
   },
   {
+    "slug": "pecking-order",
+    "title": "Pecking Order",
+    "kind": "drag and drop sortable list",
+    "description": "A list you put in order, with a line where the time runs out. Drag something up, and see right away what has to wait.",
+    "category": "data",
+    "tags": [
+      "reorder",
+      "priority",
+      "backlog",
+      "sortable",
+      "dnd",
+      "drag",
+      "to-do list",
+      "keyboard",
+      "capacity"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 640
+  },
+  {
     "slug": "peek-sheet",
     "title": "Peek Sheet",
     "kind": "bottom sheet with snap points",

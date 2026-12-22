@@ -1674,6 +1674,25 @@
       ]
     },
     {
+      "name": "pecking-order",
+      "type": "registry:ui",
+      "title": "Pecking Order",
+      "description": "A list you put in order, with a line where the time runs out. Drag something up, and see right away what has to wait.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/pecking-order/pecking-order.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "peek-sheet",
       "type": "registry:ui",
       "title": "Peek Sheet",
