@@ -1,5 +1,26 @@
 [
   {
+    "slug": "all-around",
+    "title": "All Around",
+    "kind": "360 product viewer",
+    "description": "A thing you can turn with your hand. Drag or throw it, or press the side you came for and it comes to the front by the short way.",
+    "category": "media",
+    "tags": [
+      "360 viewer",
+      "product viewer",
+      "rotate",
+      "turntable",
+      "spin",
+      "product photo",
+      "ecommerce"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1000
+  },
+  {
     "slug": "answer-list",
     "title": "Answer List",
     "kind": "FAQ accordion with search",
@@ -958,6 +979,28 @@
     "tile": 960
   },
   {
+    "slug": "good-seats",
+    "title": "Good Seats",
+    "kind": "seat picker",
+    "description": "Seats for a theatre, a cinema or a talk. Say how many you are, move over the map, and see the stage from right there before you choose.",
+    "category": "forms",
+    "tags": [
+      "seat map",
+      "seat selection",
+      "booking",
+      "theatre",
+      "cinema",
+      "tickets",
+      "event",
+      "reservation"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1040
+  },
+  {
     "slug": "heads-up",
     "title": "Heads Up",
     "kind": "announcement bar",
@@ -1181,6 +1224,28 @@
     "tile": 660
   },
   {
+    "slug": "life-size",
+    "title": "Life Size",
+    "kind": "actual size viewer",
+    "description": "Shows a thing as big as it really is. Hold a bank card against the screen once and it is exact from then on, with a ruler under it and known things to compare.",
+    "category": "media",
+    "tags": [
+      "actual size",
+      "real size",
+      "true to scale",
+      "ruler",
+      "dimensions",
+      "product photo",
+      "size comparison",
+      "ecommerce"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1040
+  },
+  {
     "slug": "line-by-line",
     "title": "Line by Line",
     "kind": "code block with explanations",
@@ -1327,6 +1392,28 @@
     "addedAt": "2026-12-22",
     "batch": 19,
     "tile": 900
+  },
+  {
+    "slug": "loose-letters",
+    "title": "Loose Letters",
+    "kind": "physics text effect",
+    "description": "Words that are only just holding on. Touch a letter and it falls, takes others with it, and lies there to be picked up and thrown.",
+    "category": "text",
+    "tags": [
+      "physics",
+      "falling text",
+      "gravity",
+      "draggable",
+      "playful",
+      "heading",
+      "hero",
+      "animation"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 980
   },
   {
     "slug": "loose-prints",
@@ -2373,6 +2460,28 @@
     "tile": 560
   },
   {
+    "slug": "save-the-date",
+    "title": "Save The Date",
+    "kind": "add to calendar button",
+    "description": "Puts something in anyone's calendar: Apple, Google, Outlook or a file. The pages turn to the day, and it says what time that is where you are.",
+    "category": "buttons",
+    "tags": [
+      "add to calendar",
+      "calendar button",
+      "event",
+      "ics",
+      "invitation",
+      "wedding",
+      "google calendar",
+      "outlook"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 900
+  },
+  {
     "slug": "scrub-chart",
     "title": "Scrub Chart",
     "kind": "interactive line chart",
@@ -2454,6 +2563,27 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 860
+  },
+  {
+    "slug": "show-of-hands",
+    "title": "Show Of Hands",
+    "kind": "poll",
+    "description": "A poll where every dot is a person. Give your answer and the crowd walks over to where it stands, with you in it. Change your mind and you walk across.",
+    "category": "feedback",
+    "tags": [
+      "poll",
+      "vote",
+      "survey",
+      "results",
+      "quiz",
+      "dot plot",
+      "community"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 760
   },
   {
     "slug": "side-by-side",

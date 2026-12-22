@@ -1,0 +1,19 @@
+{
+  "slug": "life-size",
+  "title": "Life Size",
+  "kind": "actual size viewer",
+  "description": "Shows a thing as big as it really is. Hold a bank card against the screen once and it is exact from then on, with a ruler under it and known things to compare.",
+  "category": "media",
+  "tags": ["actual size", "real size", "true to scale", "ruler", "dimensions", "product photo", "size comparison", "ecommerce"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 1040,
+  "controls": [
+    { "prop": "unit", "type": "select", "options": ["cm", "in"], "default": "cm" },
+    { "prop": "room", "type": "range", "min": 360, "max": 720, "step": 20, "default": 560, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

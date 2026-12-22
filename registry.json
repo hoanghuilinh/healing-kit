@@ -4,6 +4,21 @@
   "homepage": "https://github.com/hoanghuilinh/healing-kit",
   "items": [
     {
+      "name": "all-around",
+      "type": "registry:ui",
+      "title": "All Around",
+      "description": "A thing you can turn with your hand. Drag or throw it, or press the side you came for and it comes to the front by the short way.",
+      "files": [
+        {
+          "path": "registry/kit/all-around/all-around.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "answer-list",
       "type": "registry:ui",
       "title": "Answer List",
@@ -810,6 +825,21 @@
       ]
     },
     {
+      "name": "good-seats",
+      "type": "registry:ui",
+      "title": "Good Seats",
+      "description": "Seats for a theatre, a cinema or a talk. Say how many you are, move over the map, and see the stage from right there before you choose.",
+      "files": [
+        {
+          "path": "registry/kit/good-seats/good-seats.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "heads-up",
       "type": "registry:ui",
       "title": "Heads Up",
@@ -999,6 +1029,24 @@
       ]
     },
     {
+      "name": "life-size",
+      "type": "registry:ui",
+      "title": "Life Size",
+      "description": "Shows a thing as big as it really is. Hold a bank card against the screen once and it is exact from then on, with a ruler under it and known things to compare.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/life-size/life-size.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "line-by-line",
       "type": "registry:ui",
       "title": "Line by Line",
@@ -1118,6 +1166,21 @@
       ],
       "categories": [
         "backgrounds"
+      ]
+    },
+    {
+      "name": "loose-letters",
+      "type": "registry:ui",
+      "title": "Loose Letters",
+      "description": "Words that are only just holding on. Touch a letter and it falls, takes others with it, and lies there to be picked up and thrown.",
+      "files": [
+        {
+          "path": "registry/kit/loose-letters/loose-letters.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1968,6 +2031,25 @@
       ]
     },
     {
+      "name": "save-the-date",
+      "type": "registry:ui",
+      "title": "Save The Date",
+      "description": "Puts something in anyone's calendar: Apple, Google, Outlook or a file. The pages turn to the day, and it says what time that is where you are.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/save-the-date/save-the-date.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "scrub-chart",
       "type": "registry:ui",
       "title": "Scrub Chart",
@@ -2035,6 +2117,21 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "show-of-hands",
+      "type": "registry:ui",
+      "title": "Show Of Hands",
+      "description": "A poll where every dot is a person. Give your answer and the crowd walks over to where it stands, with you in it. Change your mind and you walk across.",
+      "files": [
+        {
+          "path": "registry/kit/show-of-hands/show-of-hands.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
