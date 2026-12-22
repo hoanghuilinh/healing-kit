@@ -1,0 +1,16 @@
+{
+  "slug": "right-size",
+  "title": "Right Size",
+  "kind": "AI model picker",
+  "description": "Picks a model and how hard it should think, and says what that means in time and cost before you send.",
+  "category": "ai",
+  "tags": ["model selector", "reasoning effort", "llm", "cost", "latency", "settings", "dropdown"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 620,
+  "controls": [],
+  "source": { "id": "original" }
+}

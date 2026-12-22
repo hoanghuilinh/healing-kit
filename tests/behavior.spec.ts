@@ -1516,3 +1516,132 @@ test("long-talk: đang ở cuối thì theo câu trả lời, đang đọc bên 
   await expect(talk.getByText("It springs back")).toBeInViewport();
   await expect(talk.getByText("It springs back")).toBeFocused();
 });
+
+test("small-cinema: chạy, tua bằng bàn phím, đổi chương, phụ đề, giữ hình để chạy nhanh", async ({ page }) => {
+  await open(page, "small-cinema", 1000);
+  const film = page.locator("video").first();
+  const now = () => film.evaluate((node: HTMLVideoElement) => node.currentTime);
+  await page.getByRole("button", { name: "Captions" }).click();
+  await page.getByRole("button", { name: "Play One day out" }).click();
+  await expect.poll(now).toBeGreaterThan(0.6);
+  await expect(page.getByText("We left at four").first()).toBeVisible();
+  const box = (await film.boundingBox())!;
+  await page.mouse.move(box.x + 200, box.y + 100);
+  await page.mouse.down();
+  await expect.poll(() => film.evaluate((node: HTMLVideoElement) => node.playbackRate)).toBe(2);
+  await page.mouse.up();
+  expect(await film.evaluate((node: HTMLVideoElement) => [node.playbackRate, node.paused])).toEqual([1, false]);
+  await page.keyboard.press("k");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  const time = page.getByRole("slider", { name: "Time" });
+  await time.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await expect(time).toHaveAttribute("aria-valuetext", /^0:1[56] of 0:21, The sea$/);
+});
+
+test("measure-up: chọn một thanh thì các thanh khác nói hơn kém bao nhiêu, bấm lại thì thôi", async ({ page }) => {
+  await open(page, "measure-up");
+  const yoga = page.getByRole("button", { name: /^Slow yoga/ });
+  await expect(yoga).toHaveAccessibleName(/16 more than Climbing wall/);
+  await page.getByRole("button", { name: /^Rowing/ }).click();
+  await expect(yoga).toHaveAccessibleName(/37 more than Rowing/);
+  await expect(page.getByRole("button", { name: /^Chess/ })).toHaveAccessibleName(/12 less than Rowing/);
+  await page.getByRole("button", { name: /^Rowing/ }).click();
+  await expect(yoga).not.toHaveAccessibleName(/than/);
+});
+
+test("write-over: Enter lưu, Undo trả lại, Esc bỏ, lưu hỏng thì giữ chữ và cho thử lại", async ({ page }) => {
+  await open(page, "write-over");
+  const name = page.getByLabel("Name of the trip");
+  const first = await name.inputValue();
+  await name.fill("Two nights, one tent");
+  await name.press("Enter");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(name).toHaveValue(first);
+  await name.fill("Never mind");
+  await name.press("Escape");
+  await expect(name).toHaveValue(first);
+  // Dài ra thì ô cao lên, không cuộn bên trong.
+  const about = page.getByLabel("About the trip");
+  await about.fill("Bring boots.\n\nAnd a hat.");
+  expect(await about.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThan(2);
+  await about.blur();
+  await expect(page.getByText("Not saved")).toBeVisible();
+  await expect(about).toHaveValue("Bring boots.\n\nAnd a hat.");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+});
+
+test("full-plate: tìm, chọn tới giới hạn, ô vẫn một dòng, xoá hết", async ({ page }) => {
+  await open(page, "full-plate", 375);
+  const field = page.getByRole("combobox", { name: /On your flatbread/ }).first();
+  const height = (await field.boundingBox())!.height;
+  await field.click();
+  await page.getByRole("combobox", { name: "Search toppings" }).fill("ch");
+  await page.getByRole("option", { name: /Chili/ }).click();
+  await page.getByRole("option", { name: /chickpeas/ }).click();
+  await expect(page.getByText("That is all 6")).toBeVisible();
+  await page.getByRole("combobox", { name: "Search toppings" }).fill("");
+  await expect(page.getByRole("option", { name: "Extra bread" })).toHaveAttribute("aria-disabled", "true");
+  await expect(field).toHaveAccessibleName(/Olives.*Chili oil, Crisp chickpeas/);
+  expect((await field.boundingBox())!.height).toBe(height);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("0 picked, 6 left")).toBeVisible();
+});
+
+test("way-back: mũi tên mở trang cùng cấp, hẹp thì khúc giữa gập lại", async ({ page }) => {
+  await open(page, "way-back", 900);
+  await page.getByRole("button", { name: "Inside Maps" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Rivers" })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.getByRole("button", { name: "3 more pages in between" }).click();
+  await page.getByRole("menuitem", { name: "Red River" }).click();
+  await expect(page).toHaveURL(/#rivers\/red-river$/);
+  await expect(page.getByRole("link", { name: "Field notes" })).toHaveAttribute("aria-current", "page");
+});
+
+test("step-inside: trỏ vào thì ảnh mở kín, rời ra thì đóng, bàn phím và Esc cũng được", async ({ page }) => {
+  await open(page, "step-inside", 1000);
+  const dunes = page.getByRole("button", { name: "Show the red dunes" });
+  const full = page.locator("section > div[inert]");
+  await dunes.hover();
+  await expect(full).toHaveCSS("clip-path", "inset(0px)");
+  await expect(dunes).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(4, 4);
+  await expect(full).toBeHidden();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Show the sea at first light" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
+});
+
+test("through-letters: khung cảnh đi theo con trỏ và chữ chỉ đọc một lần", async ({ page }) => {
+  await open(page, "through-letters", 1000);
+  const words = page.locator("p").first();
+  const x = () => words.evaluate((node) => parseFloat(node.style.getPropertyValue("--x")));
+  const box = (await words.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 10, box.y + 60);
+  await expect.poll(x).toBeGreaterThan(70);
+  await page.mouse.move(box.x + 10, box.y + 60);
+  await expect.poll(x).toBeLessThan(30);
+  await expect(words.locator("span:not([aria-hidden])")).toHaveCount(1);
+});
+
+test("right-size: đổi model và mức nghĩ thì thời gian, chi phí đổi theo", async ({ page }) => {
+  await open(page, "right-size");
+  await page.getByRole("button", { name: /Reed/ }).click();
+  const said = page.getByRole("status");
+  await expect(said).toContainText("15 s and 2.5 credits");
+  await page.getByText("Oak", { exact: true }).click();
+  await expect(said).toContainText("50 s and 13 credits");
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("End");
+  await expect(said).toContainText("2 min and 30 credits");
+  await page.getByText("Sprout", { exact: true }).click();
+  await expect(page.getByRole("slider")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Sprout" })).toBeFocused();
+});

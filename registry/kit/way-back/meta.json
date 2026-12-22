@@ -1,0 +1,16 @@
+{
+  "slug": "way-back",
+  "title": "Way Back",
+  "kind": "breadcrumb navigation",
+  "description": "Breadcrumb that also goes sideways. Each arrow opens what else is in there, and the middle folds when space runs out.",
+  "category": "navigation",
+  "tags": ["breadcrumbs", "path", "hierarchy", "dropdown", "folder", "collapse"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 720,
+  "controls": [],
+  "source": { "id": "original" }
+}

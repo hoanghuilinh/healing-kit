@@ -21,4 +21,4 @@ const snap = async (wait = 0) => {
 };
 await (0, eval)(`(${code})`)(page, snap);
 await browser.close();
-execFileSync("montage", [...shots, "-tile", "4x", "-geometry", `${Math.min(480, +width)}x+4+4`, "-background", "#888", out]);
+execFileSync("montage", [...shots, "-tile", `${Math.min(4, shots.length)}x`, "-geometry", `${shots.length > 1 ? Math.min(480, +width) : +width}x+4+4`, "-background", "#888", out]);

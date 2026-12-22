@@ -456,6 +456,25 @@
       ]
     },
     {
+      "name": "full-plate",
+      "type": "registry:ui",
+      "title": "Full Plate",
+      "description": "Pick several from a searchable list. The field stays one line high, and what does not fit becomes a number.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/full-plate/full-plate.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "glide-tooltip",
       "type": "registry:ui",
       "title": "Glide Tooltip",
@@ -710,6 +729,21 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "measure-up",
+      "type": "registry:ui",
+      "title": "Measure Up",
+      "description": "Bar chart you can hold a ruler to. Press a bar and the others show how much more or less they are.",
+      "files": [
+        {
+          "path": "registry/kit/measure-up/measure-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1103,6 +1137,25 @@
       ]
     },
     {
+      "name": "right-size",
+      "type": "registry:ui",
+      "title": "Right Size",
+      "description": "Picks a model and how hard it should think, and says what that means in time and cost before you send.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/right-size/right-size.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "ring-gallery",
       "type": "registry:ui",
       "title": "Ring Gallery",
@@ -1398,6 +1451,24 @@
       ]
     },
     {
+      "name": "small-cinema",
+      "type": "registry:ui",
+      "title": "Small Cinema",
+      "description": "Video player with chapters in the timeline and a moving preview. Hold the picture to go faster.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/small-cinema/small-cinema.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "soft-press",
       "type": "registry:ui",
       "title": "Soft Press",
@@ -1517,6 +1588,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "step-inside",
+      "type": "registry:ui",
+      "title": "Step Inside",
+      "description": "Opening section with small pictures between the words. Point at one and it opens up behind the whole headline.",
+      "files": [
+        {
+          "path": "registry/kit/step-inside/step-inside.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -1676,6 +1762,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "through-letters",
+      "type": "registry:ui",
+      "title": "Through Letters",
+      "description": "Words cut out like windows. The view behind them moves with the pointer, and changes every few seconds.",
+      "files": [
+        {
+          "path": "registry/kit/through-letters/through-letters.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1841,6 +1942,25 @@
       ]
     },
     {
+      "name": "way-back",
+      "type": "registry:ui",
+      "title": "Way Back",
+      "description": "Breadcrumb that also goes sideways. Each arrow opens what else is in there, and the middle folds when space runs out.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/way-back/way-back.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "week-grid",
       "type": "registry:ui",
       "title": "Week Grid",
@@ -1913,6 +2033,21 @@
       ],
       "categories": [
         "text"
+      ]
+    },
+    {
+      "name": "write-over",
+      "type": "registry:ui",
+      "title": "Write Over",
+      "description": "Text you change where it stands. It keeps its size and place, saves when you leave, and can be undone.",
+      "files": [
+        {
+          "path": "registry/kit/write-over/write-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {

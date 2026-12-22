@@ -1,0 +1,20 @@
+{
+  "slug": "through-letters",
+  "title": "Through Letters",
+  "kind": "image text mask",
+  "description": "Words cut out like windows. The view behind them moves with the pointer, and changes every few seconds.",
+  "category": "text",
+  "tags": ["clip text", "knockout", "image fill", "parallax", "headline", "background clip"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 900,
+  "controls": [
+    { "prop": "every", "type": "range", "min": 0, "max": 15, "step": 1, "default": 6, "unit": "s" },
+    { "prop": "depth", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.6 },
+    { "prop": "zoom", "type": "range", "min": 1, "max": 3, "step": 0.05, "default": 1.35 }
+  ],
+  "source": { "id": "original" }
+}

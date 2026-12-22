@@ -110,3 +110,11 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `SLOW=1 npx playwright test tests/behavior.spec.ts` cho trang chạy 4 khung hình mỗi giây, bắt được lỗi trên trước CI. Component có `requestAnimationFrame` thì chạy thêm lệnh này.
 - Trong test, chờ theo điều kiện (focus đã vào, thẻ đã đáp) thay vì `waitForTimeout`.
 - Playwright `getByRole` vẫn thấy phần tử nằm trong `inert`.
+
+## Từ lô 15
+
+- Chữ đổi màu theo mép ảnh đang mở: đặt bản sao chữ trắng (`aria-hidden`, `inert`) ngay trong lớp ảnh rồi cắt cả hai bằng một `clip-path`. Đổi `color` theo thời gian luôn có lúc chữ trùng màu nền.
+- Chuyển thẳng từ lớp này sang lớp kia: lớp cũ nằm yên bên dưới tới khi lớp mới phủ kín, không đóng cùng lúc, nếu không nền sẽ nháy.
+- Lưu bất đồng bộ cần hai mốc: "chữ vừa gửi đi" để Esc quay về, và "chữ chắc chắn đã lưu" để lùi khi hỏng. Chỉ giữ một mốc thì Esc giữa lúc đang lưu trả về chữ quá cũ.
+- Nút biến mất sau khi bấm (nút Play to) làm focus rơi về `body`, phím tắt chết theo. Chuyển focus về khung chứa.
+- Tua video để xem trước: mỗi lúc chỉ một lần nhảy, `onSeeked` mới nhảy tiếp tới vị trí mới nhất. Bản video phụ chỉ tải khi có người chạm vào thanh thời gian.

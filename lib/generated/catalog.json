@@ -537,6 +537,27 @@
     "tile": 480
   },
   {
+    "slug": "full-plate",
+    "title": "Full Plate",
+    "kind": "multi select dropdown",
+    "description": "Pick several from a searchable list. The field stays one line high, and what does not fit becomes a number.",
+    "category": "forms",
+    "tags": [
+      "multiselect",
+      "combobox",
+      "dropdown",
+      "checkbox list",
+      "filter",
+      "chips",
+      "search"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 560
+  },
+  {
     "slug": "glide-tooltip",
     "title": "Glide Tooltip",
     "kind": "animated tooltip for toolbars",
@@ -841,6 +862,27 @@
     "addedAt": "2026-12-22",
     "batch": 1,
     "tile": 640
+  },
+  {
+    "slug": "measure-up",
+    "title": "Measure Up",
+    "kind": "bar chart",
+    "description": "Bar chart you can hold a ruler to. Press a bar and the others show how much more or less they are.",
+    "category": "data",
+    "tags": [
+      "chart",
+      "graph",
+      "compare",
+      "difference",
+      "ranking",
+      "horizontal bars",
+      "analytics"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 760
   },
   {
     "slug": "mega-nav",
@@ -1316,6 +1358,27 @@
     "tile": 760
   },
   {
+    "slug": "right-size",
+    "title": "Right Size",
+    "kind": "AI model picker",
+    "description": "Picks a model and how hard it should think, and says what that means in time and cost before you send.",
+    "category": "ai",
+    "tags": [
+      "model selector",
+      "reasoning effort",
+      "llm",
+      "cost",
+      "latency",
+      "settings",
+      "dropdown"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 620
+  },
+  {
     "slug": "ring-gallery",
     "title": "Ring Gallery",
     "kind": "3D image carousel",
@@ -1666,6 +1729,27 @@
     "tile": 520
   },
   {
+    "slug": "small-cinema",
+    "title": "Small Cinema",
+    "kind": "video player",
+    "description": "Video player with chapters in the timeline and a moving preview. Hold the picture to go faster.",
+    "category": "media",
+    "tags": [
+      "video",
+      "chapters",
+      "captions",
+      "subtitles",
+      "scrub preview",
+      "fullscreen",
+      "playback speed"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 860
+  },
+  {
     "slug": "soft-press",
     "title": "Soft Press",
     "kind": "variable font hover effect",
@@ -1806,6 +1890,26 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 640
+  },
+  {
+    "slug": "step-inside",
+    "title": "Step Inside",
+    "kind": "hero section",
+    "description": "Opening section with small pictures between the words. Point at one and it opens up behind the whole headline.",
+    "category": "blocks",
+    "tags": [
+      "hero",
+      "landing page",
+      "headline",
+      "inline images",
+      "hover reveal",
+      "clip path"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 1100
   },
   {
     "slug": "step-progress",
@@ -1986,6 +2090,26 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 600
+  },
+  {
+    "slug": "through-letters",
+    "title": "Through Letters",
+    "kind": "image text mask",
+    "description": "Words cut out like windows. The view behind them moves with the pointer, and changes every few seconds.",
+    "category": "text",
+    "tags": [
+      "clip text",
+      "knockout",
+      "image fill",
+      "parallax",
+      "headline",
+      "background clip"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 900
   },
   {
     "slug": "thumb-bar",
@@ -2173,6 +2297,26 @@
     "tile": 640
   },
   {
+    "slug": "way-back",
+    "title": "Way Back",
+    "kind": "breadcrumb navigation",
+    "description": "Breadcrumb that also goes sideways. Each arrow opens what else is in there, and the middle folds when space runs out.",
+    "category": "navigation",
+    "tags": [
+      "breadcrumbs",
+      "path",
+      "hierarchy",
+      "dropdown",
+      "folder",
+      "collapse"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 720
+  },
+  {
     "slug": "week-grid",
     "title": "Week Grid",
     "kind": "calendar week view",
@@ -2276,6 +2420,27 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 860
+  },
+  {
+    "slug": "write-over",
+    "title": "Write Over",
+    "kind": "inline text editor",
+    "description": "Text you change where it stands. It keeps its size and place, saves when you leave, and can be undone.",
+    "category": "forms",
+    "tags": [
+      "inline edit",
+      "editable text",
+      "click to edit",
+      "rename",
+      "title",
+      "undo",
+      "autosave"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 15,
+    "tile": 640
   },
   {
     "slug": "wrong-turn-page",

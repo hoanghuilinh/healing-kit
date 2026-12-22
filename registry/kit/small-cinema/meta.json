@@ -1,0 +1,19 @@
+{
+  "slug": "small-cinema",
+  "title": "Small Cinema",
+  "kind": "video player",
+  "description": "Video player with chapters in the timeline and a moving preview. Hold the picture to go faster.",
+  "category": "media",
+  "tags": ["video", "chapters", "captions", "subtitles", "scrub preview", "fullscreen", "playback speed"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 15,
+  "tile": 860,
+  "controls": [
+    { "prop": "captionsOn", "type": "switch", "default": false },
+    { "prop": "holdSpeed", "type": "range", "min": 1.5, "max": 4, "step": 0.5, "default": 2, "unit": "x" }
+  ],
+  "source": { "id": "original" }
+}
