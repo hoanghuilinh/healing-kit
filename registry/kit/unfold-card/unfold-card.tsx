@@ -80,7 +80,8 @@ export function UnfoldCard({ ref, cover, panels, open: controlled, defaultOpen =
     const was = grab.current;
     grab.current = null;
     if (!was?.moved) return;
-    set(Math.abs(was.speed) > 0.35 ? was.speed > 0 : amount.current > 0.5);
+    // Half of the paper out is enough. Half of the angle would ask for much more.
+    set(Math.abs(was.speed) > 0.35 ? was.speed > 0 : Math.sin((amount.current * Math.PI) / 2) > 0.5);
   };
 
   return (

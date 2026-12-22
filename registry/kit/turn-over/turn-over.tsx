@@ -122,7 +122,9 @@ export function TurnOver({ ref, front, back, turned: controlled, defaultTurned =
           const it = body.current;
           const next = was.from + (by / root.current!.offsetWidth) * 180;
           const time = Math.max(1, event.timeStamp - was.last) / 1000;
-          it.speed = it.speed * 0.5 + ((next - it.angle) / time) * 0.5;
+          // Recent movement counts most, so holding still before letting go means no throw.
+          const keep = Math.exp(-time / 0.03);
+          it.speed = it.speed * keep + ((next - it.angle) / time) * (1 - keep);
           it.angle = next;
           was.last = event.timeStamp;
           draw();

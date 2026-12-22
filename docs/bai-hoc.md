@@ -54,3 +54,12 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Animation `fill: "both"` đặt lên `::view-transition-*` không tự mất khi chuyển cảnh xong: phải `cancel()`.
 - Thẻ có nhiều phần chữ: đừng đặt `aria-label` chép lại chữ. Để chữ thật làm tên, phần thêm cho máy đọc thì dùng `sr-only`, phần lặp thì `aria-hidden`.
 - Muốn chữ lớn chạm đúng lề thì phải trừ khoảng trống hai bên của chữ đầu và chữ cuối (`measureText().actualBoundingBoxLeft/Right`), không chỉ đo bề rộng dòng.
+
+## Từ lô 9
+
+- Vận tốc khi kéo phải quên theo thời gian (`keep = exp(-dt / 30ms)`), không theo số sự kiện. Lấy trung bình 50/50 thì người ta giữ yên rồi mới thả vẫn bị hất đi.
+- Ngưỡng "thả ra thì mở hay đóng" tính theo thứ mắt thấy (chiều dài đã kéo), không theo biến bên trong (góc gập). Test kéo quá nửa đã bắt được lỗi này ở Unfold Card.
+- Mép vật thể xoay trong phối cảnh lùi xa nên ngắn hơn `h * cos`. Tấm cao `h` nhìn từ khoảng cách `d`, trục xoay ở mép và gốc phối cảnh ở giữa dải: chiều cao thấy được là `2d*h*cos / (2d + h*sin)`.
+- `rotateX` có phối cảnh làm chữ dài bị nghiêng như in nghiêng. Chữ trên trống thì bỏ phối cảnh, chỉ giữ độ dẹt.
+- `<audio>` và `<img>` có thể tải xong trước khi React gắn sự kiện: đọc `readyState` lúc mount, đừng chỉ chờ `onLoadedMetadata`.
+- Ảnh nhỏ của component kéo được: `SPECIAL.drag` trong `scripts/thumbs.mjs` giữ tay giữa chừng khi chụp.

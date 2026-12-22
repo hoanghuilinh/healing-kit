@@ -67,7 +67,7 @@ export function WordWheel({ ref, words, every = 1.8, rounds = 2, duration = 650,
       <span aria-hidden className="invisible">
         {words[at % count]}
       </span>
-      <span aria-hidden className="absolute inset-0 transform-3d">
+      <span aria-hidden className="absolute inset-0">
         {Array.from({ length: near * 2 + 1 }, (_, i) => at + i - near)
           .filter((n) => n >= 0 || rounds === 0 || neighbors)
           .map((n) => {
@@ -78,8 +78,8 @@ export function WordWheel({ ref, words, every = 1.8, rounds = 2, duration = 650,
                 key={n}
                 className="absolute top-0 left-0 origin-left motion-reduce:transition-none!"
                 style={{
-                  transform: `perspective(26em) translateZ(-1.62em) rotateX(${off * -38}deg) translateZ(1.62em)`,
-                  opacity: off === 0 ? 1 : shown ? 0.16 : 0,
+                  transform: `rotateX(${off * -40}deg) translateZ(1.6em)`,
+                  opacity: off === 0 ? 1 : shown ? 0.46 : 0,
                   transition: `transform ${duration}ms ${EASE}, opacity ${duration * 0.7}ms ease-out`,
                 }}
               >

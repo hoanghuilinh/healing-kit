@@ -594,3 +594,122 @@ test("sign-off: tên vừa khít bề ngang, địa chỉ sai thì nói rõ, đ�
   await page.keyboard.press("Enter");
   await expect(page.getByText("You are on the list.")).toBeVisible();
 });
+
+test("flip-board: lật tới đúng chữ mới, và mọi ô đều sạch sau khi lật", async ({ page }) => {
+  await open(page, "flip-board");
+  const board = page.locator("p.sr-only");
+  await expect(board).toContainText("Lastovo");
+  await expect(board).toContainText("Mljet", { timeout: 8000 });
+  await page.mouse.move(450, 360);
+  await page.waitForTimeout(2500);
+  const halves = await page.evaluate(() => {
+    const tiles = [...document.querySelectorAll("[aria-hidden] > div > span")];
+    return [0, 1, 2, 3].map((k) => tiles.map((tile) => tile.children[k].textContent).join(""));
+  });
+  expect(halves[0]).toBe("09:30 KORCULA A210:05 MLJET   B210:45 BRAC    A1");
+  expect(new Set(halves).size).toBe(1);
+});
+
+test("word-wheel: dừng khi rê chuột, và tự nghỉ ở từ cuối", async ({ page }) => {
+  await open(page, "word-wheel");
+  const word = page.locator("h2 span.invisible");
+  await word.hover({ force: true });
+  const held = await word.textContent();
+  await page.waitForTimeout(2300);
+  await expect(word).toHaveText(held!);
+  await page.mouse.move(890, 700);
+  await expect(word).not.toHaveText(held!, { timeout: 4000 });
+  await expect(word).toHaveText("one, and a book", { timeout: 9000 });
+});
+
+test("unfold-card: kéo mép thì mở theo tay, thả thì mở hẳn, phần gập không nhận Tab", async ({ page }) => {
+  await open(page, "unfold-card", 480);
+  const edge = page.getByRole("button");
+  const panels = page.locator("[inert]");
+  await expect(panels).toHaveCount(1);
+  const box = (await edge.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 220, { steps: 10 });
+  // Mép giấy nằm đúng dưới ngón tay.
+  expect(Math.abs((await edge.boundingBox())!.y - box.y - 200)).toBeLessThan(18);
+  await page.mouse.move(box.x + 60, box.y + 380, { steps: 10 });
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute("aria-expanded", "true");
+  await expect(panels).toHaveCount(0);
+  await edge.press("Enter");
+  await expect(edge).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(async () => Math.round((await edge.boundingBox())!.y)).toBe(Math.round(box.y));
+});
+
+test("turn-over: kéo để lật, kéo nhẹ thì trở lại, mặt khuất không nhận Tab", async ({ page }) => {
+  await open(page, "turn-over");
+  const button = page.getByRole("button", { name: "Turn over" });
+  const drag = async (by: number) => {
+    await page.mouse.move(450, 300);
+    await page.mouse.down();
+    await page.mouse.move(450 + by, 300, { steps: 10 });
+    await page.waitForTimeout(120);
+    await page.mouse.move(450 + by + 1, 300);
+    await page.mouse.up();
+  };
+  await drag(60);
+  await page.waitForTimeout(900);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await drag(-300);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[inert]")).toContainText("Greetings");
+  await button.click();
+  await expect(page.locator("[inert]")).toContainText("Dear Mai");
+});
+
+test("wave-player: vẽ sóng thật, bấm để tua, phím mũi tên đi 5 giây", async ({ page }) => {
+  await open(page, "wave-player");
+  const wave = page.getByRole("slider", { name: "Position" });
+  await expect(wave).toHaveAttribute("aria-valuemax", "26");
+  await expect.poll(() => wave.evaluate((node) => new Set([...node.children].map((bar) => (bar as HTMLElement).style.height)).size)).toBeGreaterThan(20);
+  await wave.click();
+  await expect(wave).toHaveAttribute("aria-valuenow", "13");
+  await wave.press("ArrowRight");
+  await expect(wave).toHaveAttribute("aria-valuenow", "18");
+  await page.getByRole("button", { name: "Speed 1×" }).click();
+  await expect(page.getByRole("button", { name: "Speed 1.5×" })).toBeVisible();
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("ring-gallery: nút, kéo và bấm ảnh bên đều đưa đúng ảnh ra giữa", async ({ page }) => {
+  await open(page, "ring-gallery", 1200);
+  const caption = page.locator("p[aria-live]");
+  await page.getByRole("button", { name: "Picture before" }).click();
+  await expect(caption).toContainText("Balance");
+  await page.getByRole("button", { name: "Picture after" }).click();
+  await expect(caption).toContainText("Arches, noon");
+  await page.waitForTimeout(900);
+  await page.mouse.click(930, 300);
+  await expect(caption).toContainText("Slack tide");
+  await page.waitForTimeout(900);
+  await page.mouse.move(600, 300);
+  await page.mouse.down();
+  await page.mouse.move(290, 300, { steps: 12 });
+  await page.waitForTimeout(150);
+  await page.mouse.move(289, 300);
+  await page.mouse.up();
+  await expect(caption).toContainText("One branch");
+});
+
+test("needle-field: kim quay về phía con trỏ", async ({ page }) => {
+  await open(page, "needle-field");
+  // Tổng độ đậm quanh một điểm tăng khi con trỏ tới gần.
+  const ink = () =>
+    page.locator("canvas").evaluate((board: HTMLCanvasElement) => {
+      const data = board.getContext("2d")!.getImageData(20, 20, 200, 200).data;
+      return data.reduce((sum, value, i) => (i % 4 === 3 ? sum + value : sum), 0);
+    });
+  await page.waitForTimeout(300);
+  const before = await ink();
+  await page.mouse.move(120, 120);
+  await expect.poll(ink).toBeGreaterThan(before * 1.5);
+  await page.mouse.move(850, 700);
+  await expect.poll(ink).toBeLessThan(before * 1.3);
+});

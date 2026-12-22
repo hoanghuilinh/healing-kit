@@ -127,7 +127,9 @@ export function RingGallery({ ref, items, label, defaultIndex = 0, onIndexChange
           }
           const next = was.from - by / (ring.current!.firstElementChild as HTMLElement).offsetWidth;
           const time = Math.max(1, event.timeStamp - was.last) / 1000;
-          it.speed = it.speed * 0.5 + ((next - it.at) / time) * 0.5;
+          // Recent movement counts most, so holding still before letting go means no throw.
+          const keep = Math.exp(-time / 0.03);
+          it.speed = it.speed * keep + ((next - it.at) / time) * (1 - keep);
           it.at = next;
           was.last = event.timeStamp;
           draw();
