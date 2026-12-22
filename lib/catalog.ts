@@ -8,6 +8,8 @@ export const ENGINES = { css: "CSS", motion: "Motion", webgl: "WebGL", canvas: "
 export interface Entry {
   slug: string;
   title: string;
+  /** What people call this kind of thing when they search for it. */
+  kind: string;
   description: string;
   category: Category;
   tags: string[];

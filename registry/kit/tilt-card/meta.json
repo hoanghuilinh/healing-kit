@@ -1,6 +1,7 @@
 {
   "slug": "tilt-card",
   "title": "Tilt Card",
+  "kind": "3D tilt card",
   "description": "Card you look into: layers sit behind the frame and shift as it leans.",
   "category": "cards",
   "tags": ["hover", "3d", "parallax", "poster", "depth", "perspective"],

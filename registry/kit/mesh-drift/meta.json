@@ -1,6 +1,7 @@
 {
   "slug": "mesh-drift",
   "title": "Mesh Drift",
+  "kind": "animated mesh gradient",
   "description": "Background of slowly folding color for heroes and covers, lit so the folds have depth.",
   "category": "backgrounds",
   "tags": ["gradient", "hero", "shader", "animated background", "cover", "aurora"],

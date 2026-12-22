@@ -1,6 +1,7 @@
 {
   "slug": "letter-swap",
   "title": "Letter Swap",
+  "kind": "rotating headline text",
   "description": "Headline word that turns into the next one, while the letters they share travel to their new place.",
   "category": "text",
   "tags": ["rotating text", "word rotate", "morphing text", "headline", "hero"],

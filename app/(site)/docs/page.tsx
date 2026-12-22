@@ -3,12 +3,13 @@ import Link from "next/link";
 
 import { CopyButton } from "@/components/site/copy-button";
 import { InstallLine } from "@/components/site/install-line";
+import { share } from "@/lib/seo";
 import { REPO_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "How to install",
   description: "Copy a component into your project or install it with the shadcn CLI. What you need, what each file does, and what the license allows.",
-  alternates: { canonical: "/docs" },
+  ...share("/docs"),
 };
 
 const UTILS = `import { clsx, type ClassValue } from "clsx"

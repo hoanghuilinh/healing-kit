@@ -1,6 +1,7 @@
 {
   "slug": "dither-sky",
   "title": "Dither Sky",
+  "kind": "dithered animated background",
   "description": "Animated sky for covers and heroes, printed in a few flat colors like an old game screen.",
   "category": "backgrounds",
   "tags": ["dither", "pixel", "clouds", "retro", "hero", "shader", "animated background"],

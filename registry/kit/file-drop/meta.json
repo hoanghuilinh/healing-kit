@@ -1,6 +1,7 @@
 {
   "slug": "file-drop",
   "title": "File Drop",
+  "kind": "file upload dropzone",
   "description": "Upload area with previews, progress and retry, and a paper stack that fans out as files arrive.",
   "category": "forms",
   "tags": ["upload", "drag and drop", "dropzone", "files", "images", "attachment"],

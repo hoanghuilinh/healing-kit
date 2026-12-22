@@ -17,6 +17,7 @@ registry/kit/<slug>/
 {
   "slug": "tilt-card",
   "title": "Tilt Card",
+  "kind": "3D tilt card",
   "description": "Card that leans toward the pointer.",
   "category": "cards",
   "tags": ["hover", "3d"],
@@ -52,6 +53,8 @@ registry/kit/<slug>/
 - `dependencies` khác các gói thật sự được import.
 - Demo không có dạng `export default function XDemo(props: Partial<XProps>)` với đúng một `{...props}` trên component.
 
+`kind` là tên người ta gõ vào Google khi cần loại này, viết thường trừ tên viết tắt, tối đa 34 ký tự. Component `stable` cần ảnh ở `public/og/`: chạy `npm run thumbs <slug>` rồi `npm run og <slug>`.
+
 Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác của kho qua `@/components/ui/<slug>`. Component WebGL dùng `registry/lib/shader.ts`, script tự chèn nguyên văn vào cuối file để người dùng vẫn chỉ nhận một file. Ảnh trong demo lấy từ `public/art/` (tự vẽ bằng `scripts/make-art.mjs`); bản Usage để copy tự đổi sang link ảnh trên GitHub.
 
 ## Tự xem
@@ -85,7 +88,7 @@ Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác 
 - [ ] Chỉ animate `transform`, `opacity` khi có thể
 - [ ] Dừng khi ra khỏi màn hình và khi tab bị ẩn
 - [ ] Gỡ listener, observer, vòng lặp, WebGL context khi unmount
-- [ ] WebGL: giới hạn độ phân giải theo DPR, có ảnh thay thế khi không có WebGL
+- [ ] WebGL: vẽ ít pixel nhất có thể (`density` của `createShader`), hình mịn hoặc hình hạt to thì vẽ nhỏ rồi phóng lên, có ảnh thay thế khi không có WebGL
 
 **Nguồn**
 - [ ] `source` đầy đủ, đúng mức license, có notice nếu lấy code

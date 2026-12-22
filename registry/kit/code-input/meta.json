@@ -1,6 +1,7 @@
 {
   "slug": "code-input",
   "title": "Code Input",
+  "kind": "OTP input",
   "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
   "category": "forms",
   "tags": ["otp", "2fa", "verification", "pin", "login", "sms code"],

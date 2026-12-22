@@ -1,6 +1,7 @@
 {
   "slug": "scrub-chart",
   "title": "Scrub Chart",
+  "kind": "interactive line chart",
   "description": "Line chart for one number over time. Move to read a day, drag to measure the change between two.",
   "category": "data",
   "tags": ["line chart", "area chart", "analytics", "trend", "graph", "sales"],

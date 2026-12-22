@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@healing-icons/react";
 
 import { TryIt } from "@/components/site/try-it";
+import { StructuredData } from "@/components/site/structured-data";
 import { Work } from "@/components/site/work";
 import wall from "@/data/wall.json";
 import { catalog, categories, type Category } from "@/lib/catalog";
 import { tile } from "@/lib/details";
+import { share, siteData } from "@/lib/seo";
 
 // Treo kiểu salon: ba cột rộng khác nhau, mép dưới không thẳng hàng. Trên màn hình nhỏ các cột tan ra thành một dãy theo `order`.
 const LEFT = ["command-bar", "dock"];
@@ -21,6 +23,8 @@ const ORDER: Record<string, string> = {
   "image-accordion": "max-lg:order-6 max-lg:sm:col-span-2 max-sm:hidden",
   "studio-dashboard": "max-lg:order-7 max-lg:sm:col-span-2",
 };
+
+export const metadata = share("/");
 
 export default function HomePage() {
   const hang = (slugs: string[]) =>
@@ -39,6 +43,7 @@ export default function HomePage() {
 
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 md:px-10">
+      <StructuredData data={siteData} />
       <div className="grid gap-x-8 gap-y-12 pt-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)] lg:gap-x-10 lg:gap-y-14 lg:pt-10">
         <div className="contents lg:flex lg:flex-col lg:gap-14">
           <div className="relative sm:col-span-2 lg:pb-2">
@@ -71,8 +76,8 @@ export default function HomePage() {
                 <span aria-hidden className="ml-auto flex gap-3 max-md:hidden">
                   {entries.slice(0, 4).map((entry) => (
                     <span key={entry.slug} className="block h-14 w-18.5 overflow-hidden rounded-[3px] opacity-70 shadow-work transition-opacity group-hover:opacity-100">
-                      <img src={`/thumbs/${entry.slug}-light.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover dark:hidden" />
-                      <img src={`/thumbs/${entry.slug}-dark.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover not-dark:hidden" />
+                      <img src={`/thumbs/small/${entry.slug}-light.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover dark:hidden" />
+                      <img src={`/thumbs/small/${entry.slug}-dark.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover not-dark:hidden" />
                     </span>
                   ))}
                 </span>

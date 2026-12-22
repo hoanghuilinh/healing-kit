@@ -1,6 +1,7 @@
 {
   "slug": "pricing-fit",
   "title": "Pricing Fit",
+  "kind": "pricing section with slider",
   "description": "Pricing section where visitors set their size and the cheapest plan that fits steps forward.",
   "category": "blocks",
   "tags": ["pricing", "plans", "saas", "calculator", "section", "monthly yearly"],

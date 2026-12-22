@@ -1,6 +1,7 @@
 {
   "slug": "image-accordion",
   "title": "Image Accordion",
+  "kind": "expanding image gallery",
   "description": "Set of pictures folded into strips that open one at a time, side by side or stacked on a phone.",
   "category": "media",
   "tags": ["gallery", "expanding cards", "photos", "slider", "showcase"],

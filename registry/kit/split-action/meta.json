@@ -1,6 +1,7 @@
 {
   "slug": "split-action",
   "title": "Split Action",
+  "kind": "split button",
   "description": "Button with more than one way to do the job. The way you pick stays on the button.",
   "category": "buttons",
   "tags": ["split button", "dropdown button", "menu", "send", "publish"],

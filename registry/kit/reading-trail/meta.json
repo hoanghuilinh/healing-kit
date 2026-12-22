@@ -1,6 +1,7 @@
 {
   "slug": "reading-trail",
   "title": "Reading Trail",
+  "kind": "table of contents with scroll spy",
   "description": "Table of contents for long pages, with a trail that lights up every section now on screen.",
   "category": "navigation",
   "tags": ["table of contents", "toc", "scroll spy", "docs", "article", "anchor"],

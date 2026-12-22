@@ -1,6 +1,7 @@
 {
   "slug": "hold-to-confirm",
   "title": "Hold to Confirm",
+  "kind": "press and hold button",
   "description": "Button for actions that are hard to undo: press and hold until it fills.",
   "category": "buttons",
   "tags": ["delete", "destructive", "long press", "confirmation", "danger"],

@@ -16,7 +16,7 @@ const jobs = [
   .flatMap((job) => ["light", "dark"].map((theme) => ({ ...job, theme })));
 // Component cần bấm hoặc cần thêm thời gian mới lộ ra điều đáng xem.
 const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 } };
-mkdirSync("public/thumbs/wall", { recursive: true });
+for (const dir of ["public/thumbs/small", "public/thumbs/wall/small"]) mkdirSync(dir, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 async function shoot({ slug, width, height, dir, theme }) {
@@ -30,6 +30,7 @@ async function shoot({ slug, width, height, dir, theme }) {
   const file = `${dir}/${slug}-${theme}`;
   await page.screenshot({ path: `${file}.png` });
   execFileSync("convert", [`${file}.png`, "-quality", "80", "-define", "webp:method=6", `${file}.webp`]);
+  execFileSync("convert", [`${file}.png`, "-resize", "640x", "-quality", "78", "-define", "webp:method=6", `${dir}/small/${slug}-${theme}.webp`]);
   execFileSync("rm", [`${file}.png`]);
   await page.close();
 }

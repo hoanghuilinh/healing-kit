@@ -1,6 +1,7 @@
 {
   "slug": "lens-zoom",
   "title": "Lens Zoom",
+  "kind": "image magnifier",
   "description": "Magnifying glass for product photos, prints and maps that stays clear of the finger on touch.",
   "category": "media",
   "tags": ["magnifier", "image zoom", "product photo", "detail", "loupe"],

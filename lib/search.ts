@@ -18,7 +18,7 @@ const FILLER = new Set(["a", "an", "the", "for", "to", "with", "of", "in", "comp
 
 function rank(entry: Entry, term: string) {
   const name = split(entry.title);
-  const tags = [...split(entry.tags.join(" ")), ...split(categories[entry.category])];
+  const tags = [...split(`${entry.kind} ${entry.tags.join(" ")}`), ...split(categories[entry.category])];
   const text = split(entry.description);
   if (name[0].startsWith(term)) return 100;
   if (name.some((w) => w.startsWith(term))) return 90;

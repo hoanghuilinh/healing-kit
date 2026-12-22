@@ -1,6 +1,7 @@
 {
   "slug": "compare-slider",
   "title": "Compare Slider",
+  "kind": "before and after slider",
   "description": "Before and after viewer for photos, renders or redesigns, with a divider that can lean.",
   "category": "media",
   "tags": ["before after", "image comparison", "slider", "photo", "diff"],

@@ -1,6 +1,7 @@
 {
   "slug": "peek-sheet",
   "title": "Peek Sheet",
+  "kind": "bottom sheet with snap points",
   "description": "Bottom sheet with two stops: a short look first, and full height when you pull it up.",
   "category": "overlays",
   "tags": ["bottom sheet", "drawer", "mobile", "snap points", "swipe", "details"],

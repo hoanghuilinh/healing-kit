@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { Browser } from "@/components/site/browser";
 import { catalog } from "@/lib/catalog";
 import { sizeOf } from "@/lib/details";
+import { share } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "All components",
+  title: `${catalog.length} free React components`,
   description: "Free React components for Tailwind CSS: forms, navigation, overlays, data, AI interfaces, motion, blocks and pages.",
-  alternates: { canonical: "/components" },
+  ...share("/components"),
 };
 
 export default function ComponentsPage() {

@@ -1,6 +1,7 @@
 {
   "slug": "steady-stream",
   "title": "Steady Stream",
+  "kind": "streaming text for AI chat",
   "description": "Assistant text that arrives in bursts but reads at an even pace, word by word.",
   "category": "ai",
   "tags": ["streaming", "typewriter", "chat", "llm", "markdown", "answer"],

@@ -1,6 +1,7 @@
 {
   "slug": "sliding-tabs",
   "title": "Sliding Tabs",
+  "kind": "animated tabs",
   "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
   "category": "navigation",
   "tags": ["tabs", "segmented control", "pill", "switcher", "sections"],

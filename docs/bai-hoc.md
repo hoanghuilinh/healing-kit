@@ -26,3 +26,10 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Phiên cloud mất file chưa push. Commit sớm; mẫu gốc đẩy vào `healing-references`.
 - `docs/HANDOFF.md` phải đủ để phiên mới làm tiếp mà không cần chat cũ.
 - Duyệt theo lô trên một trang nhanh hơn nhiều so với hỏi từng cái.
+
+## Tốc độ
+- Đo từng loại trang, đừng chỉ đo trang chủ. Lighthouse chạy trên máy không có GPU nên WebGL lộ ra ngay; máy yếu của người dùng cũng gặp đúng việc đó.
+- Sửa bằng cách bớt việc thật (vẽ ít pixel hơn, chạy muộn hơn), không dò xem ai đang đo.
+- Ảnh hạt nhỏ chụp ở mật độ 1x trông như vỡ. Kiểm tra ảnh điện thoại ở 2x hoặc 3x.
+- Đo cả 40 trang mới lộ Heat Calendar (77 điểm): hàng trăm ô mỗi ô một hiệu ứng, rê chuột là vẽ lại tất cả. Danh sách dài: cho hiệu ứng vào từng hàng, giữ lại phần không đổi.
+- Lighthouse dao động tới 10 điểm. Trang nào sát 90 thì đo 3 lần, lấy số giữa.

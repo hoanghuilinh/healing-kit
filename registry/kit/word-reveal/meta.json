@@ -1,6 +1,7 @@
 {
   "slug": "word-reveal",
   "title": "Word Reveal",
+  "kind": "text reveal animation",
   "description": "Headline or quote that inks in at reading pace and pauses at punctuation.",
   "category": "text",
   "tags": ["headline", "quote", "animated text", "stagger", "split text", "hero"],

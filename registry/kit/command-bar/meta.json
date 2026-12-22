@@ -1,6 +1,7 @@
 {
   "slug": "command-bar",
   "title": "Command Bar",
+  "kind": "command palette",
   "description": "Search for actions and pages that forgives skipped letters, initials and missing accents.",
   "category": "forms",
   "tags": ["command palette", "search", "fuzzy", "autocomplete", "combobox", "cmdk"],

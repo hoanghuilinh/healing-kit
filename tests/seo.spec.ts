@@ -1,0 +1,40 @@
+import { existsSync, readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+import catalog from "../lib/generated/catalog.json" with { type: "json" };
+
+const pages = ["", "/components", "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`)];
+
+/** Đọc thẳng HTML tĩnh, đúng thứ máy tìm kiếm và ứng dụng chat nhận được. */
+const html = (path: string) => readFileSync(`out${path || "/index"}.html`, "utf8");
+const attr = (page: string, key: string) => page.match(new RegExp(`<(?:meta|link)[^>]*(?:name|property|rel)="${key}"[^>]*(?:content|href)="([^"]*)"`))?.[1] ?? "";
+
+test("mỗi trang có tên, mô tả, địa chỉ chuẩn và ảnh chia sẻ riêng", () => {
+  const titles = new Set<string>();
+  for (const path of pages) {
+    const page = html(path);
+    const title = page.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+    expect(titles.has(title), `trùng title ${path}`).toBe(false);
+    titles.add(title);
+    expect(title.length, title).toBeGreaterThan(15);
+    expect(title.length, title).toBeLessThanOrEqual(75);
+    expect(attr(page, "description").length, path).toBeGreaterThan(40);
+    expect(new URL(attr(page, "canonical")).pathname, path).toBe(path || "/");
+    expect(new URL(attr(page, "og:url")).pathname, path).toBe(path || "/");
+    expect(existsSync(`public${new URL(attr(page, "og:image")).pathname}`), path).toBe(true);
+    expect(attr(page, "og:title"), path).toBeTruthy();
+    expect(attr(page, "og:image:alt"), path).toBeTruthy();
+  }
+});
+
+test("dữ liệu có cấu trúc đọc được, trang xem thử không lên máy tìm kiếm", () => {
+  for (const { slug, title } of catalog) {
+    const data = JSON.parse(html(`/components/${slug}`).match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+    expect(data["@graph"][0].name).toBe(title);
+    expect(attr(html(`/preview/${slug}`), "robots")).toContain("noindex");
+  }
+  const map = readFileSync("out/sitemap.xml", "utf8");
+  const llms = readFileSync("out/llms.txt", "utf8");
+  for (const path of pages) expect(map).toContain(`${path}</loc>`);
+  for (const { slug } of catalog) expect(llms).toContain(`/components/${slug})`);
+});
