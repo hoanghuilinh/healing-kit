@@ -103,7 +103,7 @@ export function Finder() {
                 <img src={`/thumbs/small/${entry.slug}-light.webp`} alt="" loading="lazy" className="h-10 w-13 shrink-0 rounded-[3px] object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-medium">{entry.title}</span>
-                  <span className="block truncate text-label text-muted-foreground">{entry.description}</span>
+                  <span className="block truncate text-label text-muted-foreground first-letter:uppercase">{entry.kind}</span>
                 </span>
                 <span className="text-label text-muted-foreground max-sm:hidden">{categories[entry.category]}</span>
               </li>

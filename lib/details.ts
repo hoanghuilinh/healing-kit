@@ -32,7 +32,7 @@ export function partsOf(slug: string): string[] {
 
 /** Dung lượng file component sau khi nén, là con số người dùng thật sự tải. */
 export const sizeOf = (slug: string) => `${(gzipSync(details[slug].code).length / 1024).toFixed(1)} KB`;
-export const tile = ({ slug, title, description, engine, tile }: Entry): TileEntry => ({ slug, title, description, engine, tile, size: sizeOf(slug) });
+export const tile = ({ slug, title, kind, engine, tile }: Entry): TileEntry => ({ slug, title, kind, engine, tile, size: sizeOf(slug) });
 
 export function credit({ origin }: Detail) {
   if (origin.id === "original") return null;

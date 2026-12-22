@@ -30,6 +30,8 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Ô lưới hiện ảnh tĩnh, chỉ chạy thật khi hover, focus hoặc vào giữa màn hình trên cảm ứng.
 - Tối đa 6 component chạy cùng lúc, trong đó tối đa 2 WebGL.
 - Ô có cùng tỉ lệ, để cuộn không nhảy bố cục.
+- Dưới tên ghi loại component (`kind`), không ghi mô tả: người xem lướt theo loại, mô tả để ở trang chi tiết.
+- Bộ lọc "Just added" lấy lô mới nhất theo `batch`.
 
 ## Hướng thiết kế
 

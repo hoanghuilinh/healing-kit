@@ -11,7 +11,7 @@ import { picture, whenIdle, whenStirred } from "./load";
 import type { StageReport } from "./preview-stage";
 import { useDark, useTaken } from "./use-url";
 
-export type TileEntry = Pick<Entry, "slug" | "title" | "description" | "engine" | "tile"> & { size: string };
+export type TileEntry = Pick<Entry, "slug" | "title" | "kind" | "engine" | "tile"> & { size: string };
 
 // Tối đa 6 tác phẩm chạy cùng lúc, trong đó 2 WebGL. Hết chỗ thì tác phẩm chờ và vẫn hiện ảnh.
 const running = new Map<symbol, boolean>();
@@ -148,7 +148,7 @@ export function Placard({ entry, as: Tag = "h3", describe = false }: { entry: Ti
             {entry.title}
           </Link>
         </Tag>
-        <p className="text-pretty text-muted-foreground">{describe ? entry.description : `${ENGINES[entry.engine]}, ${entry.size}`}</p>
+        <p className="text-pretty text-muted-foreground">{describe ? entry.kind[0].toUpperCase() + entry.kind.slice(1) : `${ENGINES[entry.engine]}, ${entry.size}`}</p>
       </div>
       {taken.has(entry.slug) && (
         <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-dot" role="img" aria-label="You have taken this one" title="You have taken this one" />

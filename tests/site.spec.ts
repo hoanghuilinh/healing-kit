@@ -77,6 +77,22 @@ test("lọc: theo danh mục trên URL, không có kết quả thì gợi ý g�
   await expect(page).toHaveURL(/\/components$/);
 });
 
+test("trang 404: gợi ý món có tên gần nhất với địa chỉ gõ sai", async ({ page }) => {
+  await page.goto("/components/tilt-crad");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("empty");
+  await page.getByRole("link", { name: "Tilt Card" }).click();
+  await expect(page).toHaveURL(/components\/tilt-card$/);
+});
+
+test("lọc Just added: chỉ hiện lô mới nhất, chọn danh mục thì thôi", async ({ page }) => {
+  await page.goto("/components");
+  await page.getByRole("button", { name: /^Just added/ }).click();
+  await expect(page).toHaveURL(/new=1/);
+  await expect(page.locator("article")).toHaveCount(8);
+  await page.getByRole("button", { name: /^Text/ }).click();
+  await expect(page).not.toHaveURL(/new=/);
+});
+
 test("ô lưới: hover thì chạy, rời đi thì gỡ", async ({ page }) => {
   await page.goto("/components");
   const work = page.locator("[data-work]").first();
