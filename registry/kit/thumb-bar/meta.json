@@ -1,0 +1,19 @@
+{
+  "slug": "thumb-bar",
+  "title": "Thumb Bar",
+  "kind": "mobile bottom tab bar",
+  "description": "Bottom bar for phones. Tap a tab or slide your thumb along until the right one is under it.",
+  "category": "navigation",
+  "tags": ["tab bar", "bottom navigation", "mobile", "app", "gesture", "badge"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 480,
+  "controls": [
+    { "prop": "labels", "type": "select", "options": ["all", "open"], "default": "all" },
+    { "prop": "hide", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

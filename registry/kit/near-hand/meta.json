@@ -1,0 +1,19 @@
+{
+  "slug": "near-hand",
+  "title": "Near Hand",
+  "kind": "right click context menu",
+  "description": "Menu that opens where you right click or press and hold, with the usual actions in a row under your hand.",
+  "category": "overlays",
+  "tags": ["context menu", "right click", "long press", "actions", "file manager", "shortcuts"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 800,
+  "controls": [
+    { "prop": "button", "type": "switch", "default": true },
+    { "prop": "lift", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

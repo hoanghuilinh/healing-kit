@@ -213,6 +213,7 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
   let visible = true;
   let slow = false;
   let gaps: number[] | null = [];
+  let wait: ReturnType<typeof setTimeout> | undefined;
 
   // Compiling can take a while. The page carries on, and the first picture comes when it is done.
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -262,7 +263,7 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
     if (gaps && gaps.push(now - last) === 12) {
       slow = gaps.filter((gap) => gap > 50).length > 6;
       gaps = null;
-      if (slow) return;
+      if (slow) return void (frame = 0);
     }
     time += Math.min(now - last, 64) * 0.001 * speed;
     last = now;
@@ -272,6 +273,7 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
   const sync = () => {
     if (!ready) return;
     cancelAnimationFrame(frame);
+    frame = 0;
     if (visible && !document.hidden && !still.matches && !slow && speed > 0) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -311,9 +313,16 @@ function createShader(host: HTMLElement, fragment: string, density?: number, fps
         fit();
       }
       if (wasStill !== speed <= 0) sync();
-      else draw();
+      else if (frame) return; // The next picture has it.
+      else if (!slow) draw();
+      else
+        wait ??= setTimeout(() => {
+          wait = undefined;
+          draw();
+        }, 120);
     },
     destroy() {
+      clearTimeout(wait);
       cancelAnimationFrame(frame);
       resize.disconnect();
       seen.disconnect();

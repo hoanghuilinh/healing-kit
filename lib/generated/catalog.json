@@ -328,6 +328,27 @@
     "tile": 560
   },
   {
+    "slug": "fair-slice",
+    "title": "Fair Slice",
+    "kind": "donut chart",
+    "description": "Donut chart you can redraw. Pull the border between two slices and what one loses the other gets.",
+    "category": "data",
+    "tags": [
+      "pie chart",
+      "budget",
+      "split",
+      "allocation",
+      "ring",
+      "dashboard",
+      "editable"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 860
+  },
+  {
     "slug": "feature-loop",
     "title": "Feature Loop",
     "kind": "feature section with autoplay tabs",
@@ -677,6 +698,26 @@
     "tile": 800
   },
   {
+    "slug": "margin-note",
+    "title": "Margin Note",
+    "kind": "text highlighter with notes",
+    "description": "Text people can mark with a pen and write next to. Select some words and the tools come to them.",
+    "category": "overlays",
+    "tags": [
+      "text selection toolbar",
+      "highlight",
+      "annotation",
+      "bubble menu",
+      "comments",
+      "reader"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 960
+  },
+  {
     "slug": "marker-sweep",
     "title": "Marker Sweep",
     "kind": "text highlight animation",
@@ -776,6 +817,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "batch": 1,
+    "tile": 800
+  },
+  {
+    "slug": "near-hand",
+    "title": "Near Hand",
+    "kind": "right click context menu",
+    "description": "Menu that opens where you right click or press and hold, with the usual actions in a row under your hand.",
+    "category": "overlays",
+    "tags": [
+      "context menu",
+      "right click",
+      "long press",
+      "actions",
+      "file manager",
+      "shortcuts"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
     "tile": 800
   },
   {
@@ -1256,6 +1317,26 @@
     "tile": 1100
   },
   {
+    "slug": "side-by-side",
+    "title": "Side by Side",
+    "kind": "feature comparison table",
+    "description": "Comparison table that can hide everything the plans have in common. On a phone you pick which two to compare.",
+    "category": "blocks",
+    "tags": [
+      "comparison",
+      "pricing table",
+      "plans",
+      "features",
+      "sticky header",
+      "saas"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 1000
+  },
+  {
     "slug": "side-scroll",
     "title": "Side Scroll",
     "kind": "horizontal scroll section",
@@ -1358,6 +1439,26 @@
     "tile": 720
   },
   {
+    "slug": "slide-over",
+    "title": "Slide Over",
+    "kind": "slide to confirm button",
+    "description": "Button you slide instead of tap. It waits for the work, says so when it fails, and works from the keyboard.",
+    "category": "buttons",
+    "tags": [
+      "swipe button",
+      "slide to pay",
+      "unlock",
+      "confirm",
+      "checkout",
+      "async"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 520
+  },
+  {
     "slug": "sliding-tabs",
     "title": "Sliding Tabs",
     "kind": "animated tabs",
@@ -1396,6 +1497,26 @@
     "addedAt": "2026-12-22",
     "batch": 10,
     "tile": 520
+  },
+  {
+    "slug": "soft-press",
+    "title": "Soft Press",
+    "kind": "variable font hover effect",
+    "description": "Headline that swells under the pointer. Letters get heavier, push their neighbors aside, and settle slowly.",
+    "category": "text",
+    "tags": [
+      "variable font",
+      "weight",
+      "hover text",
+      "headline",
+      "interactive type",
+      "hero"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 900
   },
   {
     "slug": "source-notes",
@@ -1700,6 +1821,26 @@
     "tile": 600
   },
   {
+    "slug": "thumb-bar",
+    "title": "Thumb Bar",
+    "kind": "mobile bottom tab bar",
+    "description": "Bottom bar for phones. Tap a tab or slide your thumb along until the right one is under it.",
+    "category": "navigation",
+    "tags": [
+      "tab bar",
+      "bottom navigation",
+      "mobile",
+      "app",
+      "gesture",
+      "badge"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 480
+  },
+  {
     "slug": "tilt-card",
     "title": "Tilt Card",
     "kind": "3D tilt card",
@@ -1968,5 +2109,25 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 860
+  },
+  {
+    "slug": "wrong-turn-page",
+    "title": "Wrong Turn Page",
+    "kind": "404 page template",
+    "description": "404 page in the dark. Your pointer is the light, moths follow it, and the page you probably meant is already found.",
+    "category": "pages",
+    "tags": [
+      "404",
+      "not found",
+      "error page",
+      "flashlight",
+      "spotlight",
+      "did you mean"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 13,
+    "tile": 1200
   }
 ]

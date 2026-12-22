@@ -1,0 +1,19 @@
+{
+  "slug": "margin-note",
+  "title": "Margin Note",
+  "kind": "text highlighter with notes",
+  "description": "Text people can mark with a pen and write next to. Select some words and the tools come to them.",
+  "category": "overlays",
+  "tags": ["text selection toolbar", "highlight", "annotation", "bubble menu", "comments", "reader"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 960,
+  "controls": [
+    { "prop": "margin", "type": "switch", "default": true },
+    { "prop": "colors", "type": "palette", "default": "Marker", "options": { "Marker": ["#ffc94d", "#7fd6b4", "#ff9f8a"], "Crayon": ["#f3a712", "#5fa8d3", "#e4572e"] } }
+  ],
+  "source": { "id": "original" }
+}

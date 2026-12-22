@@ -12,16 +12,17 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 9 xong: Flip Board, Word Wheel, Unfold Card, Turn Over, Wave Player, Ring Gallery, Window Light, Needle Field.
 - Lô 10 xong: Follow Through, Small Cheer, Color Field, Week Grid, Branch Tree, Article Page, Settings Page, Checkout Page.
 - Lô 11 xong: Still Water, Paper Valley, Second Draft, Open Hand, Page Dial, First Steps, News Tray, True Crop.
-- Lô 12 xong: Long Exposure, Pile Up, Link Peek, Ask First, Strong Word, Signed Here, Open Frame, Sign In Page. Tổng 96 component `stable`.
+- Lô 12 xong: Long Exposure, Pile Up, Link Peek, Ask First, Strong Word, Signed Here, Open Frame, Sign In Page.
+- Lô 13 xong: Fair Slice, Near Hand, Margin Note, Side by Side, Wrong Turn Page, Thumb Bar, Slide Over, Soft Press. Tổng 104 component `stable`.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 66 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 74 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 13: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 14: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -82,3 +83,6 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Strong Word chấm điểm bằng bộ luật nhỏ viết sẵn, không dùng thư viện zxcvbn | Nhẹ hơn nhiều; đánh đổi: chỉ biết vài chục từ hay gặp, máy chủ vẫn nên tự kiểm tra |
 | 22/12/2026 | Sign In Page: địa chỉ trước, mã gửi mail là đường chính, mật khẩu là đường phụ | Người dùng không phải nhớ gì; đánh đổi: phụ thuộc tốc độ gửi mail |
 | 22/12/2026 | Long Exposure vẽ 30 hình mỗi giây, mật độ 1 | Trời quay chậm nên mắt không thấy khác; điện thoại giả lập đạt 85 đến 89 điểm (chưa tới mốc 90), máy có GPU thật nhẹ hơn nhiều |
+| 22/12/2026 | Near Hand luôn có nút ba chấm mở cùng menu | Nhiều người không biết bấm chuột phải, bàn phím cũng cần đường vào; đánh đổi: thêm một nút trên mỗi món khi rê |
+| 22/12/2026 | Margin Note lưu vết tô bằng số thứ tự chữ, vẽ bằng khung đè sau chữ, không dùng CSS Highlight API | Lưu được vào database, bấm được vào vết tô; đánh đổi: sửa nội dung bài thì vết tô phải tính lại |
+| 22/12/2026 | Màu mặc định của biểu đồ (Fair Slice) đã qua kiểm tra phân biệt màu cho người mù màu, cả nền sáng và tối | shadcn mặc định chỉ có năm màu xám, không tách được các phần |

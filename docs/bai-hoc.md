@@ -95,3 +95,11 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - `gl.getUniformLocation` mỗi khung hình bắt trang chờ GPU: helper giờ chỉ hỏi một lần cho mỗi tên.
 - Vùng bấm tính theo "vị trí khi nằm yên" chỉ đúng khi đã nằm yên. Lúc còn đang vào chỗ, lấy phần tử thật dưới con trỏ.
 - Cờ "vừa kéo xong, bỏ qua click" phải chừa bàn phím ra: `event.detail === 0` luôn là một lần bấm thật.
+
+## Từ lô 13
+
+- `cn("text-6xl leading-[1.05]", "text-[clamp(...)]")`: tailwind-merge bỏ luôn `leading` vì cỡ chữ mới đứng sau. Đổi cỡ chữ từ ngoài thì truyền lại `leading`.
+- Chữ đổi độ đậm làm dòng gãy lại: giữ mỗi chữ cái trong ô rộng đúng lúc nghỉ, rồi đẩy các chữ khác bằng `transform`.
+- `focus-within` giữ thanh dưới đáy hiện mãi sau một cú chạm; dùng `has-focus-visible` để chỉ giữ cho bàn phím.
+- Trong `requestAnimationFrame`, đổi uniform không được tự vẽ thêm khi vòng lặp shader đang chạy: máy yếu bị dồn hàng, ngay cả chụp ảnh màn hình cũng kẹt.
+- `aria-label` phải chứa đúng chữ đang hiện. Thêm phần đọc riêng bằng `sr-only` thay vì viết lại cả nhãn.

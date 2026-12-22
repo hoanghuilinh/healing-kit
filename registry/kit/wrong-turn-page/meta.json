@@ -1,0 +1,21 @@
+{
+  "slug": "wrong-turn-page",
+  "title": "Wrong Turn Page",
+  "kind": "404 page template",
+  "description": "404 page in the dark. Your pointer is the light, moths follow it, and the page you probably meant is already found.",
+  "category": "pages",
+  "tags": ["404", "not found", "error page", "flashlight", "spotlight", "did you mean"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 1200,
+  "controls": [
+    { "prop": "title", "type": "text", "default": "You walked off the map" },
+    { "prop": "light", "type": "range", "min": 200, "max": 900, "step": 20, "default": 420, "unit": "px" },
+    { "prop": "dark", "type": "range", "min": 0.5, "max": 1, "step": 0.02, "default": 0.94 },
+    { "prop": "moths", "type": "range", "min": 0, "max": 12, "step": 1, "default": 5 }
+  ],
+  "source": { "id": "original" }
+}

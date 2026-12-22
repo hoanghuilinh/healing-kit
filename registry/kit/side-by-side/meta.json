@@ -1,0 +1,19 @@
+{
+  "slug": "side-by-side",
+  "title": "Side by Side",
+  "kind": "feature comparison table",
+  "description": "Comparison table that can hide everything the plans have in common. On a phone you pick which two to compare.",
+  "category": "blocks",
+  "tags": ["comparison", "pricing table", "plans", "features", "sticky header", "saas"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 13,
+  "tile": 1000,
+  "controls": [
+    { "prop": "onlyDifferences", "type": "switch", "default": false },
+    { "prop": "featured", "type": "range", "min": -1, "max": 2, "step": 1, "default": 1 }
+  ],
+  "source": { "id": "original" }
+}

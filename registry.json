@@ -284,6 +284,21 @@
       ]
     },
     {
+      "name": "fair-slice",
+      "type": "registry:ui",
+      "title": "Fair Slice",
+      "description": "Donut chart you can redraw. Pull the border between two slices and what one loses the other gets.",
+      "files": [
+        {
+          "path": "registry/kit/fair-slice/fair-slice.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "feature-loop",
       "type": "registry:ui",
       "title": "Feature Loop",
@@ -580,6 +595,24 @@
       ]
     },
     {
+      "name": "margin-note",
+      "type": "registry:ui",
+      "title": "Margin Note",
+      "description": "Text people can mark with a pen and write next to. Select some words and the tools come to them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/margin-note/margin-note.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "marker-sweep",
       "type": "registry:ui",
       "title": "Marker Sweep",
@@ -655,6 +688,25 @@
       "files": [
         {
           "path": "registry/kit/morph-dialog/morph-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "near-hand",
+      "type": "registry:ui",
+      "title": "Near Hand",
+      "description": "Menu that opens where you right click or press and hold, with the usual actions in a row under your hand.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/near-hand/near-hand.tsx",
           "type": "registry:ui"
         }
       ],
@@ -1054,6 +1106,24 @@
       ]
     },
     {
+      "name": "side-by-side",
+      "type": "registry:ui",
+      "title": "Side by Side",
+      "description": "Comparison table that can hide everything the plans have in common. On a phone you pick which two to compare.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/side-by-side/side-by-side.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "side-scroll",
       "type": "registry:ui",
       "title": "Side Scroll",
@@ -1141,6 +1211,24 @@
       ]
     },
     {
+      "name": "slide-over",
+      "type": "registry:ui",
+      "title": "Slide Over",
+      "description": "Button you slide instead of tap. It waits for the work, says so when it fails, and works from the keyboard.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/slide-over/slide-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "sliding-tabs",
       "type": "registry:ui",
       "title": "Sliding Tabs",
@@ -1174,6 +1262,21 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "soft-press",
+      "type": "registry:ui",
+      "title": "Soft Press",
+      "description": "Headline that swells under the pointer. Letters get heavier, push their neighbors aside, and settle slowly.",
+      "files": [
+        {
+          "path": "registry/kit/soft-press/soft-press.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1443,6 +1546,21 @@
       ]
     },
     {
+      "name": "thumb-bar",
+      "type": "registry:ui",
+      "title": "Thumb Bar",
+      "description": "Bottom bar for phones. Tap a tab or slide your thumb along until the right one is under it.",
+      "files": [
+        {
+          "path": "registry/kit/thumb-bar/thumb-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "tilt-card",
       "type": "registry:ui",
       "title": "Tilt Card",
@@ -1662,6 +1780,24 @@
       ],
       "categories": [
         "text"
+      ]
+    },
+    {
+      "name": "wrong-turn-page",
+      "type": "registry:ui",
+      "title": "Wrong Turn Page",
+      "description": "404 page in the dark. Your pointer is the light, moths follow it, and the page you probably meant is already found.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wrong-turn-page/wrong-turn-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     }
   ]
