@@ -224,6 +224,21 @@
       ]
     },
     {
+      "name": "flip-board",
+      "type": "registry:ui",
+      "title": "Flip Board",
+      "description": "Departure board for headlines and live numbers. Every tile falls through a few letters before it lands.",
+      "files": [
+        {
+          "path": "registry/kit/flip-board/flip-board.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
       "name": "fold-sidebar",
       "type": "registry:ui",
       "title": "Fold Sidebar",
@@ -483,6 +498,21 @@
       ]
     },
     {
+      "name": "needle-field",
+      "type": "registry:ui",
+      "title": "Needle Field",
+      "description": "A field of compass needles that drifts with a slow current, and turns to your pointer when it comes near.",
+      "files": [
+        {
+          "path": "registry/kit/needle-field/needle-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "number-roll",
       "type": "registry:ui",
       "title": "Number Roll",
@@ -652,6 +682,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "ring-gallery",
+      "type": "registry:ui",
+      "title": "Ring Gallery",
+      "description": "You stand inside a ring of pictures. Drag to spin it, let go and it settles on one, with its caption below.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/ring-gallery/ring-gallery.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
@@ -1036,6 +1084,42 @@
       ]
     },
     {
+      "name": "turn-over",
+      "type": "registry:ui",
+      "title": "Turn Over",
+      "description": "Card with two sides that you turn by hand. It follows the finger, keeps its speed and lands flat.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/turn-over/turn-over.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "unfold-card",
+      "type": "registry:ui",
+      "title": "Unfold Card",
+      "description": "Card folded like a paper map. Press the edge or pull it down, and the panels unfold one crease at a time.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/unfold-card/unfold-card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
       "name": "voice-pebble",
       "type": "registry:ui",
       "title": "Voice Pebble",
@@ -1077,6 +1161,39 @@
       ]
     },
     {
+      "name": "wave-player",
+      "type": "registry:ui",
+      "title": "Wave Player",
+      "description": "Audio player that draws the real shape of the sound. Drag the wave to scrub, change speed, and only one plays at a time.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wave-player/wave-player.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "window-light",
+      "type": "registry:ui",
+      "title": "Window Light",
+      "description": "Sun through a window, falling on the wall behind your words, while leaves move in the wind outside.",
+      "files": [
+        {
+          "path": "registry/kit/window-light/window-light.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "word-of-mouth",
       "type": "registry:ui",
       "title": "Word of Mouth",
@@ -1099,6 +1216,21 @@
       "files": [
         {
           "path": "registry/kit/word-reveal/word-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "word-wheel",
+      "type": "registry:ui",
+      "title": "Word Wheel",
+      "description": "Words on a wheel inside your headline. The line makes room for each one, and it comes to rest by itself.",
+      "files": [
+        {
+          "path": "registry/kit/word-wheel/word-wheel.tsx",
           "type": "registry:ui"
         }
       ],

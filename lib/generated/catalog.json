@@ -263,6 +263,27 @@
     "tile": 560
   },
   {
+    "slug": "flip-board",
+    "title": "Flip Board",
+    "kind": "split-flap text animation",
+    "description": "Departure board for headlines and live numbers. Every tile falls through a few letters before it lands.",
+    "category": "text",
+    "tags": [
+      "split flap",
+      "flip clock",
+      "departure board",
+      "text animation",
+      "airport",
+      "retro",
+      "counter"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 860
+  },
+  {
     "slug": "fold-sidebar",
     "title": "Fold Sidebar",
     "kind": "collapsible sidebar",
@@ -569,6 +590,27 @@
     "tile": 800
   },
   {
+    "slug": "needle-field",
+    "title": "Needle Field",
+    "kind": "interactive grid background",
+    "description": "A field of compass needles that drifts with a slow current, and turns to your pointer when it comes near.",
+    "category": "backgrounds",
+    "tags": [
+      "interactive background",
+      "grid",
+      "lines",
+      "cursor",
+      "canvas",
+      "flow field",
+      "hero"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 800
+  },
+  {
     "slug": "number-roll",
     "title": "Number Roll",
     "kind": "animated number counter",
@@ -769,6 +811,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 760
+  },
+  {
+    "slug": "ring-gallery",
+    "title": "Ring Gallery",
+    "kind": "3D image carousel",
+    "description": "You stand inside a ring of pictures. Drag to spin it, let go and it settles on one, with its caption below.",
+    "category": "media",
+    "tags": [
+      "carousel",
+      "3d",
+      "gallery",
+      "slider",
+      "coverflow",
+      "drag",
+      "images"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 1000
   },
   {
     "slug": "route-line",
@@ -1213,6 +1276,48 @@
     "tile": 600
   },
   {
+    "slug": "turn-over",
+    "title": "Turn Over",
+    "kind": "3D flip card",
+    "description": "Card with two sides that you turn by hand. It follows the finger, keeps its speed and lands flat.",
+    "category": "cards",
+    "tags": [
+      "flip card",
+      "3d",
+      "drag",
+      "two sided",
+      "postcard",
+      "spring",
+      "business card"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 640
+  },
+  {
+    "slug": "unfold-card",
+    "title": "Unfold Card",
+    "kind": "expandable card",
+    "description": "Card folded like a paper map. Press the edge or pull it down, and the panels unfold one crease at a time.",
+    "category": "cards",
+    "tags": [
+      "expandable card",
+      "accordion",
+      "fold",
+      "origami",
+      "3d",
+      "drag",
+      "leaflet"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 560
+  },
+  {
     "slug": "voice-pebble",
     "title": "Voice Pebble",
     "kind": "AI voice button",
@@ -1255,6 +1360,49 @@
     "tile": 1200
   },
   {
+    "slug": "wave-player",
+    "title": "Wave Player",
+    "kind": "audio player with waveform",
+    "description": "Audio player that draws the real shape of the sound. Drag the wave to scrub, change speed, and only one plays at a time.",
+    "category": "media",
+    "tags": [
+      "audio player",
+      "waveform",
+      "music",
+      "podcast",
+      "voice message",
+      "scrub",
+      "sound"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 640
+  },
+  {
+    "slug": "window-light",
+    "title": "Window Light",
+    "kind": "sunlight shadow background",
+    "description": "Sun through a window, falling on the wall behind your words, while leaves move in the wind outside.",
+    "category": "backgrounds",
+    "tags": [
+      "sunlight",
+      "shadow overlay",
+      "leaves",
+      "window",
+      "hero",
+      "shader",
+      "animated background",
+      "calm"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 800
+  },
+  {
     "slug": "word-of-mouth",
     "title": "Word of Mouth",
     "kind": "testimonials section",
@@ -1294,5 +1442,26 @@
     "addedAt": "2026-12-22",
     "batch": 1,
     "tile": 640
+  },
+  {
+    "slug": "word-wheel",
+    "title": "Word Wheel",
+    "kind": "rotating text in a heading",
+    "description": "Words on a wheel inside your headline. The line makes room for each one, and it comes to rest by itself.",
+    "category": "text",
+    "tags": [
+      "rotating text",
+      "word rotate",
+      "text slider",
+      "headline",
+      "hero",
+      "text animation",
+      "3d"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 9,
+    "tile": 860
   }
 ]

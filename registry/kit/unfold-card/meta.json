@@ -1,0 +1,20 @@
+{
+  "slug": "unfold-card",
+  "title": "Unfold Card",
+  "kind": "expandable card",
+  "description": "Card folded like a paper map. Press the edge or pull it down, and the panels unfold one crease at a time.",
+  "category": "cards",
+  "tags": ["expandable card", "accordion", "fold", "origami", "3d", "drag", "leaflet"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "tile": 560,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 200, "max": 2000, "step": 50, "default": 700, "unit": "ms" },
+    { "prop": "shade", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.5 },
+    { "prop": "openLabel", "type": "text", "default": "Unfold" }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,21 @@
+{
+  "slug": "word-wheel",
+  "title": "Word Wheel",
+  "kind": "rotating text in a heading",
+  "description": "Words on a wheel inside your headline. The line makes room for each one, and it comes to rest by itself.",
+  "category": "text",
+  "tags": ["rotating text", "word rotate", "text slider", "headline", "hero", "text animation", "3d"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 9,
+  "tile": 860,
+  "controls": [
+    { "prop": "every", "type": "range", "min": 0.8, "max": 5, "step": 0.1, "default": 1.8, "unit": "s" },
+    { "prop": "duration", "type": "range", "min": 200, "max": 1500, "step": 50, "default": 650, "unit": "ms" },
+    { "prop": "rounds", "type": "range", "min": 0, "max": 6, "step": 1, "default": 2 },
+    { "prop": "neighbors", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

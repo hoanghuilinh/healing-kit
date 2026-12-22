@@ -1621,6 +1621,118 @@
       "id": "original"
     }
   },
+  "flip-board": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "flips",
+        "type": "range",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "prop": "pace",
+        "type": "range",
+        "min": 40,
+        "max": 240,
+        "step": 10,
+        "default": 80,
+        "unit": "ms"
+      },
+      {
+        "prop": "every",
+        "type": "range",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 5,
+        "unit": "s"
+      },
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 32,
+        "max": 80,
+        "step": 2,
+        "default": 64,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "flips": [
+        888,
+        889
+      ],
+      "pace": [
+        898,
+        900
+      ],
+      "every": [
+        877,
+        878
+      ],
+      "size": [
+        909,
+        911
+      ]
+    },
+    "groups": [
+      {
+        "name": "FlipBoardProps",
+        "props": [
+          {
+            "name": "text",
+            "type": "string | string[]",
+            "required": true,
+            "description": "What the board says. `\\n` starts a new row. A list takes turns."
+          },
+          {
+            "name": "columns",
+            "type": "number",
+            "required": false,
+            "description": "Tiles in a row. Longer rows are cut.",
+            "default": "16"
+          },
+          {
+            "name": "every",
+            "type": "number",
+            "required": false,
+            "description": "Seconds each text stays, when there are several. 0 holds the first.",
+            "default": "5"
+          },
+          {
+            "name": "flips",
+            "type": "number",
+            "required": false,
+            "description": "Letters that pass by before a tile lands on the right one.",
+            "default": "6"
+          },
+          {
+            "name": "pace",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for one letter to fall.",
+            "default": "80"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Largest height of a tile, in pixels. Tiles shrink to fit the width.",
+            "default": "64"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface FlipBoardProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** What the board says. `\\n` starts a new row. A list takes turns. */\n  text: string | string[];\n  /** Tiles in a row. Longer rows are cut. */\n  columns?: number;\n  /** Seconds each text stays, when there are several. 0 holds the first. */\n  every?: number;\n  /** Letters that pass by before a tile lands on the right one. */\n  flips?: number;\n  /** Milliseconds for one letter to fall. */\n  pace?: number;\n  /** Largest height of a tile, in pixels. Tiles shrink to fit the width. */\n  size?: number;\n}\n\nconst RING = \" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:.-\";\n\n/** Departure board. Every tile falls through a few letters before it lands. */\nexport function FlipBoard({ ref, text, columns = 16, every = 5, flips = 6, pace = 80, size = 64, className, style, ...props }: FlipBoardProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const texts = typeof text === \"string\" ? [text] : text;\n  const [turn, setTurn] = React.useState(0);\n  const [seen, setSeen] = React.useState(false);\n  const [held, setHeld] = React.useState(false);\n  const rows = Math.max(...texts.map((one) => one.split(\"\\n\").length));\n  const now = texts[turn % texts.length];\n  const lines = Array.from({ length: rows }, (_, r) => [...(now.split(\"\\n\")[r] ?? \"\").toLocaleUpperCase()].slice(0, columns));\n\n  React.useEffect(() => {\n    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));\n    watch.observe(root.current!);\n    return () => watch.disconnect();\n  }, []);\n\n  const many = texts.length > 1;\n  React.useEffect(() => {\n    if (!many || !every || !seen || held || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const clock = setInterval(() => !document.hidden && setTurn((n) => n + 1), every * 1000);\n    return () => clearInterval(clock);\n  }, [many, every, seen, held]);\n\n  return (\n    <div ref={root} className={cn(\"@container/board w-full\", className)} style={style} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} {...props}>\n      <p className=\"sr-only\">{now.replaceAll(\"\\n\", \", \")}</p>\n      <div aria-hidden className=\"grid w-fit gap-[0.14em] font-mono font-semibold select-none\" style={{ fontSize: `min(${size / 1.5}px, ${100 / (columns * 0.97)}cqw)` }}>\n        {lines.map((line, r) => (\n          <div key={r} className=\"flex gap-[0.07em]\">\n            {Array.from({ length: columns }, (_, c) => (\n              <Tile key={c} letter={line[c] ?? \" \"} wait={c * 28 + r * 90} {...{ flips, pace }} />\n            ))}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n\nfunction Tile({ letter, wait, flips, pace }: { letter: string; wait: number; flips: number; pace: number }) {\n  // React draws the first letter. After that the tile changes its own text, so a turning board costs no renders.\n  const [first] = React.useState(letter);\n  const shown = React.useRef(letter);\n  const tile = React.useRef<HTMLSpanElement>(null);\n\n  React.useEffect(() => {\n    if (shown.current === letter) return;\n    const [above, below, falling, landing] = [...tile.current!.children].map((half) => half as HTMLElement);\n    const write = (half: HTMLElement, value: string) => (half.firstElementChild!.textContent = value);\n    const settle = (value: string) => {\n      shown.current = value;\n      [above, below, falling, landing].forEach((half) => write(half, value));\n    };\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return settle(letter);\n\n    // Real boards only turn one way, so the letters that pass are the ones just before the goal.\n    const goal = Math.max(0, RING.indexOf(letter));\n    const path = Array.from({ length: Math.max(0, flips - 1) }, (_, i) => RING[(goal - flips + 1 + i + RING.length * 2) % RING.length]);\n    let run: Animation | undefined;\n    let live = true;\n    const fall = async () => {\n      await new Promise((done) => setTimeout(done, wait));\n      for (const next of [...path, letter]) {\n        if (!live) return;\n        if (next === shown.current) continue;\n        write(above, next);\n        write(landing, next);\n        falling.style.visibility = \"visible\";\n        run = falling.animate([{ transform: \"rotateX(0deg)\" }, { transform: \"rotateX(-90deg)\" }], { duration: pace / 2, easing: \"ease-in\", fill: \"forwards\" });\n        await run.finished.catch(() => {});\n        if (!live) return;\n        falling.style.visibility = \"hidden\";\n        run.cancel();\n        landing.style.visibility = \"visible\";\n        run = landing.animate([{ transform: \"rotateX(90deg)\" }, { transform: \"rotateX(0deg)\" }], { duration: pace / 2, easing: \"ease-out\" });\n        await run.finished.catch(() => {});\n        landing.style.visibility = \"hidden\";\n        settle(next);\n      }\n    };\n    void fall();\n    return () => {\n      live = false;\n      run?.cancel();\n      falling.style.visibility = landing.style.visibility = \"hidden\";\n      settle(shown.current);\n    };\n  }, [letter, wait, flips, pace]);\n\n  const half = \"absolute inset-x-0 h-[calc(50%-0.5px)] overflow-hidden bg-(--flap,var(--primary))\";\n  const upper = \"top-0 rounded-t-[0.12em] origin-bottom\";\n  const lower = \"bottom-0 rounded-b-[0.12em] origin-top\";\n  const face = \"absolute inset-x-0 grid h-[1.5em] place-items-center leading-none\";\n  return (\n    <span ref={tile} className=\"relative block h-[1.5em] w-[0.9em] text-(--flap-ink,var(--primary-foreground)) perspective-[5em]\">\n      <span className={cn(half, upper)}>\n        <span className={cn(face, \"top-0\")}>{first}</span>\n      </span>\n      <span className={cn(half, lower, \"brightness-90\")}>\n        <span className={cn(face, \"bottom-0\")}>{first}</span>\n      </span>\n      <span className={cn(half, upper, \"invisible backface-hidden\")}>\n        <span className={cn(face, \"top-0\")}>{first}</span>\n      </span>\n      <span className={cn(half, lower, \"invisible brightness-90 backface-hidden\")}>\n        <span className={cn(face, \"bottom-0\")}>{first}</span>\n      </span>\n    </span>\n  );\n}\n",
+    "usage": "import { FlipBoard } from \"@/components/ui/flip-board\";\n\nconst sailings = [\"07:40 Hvar    B2\\n08:15 Lastovo A1\\n09:00 Vis     B1\", \"09:30 Korcula A2\\n10:05 Mljet   B2\\n10:45 Brac    A1\", \"11:20 Vis     B1\\n12:00 Hvar    A2\\n13:10 Solta   B2\"];\n\nexport default function FlipBoardDemo() {\n  return (\n    <div className=\"grid min-h-svh place-items-center p-5 md:p-10\">\n      <div className=\"w-full max-w-2xl\">\n        <h2 className=\"mb-5 text-2xl font-semibold tracking-tight md:text-3xl\">Next boats out</h2>\n        <FlipBoard text={sailings} data-kit-props />\n        <p className=\"mt-5 text-muted-foreground\">Gates open twenty minutes before.</p>\n      </div>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "fold-sidebar": {
     "dependencies": [
       "@base-ui/react",
@@ -3474,6 +3586,123 @@
       "id": "original"
     }
   },
+  "needle-field": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 16,
+        "max": 64,
+        "step": 2,
+        "default": 30,
+        "unit": "px"
+      },
+      {
+        "prop": "length",
+        "type": "range",
+        "min": 0.2,
+        "max": 1.4,
+        "step": 0.02,
+        "default": 0.62
+      },
+      {
+        "prop": "reach",
+        "type": "range",
+        "min": 80,
+        "max": 600,
+        "step": 10,
+        "default": 220,
+        "unit": "px"
+      },
+      {
+        "prop": "drift",
+        "type": "range",
+        "min": 0,
+        "max": 6,
+        "step": 0.25,
+        "default": 1
+      },
+      {
+        "prop": "grip",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.4
+      }
+    ],
+    "spots": {
+      "gap": [
+        720,
+        722
+      ],
+      "length": [
+        733,
+        737
+      ],
+      "reach": [
+        747,
+        750
+      ],
+      "drift": [
+        760,
+        761
+      ],
+      "grip": [
+        770,
+        773
+      ]
+    },
+    "groups": [
+      {
+        "name": "NeedleFieldProps",
+        "props": [
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Space between needles, in pixels.",
+            "default": "30"
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "description": "Length of a needle, as a share of the gap.",
+            "default": "0.62"
+          },
+          {
+            "name": "reach",
+            "type": "number",
+            "required": false,
+            "description": "How far the pointer pulls, in pixels.",
+            "default": "220"
+          },
+          {
+            "name": "drift",
+            "type": "number",
+            "required": false,
+            "description": "Speed of the slow current that moves them when nobody is there. 0 holds them still.",
+            "default": "1"
+          },
+          {
+            "name": "grip",
+            "type": "number",
+            "required": false,
+            "description": "How firmly they turn, from 0 to 1. Low values swing past and come back.",
+            "default": "0.4"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface NeedleFieldProps extends React.ComponentProps<\"div\"> {\n  /** Space between needles, in pixels. */\n  gap?: number;\n  /** Length of a needle, as a share of the gap. */\n  length?: number;\n  /** How far the pointer pulls, in pixels. */\n  reach?: number;\n  /** Speed of the slow current that moves them when nobody is there. 0 holds them still. */\n  drift?: number;\n  /** How firmly they turn, from 0 to 1. Low values swing past and come back. */\n  grip?: number;\n}\n\n/** A field of compass needles. They follow a slow current until your pointer comes by, and then they follow you. */\nexport function NeedleField({ ref, gap = 30, length = 0.62, reach = 220, drift = 1, grip = 0.4, className, children, ...props }: NeedleFieldProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => host.current!);\n  const canvas = React.useRef<HTMLCanvasElement>(null);\n\n  React.useEffect(() => {\n    const node = host.current!;\n    const board = canvas.current!;\n    const pen = board.getContext(\"2d\")!;\n    const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const pointer = { x: 0, y: 0, pull: 0, goal: 0 };\n    let [wide, tall, columns, rows] = [0, 0, 0, 0];\n    let [angles, speeds] = [new Float32Array(), new Float32Array()];\n    let [frame, last, time] = [0, 0, 0];\n    let seen = true;\n    let ink = \"\";\n\n    /** Where the current points at one spot, in radians. */\n    const flow = (x: number, y: number) => Math.sin(x * 0.0042 + time * 0.21) * 1.5 + Math.cos(y * 0.0056 - time * 0.16 + x * 0.0013) * 1.4 - 0.5;\n\n    const draw = () => {\n      pen.clearRect(0, 0, wide, tall);\n      pen.strokeStyle = pen.fillStyle = ink;\n      pen.lineCap = \"round\";\n      const half = (gap * length) / 2;\n      // Needles share a few strengths, so the whole field takes a handful of strokes.\n      const levels = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];\n      for (let i = 0; i < angles.length; i++) {\n        const x = ((i % columns) + 0.5) * gap - (columns * gap - wide) / 2;\n        const y = (Math.floor(i / columns) + 0.5) * gap - (rows * gap - tall) / 2;\n        const near = pointer.pull * Math.max(0, 1 - Math.hypot(pointer.x - x, pointer.y - y) / reach);\n        const [c, s] = [Math.cos(angles[i]) * half, Math.sin(angles[i]) * half];\n        const path = levels[Math.min(4, Math.round(near * 5))];\n        path.moveTo(x - c, y - s);\n        path.lineTo(x + c, y + s);\n      }\n      levels.forEach((path, i) => {\n        pen.globalAlpha = 0.2 + i * 0.2;\n        pen.lineWidth = 1.25 + i * 0.3;\n        pen.stroke(path);\n      });\n    };\n    const aim = (i: number) => {\n      const x = ((i % columns) + 0.5) * gap - (columns * gap - wide) / 2;\n      const y = (Math.floor(i / columns) + 0.5) * gap - (rows * gap - tall) / 2;\n      const [dx, dy] = [pointer.x - x, pointer.y - y];\n      const near = pointer.pull * Math.max(0, 1 - Math.hypot(dx, dy) / reach);\n      const base = flow(x, y);\n      if (!near) return base;\n      const pull = Math.min(1, near * 2.4);\n      // Blend directions, not numbers, so a needle never takes the long way round.\n      return Math.atan2(Math.sin(base) * (1 - pull) + (dy / (Math.hypot(dx, dy) || 1)) * pull, Math.cos(base) * (1 - pull) + (dx / (Math.hypot(dx, dy) || 1)) * pull);\n    };\n    const step = (now: number) => {\n      const by = Math.min(40, Math.max(0, now - last)) / 1000;\n      last = now;\n      time += by * drift;\n      pointer.pull += (pointer.goal - pointer.pull) * Math.min(1, by * 7);\n      let stir = Math.abs(pointer.goal - pointer.pull) > 0.01;\n      const hold = 7 + grip * 20;\n      for (let i = 0; i < angles.length; i++) {\n        // A needle has two ends, so half a turn is as far as it ever needs to go.\n        let off = (aim(i) - angles[i]) % Math.PI;\n        if (off > Math.PI / 2) off -= Math.PI;\n        if (off < -Math.PI / 2) off += Math.PI;\n        speeds[i] += (off * 130 - speeds[i] * hold) * by;\n        angles[i] += speeds[i] * by;\n        if (Math.abs(speeds[i]) > 0.01) stir = true;\n      }\n      draw();\n      frame = drift > 0 || stir ? requestAnimationFrame(step) : 0;\n    };\n    const wake = () => {\n      cancelAnimationFrame(frame);\n      frame = 0;\n      if (!seen || document.hidden) return;\n      if (calm.matches) return draw();\n      last = performance.now();\n      frame = requestAnimationFrame(step);\n    };\n    const fit = () => {\n      const sharp = Math.min(2, window.devicePixelRatio);\n      [wide, tall] = [node.clientWidth, node.clientHeight];\n      board.width = wide * sharp;\n      board.height = tall * sharp;\n      pen.scale(sharp, sharp);\n      columns = Math.ceil(wide / gap) + 1;\n      rows = Math.ceil(tall / gap) + 1;\n      angles = new Float32Array(columns * rows);\n      speeds = new Float32Array(columns * rows);\n      for (let i = 0; i < angles.length; i++) angles[i] = aim(i);\n      draw();\n    };\n    const color = () => {\n      ink = getComputedStyle(node).color;\n      draw();\n    };\n    const move = (event: PointerEvent) => {\n      const box = node.getBoundingClientRect();\n      pointer.x = event.clientX - box.left;\n      pointer.y = event.clientY - box.top;\n      pointer.goal = 1;\n      if (!frame) wake();\n    };\n    const leave = () => {\n      pointer.goal = 0;\n      if (!frame) wake();\n    };\n\n    ink = getComputedStyle(node).color;\n    const resize = new ResizeObserver(() => {\n      fit();\n      wake();\n    });\n    resize.observe(node);\n    const watch = new IntersectionObserver(([entry]) => {\n      seen = entry.isIntersecting;\n      wake();\n    });\n    watch.observe(node);\n    // The ink follows the text color, also when the theme changes.\n    const theme = new MutationObserver(color);\n    theme.observe(document.documentElement, { attributeFilter: [\"class\", \"data-theme\", \"style\"] });\n    node.addEventListener(\"pointermove\", move);\n    node.addEventListener(\"pointerdown\", move);\n    node.addEventListener(\"pointerleave\", leave);\n    calm.addEventListener(\"change\", wake);\n    document.addEventListener(\"visibilitychange\", wake);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      watch.disconnect();\n      theme.disconnect();\n      node.removeEventListener(\"pointermove\", move);\n      node.removeEventListener(\"pointerdown\", move);\n      node.removeEventListener(\"pointerleave\", leave);\n      calm.removeEventListener(\"change\", wake);\n      document.removeEventListener(\"visibilitychange\", wake);\n    };\n  }, [gap, length, reach, drift, grip]);\n\n  return (\n    <div ref={host} className={cn(\"relative isolate overflow-hidden\", className)} {...props}>\n      <canvas ref={canvas} aria-hidden className=\"absolute inset-0 -z-10 size-full\" />\n      {children}\n    </div>\n  );\n}\n",
+    "usage": "import { NeedleField } from \"@/components/ui/needle-field\";\n\nexport default function NeedleFieldDemo() {\n  return (\n    <NeedleField className=\"grid min-h-svh place-items-center p-6 text-foreground\" data-kit-props>\n      <div className=\"max-w-xl rounded-full bg-[radial-gradient(closest-side,var(--background)_62%,transparent)] px-10 py-24 text-center md:px-20 md:py-32\">\n        <h2 className=\"text-5xl font-semibold tracking-tight text-balance md:text-6xl\">Find your north</h2>\n        <p className=\"mx-auto mt-4 max-w-xs leading-7 text-foreground/80\">Weekend courses in reading maps, for people who always follow the phone.</p>\n      </div>\n    </NeedleField>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "number-roll": {
     "dependencies": [],
     "kitUses": [],
@@ -4728,6 +4957,141 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ReadingTrailItem {\n  /** The id of the heading on the page. */\n  id: string;\n  title: string;\n  /** 1 for a section, 2 for a part of it, and so on. */\n  level?: number;\n}\n\nexport interface ReadingTrailProps extends Omit<React.ComponentProps<\"nav\">, \"children\"> {\n  items: ReadingTrailItem[];\n  /** How far each level steps in, in pixels. */\n  indent?: number;\n  /** Space kept above a heading when you jump to it, in pixels. */\n  offset?: number;\n  /** Thickness of the trail, in pixels. */\n  weight?: number;\n}\n\n/** Table of contents with a trail that bends with the levels and lights up the part you can see. */\nexport function ReadingTrail({ items, indent = 14, offset = 32, weight = 2, className, \"aria-label\": label = \"On this page\", ...props }: ReadingTrailProps) {\n  const list = React.useRef<HTMLOListElement>(null);\n  const [path, setPath] = React.useState({ d: \"\", ends: [] as [number, number][], total: 0, height: 0 });\n  const [range, setRange] = React.useState<[number, number]>([0, 0]);\n\n  // Draw one line down the list, stepping in and out with the levels.\n  React.useEffect(() => {\n    const node = list.current!;\n    const measure = () => {\n      const ruler = document.createElementNS(\"http://www.w3.org/2000/svg\", \"path\");\n      const ends: [number, number][] = [];\n      let d = \"\";\n      Array.from(node.children).forEach((child, i) => {\n        const row = child as HTMLElement;\n        const x = ((items[i]?.level ?? 1) - 1) * indent + weight / 2;\n        const top = row.offsetTop + 6;\n        const bottom = row.offsetTop + row.offsetHeight - 6;\n        d += i ? ` C ${d.split(\" \").at(-2)} ${top - 4} ${x} ${top - 8} ${x} ${top}` : `M ${x} ${top}`;\n        ruler.setAttribute(\"d\", d);\n        const start = ruler.getTotalLength();\n        d += ` L ${x} ${bottom}`;\n        ruler.setAttribute(\"d\", d);\n        ends.push([start, ruler.getTotalLength()]);\n      });\n      setPath({ d, ends, total: ends.at(-1)?.[1] ?? 0, height: node.offsetHeight });\n    };\n    const resize = new ResizeObserver(measure);\n    resize.observe(node);\n    return () => resize.disconnect();\n  }, [items, indent, weight]);\n\n  React.useEffect(() => {\n    let frame = 0;\n    const look = () => {\n      frame = 0;\n      const tops = items.map(({ id }) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity);\n      const inView = tops.map((top, i) => (top < window.innerHeight * 0.85 && (tops[i + 1] ?? Infinity) > offset + 8 ? i : -1)).filter((i) => i >= 0);\n      if (!inView.length) return;\n      setRange((now) => (now[0] === inView[0] && now[1] === inView.at(-1) ? now : [inView[0], inView.at(-1)!]));\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(look);\n    };\n    ask();\n    window.addEventListener(\"scroll\", ask, { passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      cancelAnimationFrame(frame);\n      window.removeEventListener(\"scroll\", ask);\n      window.removeEventListener(\"resize\", ask);\n    };\n  }, [items, offset]);\n\n  const from = path.ends[range[0]]?.[0] ?? 0;\n  const to = path.ends[range[1]]?.[1] ?? 0;\n\n  return (\n    <nav aria-label={label} className={cn(\"relative text-sm\", className)} {...props}>\n      <svg aria-hidden width={indent * 3 + weight} height={path.height} fill=\"none\" strokeWidth={weight} strokeLinecap=\"round\" className=\"pointer-events-none absolute top-0 left-0 overflow-visible\">\n        <path d={path.d} className=\"stroke-border\" />\n        <path\n          d={path.d}\n          className=\"stroke-primary transition-[stroke-dasharray,stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none\"\n          strokeDasharray={`${Math.max(0, to - from)} ${path.total + 1}`}\n          strokeDashoffset={-from}\n        />\n      </svg>\n      <ol ref={list} className=\"relative\">\n        {items.map(({ id, title, level = 1 }, i) => {\n          const on = i >= range[0] && i <= range[1];\n          return (\n            <li key={id} style={{ paddingLeft: (level - 1) * indent + weight + 14 }}>\n              <a\n                href={`#${id}`}\n                aria-current={i === range[0] ? \"location\" : undefined}\n                onClick={(event) => {\n                  const goal = document.getElementById(id);\n                  if (!goal || event.metaKey || event.ctrlKey) return;\n                  event.preventDefault();\n                  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n                  window.scrollTo({ top: goal.getBoundingClientRect().top + window.scrollY - offset, behavior: still ? \"instant\" : \"smooth\" });\n                  window.history.replaceState(window.history.state, \"\", `#${id}`);\n                  goal.setAttribute(\"tabindex\", \"-1\");\n                  goal.focus({ preventScroll: true });\n                }}\n                className={cn(\"block rounded-sm py-1.5 leading-snug outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\", on ? \"text-foreground\" : \"text-muted-foreground\")}\n              >\n                {title}\n              </a>\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n",
     "usage": "import { ReadingTrail } from \"@/components/ui/reading-trail\";\n\nconst parts = [\n  { id: \"starter\", title: \"Wake the starter\", level: 1, text: \"Take it out of the fridge the night before. Feed it equal weights of flour and water, and leave the lid loose. By morning it should have doubled and smell like yogurt.\" },\n  { id: \"water\", title: \"Water first\", level: 2, text: \"Warm days want cold water. Aim for dough at 24°C: add the temperature of the room, the flour and the water, and keep the sum near 72.\" },\n  { id: \"salt\", title: \"Salt later\", level: 2, text: \"Hold the salt back for thirty minutes. The flour drinks better without it, and the dough comes together with half the work.\" },\n  { id: \"rise\", title: \"The long rise\", level: 1, text: \"Fold every half hour for two hours, then leave it alone. You are waiting for a dome, a few bubbles at the edge, and a wobble when you nudge the bowl.\" },\n  { id: \"shape\", title: \"Shape once\", level: 1, text: \"Flour the top, not the bench. Turn the dough out, pull the edges to the middle, and drag it toward you until the skin is tight.\" },\n  { id: \"score\", title: \"Score with one cut\", level: 2, text: \"Hold the blade almost flat and cut a hand long, a finger deep. One sure cut opens better than four careful ones.\" },\n  { id: \"bake\", title: \"Bake dark\", level: 1, text: \"Twenty minutes with the lid on, twenty five without. Go one shade past where you want to stop. The flavor is in the last five minutes.\" },\n];\n\nexport default function ReadingTrailDemo() {\n  return (\n    <div className=\"mx-auto grid max-w-4xl gap-x-16 gap-y-10 px-6 py-12 sm:grid-cols-[11rem_minmax(0,1fr)] md:py-16\">\n      <ReadingTrail items={parts} className=\"self-start sm:sticky sm:top-16\" data-kit-props />\n      <article className=\"pb-[30svh]\">\n        <h2 className=\"mb-10 text-4xl font-semibold tracking-tight text-balance\">One loaf, two days, no rush</h2>\n        {parts.map(({ id, title, level, text }) => (\n          <section key={id} className=\"mb-12\">\n            <h3 id={id} className={level === 1 ? \"text-2xl font-semibold tracking-tight outline-none\" : \"text-lg font-semibold outline-none\"}>\n              {title}\n            </h3>\n            <p className=\"mt-3 max-w-prose text-lg leading-relaxed text-muted-foreground\">{text}</p>\n          </section>\n        ))}\n      </article>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "ring-gallery": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "bend",
+        "type": "range",
+        "min": 6,
+        "max": 40,
+        "step": 1,
+        "default": 24,
+        "unit": "°"
+      },
+      {
+        "prop": "size",
+        "type": "range",
+        "min": 180,
+        "max": 460,
+        "step": 10,
+        "default": 300,
+        "unit": "px"
+      },
+      {
+        "prop": "gap",
+        "type": "range",
+        "min": 0,
+        "max": 0.4,
+        "step": 0.02,
+        "default": 0.08
+      }
+    ],
+    "spots": {
+      "bend": [
+        994,
+        996
+      ],
+      "size": [
+        1005,
+        1008
+      ],
+      "gap": [
+        1016,
+        1020
+      ]
+    },
+    "groups": [
+      {
+        "name": "RingGalleryItem",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RingGalleryProps",
+        "props": [
+          {
+            "name": "items",
+            "type": "RingGalleryItem[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Name of the gallery for screen readers."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "required": false,
+            "description": "",
+            "default": "0"
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "bend",
+            "type": "number",
+            "required": false,
+            "description": "Degrees between two pictures. More means a tighter ring.",
+            "default": "24"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": false,
+            "description": "Width of a picture, in pixels. Shrinks on small screens.",
+            "default": "300"
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "required": false,
+            "description": "Space between pictures, as a share of their width.",
+            "default": "0.08"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowLeftIcon, ArrowRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RingGalleryItem {\n  src: string;\n  alt: string;\n  title?: string;\n  text?: string;\n}\n\nexport interface RingGalleryProps extends React.ComponentProps<\"div\"> {\n  items: RingGalleryItem[];\n  /** Name of the gallery for screen readers. */\n  label: string;\n  defaultIndex?: number;\n  onIndexChange?: (index: number) => void;\n  /** Degrees between two pictures. More means a tighter ring. */\n  bend?: number;\n  /** Width of a picture, in pixels. Shrinks on small screens. */\n  size?: number;\n  /** Space between pictures, as a share of their width. */\n  gap?: number;\n}\n\nconst wrap = (value: number, size: number) => ((value % size) + size) % size;\n\n/** You stand inside a ring of pictures. Drag to spin it, let go and it settles on one. */\nexport function RingGallery({ ref, items, label, defaultIndex = 0, onIndexChange, bend = 24, size = 300, gap = 0.08, className, ...props }: RingGalleryProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const ring = React.useRef<HTMLDivElement>(null);\n  const [index, setIndex] = React.useState(defaultIndex);\n  const spin = React.useRef({ at: defaultIndex, speed: 0, goal: defaultIndex, frame: 0 });\n  const grab = React.useRef<{ x: number; from: number; last: number; moved: boolean } | null>(null);\n\n  // A short list goes around more than once, so the ring is never open at the back.\n  const copies = Math.max(1, Math.ceil(7 / items.length));\n  const count = items.length * copies;\n\n  const draw = React.useEffectEvent(() => {\n    const radius = (1 + gap) / (2 * Math.tan((bend * Math.PI) / 360));\n    [...ring.current!.children].forEach((child, i) => {\n      const node = child as HTMLElement;\n      const off = wrap(i - spin.current.at + count / 2, count) - count / 2;\n      const angle = off * bend;\n      const hidden = Math.abs(angle) > 88 || Math.abs(off) > 3.2;\n      node.style.visibility = hidden ? \"hidden\" : \"visible\";\n      node.style.transform = `translateZ(calc(var(--w) * ${radius})) rotateY(${-angle}deg) translateZ(calc(var(--w) * ${-radius}))`;\n      node.style.setProperty(\"--off\", String(Math.min(1, Math.abs(off) / 2.6)));\n    });\n  });\n  const settle = React.useEffectEvent((goal: number) => {\n    const it = spin.current;\n    it.goal = goal;\n    const next = wrap(goal, items.length);\n    if (next !== index) {\n      setIndex(next);\n      onIndexChange?.(next);\n    }\n    cancelAnimationFrame(it.frame);\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      it.at = goal;\n      it.speed = 0;\n      return draw();\n    }\n    let last = performance.now();\n    const step = (now: number) => {\n      const time = Math.min(32, Math.max(0, now - last)) / 1000;\n      last = now;\n      for (let i = 0; i < 4; i++) {\n        it.speed += ((goal - it.at) * 70 - it.speed * 15) * (time / 4);\n        it.at += it.speed * (time / 4);\n      }\n      if (Math.abs(goal - it.at) < 0.001 && Math.abs(it.speed) < 0.01) {\n        it.at = goal;\n        it.speed = 0;\n        return draw();\n      }\n      draw();\n      it.frame = requestAnimationFrame(step);\n    };\n    it.frame = requestAnimationFrame(step);\n  });\n\n  React.useLayoutEffect(() => draw(), [items, bend, gap, count]);\n  React.useEffect(() => {\n    const it = spin.current;\n    return () => cancelAnimationFrame(it.frame);\n  }, []);\n\n  const drop = () => {\n    const was = grab.current;\n    grab.current = null;\n    const it = spin.current;\n    if (was?.moved) settle(Math.round(it.at + it.speed * 0.28));\n  };\n  const now = items[index];\n  const round = \"grid size-11 place-items-center rounded-full border bg-background text-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\";\n\n  return (\n    <div ref={root} role=\"group\" aria-roledescription=\"carousel\" aria-label={label} className={cn(\"@container/ring w-full overflow-hidden\", className)} {...props}>\n      <div\n        ref={ring}\n        style={{ \"--w\": `min(${size}px, 62cqw)` } as React.CSSProperties}\n        className=\"relative h-[calc(var(--w)*1.72)] cursor-grab touch-pan-y perspective-[calc(var(--w)*4)] select-none active:cursor-grabbing\"\n        onPointerDown={(event) => {\n          if (event.button !== 0) return;\n          grab.current = { x: event.clientX, from: spin.current.at, last: event.timeStamp, moved: false };\n        }}\n        onPointerMove={(event) => {\n          const was = grab.current;\n          if (!was) return;\n          const by = event.clientX - was.x;\n          const it = spin.current;\n          if (!was.moved) {\n            if (Math.abs(by) < 6) return;\n            was.moved = true;\n            was.from = it.at;\n            was.x = event.clientX;\n            event.currentTarget.setPointerCapture(event.pointerId);\n            cancelAnimationFrame(it.frame);\n            return;\n          }\n          const next = was.from - by / (ring.current!.firstElementChild as HTMLElement).offsetWidth;\n          const time = Math.max(1, event.timeStamp - was.last) / 1000;\n          it.speed = it.speed * 0.5 + ((next - it.at) / time) * 0.5;\n          it.at = next;\n          was.last = event.timeStamp;\n          draw();\n        }}\n        onPointerUp={(event) => {\n          const was = grab.current;\n          if (was?.moved) return drop();\n          grab.current = null;\n          // A tap on a picture at the side brings it to the front.\n          const hit = [...ring.current!.children].indexOf((event.target as Element).closest(\"[data-slide]\")!);\n          if (hit >= 0) settle(Math.round(spin.current.goal + wrap(hit - spin.current.goal + count / 2, count) - count / 2));\n        }}\n        onPointerCancel={drop}\n      >\n        {Array.from({ length: count }, (_, i) => {\n          const item = items[i % items.length];\n          const shown = i % items.length === index && i < items.length;\n          return (\n            <div key={i} data-slide=\"\" aria-hidden={!shown} className=\"absolute top-1/2 left-1/2 -mt-[calc(var(--w)*0.65)] -ml-[calc(var(--w)/2)] aspect-[1/1.3] w-(--w) overflow-hidden rounded-2xl bg-muted backface-hidden\">\n              <img src={item.src} alt={shown ? item.alt : \"\"} draggable={false} className=\"size-full object-cover\" />\n              <span aria-hidden className=\"absolute inset-0 bg-background\" style={{ opacity: \"calc(var(--off, 0) * 0.72)\" }} />\n            </div>\n          );\n        })}\n      </div>\n      <div className=\"mx-auto flex max-w-xl items-center justify-between gap-4 px-5\">\n        <button type=\"button\" aria-label=\"Picture before\" onClick={() => settle(spin.current.goal - 1)} className={round}>\n          <ArrowLeftIcon size={18} />\n        </button>\n        <p aria-live=\"polite\" className=\"min-w-0 text-center\">\n          <span className=\"block font-semibold\">{now.title ?? now.alt}</span>\n          {now.text && <span className=\"block text-sm text-muted-foreground\">{now.text}</span>}\n        </p>\n        <button type=\"button\" aria-label=\"Picture after\" onClick={() => settle(spin.current.goal + 1)} className={round}>\n          <ArrowRightIcon size={18} />\n        </button>\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { RingGallery } from \"@/components/ui/ring-gallery\";\n\nconst prints = [\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\", alt: \"Sunlit arches in warm plaster\", title: \"Arches, noon\", text: \"Screen print, 50 by 65 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\", alt: \"Sun low over a calm sea\", title: \"Slack tide\", text: \"Screen print, 50 by 65 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\", alt: \"A green vase with one branch\", title: \"One branch\", text: \"Risograph, 30 by 40 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\", alt: \"Lit windows in a purple apartment block\", title: \"Third floor\", text: \"Screen print, 50 by 65 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\", alt: \"Overlapping red petals\", title: \"Petals\", text: \"Risograph, 30 by 40 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\", alt: \"Moon over a field of flowers\", title: \"Moon field\", text: \"Screen print, 50 by 65 cm\" },\n  { src: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\", alt: \"Five stones stacked by the water\", title: \"Balance\", text: \"Linocut, 20 by 26 cm\" },\n];\n\nexport default function RingGalleryDemo() {\n  return (\n    <div className=\"grid min-h-svh content-center py-6\">\n      <RingGallery items={prints} label=\"Prints in the shop\" data-kit-props />\n    </div>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -7092,6 +7456,228 @@
       "id": "original"
     }
   },
+  "turn-over": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "bounce",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.35
+      },
+      {
+        "prop": "shine",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "prop": "label",
+        "type": "text",
+        "default": "Turn over"
+      }
+    ],
+    "spots": {
+      "bounce": [
+        813,
+        817
+      ],
+      "shine": [
+        827,
+        830
+      ],
+      "label": [
+        791,
+        802
+      ]
+    },
+    "groups": [
+      {
+        "name": "TurnOverProps",
+        "props": [
+          {
+            "name": "front",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "back",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "turned",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultTurned",
+            "type": "boolean",
+            "required": false,
+            "description": "",
+            "default": "false"
+          },
+          {
+            "name": "onTurn",
+            "type": "(turned: boolean) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "Name of the button that turns the card.",
+            "default": "\"Turn over\""
+          },
+          {
+            "name": "bounce",
+            "type": "number",
+            "required": false,
+            "description": "How springy the card is, from 0 to 1.",
+            "default": "0.35"
+          },
+          {
+            "name": "shine",
+            "type": "number",
+            "required": false,
+            "description": "Strength of the light that crosses the card as it turns.",
+            "default": "0.5"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { FlipHorizontalIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface TurnOverProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  front: React.ReactNode;\n  back: React.ReactNode;\n  turned?: boolean;\n  defaultTurned?: boolean;\n  onTurn?: (turned: boolean) => void;\n  /** Name of the button that turns the card. */\n  label?: string;\n  /** How springy the card is, from 0 to 1. */\n  bounce?: number;\n  /** Strength of the light that crosses the card as it turns. */\n  shine?: number;\n}\n\n/** A card with two sides. Turn it by hand: it follows the finger, keeps its speed and lands flat. */\nexport function TurnOver({ ref, front, back, turned: controlled, defaultTurned = false, onTurn, label = \"Turn over\", bounce = 0.35, shine = 0.5, className, ...props }: TurnOverProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const card = React.useRef<HTMLDivElement>(null);\n  const [inner, setInner] = React.useState(defaultTurned);\n  const turned = controlled ?? inner;\n  // Degrees, free to run past a full turn. Every odd half turn shows the back.\n  const body = React.useRef({ angle: defaultTurned ? 180 : 0, speed: 0, goal: defaultTurned ? 180 : 0, frame: 0 });\n  const grab = React.useRef<{ x: number; from: number; at: number; last: number; moved: boolean } | null>(null);\n\n  const draw = () => {\n    const { angle } = body.current;\n    const node = card.current;\n    if (!node) return;\n    node.style.setProperty(\"--angle\", `${angle}deg`);\n    // The light sits in the middle of the card halfway through a turn, and off its edge when flat.\n    node.style.setProperty(\"--light\", String(Math.sin((angle * Math.PI) / 180)));\n  };\n  const spring = React.useEffectEvent(() => {\n    const it = body.current;\n    cancelAnimationFrame(it.frame);\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      it.angle = it.goal;\n      it.speed = 0;\n      return draw();\n    }\n    let last = performance.now();\n    const step = (now: number) => {\n      const time = Math.min(32, Math.max(0, now - last)) / 1000;\n      last = now;\n      for (let i = 0; i < 4; i++) {\n        it.speed += ((it.goal - it.angle) * 90 - it.speed * (19 - 12 * bounce)) * (time / 4);\n        it.angle += it.speed * (time / 4);\n      }\n      if (Math.abs(it.goal - it.angle) < 0.05 && Math.abs(it.speed) < 0.5) {\n        it.angle = it.goal;\n        it.speed = 0;\n        return draw();\n      }\n      draw();\n      it.frame = requestAnimationFrame(step);\n    };\n    it.frame = requestAnimationFrame(step);\n  });\n  const shows = (angle: number) => Math.abs(Math.round(angle / 180)) % 2 === 1;\n\n  React.useEffect(() => {\n    const it = body.current;\n    if (shows(it.goal) !== turned) {\n      it.goal += 180;\n      spring();\n    }\n  }, [turned]);\n  React.useEffect(() => {\n    const it = body.current;\n    return () => cancelAnimationFrame(it.frame);\n  }, []);\n\n  const land = (goal: number) => {\n    const next = shows(goal);\n    body.current.goal = goal;\n    spring();\n    if (next === turned) return;\n    setInner(next);\n    onTurn?.(next);\n  };\n  const drop = () => {\n    const was = grab.current;\n    grab.current = null;\n    if (!was?.moved) return;\n    const it = body.current;\n    // Land where the throw would carry it, one side further at most.\n    const here = Math.round(was.from / 180) * 180;\n    const aim = Math.round((it.angle + it.speed * 0.22) / 180) * 180;\n    land(Math.min(here + 180, Math.max(here - 180, aim)));\n  };\n\n  const side = \"[grid-area:1/1] relative overflow-hidden rounded-2xl border bg-card text-card-foreground backface-hidden\";\n  const light = <span aria-hidden className=\"pointer-events-none absolute inset-y-0 -left-1/2 w-[200%] bg-[linear-gradient(105deg,transparent_38%,white_50%,transparent_62%)]\" style={{ opacity: `calc(${shine} * max(var(--light), -1 * var(--light)))`, transform: \"translateX(calc(var(--light) * 24% - 12%))\" }} />;\n  return (\n    <div ref={root} className={cn(\"relative w-full max-w-md perspective-[75rem]\", className)} {...props}>\n      <div\n        ref={card}\n        className=\"grid cursor-grab touch-pan-y transform-3d select-none active:cursor-grabbing\"\n        style={{ \"--angle\": defaultTurned ? \"180deg\" : \"0deg\", \"--light\": 0, transform: \"rotateY(var(--angle))\" } as React.CSSProperties}\n        onPointerDown={(event) => {\n          if (event.button !== 0 || (event.target as Element).closest(\"a,button,input,select,textarea\")) return;\n          grab.current = { x: event.clientX, from: body.current.angle, at: event.clientX, last: event.timeStamp, moved: false };\n        }}\n        onPointerMove={(event) => {\n          const was = grab.current;\n          if (!was) return;\n          const by = event.clientX - was.x;\n          if (!was.moved) {\n            if (Math.abs(by) < 6) return;\n            was.moved = true;\n            event.currentTarget.setPointerCapture(event.pointerId);\n            cancelAnimationFrame(body.current.frame);\n          }\n          const it = body.current;\n          const next = was.from + (by / root.current!.offsetWidth) * 180;\n          const time = Math.max(1, event.timeStamp - was.last) / 1000;\n          it.speed = it.speed * 0.5 + ((next - it.angle) / time) * 0.5;\n          it.angle = next;\n          was.last = event.timeStamp;\n          draw();\n        }}\n        onPointerUp={drop}\n        onPointerCancel={drop}\n      >\n        <div inert={turned} className={cn(side, \"shadow-xl shadow-black/10\")}>\n          {front}\n          {light}\n        </div>\n        <div inert={!turned} className={cn(side, \"rotate-y-180 shadow-xl shadow-black/10\")}>\n          {back}\n          {light}\n        </div>\n      </div>\n      <button\n        type=\"button\"\n        aria-pressed={turned}\n        onClick={() => land(body.current.goal + 180)}\n        className=\"mx-auto mt-4 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50\"\n      >\n        <FlipHorizontalIcon size={18} />\n        {label}\n      </button>\n    </div>\n  );\n}\n",
+    "usage": "import { TurnOver } from \"@/components/ui/turn-over\";\n\nexport default function TurnOverDemo() {\n  return (\n    <div className=\"grid min-h-svh place-items-center overflow-hidden p-5\">\n      <TurnOver\n        front={\n          <div className=\"relative aspect-[3/2]\">\n            <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/ridges.webp\" alt=\"Blue hills fading into morning fog\" className=\"absolute inset-0 size-full object-cover\" draggable={false} />\n            <p className=\"absolute bottom-4 left-5 text-2xl font-semibold tracking-tight text-white sm:text-3xl text-shadow-lg/30\">Greetings from up here</p>\n          </div>\n        }\n        back={\n          <div className=\"grid aspect-[3/2] grid-cols-[3fr_2fr] text-sm\">\n            <p className=\"border-r p-4 leading-6 md:p-5\">\n              Dear Mai,\n              <br />\n              the fog left at nine and took the whole valley with it. Tomorrow we walk to the lake. Save me some plums. <br />\n              Jonas\n            </p>\n            <div className=\"flex flex-col p-4 md:p-5\">\n              <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\" alt=\"\" className=\"ml-auto h-16 w-13 border-4 border-white object-cover shadow-sm outline-1 outline-black/10\" draggable={false} />\n              <p className=\"mt-auto space-y-2 *:block *:border-b *:pb-1\">\n                <span>Mai Trần</span>\n                <span>12 Plum Lane</span>\n                <span>Tartu</span>\n              </p>\n            </div>\n          </div>\n        }\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "unfold-card": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 2000,
+        "step": 50,
+        "default": 700,
+        "unit": "ms"
+      },
+      {
+        "prop": "shade",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "prop": "openLabel",
+        "type": "text",
+        "default": "Unfold"
+      }
+    ],
+    "spots": {
+      "duration": [
+        870,
+        873
+      ],
+      "shade": [
+        883,
+        886
+      ],
+      "openLabel": [
+        828,
+        836
+      ]
+    },
+    "groups": [
+      {
+        "name": "UnfoldCardProps",
+        "props": [
+          {
+            "name": "cover",
+            "type": "React.ReactNode",
+            "required": true,
+            "description": "The face that always shows."
+          },
+          {
+            "name": "panels",
+            "type": "React.ReactNode[]",
+            "required": true,
+            "description": "The folded parts, from top to bottom."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "description": "",
+            "default": "false"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "openLabel",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Unfold\""
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"Fold\""
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds to unfold when you press.",
+            "default": "700"
+          },
+          {
+            "name": "shade",
+            "type": "number",
+            "required": false,
+            "description": "Depth of the creases, from 0 to 1.",
+            "default": "0.5"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ChevronDownIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface UnfoldCardProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** The face that always shows. */\n  cover: React.ReactNode;\n  /** The folded parts, from top to bottom. */\n  panels: React.ReactNode[];\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  openLabel?: string;\n  closeLabel?: string;\n  /** Milliseconds to unfold when you press. */\n  duration?: number;\n  /** Depth of the creases, from 0 to 1. */\n  shade?: number;\n}\n\n/** A card folded like a map. Press the edge, or pull it down and feel it open. */\nexport function UnfoldCard({ ref, cover, panels, open: controlled, defaultOpen = false, onOpenChange, openLabel = \"Unfold\", closeLabel = \"Fold\", duration = 700, shade = 0.5, className, style, ...props }: UnfoldCardProps) {\n  const id = React.useId();\n  const root = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [inner, setInner] = React.useState(defaultOpen);\n  const open = controlled ?? inner;\n  // How far it is unfolded, from 0 to 1. Lives in a CSS variable, so the paper moves without renders.\n  const amount = React.useRef(open ? 1 : 0);\n  const frame = React.useRef(0);\n  const [busy, setBusy] = React.useState(false);\n  const grab = React.useRef<{ y: number; from: number; full: number; moved: boolean; last: number; speed: number } | null>(null);\n\n  const put = (next: number) => {\n    amount.current = Math.min(1, Math.max(0, next));\n    root.current?.style.setProperty(\"--open\", String(amount.current));\n  };\n  const glide = React.useEffectEvent((goal: number) => {\n    cancelAnimationFrame(frame.current);\n    const from = amount.current;\n    if (from === goal || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n      put(goal);\n      return setBusy(false);\n    }\n    const start = performance.now();\n    const time = Math.max(180, duration * Math.abs(goal - from));\n    const step = (now: number) => {\n      const t = Math.min(1, Math.max(0, now - start) / time);\n      put(from + (goal - from) * (1 - (1 - t) ** 3));\n      if (t < 1) frame.current = requestAnimationFrame(step);\n      else setBusy(false);\n    };\n    frame.current = requestAnimationFrame(step);\n  });\n\n  // Each panel knows its own height, so the paper never stretches.\n  React.useEffect(() => {\n    const sheets = root.current!.querySelectorAll<HTMLElement>(\"[data-sheet]\");\n    const measure = new ResizeObserver((entries) => entries.forEach(({ target }) => (target.parentElement as HTMLElement).style.setProperty(\"--tall\", String((target as HTMLElement).offsetHeight))));\n    sheets.forEach((sheet) => measure.observe(sheet));\n    return () => measure.disconnect();\n  }, [panels.length]);\n\n  React.useEffect(() => {\n    glide(open ? 1 : 0);\n    return () => cancelAnimationFrame(frame.current);\n  }, [open]);\n\n  const set = (next: boolean) => {\n    setBusy(true);\n    if (next === open) return glide(next ? 1 : 0);\n    setInner(next);\n    onOpenChange?.(next);\n  };\n\n  const drop = () => {\n    const was = grab.current;\n    grab.current = null;\n    if (!was?.moved) return;\n    set(Math.abs(was.speed) > 0.35 ? was.speed > 0 : amount.current > 0.5);\n  };\n\n  return (\n    <div ref={root} className={cn(\"w-full max-w-sm\", className)} style={{ \"--open\": open ? 1 : 0, \"--turn\": \"calc(90deg * (1 - var(--open)))\", ...style } as React.CSSProperties} {...props}>\n      <div className=\"relative z-10 overflow-hidden rounded-t-2xl border border-b-0 bg-card text-card-foreground\">{cover}</div>\n      <div id={`${id}panels`} inert={!open && !busy} className=\"relative\">\n        {panels.map((panel, i) => {\n          const away = i % 2 === 0;\n          return (\n            // The strip is exactly as tall as the tilted sheet looks from 1400px away, so the creases always meet.\n            <div key={i} className=\"relative perspective-[1400px]\" style={{ height: \"calc(1px * 2800 * var(--tall, 0) * cos(var(--turn)) / (2800 + var(--tall, 0) * sin(var(--turn))))\" }}>\n              <div\n                data-sheet\n                className={cn(\"absolute inset-x-0 border-x bg-card text-card-foreground\", away ? \"top-0 origin-top\" : \"bottom-0 origin-bottom\")}\n                style={{ transform: `rotateX(calc(var(--turn) * ${away ? -1 : 1}))` }}\n              >\n                {panel}\n                <span\n                  aria-hidden\n                  className={cn(\"pointer-events-none absolute inset-0\", away ? \"bg-linear-to-b from-black/15 to-black/70\" : \"bg-linear-to-t from-black/0 to-black/40\")}\n                  style={{ opacity: `calc(sin(var(--turn)) * ${shade})` }}\n                />\n                {/* The crease stays faintly visible when the paper lies flat. */}\n                <span aria-hidden className={cn(\"pointer-events-none absolute inset-x-0 h-6\", away ? \"top-0 bg-linear-to-b\" : \"bottom-0 bg-linear-to-t\", \"from-foreground/5 to-transparent\")} style={{ opacity: shade * 1.6 }} />\n              </div>\n            </div>\n          );\n        })}\n      </div>\n      <button\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={`${id}panels`}\n        onClick={() => !grab.current?.moved && set(!open)}\n        onPointerDown={(event) => {\n          if (event.button !== 0) return;\n          cancelAnimationFrame(frame.current);\n          event.currentTarget.setPointerCapture(event.pointerId);\n          const full = [...root.current!.querySelectorAll<HTMLElement>(\"[data-sheet]\")].reduce((sum, sheet) => sum + sheet.offsetHeight, 0);\n          grab.current = { y: event.clientY, from: Math.sin((amount.current * Math.PI) / 2), full, moved: false, last: event.timeStamp, speed: 0 };\n        }}\n        onPointerMove={(event) => {\n          const was = grab.current;\n          if (!was) return;\n          const by = event.clientY - was.y;\n          if (!was.moved && Math.abs(by) < 5) return;\n          if (!was.moved) setBusy(true);\n          was.moved = true;\n          // Turn the distance back into an angle, so the edge stays under the finger.\n          const before = amount.current;\n          put((Math.asin(Math.min(1, Math.max(0, was.from + by / was.full))) * 2) / Math.PI);\n          was.speed = ((amount.current - before) / Math.max(1, event.timeStamp - was.last)) * 100;\n          was.last = event.timeStamp;\n        }}\n        onPointerUp={() => {\n          const was = grab.current;\n          if (!was?.moved) return void (grab.current = null);\n          drop();\n          // The click that follows a pull is not a press.\n          grab.current = { ...was };\n          setTimeout(() => (grab.current = null));\n        }}\n        onPointerCancel={drop}\n        className=\"relative z-10 flex h-12 w-full cursor-grab touch-none items-center justify-center gap-1.5 rounded-b-2xl border border-t-0 bg-card text-sm font-medium text-card-foreground shadow-lg shadow-black/8 outline-none select-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing\"\n      >\n        {open ? closeLabel : openLabel}\n        <ChevronDownIcon size={16} className=\"transition-[rotate] duration-300 motion-reduce:transition-none\" style={{ rotate: open ? \"180deg\" : \"0deg\" }} />\n      </button>\n    </div>\n  );\n}\n",
+    "usage": "import { UnfoldCard } from \"@/components/ui/unfold-card\";\n\nconst stops = [\n  { at: \"0.0 km\", name: \"The old lido\", text: \"Start at the green gate. Cold showers, warm wall.\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" },\n  { at: \"1.4 km\", name: \"Stone stacks\", text: \"Add one if you like. Do not take one home.\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\" },\n  { at: \"2.3 km\", name: \"The blocks\", text: \"Built in a week by the art school. Climb the red one.\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\" },\n  { at: \"3.2 km\", name: \"Café Mưa\", text: \"Last bus back leaves from across the road.\", art: \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\" },\n];\n\nexport default function UnfoldCardDemo() {\n  return (\n    <div className=\"flex min-h-svh justify-center p-5 pt-10\">\n      <UnfoldCard\n        cover={\n          <>\n            <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\" alt=\"\" className=\"aspect-[5/2] w-full object-cover\" />\n            <div className=\"p-5\">\n              <h2 className=\"text-xl font-semibold tracking-tight\">A slow walk by the sea</h2>\n              <p className=\"mt-1 text-sm text-muted-foreground\">Four stops, about an hour</p>\n            </div>\n          </>\n        }\n        panels={stops.map((stop) => (\n          <div key={stop.name} className=\"flex gap-4 p-5\">\n            <img src={stop.art} alt=\"\" className=\"size-20 shrink-0 rounded-xl object-cover\" />\n            <div>\n              <p className=\"text-sm text-muted-foreground\">{stop.at}</p>\n              <h3 className=\"font-semibold\">{stop.name}</h3>\n              <p className=\"mt-1 text-sm leading-5.5\">{stop.text}</p>\n            </div>\n          </div>\n        ))}\n        data-kit-props\n      />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "voice-pebble": {
     "dependencies": [
       "@healing-icons/react"
@@ -7292,6 +7878,256 @@
     ],
     "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ArrowRightIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { CopyChip } from \"@/components/ui/copy-chip\";\nimport { DitherSky } from \"@/components/ui/dither-sky\";\nimport { TearTicket } from \"@/components/ui/tear-ticket\";\n\nexport interface WaitlistPageProps extends Omit<React.ComponentProps<\"main\">, \"children\" | \"title\"> {\n  /** Name of your product. */\n  brand: string;\n  title: string;\n  text: string;\n  /** What the ticket promises, such as a date. */\n  promise?: string;\n  /** Text on the button. */\n  action?: string;\n  /** Saves the address and gives back their place in line, and a link to share. */\n  onJoin: (email: string) => Promise<{ place: number; link: string }>;\n  /** Sky colors, from the top down to the light. */\n  colors?: string[];\n}\n\n/** A page for something that is not out yet. People leave an address and get a ticket with their place in line. */\nexport function WaitlistPage({ brand, title, text, promise = \"Early access\", action = \"Save my place\", onJoin, colors, className, ...props }: WaitlistPageProps) {\n  const id = React.useId();\n  const [email, setEmail] = React.useState(\"\");\n  const [state, setState] = React.useState<\"idle\" | \"busy\" | \"wrong\" | \"failed\">(\"idle\");\n  const [pass, setPass] = React.useState<{ place: number; link: string } | null>(null);\n  const ticket = React.useRef<HTMLDivElement>(null);\n  const problem = state === \"wrong\" ? \"That address looks unfinished. Check the part after @.\" : state === \"failed\" ? \"We could not save it just now. Your address is still here, so try again.\" : \"\";\n\n  React.useEffect(() => {\n    if (pass) ticket.current?.focus({ preventScroll: true });\n  }, [pass]);\n\n  const join = async (event: React.FormEvent) => {\n    event.preventDefault();\n    if (state === \"busy\") return;\n    if (!/^\\S+@\\S+\\.\\S{2,}$/.test(email.trim())) return setState(\"wrong\");\n    setState(\"busy\");\n    try {\n      setPass(await onJoin(email.trim()));\n      setState(\"idle\");\n    } catch {\n      setState(\"failed\");\n    }\n  };\n\n  return (\n    <main className={cn(\"grid min-h-svh grid-cols-1 bg-background text-foreground lg:grid-cols-2\", className)} {...props}>\n      <div className=\"flex flex-col px-6 py-6 md:px-12 md:py-10\">\n        <p className=\"text-lg font-semibold tracking-tight\">{brand}</p>\n        <div className=\"my-auto max-w-md py-14\">\n          <h1 className=\"text-5xl font-semibold tracking-tighter text-balance md:text-6xl\">{title}</h1>\n          <p className=\"mt-5 text-lg text-pretty text-muted-foreground\">{text}</p>\n          {pass ? (\n            <div className=\"mt-9 transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0\">\n              <p className=\"mb-3 font-medium\">Every friend who joins moves you up ten places.</p>\n              <CopyChip value={pass.link} className=\"w-full\" />\n            </div>\n          ) : (\n            <form noValidate onSubmit={join} className=\"mt-9\">\n              <label htmlFor={id} className=\"mb-2 block text-sm font-medium\">\n                Your email\n              </label>\n              <div className={cn(\"flex rounded-full border border-input p-1.5 focus-within:ring-3 focus-within:ring-ring/50\", problem && \"border-destructive\")}>\n                <input\n                  id={id}\n                  type=\"email\"\n                  autoComplete=\"email\"\n                  placeholder=\"you@example.com\"\n                  value={email}\n                  aria-invalid={state === \"wrong\"}\n                  aria-describedby={`${id}note`}\n                  onChange={(event) => {\n                    setEmail(event.target.value);\n                    if (state !== \"busy\") setState(\"idle\");\n                  }}\n                  className=\"min-w-0 flex-1 bg-transparent px-4 text-base outline-none placeholder:text-muted-foreground\"\n                />\n                <button type=\"submit\" aria-disabled={state === \"busy\"} className=\"flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring aria-disabled:opacity-70\">\n                  <span className=\"max-sm:sr-only\">{state === \"busy\" ? \"Saving\" : action}</span>\n                  <ArrowRightIcon size={18} />\n                </button>\n              </div>\n              <p id={`${id}note`} role={problem ? \"alert\" : undefined} className={cn(\"mt-3 min-h-10 text-sm\", problem ? \"text-foreground\" : \"text-muted-foreground\")}>\n                {problem || \"One letter when it opens. Nothing else, ever.\"}\n              </p>\n            </form>\n          )}\n        </div>\n      </div>\n      <DitherSky colors={colors} className=\"flex min-h-[26rem] items-center justify-center p-6 lg:m-3 lg:rounded-3xl\">\n        {pass && (\n          <div ref={ticket} tabIndex={-1} className=\"w-full max-w-xs outline-none transition-[translate,rotate,opacity] duration-900 ease-[cubic-bezier(0.2,1.1,0.3,1)] motion-reduce:transition-none starting:translate-y-40 starting:rotate-6 starting:opacity-0\">\n            <TearTicket\n              paperClassName=\"bg-white text-neutral-900\"\n              stub={\n                <span className=\"flex items-baseline justify-between px-6 pt-6 pb-5 text-sm\">\n                  <span className=\"font-medium\">Keep this half</span>\n                  <span className=\"font-mono\">No. {String(pass.place).padStart(4, \"0\")}</span>\n                </span>\n              }\n            >\n              <div className=\"px-6 pt-6 pb-8\">\n                <p className=\"text-sm\">{brand}</p>\n                <p className=\"mt-8 text-sm\">Your place in line</p>\n                <p className=\"text-6xl font-semibold tracking-tighter\">{pass.place.toLocaleString(\"en-US\")}</p>\n                <p className=\"mt-6 font-medium\">{promise}</p>\n              </div>\n            </TearTicket>\n          </div>\n        )}\n      </DitherSky>\n    </main>\n  );\n}\n",
     "usage": "\"use client\";\n\nimport { WaitlistPage } from \"@/components/ui/waitlist-page\";\n\n// Stands in for your server.\nconst join = () => new Promise<{ place: number; link: string }>((done) => setTimeout(() => done({ place: 318, link: \"https://longway.example/with/you-318\" }), 700));\n\nexport default function WaitlistPageDemo() {\n  return (\n    <WaitlistPage\n      brand=\"Longway\"\n      title=\"The slow way home is almost ready\"\n      text=\"Longway finds the prettier train. It adds twenty minutes on purpose and tells you which side to sit on.\"\n      promise=\"Opens in spring\"\n      onJoin={join}\n      data-kit-props\n    />\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "wave-player": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "bar",
+        "type": "range",
+        "min": 4,
+        "max": 14,
+        "step": 1,
+        "default": 5,
+        "unit": "px"
+      },
+      {
+        "prop": "height",
+        "type": "range",
+        "min": 32,
+        "max": 120,
+        "step": 4,
+        "default": 56,
+        "unit": "px"
+      }
+    ],
+    "spots": {
+      "bar": [
+        1087,
+        1088
+      ],
+      "height": [
+        1099,
+        1101
+      ]
+    },
+    "groups": [
+      {
+        "name": "WavePlayerProps",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "required": false,
+            "description": "Second line, such as who made it."
+          },
+          {
+            "name": "cover",
+            "type": "string",
+            "required": false,
+            "description": "Square picture at the start."
+          },
+          {
+            "name": "peaks",
+            "type": "number[]",
+            "required": false,
+            "description": "Loudness from 0 to 1, evenly spaced. Leave out and it is read from the file."
+          },
+          {
+            "name": "bar",
+            "type": "number",
+            "required": false,
+            "description": "Width of one bar and its gap, in pixels.",
+            "default": "5"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "required": false,
+            "description": "Height of the wave, in pixels.",
+            "default": "56"
+          },
+          {
+            "name": "speeds",
+            "type": "number[]",
+            "required": false,
+            "description": "Speeds the button goes through.",
+            "default": "[1, 1.5, 2]"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { MediaPauseIcon, MediaPlayIcon } from \"@healing-icons/react/fill\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WavePlayerProps extends Omit<React.ComponentProps<\"div\">, \"title\"> {\n  src: string;\n  title: string;\n  /** Second line, such as who made it. */\n  text?: string;\n  /** Square picture at the start. */\n  cover?: string;\n  /** Loudness from 0 to 1, evenly spaced. Leave out and it is read from the file. */\n  peaks?: number[];\n  /** Width of one bar and its gap, in pixels. */\n  bar?: number;\n  /** Height of the wave, in pixels. */\n  height?: number;\n  /** Speeds the button goes through. */\n  speeds?: number[];\n}\n\nconst clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, \"0\")}`;\nconst near = (list: number[], at: number) => list[Math.min(list.length - 1, Math.max(0, at))] ?? 0;\n\n/** Audio player that shows the shape of the sound. Drag the wave to scrub. Only one plays at a time. */\nexport function WavePlayer({ src, title, text, cover, peaks: given, bar = 5, height = 56, speeds = [1, 1.5, 2], className, ...props }: WavePlayerProps) {\n  const audio = React.useRef<HTMLAudioElement>(null);\n  const wave = React.useRef<HTMLDivElement>(null);\n  const [read, setRead] = React.useState<number[] | null>(null);\n  const [count, setCount] = React.useState(48);\n  const [length, setLength] = React.useState(0);\n  const [time, setTime] = React.useState(0);\n  const [playing, setPlaying] = React.useState(false);\n  const [failed, setFailed] = React.useState(false);\n  const [speed, setSpeed] = React.useState(0);\n  const [hover, setHover] = React.useState<number | null>(null);\n  const peaks = given ?? read;\n\n  // Read the file once, when it comes near the screen. Without permission to read it, the wave stays flat and it still plays.\n  React.useEffect(() => {\n    const node = wave.current!;\n    const resize = new ResizeObserver(() => setCount(Math.max(12, Math.floor(node.clientWidth / bar))));\n    resize.observe(node);\n    if (given) return () => resize.disconnect();\n    const stop = new AbortController();\n    const watch = new IntersectionObserver(\n      ([entry]) => {\n        if (!entry.isIntersecting) return;\n        watch.disconnect();\n        fetch(src, { signal: stop.signal })\n          .then((answer) => answer.arrayBuffer())\n          .then((file) => new OfflineAudioContext(1, 1, 22050).decodeAudioData(file))\n          .then((sound) => {\n            const data = sound.getChannelData(0);\n            const step = data.length / 240;\n            const loud = Array.from({ length: 240 }, (_, i) => {\n              let sum = 0;\n              for (let at = Math.floor(i * step); at < (i + 1) * step; at += 4) sum += data[at] ** 2;\n              return Math.sqrt(sum / (step / 4));\n            });\n            const top = Math.max(...loud, 0.001);\n            if (!stop.signal.aborted) setRead(loud.map((value) => value / top));\n          })\n          .catch(() => {});\n      },\n      { rootMargin: \"200px\" },\n    );\n    watch.observe(node);\n    return () => {\n      stop.abort();\n      watch.disconnect();\n      resize.disconnect();\n    };\n  }, [src, given, bar]);\n\n  // The file can be ready before this code is.\n  React.useEffect(() => {\n    const player = audio.current!;\n    if (player.readyState > 0) setLength(player.duration);\n    if (player.error) setFailed(true);\n  }, [src]);\n\n  // The browser reports the time a few times a second. The wave should move every frame.\n  React.useEffect(() => {\n    if (!playing) return;\n    let frame = 0;\n    const tick = () => {\n      setTime(audio.current?.currentTime ?? 0);\n      frame = requestAnimationFrame(tick);\n    };\n    frame = requestAnimationFrame(tick);\n    return () => cancelAnimationFrame(frame);\n  }, [playing]);\n\n  const toggle = () => {\n    const player = audio.current!;\n    if (!player.paused) return player.pause();\n    document.querySelectorAll<HTMLAudioElement>(\"audio[data-wave]\").forEach((other) => other !== player && other.pause());\n    player.play().catch(() => setFailed(true));\n  };\n  const seek = (to: number) => {\n    const next = Math.min(length, Math.max(0, to));\n    audio.current!.currentTime = next;\n    setTime(next);\n  };\n  const at = (event: React.PointerEvent) => {\n    const box = wave.current!.getBoundingClientRect();\n    return Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));\n  };\n\n  const done = length ? time / length : 0;\n  const bars = Array.from({ length: count }, (_, i) => {\n    if (!peaks) return 0.12;\n    const [from, to] = [(i / count) * peaks.length, ((i + 1) / count) * peaks.length];\n    let most = near(peaks, Math.floor(from));\n    for (let k = Math.ceil(from); k < to; k++) most = Math.max(most, near(peaks, k));\n    return Math.max(0.08, most);\n  });\n  const focus = \"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\";\n\n  return (\n    <div role=\"group\" aria-label={title} className={cn(\"flex w-full items-center gap-4 rounded-3xl border bg-card p-4 text-card-foreground\", className)} {...props}>\n      <audio\n        ref={audio}\n        data-wave=\"\"\n        src={src}\n        preload=\"metadata\"\n        onLoadedMetadata={(event) => setLength(event.currentTarget.duration)}\n        onDurationChange={(event) => setLength(event.currentTarget.duration)}\n        onPlay={() => setPlaying(true)}\n        onPause={() => setPlaying(false)}\n        onEnded={() => seek(0)}\n        onError={() => setFailed(true)}\n      />\n      {cover && <img src={cover} alt=\"\" className=\"size-24 shrink-0 rounded-xl object-cover max-sm:hidden\" />}\n      <div className=\"min-w-0 flex-1\">\n        <div className=\"flex items-center gap-3\">\n          <button type=\"button\" onClick={toggle} disabled={failed} aria-label={playing ? \"Pause\" : \"Play\"} className={cn(\"grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-[scale] duration-150 hover:bg-primary/90 active:scale-94 disabled:opacity-40 motion-reduce:transition-none\", focus)}>\n            {playing ? <MediaPauseIcon size={20} /> : <MediaPlayIcon size={20} />}\n          </button>\n          <div className=\"min-w-0 flex-1\">\n            <p className=\"truncate font-medium\">{title}</p>\n            <p className=\"truncate text-sm text-muted-foreground\">{failed ? \"This file could not be played\" : text}</p>\n          </div>\n          {speeds.length > 1 && (\n            <button\n              type=\"button\"\n              aria-label={`Speed ${speeds[speed]}×`}\n              onClick={() => {\n                const next = (speed + 1) % speeds.length;\n                setSpeed(next);\n                audio.current!.playbackRate = speeds[next];\n              }}\n              className={cn(\"h-11 min-w-13 rounded-full px-2 text-sm font-medium text-muted-foreground tabular-nums hover:bg-accent hover:text-accent-foreground\", focus)}\n            >\n              {speeds[speed]}×\n            </button>\n          )}\n        </div>\n        <div className=\"mt-2 flex items-center gap-3 text-xs text-muted-foreground tabular-nums\">\n          <span className=\"w-8\">{clock(time)}</span>\n          <div\n            ref={wave}\n            role=\"slider\"\n            tabIndex={0}\n            aria-label=\"Position\"\n            aria-valuemin={0}\n            aria-valuemax={Math.round(length)}\n            aria-valuenow={Math.round(time)}\n            aria-valuetext={`${clock(time)} of ${clock(length)}`}\n            onPointerDown={(event) => {\n              if (event.button !== 0) return;\n              event.currentTarget.setPointerCapture(event.pointerId);\n              seek(at(event) * length);\n            }}\n            onPointerMove={(event) => {\n              if (event.currentTarget.hasPointerCapture(event.pointerId)) seek(at(event) * length);\n              else if (event.pointerType === \"mouse\") setHover(at(event));\n            }}\n            onPointerLeave={() => setHover(null)}\n            onKeyDown={(event) => {\n              const to: Record<string, number> = { ArrowRight: time + 5, ArrowUp: time + 5, ArrowLeft: time - 5, ArrowDown: time - 5, PageUp: time + 15, PageDown: time - 15, Home: 0, End: length };\n              if (event.key === \" \") toggle();\n              else if (event.key in to) seek(to[event.key]);\n              else return;\n              event.preventDefault();\n            }}\n            className={cn(\"relative flex flex-1 cursor-pointer touch-none items-center justify-between rounded-md select-none\", focus)}\n            style={{ height }}\n          >\n            {bars.map((loud, i) => {\n              const middle = (i + 0.5) / count;\n              // Bars just behind the playhead stand a little taller, like a needle passing under them.\n              const lift = playing ? Math.max(0, 1 - Math.abs(middle - done) * count * 0.28) * 0.22 : 0;\n              const ahead = hover !== null && middle > Math.min(done, hover) && middle < Math.max(done, hover);\n              return (\n                <span\n                  key={i}\n                  aria-hidden\n                  className={cn(\"block w-[3px] rounded-full transition-[height] duration-500 ease-out motion-reduce:transition-none\", middle <= done ? \"bg-primary\" : \"bg-foreground/22\", ahead && \"bg-foreground/45\", !!lift && \"duration-75\")}\n                  style={{ height: `${Math.min(1, loud + lift) * 100}%`, transitionDelay: playing ? undefined : `${i * 4}ms` }}\n                />\n              );\n            })}\n            {hover !== null && !!length && (\n              <span aria-hidden className=\"pointer-events-none absolute -top-5 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-background\" style={{ left: `${hover * 100}%` }}>\n                {clock(hover * length)}\n              </span>\n            )}\n          </div>\n          <span className=\"w-8 text-right\">{clock(length)}</span>\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+    "usage": "import { WavePlayer } from \"@/components/ui/wave-player\";\n\nexport default function WavePlayerDemo() {\n  return (\n    <div className=\"grid min-h-svh place-items-center p-4 md:p-10\">\n      <WavePlayer src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/rain-on-tin.mp3\" title=\"Rain on Tin\" text=\"Paper Planes, side B\" cover=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\" className=\"max-w-2xl\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
+  "window-light": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "colors",
+        "type": "palette",
+        "default": "Plaster",
+        "options": {
+          "Plaster": [
+            "#cdbfae",
+            "#fff3dc"
+          ],
+          "Late sun": [
+            "#d29a78",
+            "#ffdfae"
+          ],
+          "Sage": [
+            "#b3bfae",
+            "#f3f8e4"
+          ],
+          "Moon": [
+            "#0e1626",
+            "#33476a"
+          ]
+        }
+      },
+      {
+        "prop": "panes",
+        "type": "select",
+        "options": [
+          "tall",
+          "wide",
+          "none"
+        ],
+        "default": "tall"
+      },
+      {
+        "prop": "leaves",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.25,
+        "default": 0.75
+      },
+      {
+        "prop": "blur",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.35
+      },
+      {
+        "prop": "wind",
+        "type": "range",
+        "min": 0,
+        "max": 4,
+        "step": 0.25,
+        "default": 1
+      },
+      {
+        "prop": "lean",
+        "type": "range",
+        "min": -1,
+        "max": 1,
+        "step": 0.05,
+        "default": 0.5
+      }
+    ],
+    "spots": {
+      "colors": [
+        620,
+        642
+      ],
+      "panes": [
+        3804,
+        3810
+      ],
+      "leaves": [
+        3821,
+        3825
+      ],
+      "blur": [
+        3834,
+        3838
+      ],
+      "wind": [
+        3847,
+        3848
+      ],
+      "lean": [
+        3857,
+        3860
+      ]
+    },
+    "groups": [
+      {
+        "name": "WindowLightProps",
+        "props": [
+          {
+            "name": "colors",
+            "type": "string[]",
+            "required": false,
+            "description": "Hex colors of the wall in shade and of the wall in the light.",
+            "default": "[\"#cdbfae\", \"#fff3dc\"]"
+          },
+          {
+            "name": "panes",
+            "type": "\"tall\" | \"wide\" | \"none\"",
+            "required": false,
+            "description": "Panes across and down.",
+            "default": "\"tall\""
+          },
+          {
+            "name": "leaves",
+            "type": "number",
+            "required": false,
+            "description": "How many leaves move in front of the window, from 0 to 1.",
+            "default": "0.75"
+          },
+          {
+            "name": "blur",
+            "type": "number",
+            "required": false,
+            "description": "How soft the shadow is, from 0 to 1.",
+            "default": "0.35"
+          },
+          {
+            "name": "wind",
+            "type": "number",
+            "required": false,
+            "description": "Speed of the wind. 0 holds the leaves still.",
+            "default": "1"
+          },
+          {
+            "name": "lean",
+            "type": "number",
+            "required": false,
+            "description": "Lean of the light, from -1 to 1.",
+            "default": "0.5"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WindowLightProps extends React.ComponentProps<\"div\"> {\n  /** Hex colors of the wall in shade and of the wall in the light. */\n  colors?: string[];\n  /** Panes across and down. */\n  panes?: \"tall\" | \"wide\" | \"none\";\n  /** How many leaves move in front of the window, from 0 to 1. */\n  leaves?: number;\n  /** How soft the shadow is, from 0 to 1. */\n  blur?: number;\n  /** Speed of the wind. 0 holds the leaves still. */\n  wind?: number;\n  /** Lean of the light, from -1 to 1. */\n  lean?: number;\n}\n\nconst DEFAULT_COLORS = [\"#cdbfae\", \"#fff3dc\"];\nconst PANES = { tall: [2, 4], wide: [4, 3], none: [1, 1] };\n\nconst FRAGMENT = `\nuniform vec3 uShade, uLight;\nuniform vec2 uPanes;\nuniform float uLeaves, uBlur, uLean;\n\nfloat hash(float n) { return fract(sin(n * 78.233) * 43758.5453); }\nfloat grain(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }\n\n// A leaf is where two circles overlap. Returns how much light it blocks.\nfloat leaf(vec2 p, vec2 at, float angle, float size, float soft) {\n  p -= at;\n  float c = cos(angle), s = sin(angle);\n  p = mat2(c, -s, s, c) * p / size;\n  float d = max(length(p - vec2(0., .62)), length(p + vec2(0., .62))) - 1.;\n  return 1. - smoothstep(-soft / size, soft / size, d);\n}\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / uSize;\n  float wide = uSize.x / uSize.y;\n  // Stand in the light: slide and tilt the wall until the window is a plain rectangle.\n  vec2 p = vec2((uv.x - .5) * wide, uv.y - .5);\n  float room = clamp(wide, .6, 1.7);\n  vec2 q = vec2(p.x - p.y * uLean * .55 - room * .12, p.y + p.x * uLean * .16);\n  q /= vec2(room * .43, .47);\n\n  // The farther the light travels down the wall, the softer the edge.\n  float soft = mix(.008, .1, uBlur) * (1.25 - uv.y * .7);\n\n  vec2 edge = smoothstep(vec2(1. + soft), vec2(1. - soft), abs(q));\n  vec2 cell = abs(fract((q * .5 + .5) * uPanes) - .5) * 2. / uPanes;\n  vec2 bar = smoothstep(vec2(1.) / uPanes - .035 + soft * .5, vec2(1.) / uPanes - .035 - soft * .8, cell);\n  bar = mix(vec2(1.), bar, step(1.5, uPanes));\n  float lit = edge.x * edge.y * bar.x * bar.y;\n\n  // Two branches reach in from the top corner. Wind runs down each one, so tips move most.\n  float shade = 0.;\n  for (int b = 0; b < 4; b++) {\n    float fb = float(b);\n    if (fb >= uLeaves * 4.) break;\n    vec2 root = vec2(room * (.62 - fb * .3), .66 + hash(fb) * .06);\n    float way = -2.35 + fb * .16 + sin(uTime * .5 + fb * 1.7) * .035;\n    for (int i = 0; i < 11; i++) {\n      float along = float(i) / 10.;\n      float sway = sin(uTime * (.8 + fb * .13) + along * 2.6 + fb * 2.) * .11 * along + sin(uTime * 2.1 + float(i) * 1.3) * .02;\n      float dir = way + sway + along * .45;\n      vec2 at = root + vec2(cos(dir), sin(dir)) * along * (.66 + .16 * hash(fb + 4.));\n      float side = mod(float(i), 2.) * 2. - 1.;\n      float turn = dir + 1.57 + side * (.85 + .3 * hash(fb * 11. + float(i))) + sway * 2.;\n      float size = .1 * (1.15 - along * .45) * (.8 + .4 * hash(float(i) + fb * 5.));\n      vec2 off = vec2(cos(dir + side * 1.2), sin(dir + side * 1.2)) * size * .8;\n      shade = max(shade, leaf(p, at + off, turn, size, soft * (.55 + fb * .3)) * (.94 - fb * .1));\n    }\n  }\n  lit *= 1. - shade;\n\n  // Light falls off across the wall, and what bounces back warms the shade a little.\n  float glow = exp(-dot(q * .6, q * .6)) * .3;\n  float fall = .86 + .14 * uv.y;\n  vec3 wall = mix(uShade * (.93 + .1 * uv.y), uLight, clamp(lit * fall + glow * .5, 0., 1.));\n  wall += (grain(gl_FragCoord.xy) - .5) * .018;\n  color = vec4(wall, 1.);\n}`;\n\n/** Sun through a window, falling on the wall behind your words. Leaves move in the wind outside. */\nexport function WindowLight({ colors = DEFAULT_COLORS, panes = \"tall\", leaves = 0.75, blur = 0.35, wind = 1, lean = 0.5, className, style, children, ...props }: WindowLightProps) {\n  const host = React.useRef<HTMLDivElement>(null);\n  const shader = React.useRef<ReturnType<typeof createShader>>(null);\n  const [shade, light] = colors;\n  // Words take dark ink on a bright wall and white on a dark one. Set `style.color` to choose your own.\n  const [r, g, b] = hexToRgb(shade);\n  const ink = r * 0.3 + g * 0.59 + b * 0.11 > 0.4 ? \"#2b211a\" : \"#ffffff\";\n\n  React.useEffect(() => {\n    if (!host.current) return;\n    shader.current = createShader(host.current, FRAGMENT, 0.75);\n    return () => shader.current?.destroy();\n  }, []);\n\n  React.useEffect(() => {\n    shader.current?.set({ uShade: hexToRgb(shade), uLight: hexToRgb(light), uPanes: PANES[panes], uLeaves: leaves, uBlur: blur, uLean: lean }, wind);\n  }, [shade, light, panes, leaves, blur, wind, lean]);\n\n  return (\n    <div className={cn(\"relative isolate overflow-hidden\", className)} style={{ color: ink, ...style }} {...props}>\n      <div ref={host} aria-hidden className=\"absolute inset-0 -z-10 overflow-hidden\" style={{ background: `linear-gradient(200deg, ${light}, ${shade} 70%)` }} />\n      {children}\n    </div>\n  );\n}\n\n/* shader helper */\ntype Uniforms = Record<string, number | number[]>;\n\n/**\n * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,\n * draws a single frame under reduced motion, and returns null without WebGL2.\n * On a device too slow to keep up it holds a still picture, so the page stays smooth.\n * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.\n */\nfunction createShader(host: HTMLElement, fragment: string, density?: number) {\n  const canvas = document.createElement(\"canvas\");\n  canvas.style.cssText = \"position:absolute;top:0;left:0\";\n  const gl = canvas.getContext(\"webgl2\", { antialias: false, alpha: true, premultipliedAlpha: true });\n  if (!gl) return null;\n\n  const program = gl.createProgram();\n  for (const [type, source] of [\n    [gl.VERTEX_SHADER, \"#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}\"],\n    [gl.FRAGMENT_SHADER, `#version 300 es\\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\\n${fragment}`],\n  ] as const) {\n    const shader = gl.createShader(type);\n    if (!shader) return null;\n    gl.shaderSource(shader, source);\n    gl.compileShader(shader);\n    gl.attachShader(program, shader);\n  }\n  gl.linkProgram(program);\n\n  const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  let uniforms: Uniforms = {};\n  let speed = 1;\n  let time = 0;\n  let last = 0;\n  let frame = 0;\n  let ready = false;\n  let visible = true;\n  let slow = false;\n  let gaps: number[] | null = [];\n\n  // Compiling can take a while. The page carries on, and the first picture comes when it is done.\n  const parallel = gl.getExtension(\"KHR_parallel_shader_compile\");\n  const start = () => {\n    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {\n      frame = requestAnimationFrame(start);\n      return;\n    }\n    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;\n    gl.useProgram(program);\n    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());\n    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n    const position = gl.getAttribLocation(program, \"p\");\n    gl.enableVertexAttribArray(position);\n    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);\n    ready = true;\n    host.append(canvas);\n    fit();\n    sync();\n  };\n\n  const draw = () => {\n    if (!ready) return;\n    gl.uniform1f(gl.getUniformLocation(program, \"uTime\"), time);\n    gl.uniform2f(gl.getUniformLocation(program, \"uSize\"), canvas.width, canvas.height);\n    for (const [name, value] of Object.entries(uniforms)) {\n      const at = gl.getUniformLocation(program, name);\n      if (typeof value === \"number\") gl.uniform1f(at, value);\n      else if (value.length === 2) gl.uniform2fv(at, value);\n      else gl.uniform3fv(at, value);\n    }\n    gl.drawArrays(gl.TRIANGLES, 0, 3);\n  };\n  const tick = (now: number) => {\n    // Judge the first dozen frames once: most of them under 20 a second, and it stops here.\n    if (gaps && gaps.push(now - last) === 12) {\n      slow = gaps.filter((gap) => gap > 50).length > 6;\n      gaps = null;\n      if (slow) return;\n    }\n    time += Math.min(now - last, 64) * 0.001 * speed;\n    last = now;\n    draw();\n    frame = requestAnimationFrame(tick);\n  };\n  const sync = () => {\n    if (!ready) return;\n    cancelAnimationFrame(frame);\n    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {\n      last = performance.now();\n      frame = requestAnimationFrame(tick);\n    } else draw();\n  };\n\n  const fit = () => {\n    if (!ready) return;\n    const per = density ?? Math.min(window.devicePixelRatio, 1.5);\n    canvas.width = Math.max(1, Math.ceil(host.clientWidth * per));\n    canvas.height = Math.max(1, Math.ceil(host.clientHeight * per));\n    canvas.style.width = `${canvas.width / per}px`;\n    canvas.style.height = `${canvas.height / per}px`;\n    gl.viewport(0, 0, canvas.width, canvas.height);\n    draw();\n  };\n  const resize = new ResizeObserver(fit);\n  const seen = new IntersectionObserver(([entry]) => {\n    visible = entry.isIntersecting;\n    sync();\n  });\n  frame = requestAnimationFrame(start);\n  resize.observe(host);\n  seen.observe(host);\n  still.addEventListener(\"change\", sync);\n  document.addEventListener(\"visibilitychange\", sync);\n\n  return {\n    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {\n      const wasStill = speed <= 0;\n      uniforms = next;\n      speed = nextSpeed;\n      if (nextDensity !== density) {\n        density = nextDensity;\n        fit();\n      }\n      if (wasStill !== speed <= 0) sync();\n      else draw();\n    },\n    destroy() {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      still.removeEventListener(\"change\", sync);\n      document.removeEventListener(\"visibilitychange\", sync);\n      gl.getExtension(\"WEBGL_lose_context\")?.loseContext();\n      canvas.remove();\n    },\n  };\n}\n\nfunction hexToRgb(hex: string) {\n  const value = hex.replace(\"#\", \"\");\n  const full = value.length === 3 ? value.replace(/./g, \"$&$&\") : value;\n  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);\n}\n",
+    "usage": "import { WindowLight } from \"@/components/ui/window-light\";\n\nexport default function WindowLightDemo() {\n  return (\n    <WindowLight className=\"flex min-h-svh flex-col justify-end p-7 md:p-14\" data-kit-props>\n      <h2 className=\"max-w-lg text-5xl font-semibold tracking-tight text-balance md:text-6xl\">Rooms that wake up slowly</h2>\n      <p className=\"mt-4 max-w-sm text-lg leading-7\">Nine rooms facing east. Breakfast until you are done with it.</p>\n    </WindowLight>\n  );\n}\n",
     "origin": {
       "id": "original"
     }
@@ -7548,6 +8384,107 @@
         "Chạy theo từ, tốc độ tính bằng từ mỗi giây",
         "Trình đọc màn hình đọc nguyên câu"
       ]
+    }
+  },
+  "word-wheel": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "every",
+        "type": "range",
+        "min": 0.8,
+        "max": 5,
+        "step": 0.1,
+        "default": 1.8,
+        "unit": "s"
+      },
+      {
+        "prop": "duration",
+        "type": "range",
+        "min": 200,
+        "max": 1500,
+        "step": 50,
+        "default": 650,
+        "unit": "ms"
+      },
+      {
+        "prop": "rounds",
+        "type": "range",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "prop": "neighbors",
+        "type": "switch",
+        "default": true
+      }
+    ],
+    "spots": {
+      "every": [
+        722,
+        725
+      ],
+      "duration": [
+        750,
+        753
+      ],
+      "rounds": [
+        736,
+        737
+      ],
+      "neighbors": [
+        767,
+        771
+      ]
+    },
+    "groups": [
+      {
+        "name": "WordWheelProps",
+        "props": [
+          {
+            "name": "words",
+            "type": "string[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "every",
+            "type": "number",
+            "required": false,
+            "description": "Seconds each word stays in front.",
+            "default": "1.8"
+          },
+          {
+            "name": "rounds",
+            "type": "number",
+            "required": false,
+            "description": "Times it goes around before it rests on the last word. 0 keeps it turning.",
+            "default": "2"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "required": false,
+            "description": "Milliseconds for one turn of the wheel.",
+            "default": "650"
+          },
+          {
+            "name": "neighbors",
+            "type": "boolean",
+            "required": false,
+            "description": "Show the words before and after, as on a real wheel.",
+            "default": "true"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface WordWheelProps extends Omit<React.ComponentProps<\"span\">, \"children\"> {\n  words: string[];\n  /** Seconds each word stays in front. */\n  every?: number;\n  /** Times it goes around before it rests on the last word. 0 keeps it turning. */\n  rounds?: number;\n  /** Milliseconds for one turn of the wheel. */\n  duration?: number;\n  /** Show the words before and after, as on a real wheel. */\n  neighbors?: boolean;\n}\n\nconst EASE = \"cubic-bezier(0.3, 1.25, 0.4, 1)\";\n\n/** Words on a wheel inside your sentence. The line makes room for each one, and it comes to rest by itself. */\nexport function WordWheel({ ref, words, every = 1.8, rounds = 2, duration = 650, neighbors = true, className, style, ...props }: WordWheelProps) {\n  const root = React.useRef<HTMLSpanElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const [at, setAt] = React.useState(0);\n  const [seen, setSeen] = React.useState(false);\n  const [held, setHeld] = React.useState(false);\n  const width = React.useRef(0);\n  const count = words.length;\n  const last = rounds ? rounds * count - 1 : Infinity;\n\n  React.useEffect(() => {\n    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));\n    watch.observe(root.current!);\n    return () => watch.disconnect();\n  }, []);\n\n  React.useEffect(() => {\n    if (!seen || held || at >= last || count < 2) return;\n    if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const clock = setTimeout(() => setAt(at + 1), every * 1000);\n    return () => clearTimeout(clock);\n  }, [at, seen, held, last, count, every]);\n\n  // The word in front sets the width. The rest of the line glides to its new place.\n  React.useLayoutEffect(() => {\n    const node = root.current!;\n    const next = node.getBoundingClientRect().width;\n    const from = width.current;\n    width.current = next;\n    if (!from || Math.abs(from - next) < 1) return;\n    const glide = node.animate([{ width: `${from}px` }, { width: `${next}px` }], { duration, easing: \"cubic-bezier(0.3, 0.9, 0.3, 1)\" });\n    return () => glide.cancel();\n  }, [at, duration]);\n\n  const near = neighbors ? 2 : 1;\n  return (\n    <span\n      ref={root}\n      className={cn(\"relative inline-block align-baseline whitespace-nowrap\", neighbors && \"my-[1.1em]\", className)}\n      style={style}\n      onPointerEnter={() => setHeld(true)}\n      onPointerLeave={() => setHeld(false)}\n      {...props}\n    >\n      <span className=\"sr-only\">{words.join(\", \")}</span>\n      <span aria-hidden className=\"invisible\">\n        {words[at % count]}\n      </span>\n      <span aria-hidden className=\"absolute inset-0 transform-3d\">\n        {Array.from({ length: near * 2 + 1 }, (_, i) => at + i - near)\n          .filter((n) => n >= 0 || rounds === 0 || neighbors)\n          .map((n) => {\n            const off = n - at;\n            const shown = Math.abs(off) <= (neighbors ? 1 : 0);\n            return (\n              <span\n                key={n}\n                className=\"absolute top-0 left-0 origin-left motion-reduce:transition-none!\"\n                style={{\n                  transform: `perspective(26em) translateZ(-1.62em) rotateX(${off * -38}deg) translateZ(1.62em)`,\n                  opacity: off === 0 ? 1 : shown ? 0.16 : 0,\n                  transition: `transform ${duration}ms ${EASE}, opacity ${duration * 0.7}ms ease-out`,\n                }}\n              >\n                {words[((n % count) + count) % count]}\n              </span>\n            );\n          })}\n      </span>\n    </span>\n  );\n}\n",
+    "usage": "import { WordWheel } from \"@/components/ui/word-wheel\";\n\nexport default function WordWheelDemo() {\n  return (\n    <div className=\"grid min-h-svh content-center p-6 md:p-14\">\n      <h2 className=\"text-5xl leading-[1.1] font-semibold tracking-tight md:text-7xl\">\n        A table for <br />\n        <WordWheel words={[\"two\", \"the whole team\", \"your mother\", \"one, and a book\"]} data-kit-props />\n      </h2>\n      <p className=\"mt-2 max-w-md text-lg leading-8 text-muted-foreground\">Fourteen seats by the river, open until the last guest leaves.</p>\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
     }
   }
 }
