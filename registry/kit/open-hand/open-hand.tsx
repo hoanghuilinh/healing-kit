@@ -35,6 +35,7 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
   const [focus, setFocus] = React.useState(0);
   const [dealt, setDealt] = React.useState(false);
   const slide = React.useRef(false);
+  const press = React.useRef<number | null>(null);
   const count = cards.length;
   // The share of the room one card may take, so the whole fan fits.
   const share = 1 / (1.35 + 4.8 * Math.sin((Math.min(80, ((count - 1) / 2) * spread) * Math.PI) / 180));
@@ -68,6 +69,12 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
     const at = Math.round((Math.asin(Math.max(-1, Math.min(1, from))) * 180) / Math.PI / spread + (count - 1) / 2);
     return Math.max(0, Math.min(count - 1, at));
   };
+  /** The card a press is meant for. The one that is out covers the others, so a press there is always its own. */
+  const aimed = (event: React.MouseEvent, byHand: boolean) => {
+    const card = (event.target as HTMLElement).closest<HTMLElement>("button[data-card]");
+    if (!card) return null;
+    return card.ariaPressed === "true" || !byHand ? Number(card.dataset.card) : under(event.clientX);
+  };
 
   return (
     <div
@@ -79,10 +86,12 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
       onPointerMove={(event) => {
         if (event.pointerType === "mouse" || slide.current) {
           const inside = (event.target as HTMLElement).closest("button[data-card]");
-          if (inside || slide.current) setNear(under(event.clientX));
+          if (inside?.ariaPressed === "true" && !slide.current) setNear(null);
+          else if (inside || slide.current) setNear(under(event.clientX));
         }
       }}
       onPointerDown={(event) => {
+        press.current = aimed(event, true);
         if (event.pointerType === "mouse") return;
         slide.current = true;
         setNear(under(event.clientX));
@@ -91,6 +100,12 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
       onPointerCancel={() => {
         slide.current = false;
         setNear(null);
+      }}
+      // Caught here and not on the cards: a card can slide away from under the pointer between press and release.
+      onClick={(event) => {
+        const at = event.detail === 0 ? aimed(event, false) : press.current;
+        press.current = null;
+        if (at !== null) pick(at);
       }}
       onPointerLeave={() => {
         slide.current = false;
@@ -131,7 +146,6 @@ export function OpenHand({ ref, label, cards, picked: controlled, defaultPicked 
                 if (event.target.matches(":focus-visible")) setNear(i);
               }}
               onBlur={() => setNear(null)}
-              onClick={(event) => pick(event.detail === 0 || near === null ? i : near)}
               className={cn(
                 "absolute bottom-[calc(var(--card)*0.52)] left-0 aspect-[5/7] w-full cursor-pointer rounded-[calc(var(--card)*0.08)] bg-card text-card-foreground shadow-[0_1px_2px_#0003,0_8px_24px_-8px_#0006] transition-[transform,box-shadow] duration-350 ease-[cubic-bezier(0.25,1.25,0.4,1)] outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring motion-reduce:transition-none",
                 (up || out) && "shadow-[0_2px_4px_#0003,0_24px_40px_-12px_#0008]",

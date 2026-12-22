@@ -64,9 +64,9 @@ void main() {
   vec2 dir = vec2(.42, .91);
   float size = 5.;
   float tall = .07;
+  vec2 drift = vec2(noise(p * .8), noise(p * .8 + 37.)) * 5.;
   for (int i = 0; i < 6; i++) {
-    float push = noise(p * .8 + float(i) * 7.) * 5.;
-    slope += dir * cos(dot(p, dir) * size + push + t * (.6 + float(i) * .3)) * tall;
+    slope += dir * cos(dot(p, dir) * size + dot(drift, dir) + t * (.6 + float(i) * .3)) * tall;
     dir = mat2(.75, .66, -.66, .75) * dir;
     size *= 1.62;
     tall *= .92;

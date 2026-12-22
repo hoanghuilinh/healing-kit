@@ -41,6 +41,27 @@
     "tile": 1200
   },
   {
+    "slug": "ask-first",
+    "title": "Ask First",
+    "kind": "AI tool approval",
+    "description": "The assistant asks before it acts, shows exactly what will happen, and leaves a receipt for every answer.",
+    "category": "ai",
+    "tags": [
+      "human in the loop",
+      "permission",
+      "tool call",
+      "agent",
+      "confirm action",
+      "approve",
+      "deny"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 560
+  },
+  {
     "slug": "bento-wall",
     "title": "Bento Wall",
     "kind": "bento grid section",
@@ -614,6 +635,48 @@
     "tile": 660
   },
   {
+    "slug": "link-peek",
+    "title": "Link Peek",
+    "kind": "link preview on hover",
+    "description": "A link that shows what is behind it. The card follows your pointer along the words and leans as it goes.",
+    "category": "overlays",
+    "tags": [
+      "link preview",
+      "hover card",
+      "preview card",
+      "tooltip",
+      "wiki",
+      "article"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 800
+  },
+  {
+    "slug": "long-exposure",
+    "title": "Long Exposure",
+    "kind": "starry night background",
+    "description": "A night sky as a camera sees it. Press and hold to leave the shutter open, and the stars draw circles.",
+    "category": "backgrounds",
+    "tags": [
+      "stars",
+      "star trails",
+      "starfield",
+      "night sky",
+      "space",
+      "hero",
+      "shader",
+      "interactive background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 800
+  },
+  {
     "slug": "marker-sweep",
     "title": "Marker Sweep",
     "kind": "text highlight animation",
@@ -779,6 +842,27 @@
     "tile": 480
   },
   {
+    "slug": "open-frame",
+    "title": "Open Frame",
+    "kind": "photo gallery with lightbox",
+    "description": "A wall of uncropped photos in straight rows. Press one and it comes off the wall, pull it down to hang it back.",
+    "category": "media",
+    "tags": [
+      "lightbox",
+      "gallery",
+      "masonry",
+      "justified grid",
+      "photo viewer",
+      "swipe",
+      "zoom image"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 900
+  },
+  {
     "slug": "open-hand",
     "title": "Open Hand",
     "kind": "card fan",
@@ -902,6 +986,27 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 640
+  },
+  {
+    "slug": "pile-up",
+    "title": "Pile Up",
+    "kind": "stacking cards on scroll",
+    "description": "Sheets pile up as you scroll, each with its title still in sight. Press a title to go back to that sheet.",
+    "category": "scroll",
+    "tags": [
+      "stacking cards",
+      "sticky cards",
+      "scroll stack",
+      "sections",
+      "folder tabs",
+      "program",
+      "schedule"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 900
   },
   {
     "slug": "portfolio-page",
@@ -1171,6 +1276,27 @@
     "tile": 1100
   },
   {
+    "slug": "sign-in-page",
+    "title": "Sign In Page",
+    "kind": "login page template",
+    "description": "Full page to sign in: address first, then a code or a password. Every step says what happens next.",
+    "category": "pages",
+    "tags": [
+      "login",
+      "sign in",
+      "auth",
+      "magic code",
+      "passwordless",
+      "OTP",
+      "email code"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 1200
+  },
+  {
     "slug": "sign-off",
     "title": "Sign Off",
     "kind": "footer section",
@@ -1189,6 +1315,27 @@
     "addedAt": "2026-12-22",
     "batch": 8,
     "tile": 960
+  },
+  {
+    "slug": "signed-here",
+    "title": "Signed Here",
+    "kind": "signature pad",
+    "description": "A line to sign on. Ink thins as you speed up and dries a moment later. You get a clean SVG, or a typed name.",
+    "category": "forms",
+    "tags": [
+      "signature",
+      "e-signature",
+      "draw",
+      "ink",
+      "sign document",
+      "contract",
+      "svg"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 600
   },
   {
     "slug": "skeleton-swap",
@@ -1431,6 +1578,26 @@
     "addedAt": "2026-12-22",
     "batch": 11,
     "tile": 800
+  },
+  {
+    "slug": "strong-word",
+    "title": "Strong Word",
+    "kind": "password strength input",
+    "description": "A post under each character shows how much it adds. Lazy ones stay flat, and one line says what would help.",
+    "category": "forms",
+    "tags": [
+      "password",
+      "password strength",
+      "show password",
+      "generate password",
+      "sign up",
+      "security"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 12,
+    "tile": 480
   },
   {
     "slug": "studio-dashboard",

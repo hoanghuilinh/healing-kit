@@ -901,6 +901,10 @@ test("open-hand: phím mũi tên đi dọc bài, Enter rút ra, Enter lần nữ
   await page.mouse.down();
   await page.mouse.up();
   await expect(card("The dunes")).toHaveAttribute("aria-pressed", "true");
+  // Bấm vào chính lá đang nằm ngoài thì cất nó, không rút lá nằm dưới.
+  const out = (await card("The dunes").boundingBox())!;
+  await page.mouse.click(out.x + out.width * 0.5, out.y + out.height * 0.3);
+  await expect(page.locator("button[data-card][aria-pressed=true]")).toHaveCount(0);
 });
 
 test("paper-valley: cuộn thì lớp sau đi chậm hơn lớp trước, chữ lặn sau đồi", async ({ page }) => {
@@ -997,4 +1001,189 @@ test("true-crop: xoay và kéo hết cỡ vẫn không lộ góc trống, ảnh 
   });
   expect(result.ratio).toBeCloseTo(1.6, 1);
   for (const alpha of result.solid) expect(alpha).toBeGreaterThan(245);
+});
+
+test("long-exposure: giữ thì vệt sao dài ra, thả thì ngắn lại", async ({ page }) => {
+  await open(page, "long-exposure");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  // Trời sáng dần khi vệt dài: đo độ sáng trung bình phần trời.
+  const light = async () => {
+    const shot = (await page.screenshot({ clip: { x: 500, y: 0, width: 400, height: 400 } })).toString("base64");
+    return page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const board = document.createElement("canvas");
+      [board.width, board.height] = [400, 400];
+      const pen = board.getContext("2d")!;
+      pen.drawImage(image, 0, 0);
+      const all = pen.getImageData(0, 0, 400, 400).data;
+      let sum = 0;
+      for (let i = 0; i < all.length; i += 4) sum += all[i];
+      return sum / (all.length / 4);
+    }, shot);
+  };
+  const before = await light();
+  await page.mouse.move(600, 300);
+  await page.mouse.down();
+  await expect.poll(light, { timeout: 8000 }).toBeGreaterThan(before * 1.25);
+  const open_ = await light();
+  await page.mouse.up();
+  await expect.poll(light, { timeout: 8000 }).toBeLessThan(open_ * 0.9);
+});
+
+test("pile-up: tiêu đề các tờ cũ vẫn thấy, bấm thì về đúng tờ, Tab tới tờ bị che thì tờ đó hiện ra", async ({ page }) => {
+  await open(page, "pile-up", 1000);
+  const edge = (name: string) => page.getByRole("button", { name });
+  await edge("Sunday").click();
+  const top = async (name: string) => Math.round((await edge(name).boundingBox())!.y);
+  await expect.poll(() => top("Sunday")).toBeLessThan(230);
+  // Bốn mép xếp lần lượt từ trên xuống, đều trong màn hình.
+  const all = [await top("Thursday"), await top("Friday"), await top("Saturday"), await top("Sunday")];
+  expect(all).toEqual([...all].sort((a, b) => a - b));
+  expect(all[0]).toBeGreaterThanOrEqual(0);
+  for (let i = 1; i < 4; i++) expect(all[i] - all[i - 1]).toBeGreaterThan(40);
+  await edge("Friday").click();
+  await expect.poll(async () => (await top("Saturday")) - (await top("Friday"))).toBeGreaterThan(400);
+  await edge("Sunday").click();
+  await expect.poll(() => top("Sunday")).toBeLessThan(230);
+  await page.getByRole("link", { name: "What to wear" }).focus();
+  await expect.poll(async () => (await top("Saturday")) - (await top("Friday"))).toBeGreaterThan(400);
+});
+
+test("link-peek: link gãy hai dòng thì thẻ bám đúng dòng đang chỉ, bàn phím cũng mở được", async ({ page }) => {
+  await open(page, "link-peek", 800);
+  const link = page.getByRole("link", { name: "the path over the ridges" });
+  const lines = await link.evaluate((node) => Array.from(node.getClientRects(), (r) => ({ x: r.x, y: r.y, width: r.width, height: r.height })));
+  expect(lines.length).toBe(2);
+  const card = page.getByText("The three ridges").locator("xpath=ancestor::div[2]");
+  await page.mouse.move(lines[1].x + lines[1].width / 2, lines[1].y + 8);
+  await expect(card).toBeVisible();
+  await expect.poll(async () => { const box = (await card.boundingBox())!; return Math.abs(box.x + box.width / 2 - (lines[1].x + lines[1].width / 2)); }).toBeLessThan(90);
+  const box = (await card.boundingBox())!;
+  expect(box.y + box.height <= lines[1].y || box.y >= lines[1].y + lines[1].height).toBe(true);
+  await page.mouse.move(5, 5);
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(card).toBeVisible();
+});
+
+test("ask-first: cú bấm quá sớm không tính, từ chối kèm lời dặn, hỏng thì thử lại", async ({ page }) => {
+  await open(page, "ask-first", 600);
+  await expect(page.getByRole("button", { name: "Allow once" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Allow once" }).click();
+  await expect(page.getByRole("heading", { name: "Send an email to Linus" })).toBeVisible();
+  // Thẻ mới vừa hiện ngay dưới con trỏ: bấm liền thì chưa có gì xảy ra.
+  await page.getByRole("button", { name: "Allow once" }).click({ force: true, noWaitAfter: true });
+  await expect(page.getByRole("heading", { name: "Send an email to Linus" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Allow once" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Allow once" }).click();
+  await expect(page.getByText("It did not work")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Done, because you allowed it")).toHaveCount(2);
+  // Việc không lấy lại được thì không mời bỏ qua câu hỏi.
+  await expect(page.getByText("This cannot be taken back.")).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Don't" })).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Don't" }).click();
+  await page.getByLabel("What should it do instead?").fill("Borrow them");
+  await page.getByRole("button", { name: "Tell it" }).click();
+  await expect(page.getByText("Not done. You said: Borrow them")).toBeVisible();
+});
+
+test("strong-word: từ hay gặp, năm, tên mình thì yếu; bản viết giúp thì mạnh và mỗi lần một khác", async ({ page }) => {
+  await open(page, "strong-word", 500);
+  const field = page.getByRole("textbox", { name: "New password" }).or(page.locator("input"));
+  const line = page.locator("p[id$=line]");
+  const save = page.locator("button[type=submit]");
+  await expect(line).toContainText('"summer" is one of the first words');
+  await field.fill("Hanh1987!");
+  await expect(line).toContainText('"Hanh" is yours');
+  await field.fill("p@ssw0rdqwerty12345678");
+  await expect(save).toHaveAttribute("aria-disabled", "true");
+  await field.fill("zuva zuva zuva zuva zuva");
+  await expect(line).toContainText("Repeating a piece");
+  await page.getByRole("button", { name: "Write one for me" }).click();
+  await expect(save).toHaveText("Save it");
+  await expect(field).toHaveAttribute("type", "text");
+  const first = await field.inputValue();
+  await page.getByRole("button", { name: "Write one for me" }).click();
+  expect(await field.inputValue()).not.toBe(first);
+});
+
+test("signed-here: vẽ, lấy lại từng nét, hoặc gõ tên", async ({ page }) => {
+  await open(page, "signed-here", 700);
+  const pad = page.getByRole("img", { name: /Empty|Your drawn/ });
+  const box = (await pad.boundingBox())!;
+  const stroke = async (y: number) => {
+    await page.mouse.move(box.x + 60, box.y + y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 260, box.y + y + 20, { steps: 12 });
+    await page.mouse.up();
+  };
+  const send = page.getByRole("button", { name: "Take the ladder" });
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await stroke(40);
+  await stroke(80);
+  await expect(pad.locator("path[d^=M]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo the last stroke" }).click();
+  await expect(pad.locator("path[d^=M]")).toHaveCount(1);
+  await expect(send).toHaveAttribute("aria-disabled", "false");
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "Type it instead" }).click();
+  await page.keyboard.type("Hạnh <3");
+  await send.click();
+  await expect(page.getByText("Signed. It is by the shed.")).toBeVisible();
+});
+
+test("open-frame: phím mũi tên, kéo xuống thì treo lại, focus về đúng ảnh cuối", async ({ page }) => {
+  await open(page, "open-frame", 1000);
+  await page.getByRole("button", { name: /Open: Calm sea/ }).click();
+  await expect(page.getByText("1 of 9")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("1 of 9")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("3 of 9")).toBeVisible();
+  await page.waitForTimeout(400);
+  // Kéo ngang quá nửa thì sang ảnh sau.
+  await page.mouse.move(700, 300);
+  await page.mouse.down();
+  await page.mouse.move(200, 310, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("4 of 9")).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.mouse.move(500, 250);
+  await page.mouse.down();
+  await page.mouse.move(510, 480, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Open: Orange dunes/ })).toBeFocused();
+});
+
+test("sign-in-page: địa chỉ sai thì nói rõ, mã sai rồi đúng, và đường mật khẩu", async ({ page }) => {
+  await open(page, "sign-in-page", 1000);
+  const email = page.getByLabel("Email");
+  await email.fill("hanh@kiln");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: "looks unfinished" })).toBeVisible();
+  await email.fill("hanh@kiln.example");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Check your mail" })).toBeVisible();
+  await expect(page.getByLabel("Verification code")).toBeFocused();
+  await page.keyboard.type("111111");
+  await expect(page.getByText("That code did not match")).toBeVisible();
+  await page.keyboard.type("246800");
+  await expect(page.getByText("You are in")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(email).toHaveValue("hanh@kiln.example");
+  await page.getByRole("button", { name: "Use my password" }).click();
+  await page.keyboard.type("wrong");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("That password did not match")).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill("lowtide");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "You are in" })).toBeVisible();
 });

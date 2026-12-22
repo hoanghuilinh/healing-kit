@@ -11,16 +11,17 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 8 xong: Stay Picker, Range Hills, Theme Wipe, Mega Nav, Fold Sidebar, Feature Loop, Word of Mouth, Sign Off.
 - Lô 9 xong: Flip Board, Word Wheel, Unfold Card, Turn Over, Wave Player, Ring Gallery, Window Light, Needle Field.
 - Lô 10 xong: Follow Through, Small Cheer, Color Field, Week Grid, Branch Tree, Article Page, Settings Page, Checkout Page.
-- Lô 11 xong: Still Water, Paper Valley, Second Draft, Open Hand, Page Dial, First Steps, News Tray, True Crop. Tổng 88 component `stable`.
+- Lô 11 xong: Still Water, Paper Valley, Second Draft, Open Hand, Page Dial, First Steps, News Tray, True Crop.
+- Lô 12 xong: Long Exposure, Pile Up, Link Peek, Ask First, Strong Word, Signed Here, Open Frame, Sign In Page. Tổng 96 component `stable`.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 58 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 66 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 12: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
+3. Lô 13: xem mục nào mỏng nhất, ưu tiên thứ người ta hay tìm mà kho chưa có.
 
 ## Chờ Linh
 
@@ -77,3 +78,6 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | True Crop: khung đứng yên, ảnh chạy bên dưới; ảnh luôn phủ kín khung | Một ngón tay làm được hết, không phải nhắm vào góc khung nhỏ; đánh đổi: không cắt được tỉ lệ tự do |
 | 22/12/2026 | News Tray: "Put away" luôn có "Bring back", không hỏi xác nhận | Vuốt nhầm là chuyện thường, hoàn tác nhanh hơn hộp thoại |
 | 22/12/2026 | Page Dial thay hàng số trang bằng thước kéo được, vẫn có nút trước, sau và gõ số | Kho vài trăm trang thì dãy "1 2 3 ... 240" không tới được giữa; ít trang thì dùng phân trang thường |
+| 22/12/2026 | Ask First khoá nút 0,7 giây khi yêu cầu mới hiện; việc không lấy lại được thì không có "Stop asking" | Cú bấm nhắm vào thứ khác mà trúng "Allow" là lỗi nguy hiểm nhất của loại hộp thoại này |
+| 22/12/2026 | Strong Word chấm điểm bằng bộ luật nhỏ viết sẵn, không dùng thư viện zxcvbn | Nhẹ hơn nhiều; đánh đổi: chỉ biết vài chục từ hay gặp, máy chủ vẫn nên tự kiểm tra |
+| 22/12/2026 | Sign In Page: địa chỉ trước, mã gửi mail là đường chính, mật khẩu là đường phụ | Người dùng không phải nhớ gì; đánh đổi: phụ thuộc tốc độ gửi mail |

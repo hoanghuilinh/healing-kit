@@ -1,0 +1,323 @@
+"use client";
+
+import * as React from "react";
+
+import { cn } from "@/lib/utils";
+
+export interface LongExposureProps extends React.ComponentProps<"div"> {
+  /** Three hex colors: the sky overhead, the glow at the horizon, and the starlight. */
+  colors?: string[];
+  /** How long the shutter has been open, as degrees of turning sky. 0 leaves round stars. */
+  exposure?: number;
+  /** How fast the sky turns on its own. 0 keeps it still. */
+  speed?: number;
+  /** How many stars there are. */
+  stars?: number;
+  /** Where the sky turns around: across from the left and up from the bottom, 0 to 1. */
+  pole?: [number, number];
+  /** Pressing anywhere leaves the shutter open for as long as you hold. */
+  hold?: boolean;
+}
+
+const DEFAULT_COLORS = ["#0a1433", "#3f5f8c", "#ffedd2"];
+const DEFAULT_POLE: [number, number] = [0.68, 0.6];
+
+const FRAGMENT = `
+uniform vec3 uColors[3];
+uniform vec2 uPole;
+uniform float uLong, uTurn, uSpin, uStars;
+const float TAU = 6.2831853;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+// One tree per column, as a height over the ground.
+float trees(float x, float wide, float tall, float seed) {
+  float i = floor(x / wide);
+  float h = hash(vec2(i, seed));
+  if (h < .25) return 0.;
+  float off = abs(fract(x / wide) - .5 + (hash(vec2(i, seed + 3.)) - .5) * .3) * 2.;
+  float top = tall * (.45 + .7 * h);
+  // Branches: the edge steps in and out on the way up.
+  float side = 1. - off * (1.5 + .5 * h);
+  return top * pow(max(0., side), .8) * (1. + .1 * sin(side * 30.));
+}
+void main() {
+  float dot1 = 1. / uSize.y;
+  vec2 uv = gl_FragCoord.xy / uSize;
+  float x = uv.x * uSize.x * dot1;
+  vec2 p = (gl_FragCoord.xy - uPole * uSize) * dot1;
+  float r = length(p), a = atan(p.y, p.x);
+
+  vec3 c = mix(uColors[1], uColors[0], smoothstep(.02, .78, uv.y + .06 * noise(vec2(x * 1.6, 2.))));
+  // A pale band of dust, further than any star you can count.
+  vec2 band = mat2(.8, .6, -.6, .8) * p;
+  float dust = noise(band * vec2(3., 7.) + 5.) * .6 + noise(band * vec2(8., 17.)) * .4;
+  c += mix(uColors[1], uColors[2], .3) * .16 * dust * exp(-pow(band.y * 3.1 + .2, 2.));
+
+  float haze = smoothstep(.1, .5, uv.y);
+  for (int l = 0; l < 3; l++) {
+    float n = 34. + float(l) * 27.;
+    float ring = floor(r * n);
+    float mid = (ring + .25 + .5 * hash(vec2(ring, float(l) + 50.))) / n;
+    for (int j = 0; j < 3; j++) {
+      vec2 id = vec2(ring + float(l) * 131., float(j));
+      if (hash(id + 11.) > uStars) continue;
+      float bright = pow(hash(id + 7.), 4.);
+      float len = uLong * (.8 + .35 * hash(id + 23.));
+      // How far behind the star this spot is, along its circle.
+      float back = mod(hash(id) * TAU + uTurn + uTime * uSpin - a, TAU);
+      float gap = back < len ? 0. : min(back - len, TAU - back) * r;
+      float wide = (.45 + 1.15 * bright) * dot1;
+      float line = smoothstep(wide + dot1, max(0., wide - dot1 * .5), length(vec2(gap, r - mid)));
+      float fade = len > 0. ? 1. - .8 * min(back / len, 1.) : 1.;
+      vec3 tint = mix(uColors[2], mix(vec3(.72, .84, 1.), vec3(1., .8, .62), step(.75, hash(id + 31.))), .55 * hash(id + 41.));
+      c += tint * line * fade * (.2 + .9 * bright) * mix(haze, 1., .25);
+    }
+  }
+
+  // The ground: a far hill, and a near one with trees and a hut where somebody is still up.
+  vec3 dark = uColors[0] * .42;
+  float far = .1 + .05 * noise(vec2(x * 2.1, 9.)) + trees(x, .012, .018, 4.);
+  c = mix(c, mix(uColors[1], uColors[0], .55) * .55, smoothstep(dot1, -dot1, uv.y - far));
+  float ground = .045 + .035 * noise(vec2(x * 1.7 + 4., 3.));
+  float near = ground + trees(x, .058, .11, 1.) * smoothstep(.1, .16, abs(x - .36));
+  c = mix(c, dark, smoothstep(dot1, -dot1, uv.y - near));
+  vec2 hut = vec2(x - .36, uv.y - .058);
+  float roof = max(hut.y - .034 - (.034 - abs(hut.x)) * .8, max(abs(hut.x) - .036, .03 - hut.y));
+  float wall = max(abs(hut.x) - .027, max(hut.y - .036, -.04 - hut.y));
+  c = mix(c, dark * .8, smoothstep(dot1, -dot1, min(roof, wall)));
+  vec2 pane = abs(hut - vec2(.006, .018)) - vec2(.0065, .0075);
+  vec3 lamp = mix(uColors[2], vec3(1., .72, .36), .6);
+  c += lamp * .34 * exp(-length(hut - vec2(.006, .012)) * 26.);
+  c = mix(c, lamp, smoothstep(dot1, -dot1, max(pane.x, pane.y)));
+  color = vec4(c + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
+}`;
+
+/** A night sky as a camera sees it. Hold anywhere to keep the shutter open, and the stars draw circles. */
+export function LongExposure({ ref, colors = DEFAULT_COLORS, exposure = 26, speed = 1, stars = 0.6, pole = DEFAULT_POLE, hold = true, className, style, children, onPointerDown, ...props }: LongExposureProps) {
+  const host = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => host.current!);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const shader = React.useRef<ReturnType<typeof createShader>>(null);
+  // What holding has added: how far the sky was pushed on, and how much longer the trails are.
+  const more = React.useRef({ turn: 0, long: 0, down: false, frame: 0 });
+
+  const paint = React.useEffectEvent(() =>
+    shader.current?.set({
+      "uColors[0]": colors.slice(0, 3).flatMap(hexToRgb),
+      uPole: pole,
+      uStars: stars,
+      uLong: Math.min(6.1, (exposure * Math.PI) / 180 + more.current.long),
+      uTurn: more.current.turn,
+      uSpin: 0.012 * speed,
+    }),
+  );
+
+  React.useEffect(() => {
+    const extra = more.current;
+    shader.current = createShader(stage.current!, FRAGMENT);
+    paint();
+    return () => {
+      cancelAnimationFrame(extra.frame);
+      extra.frame = 0;
+      shader.current?.destroy();
+      shader.current = null;
+    };
+  }, []);
+  const [x, y] = pole;
+  React.useEffect(() => paint(), [colors, exposure, speed, stars, x, y]);
+
+  const open = () => {
+    const extra = more.current;
+    extra.down = true;
+    if (extra.frame) return;
+    let last = performance.now();
+    const step = (now: number) => {
+      const by = Math.min(50, now - last) / 1000;
+      last = now;
+      // While it is open the front of each trail runs on and the back stays. After that the back catches up.
+      if (extra.down) {
+        extra.turn += by * 0.55;
+        extra.long += by * 0.55;
+      } else extra.long *= Math.exp(-by * 1.4);
+      extra.frame = extra.down || extra.long > 0.002 ? requestAnimationFrame(step) : 0;
+      if (!extra.frame) extra.long = 0;
+      paint();
+    };
+    extra.frame = requestAnimationFrame(step);
+  };
+
+  return (
+    <div
+      ref={host}
+      className={cn("relative isolate overflow-hidden", hold && "[-webkit-touch-callout:none] select-none", className)}
+      style={{ background: `linear-gradient(${colors[0]} 20%, ${colors[1]})`, ...style }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        const off = !hold || event.button !== 0 || (event.target as Element).closest("a, button, input, textarea, select");
+        if (off || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        open();
+        const close = () => {
+          more.current.down = false;
+          window.removeEventListener("pointerup", close);
+          window.removeEventListener("pointercancel", close);
+        };
+        window.addEventListener("pointerup", close);
+        window.addEventListener("pointercancel", close);
+      }}
+      {...props}
+    >
+      <div ref={stage} aria-hidden className="absolute inset-0 -z-10" />
+      {children}
+    </div>
+  );
+}
+
+/* shader helper */
+type Uniforms = Record<string, number | number[]>;
+
+/**
+ * Draws one fragment shader inside a host element. Pauses off screen and in hidden tabs,
+ * draws a single frame under reduced motion, and returns null without WebGL2.
+ * On a device too slow to keep up it holds a still picture, so the page stays smooth.
+ * `density` is how many pixels it draws per CSS pixel. By default it follows the screen, up to 1.5.
+ */
+function createShader(host: HTMLElement, fragment: string, density?: number) {
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "position:absolute;top:0;left:0";
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true });
+  if (!gl) return null;
+
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"],
+    [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;uniform vec2 uSize;uniform float uTime;out vec4 color;\n${fragment}`],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let uniforms: Uniforms = {};
+  let speed = 1;
+  let time = 0;
+  let last = 0;
+  let frame = 0;
+  let ready = false;
+  let visible = true;
+  let slow = false;
+  let gaps: number[] | null = [];
+
+  // Compiling can take a while. The page carries on, and the first picture comes when it is done.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const start = () => {
+    if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      frame = requestAnimationFrame(start);
+      return;
+    }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "p");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    ready = true;
+    host.append(canvas);
+    fit();
+    sync();
+  };
+
+  const draw = () => {
+    if (!ready) return;
+    gl.uniform1f(gl.getUniformLocation(program, "uTime"), time);
+    gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
+    for (const [name, value] of Object.entries(uniforms)) {
+      const at = gl.getUniformLocation(program, name);
+      if (typeof value === "number") gl.uniform1f(at, value);
+      else if (value.length === 2) gl.uniform2fv(at, value);
+      else gl.uniform3fv(at, value);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const tick = (now: number) => {
+    // Judge the first dozen frames once: most of them under 20 a second, and it stops here.
+    if (gaps && gaps.push(now - last) === 12) {
+      slow = gaps.filter((gap) => gap > 50).length > 6;
+      gaps = null;
+      if (slow) return;
+    }
+    time += Math.min(now - last, 64) * 0.001 * speed;
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    if (!ready) return;
+    cancelAnimationFrame(frame);
+    if (visible && !document.hidden && !still.matches && !slow && speed > 0) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    } else draw();
+  };
+
+  const fit = () => {
+    if (!ready) return;
+    const per = density ?? Math.min(window.devicePixelRatio, 1.5);
+    canvas.width = Math.max(1, Math.ceil(host.clientWidth * per));
+    canvas.height = Math.max(1, Math.ceil(host.clientHeight * per));
+    canvas.style.width = `${canvas.width / per}px`;
+    canvas.style.height = `${canvas.height / per}px`;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    draw();
+  };
+  const resize = new ResizeObserver(fit);
+  const seen = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  });
+  frame = requestAnimationFrame(start);
+  resize.observe(host);
+  seen.observe(host);
+  still.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
+
+  return {
+    /** The shader's own clock, in seconds. */
+    now: () => time,
+    set(next: Uniforms, nextSpeed = 1, nextDensity = density) {
+      const wasStill = speed <= 0;
+      uniforms = next;
+      speed = nextSpeed;
+      if (nextDensity !== density) {
+        density = nextDensity;
+        fit();
+      }
+      if (wasStill !== speed <= 0) sync();
+      else draw();
+    },
+    destroy() {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      seen.disconnect();
+      still.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
+    },
+  };
+}
+
+function hexToRgb(hex: string) {
+  const value = hex.replace("#", "");
+  const full = value.length === 3 ? value.replace(/./g, "$&$&") : value;
+  return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);
+}

@@ -1,0 +1,20 @@
+{
+  "slug": "strong-word",
+  "title": "Strong Word",
+  "kind": "password strength input",
+  "description": "A post under each character shows how much it adds. Lazy ones stay flat, and one line says what would help.",
+  "category": "forms",
+  "tags": ["password", "password strength", "show password", "generate password", "sign up", "security"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 480,
+  "controls": [
+    { "prop": "goal", "type": "range", "min": 30, "max": 90, "step": 5, "default": 50 },
+    { "prop": "suggest", "type": "switch", "default": true },
+    { "prop": "label", "type": "text", "default": "New password" }
+  ],
+  "source": { "id": "original" }
+}

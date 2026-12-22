@@ -15,16 +15,16 @@ const jobs = [
   .filter((job) => !only.length || only.includes(job.slug))
   .flatMap((job) => ["light", "dark"].map((theme) => ({ ...job, theme })));
 // Component cần bấm hoặc cần thêm thời gian mới lộ ra điều đáng xem.
-const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 }, "open-wide": { scroll: 500, wait: 300 }, "route-line": { scroll: 330, wait: 1200 }, "portfolio-page": { scroll: 330, wait: 300 }, "save-status": { fill: "Bread: the dark rye, sliced.\nAsk Hạnh about the long table.\nTwo candles, one spare.", wait: 2800 }, "glide-tooltip": { hover: "[aria-label='Highlight in yellow']", wait: 900 }, "source-notes": { hover: "[aria-label^='Source 1']", wait: 700 }, "ledger-table": { press: ["[aria-label='Pick Oak shelves']", "[aria-label='Pick Café counter']"] }, "voice-pebble": { wait: 1900 }, "mega-nav": { press: "button" }, "word-of-mouth": { press: "[aria-pressed=false]" }, "sign-off": { hover: "footer [aria-hidden] > span > span:nth-child(3)", wait: 700 }, "unfold-card": { drag: ["button", 0, 215] }, "turn-over": { drag: ["img", -95, 0], wait: 200 }, "wave-player": { press: "[role=slider]" }, "still-water": { hover: "h2", at: { x: 520, y: 20 }, wait: 1300 }, "second-draft": { wait: 3700 }, "open-hand": { hover: "[aria-label='Stone river']", wait: 600 }, "first-steps": { press: "[aria-label='Done: Add a photo of the table']" }, "follow-through": { press: "button", wait: 0 }, "small-cheer": { press: ["button", "button", "button", "button", "button"] }, "needle-field": { hover: "h2", at: { x: -90, y: -70 }, wait: 900 } };
+const SPECIAL = { "peek-sheet": { press: "button" }, "steady-stream": { wait: 3500 }, "thinking-steps": { wait: 1500 }, "open-wide": { scroll: 500, wait: 300 }, "route-line": { scroll: 330, wait: 1200 }, "portfolio-page": { scroll: 330, wait: 300 }, "save-status": { fill: "Bread: the dark rye, sliced.\nAsk Hạnh about the long table.\nTwo candles, one spare.", wait: 2800 }, "glide-tooltip": { hover: "[aria-label='Highlight in yellow']", wait: 900 }, "source-notes": { hover: "[aria-label^='Source 1']", wait: 700 }, "ledger-table": { press: ["[aria-label='Pick Oak shelves']", "[aria-label='Pick Café counter']"] }, "voice-pebble": { wait: 1900 }, "mega-nav": { press: "button" }, "word-of-mouth": { press: "[aria-pressed=false]" }, "sign-off": { hover: "footer [aria-hidden] > span > span:nth-child(3)", wait: 700 }, "unfold-card": { drag: ["button", 0, 215] }, "turn-over": { drag: ["img", -95, 0], wait: 200 }, "wave-player": { press: "[role=slider]" }, "link-peek": { hover: "a", wait: 900 }, "ask-first": { wait: 900 }, "pile-up": { scroll: 620, wait: 300 }, "strong-word": { press: "text=Write one for me" }, "signed-here": { sign: true, wait: 1400 }, "still-water": { hover: "h2", at: { x: 520, y: 20 }, wait: 1300 }, "second-draft": { wait: 3700 }, "open-hand": { hover: "[aria-label='Stone river']", wait: 600 }, "first-steps": { press: "[aria-label='Done: Add a photo of the table']" }, "follow-through": { press: "button", wait: 0 }, "small-cheer": { press: ["button", "button", "button", "button", "button"] }, "needle-field": { hover: "h2", at: { x: -90, y: -70 }, wait: 900 } };
 for (const dir of ["public/thumbs/small", "public/thumbs/wall/small"]) mkdirSync(dir, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 async function shoot({ slug, width, height, dir, theme }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1000 / width });
-  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press || SPECIAL[slug]?.scroll || SPECIAL[slug]?.hover || SPECIAL[slug]?.drag ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
+  await page.goto(`${BASE}/preview/${slug}?${SPECIAL[slug]?.press || SPECIAL[slug]?.scroll || SPECIAL[slug]?.hover || SPECIAL[slug]?.drag || SPECIAL[slug]?.sign ? "" : "tile&"}theme=${theme}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800); // trước khi ô tự cuộn, sau khi hiệu ứng vào đã yên
-  const { press, hover, at, drag, scroll, fill, wait = 0 } = SPECIAL[slug] ?? {};
+  const { press, hover, at, drag, sign, scroll, fill, wait = 0 } = SPECIAL[slug] ?? {};
   if (scroll) await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scroll);
   if (fill) await page.locator("textarea").fill(fill);
   for (const one of [press ?? []].flat()) await page.locator(one).first().click();
@@ -32,6 +32,14 @@ async function shoot({ slug, width, height, dir, theme }) {
   if (at) {
     const box = await page.locator(hover).first().boundingBox();
     await page.mouse.move(box.x + at.x, box.y + at.y);
+  }
+  if (sign) {
+    const box = await page.locator("svg[role=img]").first().boundingBox();
+    const at = (t) => [box.x + box.width * (0.09 + t * 0.7), box.y + box.height * (0.56 - Math.sin(t * 15) * 0.3 * (1 - t * 0.6) - t * 0.06 + Math.cos(t * 33) * 0.08)];
+    await page.mouse.move(...at(0));
+    await page.mouse.down();
+    for (let i = 1; i <= 80; i++) await page.mouse.move(...at(i / 80));
+    await page.mouse.up();
   }
   if (drag) {
     const box = await page.locator(drag[0]).first().boundingBox();

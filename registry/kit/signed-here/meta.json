@@ -1,0 +1,21 @@
+{
+  "slug": "signed-here",
+  "title": "Signed Here",
+  "kind": "signature pad",
+  "description": "A line to sign on. Ink thins as you speed up and dries a moment later. You get a clean SVG, or a typed name.",
+  "category": "forms",
+  "tags": ["signature", "e-signature", "draw", "ink", "sign document", "contract", "svg"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 12,
+  "tile": 600,
+  "controls": [
+    { "prop": "nib", "type": "range", "min": 3, "max": 20, "step": 1, "default": 9 },
+    { "prop": "flow", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.65 },
+    { "prop": "typing", "type": "switch", "default": true },
+    { "prop": "label", "type": "text", "default": "Sign here" }
+  ],
+  "source": { "id": "original" }
+}

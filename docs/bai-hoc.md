@@ -82,3 +82,12 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Thứ xếp chồng xoay nghiêng: bấm đúng phần nhìn thấy, đừng test bằng tâm hộp vì lá trên đang che tâm.
 - Đo được "không lộ góc trống" bằng cách đọc alpha bốn góc của ảnh đã cắt.
 - Lúc gỡ component, `ResizeObserver` tạo trong `useEffect` có thể gọi thêm một lần khi ref đã rỗng. Giữ phần tử vào biến ngay đầu effect, đừng đọc `ref.current!` trong hàm gọi lại.
+
+## Từ lô 12
+
+- Thứ bấm được mà đang di chuyển: nhấn và thả có thể rơi vào hai phần tử khác nhau, trình duyệt gửi `click` cho phần tử cha chung. Nhớ mục tiêu lúc `pointerdown`, bắt `click` ở khung ngoài. Test lúc được lúc không ở Open Hand là lỗi thật, không phải lỗi test.
+- `event.detail` của `pointerdown` luôn bằng 0; chỉ `click` mới dùng được `detail === 0` để nhận ra bàn phím.
+- `flex-grow` cộng lại nhỏ hơn 1 thì hàng chỉ chia phần đó của khoảng trống. Lưới ảnh theo tỉ lệ phải nhân tỉ lệ lên (`shape * 100`).
+- Thẻ dính (sticky) chồng nhau: lề dưới của mục dính tính vào điểm nhả. Lề dưới bù phần chênh, lề trên của mục sau trả lại, thì cả chồng rời đi cùng lúc.
+- Link gãy hai dòng: neo lớp nổi vào `getClientRects()[dòng]`, không vào `getBoundingClientRect()`.
+- Effect "bỏ qua lần đầu" bằng cờ `first` chạy sai ở StrictMode; so với giá trị lần trước thì đúng.

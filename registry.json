@@ -42,6 +42,24 @@
       ]
     },
     {
+      "name": "ask-first",
+      "type": "registry:ui",
+      "title": "Ask First",
+      "description": "The assistant asks before it acts, shows exactly what will happen, and leaves a receipt for every answer.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/ask-first/ask-first.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "bento-wall",
       "type": "registry:ui",
       "title": "Bento Wall",
@@ -529,6 +547,39 @@
       ]
     },
     {
+      "name": "link-peek",
+      "type": "registry:ui",
+      "title": "Link Peek",
+      "description": "A link that shows what is behind it. The card follows your pointer along the words and leans as it goes.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/link-peek/link-peek.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
+      "name": "long-exposure",
+      "type": "registry:ui",
+      "title": "Long Exposure",
+      "description": "A night sky as a camera sees it. Press and hold to leave the shutter open, and the stars draw circles.",
+      "files": [
+        {
+          "path": "registry/kit/long-exposure/long-exposure.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "marker-sweep",
       "type": "registry:ui",
       "title": "Marker Sweep",
@@ -661,6 +712,25 @@
       ]
     },
     {
+      "name": "open-frame",
+      "type": "registry:ui",
+      "title": "Open Frame",
+      "description": "A wall of uncropped photos in straight rows. Press one and it comes off the wall, pull it down to hang it back.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/open-frame/open-frame.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "open-hand",
       "type": "registry:ui",
       "title": "Open Hand",
@@ -755,6 +825,21 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "pile-up",
+      "type": "registry:ui",
+      "title": "Pile Up",
+      "description": "Sheets pile up as you scroll, each with its title still in sight. Press a title to go back to that sheet.",
+      "files": [
+        {
+          "path": "registry/kit/pile-up/pile-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {
@@ -984,6 +1069,27 @@
       ]
     },
     {
+      "name": "sign-in-page",
+      "type": "registry:ui",
+      "title": "Sign In Page",
+      "description": "Full page to sign in: address first, then a code or a password. Every step says what happens next.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/code-input"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/sign-in-page/sign-in-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "sign-off",
       "type": "registry:ui",
       "title": "Sign Off",
@@ -999,6 +1105,24 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "signed-here",
+      "type": "registry:ui",
+      "title": "Signed Here",
+      "description": "A line to sign on. Ink thins as you speed up and dries a moment later. You get a clean SVG, or a typed name.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/signed-here/signed-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
@@ -1205,6 +1329,24 @@
       ],
       "categories": [
         "backgrounds"
+      ]
+    },
+    {
+      "name": "strong-word",
+      "type": "registry:ui",
+      "title": "Strong Word",
+      "description": "A post under each character shows how much it adds. Lazy ones stay flat, and one line says what would help.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/strong-word/strong-word.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
