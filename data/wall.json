@@ -1,0 +1,9 @@
+[
+  { "slug": "mesh-drift", "width": 960, "height": 640 },
+  { "slug": "tilt-card", "width": 440, "height": 520 },
+  { "slug": "hold-to-confirm", "width": 480, "height": 380 },
+  { "slug": "morph-dialog", "width": 960, "height": 600 },
+  { "slug": "number-roll", "width": 440, "height": 560 },
+  { "slug": "dock", "width": 800, "height": 520 },
+  { "slug": "marquee", "width": 1000, "height": 380 }
+]

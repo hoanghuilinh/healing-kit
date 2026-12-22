@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+
+import { Bench } from "@/components/site/bench";
+import { Work } from "@/components/site/work";
+import { catalog, categories, ENGINES } from "@/lib/catalog";
+import { credit, detail, sizeOf, tile } from "@/lib/details";
+import { highlight, highlightUsage } from "@/lib/highlight";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => catalog.map(({ slug }) => ({ slug }));
+
+type Props = PageProps<"/components/[slug]">;
+const find = (slug: string) => catalog.find((entry) => entry.slug === slug)!;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const entry = find((await params).slug);
+  return { title: `${entry.title}, free React component`, description: `${entry.description} Copy the code or install it with the shadcn CLI.`, alternates: { canonical: `/components/${entry.slug}` } };
+}
+
+export default async function ComponentPage({ params }: Props) {
+  const entry = find((await params).slug);
+  const info = detail(entry.slug);
+  const from = credit(info);
+  const [codeHtml, usageHtml] = await Promise.all([highlight(info.code, info.spots), highlightUsage(info.usage)]);
+  const facts = [ENGINES[entry.engine], sizeOf(entry.slug), info.dependencies.length ? `uses ${info.dependencies.join(" and ")}` : "no dependencies"].join(", ");
+  const related = catalog
+    .filter((other) => other.slug !== entry.slug)
+    .map((other) => ({ other, score: (other.category === entry.category ? 3 : 0) + other.tags.filter((tag) => entry.tags.includes(tag)).length * 2 + (other.engine === entry.engine ? 0.5 : 0) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  return (
+    <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 pb-32 md:px-10 md:pt-8">
+      <Bench data={{ entry: { ...tile(entry), category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs: info.dependencies }}>
+        <div className="space-y-10">
+          {info.groups.map((group) => (
+            <section key={group.name} className="overflow-x-auto" tabIndex={0} aria-label={group.name}>
+              <table className="w-full min-w-xl border-collapse text-left text-label">
+                <caption className="pb-3 text-left font-mono font-medium">{group.name}</caption>
+                <thead className="text-muted-foreground">
+                  <tr>
+                    {["Prop", "Type", "Default", "What it does"].map((name) => (
+                      <th key={name} scope="col" className="border-b py-2 pr-6 font-normal">{name}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.props.map((prop) => (
+                    <tr key={prop.name} className="align-top">
+                      <th scope="row" className="border-b py-3 pr-6 font-mono font-medium">{prop.name}{prop.required && <span className="font-sans font-normal text-muted-foreground"> required</span>}</th>
+                      <td className="max-w-72 border-b py-3 pr-6 font-mono text-muted-foreground">{prop.type}</td>
+                      <td className="max-w-48 border-b py-3 pr-6 font-mono break-words">{prop.default ?? ""}</td>
+                      <td className="max-w-md border-b py-3">{prop.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+          <p className="text-label text-muted-foreground">The root element also takes every standard HTML attribute, including className and ref.</p>
+        </div>
+      </Bench>
+
+      <p className="mt-6 max-w-2xl text-label text-muted-foreground">
+        {from ? (
+          <>
+            {from.adapted ? "Adapted from " : "The idea started with "}
+            <a href={from.url} className="text-foreground underline underline-offset-4">{from.name}</a>
+            {from.adapted ? `${from.author ? ` by ${from.author}` : ""}. The license is in the third-party notices.` : ". The design and the code were made for this kit."}
+          </>
+        ) : (
+          "Designed and written for this kit."
+        )}{" "}
+        MIT license: use it anywhere, credit is optional.
+      </p>
+
+      <section aria-labelledby="related" className="relative mt-24">
+        <h2 id="related" className="text-title font-medium">Related components</h2>
+        <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map(({ other }) => (
+            <Work key={other.slug} entry={tile(other)} describe />
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}

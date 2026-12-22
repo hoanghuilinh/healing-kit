@@ -15,7 +15,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 640
   },
   {
     "slug": "hold-to-confirm",
@@ -32,7 +32,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 480
   },
   {
     "slug": "marquee",
@@ -51,7 +51,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 640
   },
   {
     "slug": "mesh-drift",
@@ -69,7 +69,7 @@
     "engine": "webgl",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 800
   },
   {
     "slug": "morph-dialog",
@@ -88,7 +88,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 800
   },
   {
     "slug": "number-roll",
@@ -107,7 +107,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 480
   },
   {
     "slug": "tilt-card",
@@ -125,7 +125,7 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 660
   },
   {
     "slug": "word-reveal",
@@ -143,6 +143,6 @@
     "engine": "css",
     "status": "stable",
     "addedAt": "2026-12-22",
-    "frame": "window"
+    "tile": 640
   }
 ]

@@ -1,0 +1,97 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import catalog from "../lib/generated/catalog.json" with { type: "json" };
+
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/docs", "/changelog"];
+
+for (const path of PAGES) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`axe ${path} ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto(path);
+      // Nội dung trong iframe đã được soát riêng ở components.spec.ts.
+      const { violations } = await new AxeBuilder({ page }).exclude("iframe").analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 200)} ${v.nodes[0].any[0]?.message ?? ""}`)).toEqual([]);
+    });
+  }
+  test(`${path} ở 375px: không tràn, vùng chạm từ 44px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("button, a, input")]
+        .filter((el) => el.checkVisibility() && !el.closest("p, h2, h3, .sr-only, nextjs-portal") && !el.classList.contains("sr-only") && !el.closest("[data-work], [data-phase]"))
+        .map((el) => ({ el: el.outerHTML.slice(0, 120), h: Math.round((el.closest("label") ?? el).getBoundingClientRect().height) }))
+        .filter(({ h }) => h > 0 && h < 44),
+    );
+    expect(small).toEqual([]);
+    await context.close();
+  });
+}
+
+test("chỉnh thông số: đổi ngay trong khung, nằm trên URL, có trong code copy", async ({ page }) => {
+  await page.goto("/components/hold-to-confirm");
+  const label = page.getByRole("textbox", { name: "Label", exact: true });
+  await label.fill("Hold to archive");
+  await expect(page.frameLocator('iframe[title="Hold to Confirm preview"]').getByRole("button", { name: "Hold to archive" })).toBeVisible();
+  await expect(page).toHaveURL(/label=Hold\+to\+archive/);
+  await page.getByRole("button", { name: "Copy tuned code" }).first().click();
+  await expect(page.getByText("Copied, paste it in").first()).toBeVisible();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toContain('label = "Hold to archive"');
+  expect(code).not.toContain('label = "Hold to delete"');
+  // Mở lại đúng link thì thấy đúng như vậy, và chấm đỏ đánh dấu đã lấy.
+  await page.reload();
+  await expect(label).toHaveValue("Hold to archive");
+  await expect(page.getByRole("img", { name: "You have taken this one" })).toBeVisible();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page).not.toHaveURL(/label=/);
+});
+
+test("lệnh cài theo trình quản lý gói đã chọn", async ({ page }) => {
+  await page.goto("/components/dock");
+  await page.getByRole("button", { name: "pnpm" }).click();
+  await page.getByRole("button", { name: "Copy install command" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("pnpm dlx shadcn@latest add hoanghuilinh/healing-kit/dock");
+});
+
+test("tìm kiếm: phím tắt, chịu lỗi gõ, mở bằng bàn phím", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("/");
+  const box = page.getByRole("combobox");
+  await expect(box).toBeFocused();
+  await box.fill("marqee");
+  await expect(page.getByRole("option").first()).toContainText("Marquee");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/components\/marquee$/);
+});
+
+test("lọc: theo danh mục trên URL, không có kết quả thì gợi ý gần nhất", async ({ page }) => {
+  await page.goto("/components?category=text");
+  await expect(page.locator("[data-work]")).toHaveCount(catalog.filter((c) => c.status === "stable" && c.category === "text").length);
+  await page.getByRole("textbox", { name: "Search by name or purpose" }).fill("zzqx");
+  await expect(page.getByRole("status")).toContainText("These come closest");
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page).toHaveURL(/\/components$/);
+});
+
+test("ô lưới: hover thì chạy, rời đi thì gỡ", async ({ page }) => {
+  await page.goto("/components");
+  const work = page.locator("[data-work]").first();
+  await expect(work.locator("iframe")).toHaveCount(0);
+  await work.hover();
+  await expect(work.locator("iframe")).toHaveCount(1);
+  await page.mouse.move(2, 2);
+  await expect(work.locator("iframe")).toHaveCount(0);
+});
+
+test("nút sáng tối nhớ lựa chọn", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.getByRole("button", { name: /dark/i }).first().click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.goto("/docs");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});

@@ -3,6 +3,8 @@ import data from "./generated/catalog.json";
 export type Category = keyof typeof categories;
 export type Engine = "css" | "motion" | "webgl" | "canvas";
 
+export const ENGINES = { css: "CSS", motion: "Motion", webgl: "WebGL", canvas: "Canvas" };
+
 export interface Entry {
   slug: string;
   title: string;
@@ -12,7 +14,8 @@ export interface Entry {
   engine: Engine;
   status: "draft" | "stable";
   addedAt: string;
-  frame: "window" | "page";
+  /** Bề rộng vẽ demo trong ô lưới 4:3, trước khi thu nhỏ. */
+  tile: number;
 }
 
 export const categories = {

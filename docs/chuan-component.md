@@ -39,7 +39,27 @@ registry/kit/<slug>/
 - `engine`: `css`, `motion`, `webgl`, `canvas`. Website lọc theo trường này.
 - `status`: `draft` (chưa duyệt, không hiện trên website), `stable`.
 - `category`: một trong danh mục ở `docs/lo-trinh.md`.
+- `tile`: bề rộng (px) vẽ demo trong ô lưới 4:3, mặc định 800. Component nhỏ để 480 đến 640.
 - `source.id`: khoá trong `data/sources.json`. Tự nghĩ thì dùng `original`.
+
+- `source.relation: "idea"`: nguồn mức `adapt` nhưng chỉ lấy ý tưởng, không lấy code. Cần từ 3 `changes`, không cần notice.
+
+## Luật để script hiểu được
+
+`npm run generate` sinh `registry.json`, `public/r/`, `components/ui/` (lối tắt trong repo) và `lib/generated/`. Không sửa tay các file đó. Script báo lỗi khi:
+
+- `default` trong `controls` khác giá trị mặc định viết trong phần nhận props của component.
+- `dependencies` khác các gói thật sự được import.
+- Demo không có dạng `export default function XDemo(props: Partial<XProps>)` với đúng một `{...props}` trên component.
+
+Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác của kho qua `@/components/ui/<slug>`. Component WebGL dùng `registry/lib/shader.ts`, script tự chèn nguyên văn vào cuối file để người dùng vẫn chỉ nhận một file. Ảnh trong demo lấy từ `public/art/` (tự vẽ bằng `scripts/make-art.mjs`); bản Usage để copy tự đổi sang link ảnh trên GitHub.
+
+## Tự xem
+
+- `node scripts/shots.mjs <thư mục ra> [slug...]`: 375 và 1280, sáng và tối. Thêm `--frames` để tách khung hình.
+- `node scripts/act.mjs <ảnh ra> <slug> 'async (p, s) => {...}'`: chụp giữa lúc tương tác.
+- `node scripts/pages.mjs <thư mục ra> tên=/đường-dẫn [--full]`: chụp trang website.
+- `npm run test:install`: cài mọi component bằng shadcn CLI vào một dự án trống rồi build.
 
 ## Xong nghĩa là
 

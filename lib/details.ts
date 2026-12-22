@@ -1,0 +1,31 @@
+import { gzipSync } from "node:zlib";
+
+import type { Control, Spots } from "./controls";
+import data from "./generated/details.json";
+import sources from "@/data/sources.json";
+import type { Entry } from "./catalog";
+import type { TileEntry } from "@/components/site/work";
+
+export interface Detail {
+  dependencies: string[];
+  kitUses: string[];
+  controls: Control[];
+  spots: Spots;
+  groups: { name: string; props: { name: string; type: string; required: boolean; description: string; default?: string }[] }[];
+  code: string;
+  usage: string;
+  origin: { id: string; url?: string; author?: string; relation?: "idea" };
+}
+
+const details = data as unknown as Record<string, Detail>;
+export const detail = (slug: string) => details[slug];
+
+/** Dung lượng file component sau khi nén, là con số người dùng thật sự tải. */
+export const sizeOf = (slug: string) => `${(gzipSync(details[slug].code).length / 1024).toFixed(1)} KB`;
+export const tile = ({ slug, title, description, engine, tile }: Entry): TileEntry => ({ slug, title, description, engine, tile, size: sizeOf(slug) });
+
+export function credit({ origin }: Detail) {
+  if (origin.id === "original") return null;
+  const source = sources.sources[origin.id as keyof typeof sources.sources] as { name: string; level: string };
+  return { name: source.name.replace(/ \(.*\)$/, ""), url: origin.url!, author: origin.author, adapted: source.level === "adapt" && origin.relation !== "idea" };
+}

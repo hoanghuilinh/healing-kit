@@ -1,0 +1,93 @@
+import Link from "next/link";
+import { ArrowRightIcon } from "@healing-icons/react";
+
+import { TryIt } from "@/components/site/try-it";
+import { Work } from "@/components/site/work";
+import wall from "@/data/wall.json";
+import { catalog, categories, type Category } from "@/lib/catalog";
+import { tile } from "@/lib/details";
+
+// Treo kiểu salon: ba cột rộng khác nhau, mép dưới không thẳng hàng. Trên màn hình nhỏ các cột tan ra thành một dãy theo `order`.
+const LEFT = ["hold-to-confirm", "dock"];
+const MIDDLE = ["mesh-drift", "morph-dialog"];
+const RIGHT = ["tilt-card", "number-roll"];
+const BASE = ["marquee"];
+const ORDER: Record<string, string> = {
+  "mesh-drift": "max-lg:order-1 max-lg:sm:col-span-2",
+  "hold-to-confirm": "max-lg:order-2",
+  "tilt-card": "max-lg:order-3 max-sm:hidden",
+  dock: "max-lg:order-4 max-sm:hidden",
+  "number-roll": "max-lg:order-5 max-sm:hidden",
+  "morph-dialog": "max-lg:order-6 max-lg:sm:col-span-2",
+  marquee: "max-lg:order-7 max-lg:sm:col-span-2",
+};
+
+export default function HomePage() {
+  const hang = (slugs: string[]) =>
+    slugs.map((slug) => {
+      const entry = catalog.find((e) => e.slug === slug)!;
+      const { width, height } = wall.find((w) => w.slug === slug)!;
+      return <Work key={slug} entry={tile(entry)} width={width} height={height} still="/thumbs/wall" run="seen" eager={slug === "mesh-drift"} heading="h2" className={ORDER[slug]} />;
+    });
+  const fresh = [...catalog].filter((e) => !wall.some((w) => w.slug === e.slug)).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, 6);
+  const used = (Object.keys(categories) as Category[]).map((key) => ({ key, entries: catalog.filter((e) => e.category === key) })).filter((c) => c.entries.length);
+
+  return (
+    <main id="main" className="mx-auto max-w-[96rem] px-5 md:px-10">
+      <div className="grid gap-x-8 gap-y-12 pt-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)] lg:gap-x-10 lg:gap-y-14 lg:pt-10">
+        <div className="contents lg:flex lg:flex-col lg:gap-14">
+          <div className="relative sm:col-span-2 lg:pb-2">
+            <h1 className="text-display font-medium text-balance">React components you can take home</h1>
+            <p className="mt-6 max-w-md text-lead text-pretty text-muted-foreground">Free and open source, for Tailwind CSS. Try one, tune it, then copy the code or install it with the shadcn CLI.</p>
+            <Link href="/components" className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-primary px-6 text-body font-medium text-primary-foreground hover:bg-primary/85">
+              Browse all {catalog.length}
+              <ArrowRightIcon size={18} />
+            </Link>
+          </div>
+          {hang(LEFT)}
+        </div>
+        <div className="contents lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:content-start lg:gap-x-10 lg:gap-y-14">
+          <div className="contents lg:flex lg:flex-col lg:gap-14">{hang(MIDDLE)}</div>
+          <div className="contents lg:flex lg:flex-col lg:gap-14">{hang(RIGHT)}</div>
+          <div className="contents lg:col-span-2 lg:block">{hang(BASE)}</div>
+        </div>
+      </div>
+
+      <TryIt />
+
+      <section aria-labelledby="rooms" className="relative mt-32">
+        <h2 id="rooms" className="text-title font-medium">Find it by what you are building</h2>
+        <ul className="mt-8 border-b">
+          {used.map(({ key, entries }) => (
+            <li key={key} className="border-t">
+              <Link href={`/components?category=${key}`} className="group flex items-center gap-6 py-3 md:py-2">
+                <span className="text-title font-medium transition-[translate] duration-200 group-hover:translate-x-2 motion-reduce:transition-none">{categories[key]}</span>
+                <span className="text-label text-muted-foreground tabular-nums">{entries.length}</span>
+                <span aria-hidden className="ml-auto flex gap-3 max-md:hidden">
+                  {entries.slice(0, 4).map((entry) => (
+                    <span key={entry.slug} className="block h-14 w-18.5 overflow-hidden rounded-[3px] opacity-70 shadow-work transition-opacity group-hover:opacity-100">
+                      <img src={`/thumbs/${entry.slug}-light.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover dark:hidden" />
+                      <img src={`/thumbs/${entry.slug}-dark.webp`} alt="" width={74} height={56} loading="lazy" className="size-full object-cover not-dark:hidden" />
+                    </span>
+                  ))}
+                </span>
+                <ArrowRightIcon size={20} className="shrink-0 text-muted-foreground group-hover:text-foreground max-md:ml-auto" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {fresh.length > 2 && (
+        <section aria-labelledby="new" className="relative mt-32">
+          <h2 id="new" className="text-title font-medium">New on the wall</h2>
+          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {fresh.map((entry) => (
+              <Work key={entry.slug} entry={tile(entry)} describe />
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

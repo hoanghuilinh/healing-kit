@@ -11,5 +11,3 @@ playwright-report/
 # Mẫu gốc của người khác: chỉ để ở repo private healing-references
 references/
 
-# Thử nghiệm tại chỗ, không đưa lên
-app/lab/

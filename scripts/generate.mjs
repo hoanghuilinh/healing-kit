@@ -38,6 +38,16 @@ function findDefault(source, tree, prop) {
   return hit && { start: hit.getStart(tree), end: hit.getEnd(), text: hit.getText(tree) };
 }
 
+/** Bản demo cho người dùng dán: bỏ props của trang xem trước, chừa chỗ cho thông số đang chỉnh. */
+function usage(demo) {
+  return demo
+    .replace(/\(props: Partial<\w+>\)/, "()")
+    .replace(/,\s*type \w+Props(?=,?\s*\})/, "")
+    .replace("{...props}", "data-kit-props")
+    // Ảnh minh hoạ không đi theo component, nên bản copy trỏ thẳng tới ảnh trong repo để dán vào là thấy ngay.
+    .replaceAll("/art/", "https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/");
+}
+
 function readProps(tree) {
   const groups = [];
   tree.forEachChild((node) => {
@@ -77,6 +87,8 @@ const catalog = slugs.map((slug) => {
     }
   }
   for (const group of groups) for (const prop of group.props) prop.default = findDefault(source, tree, prop.name)?.text.replace(/\s+/g, " ");
+  if (/\bprops\b/.test(demo.replace("{...props}", "").replace(/\(props: Partial<\w+>\)/, ""))) problems.push(`${slug}: demo chỉ được dùng props ở một chỗ {...props}`);
+  if (!demo.includes("{...props}")) problems.push(`${slug}: demo thiếu {...props}`);
   const used = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
   const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && p !== "react").map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();
   if (JSON.stringify(packages) !== JSON.stringify([...(meta.dependencies ?? [])].sort())) problems.push(`${slug}: dependencies trong meta khác import thật (${packages.join(", ") || "không có"})`);
@@ -109,8 +121,8 @@ write(
   "lib/generated/demos.ts",
   `import dynamic from "next/dynamic";\n\nexport const demos = {\n${catalog.map((c) => `  "${c.slug}": dynamic(() => import("@/registry/kit/${c.slug}/demo")),`).join("\n")}\n};\n`,
 );
-write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, frame: c.frame ?? "window" }))));
-write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, demo: c.demo, origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
+write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, tile: c.tile ?? 800 }))));
+write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
 for (const [dir, ext, keep] of [["public/r", ".json", stable], ["components/ui", ".tsx", catalog]])

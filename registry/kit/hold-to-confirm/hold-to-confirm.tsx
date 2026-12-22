@@ -20,11 +20,12 @@ export interface HoldToConfirmProps extends Omit<React.ComponentProps<"button">,
   resetAfter?: number;
   /** Runs once the hold is complete. */
   onConfirm?: () => void;
+  /** Icon before the label. Turns into a check once confirmed. */
   icon?: React.ReactNode;
 }
 
 const TONES = {
-  destructive: { rest: "bg-destructive/10 text-destructive", fill: "bg-destructive text-white dark:text-black" },
+  destructive: { rest: "bg-destructive/10 text-[color-mix(in_oklab,var(--destructive)_82%,var(--foreground))]", fill: "bg-destructive text-white dark:text-black" },
   primary: { rest: "bg-secondary text-secondary-foreground", fill: "bg-primary text-primary-foreground" },
 };
 
@@ -70,18 +71,19 @@ export function HoldToConfirm({
   const text = { rest: label, holding: holdingLabel, armed: "Press again to confirm", done: doneLabel };
   const face = (
     <span className="col-start-1 row-start-1 flex items-center justify-center gap-2 px-6">
-      <span className="grid size-5 place-items-center [&_svg]:size-5">{phase === "done" ? <CheckIcon /> : icon}</span>
+      {icon && <span className="grid size-5 place-items-center [&_svg]:size-5">{phase === "done" ? <CheckIcon /> : icon}</span>}
       <span className="grid">
         {/* Every label shares one cell, so the width never jumps. */}
         {(["rest", "holding", "armed", "done"] as const).map((key) => (
           <span
             key={key}
             className={cn(
-              "col-start-1 row-start-1 text-left transition-[opacity,translate] duration-200 motion-reduce:transition-none",
-              phase === key ? "opacity-100" : "translate-y-1 opacity-0",
+              "col-start-1 row-start-1 flex items-center justify-center gap-2 transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none",
+              phase === key ? "opacity-100" : "invisible translate-y-1 opacity-0",
               key === "armed" && phase !== "armed" && "hidden",
             )}
           >
+            {key === "done" && !icon && <CheckIcon className="size-5" />}
             {text[key]}
           </span>
         ))}
@@ -128,10 +130,10 @@ export function HoldToConfirm({
       </span>
       <span
         aria-hidden
-        className={cn("absolute inset-0 grid place-items-center", TONES[tone].fill)}
+        className={cn("absolute inset-0 grid place-items-center", TONES[tone].fill, !filled && "invisible")}
         style={{
           clipPath: filled ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
-          transition: `clip-path ${phase === "holding" ? `${duration}ms linear` : "350ms cubic-bezier(0.2, 0.8, 0.2, 1)"}`,
+          transition: `clip-path ${phase === "holding" ? `${duration}ms linear` : "350ms cubic-bezier(0.2, 0.8, 0.2, 1)"}, visibility ${filled ? 0 : 350}ms`,
         }}
       >
         {face}

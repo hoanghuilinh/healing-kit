@@ -8,6 +8,7 @@
   "engine": "css",
   "status": "stable",
   "addedAt": "2026-12-22",
+  "tile": 480,
   "controls": [
     { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "de-DE", "en-IN", "fr-FR"], "default": "en-US" },
     { "prop": "duration", "type": "range", "min": 200, "max": 2400, "step": 100, "default": 900, "unit": "ms" },

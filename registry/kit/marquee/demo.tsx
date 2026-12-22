@@ -9,10 +9,9 @@ const notes = [
 ];
 
 export default function MarqueeDemo(props: Partial<MarqueeProps>) {
-  const vertical = props.direction === "up" || props.direction === "down";
   return (
     <div className="flex min-h-svh items-center justify-center">
-      <Marquee className={vertical ? "h-96 py-4" : "w-full py-6"} {...props}>
+      <Marquee className="max-h-96 w-full" {...props}>
         {notes.map(([name, role, text]) => (
           <figure key={name} className="flex w-80 flex-col justify-between gap-6 rounded-2xl border bg-card p-5 text-card-foreground">
             <blockquote className="text-base leading-relaxed">{text}</blockquote>

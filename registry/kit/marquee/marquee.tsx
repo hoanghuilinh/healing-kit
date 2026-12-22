@@ -114,11 +114,13 @@ export function Marquee({
   return (
     <div
       ref={root}
-      className={cn("overflow-hidden motion-reduce:overflow-auto", className)}
+      // Focus stops the row, so keyboard users can pause it and scroll it.
+      tabIndex={0}
+      className={cn("overflow-hidden outline-ring motion-reduce:overflow-auto", className)}
       style={{ maskImage: fade > 0 ? mask : undefined, ...style }}
       {...props}
     >
-      <div ref={track} className={cn("flex", vertical ? "flex-col" : "w-max")} style={{ gap }}>
+      <div ref={track} className={cn("flex", vertical ? "flex-col items-center" : "w-max")} style={{ gap }}>
         {Array.from({ length: copies }, (_, i) => (
           <div
             key={i}

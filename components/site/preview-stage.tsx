@@ -4,31 +4,72 @@ import * as React from "react";
 
 import { demos } from "@/lib/generated/demos";
 
-export type StageMessage =
+export type StageOrder =
   | { kit: "props"; props: Record<string, unknown> }
   | { kit: "theme"; dark: boolean }
   | { kit: "replay" };
+export type StageReport = { kit: "ready" | "open"; slug: string };
+
+const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]";
 
 /** Runs one demo alone in a frame, and takes orders from the page that holds the frame. */
 export function PreviewStage({ slug }: { slug: string }) {
   const Demo = demos[slug as keyof typeof demos] as React.ComponentType<Record<string, unknown>>;
   const [props, setProps] = React.useState<Record<string, unknown>>({});
   const [run, setRun] = React.useState(0);
+  const stage = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
-    const listen = (event: MessageEvent<StageMessage>) => {
+    const report = (kit: StageReport["kit"]) => window.parent !== window && window.parent.postMessage({ kit, slug }, location.origin);
+    const listen = (event: MessageEvent<StageOrder>) => {
       if (event.origin !== location.origin) return;
       if (event.data?.kit === "props") setProps(event.data.props);
       if (event.data?.kit === "theme") document.documentElement.classList.toggle("dark", event.data.dark);
       if (event.data?.kit === "replay") setRun((n) => n + 1);
     };
     window.addEventListener("message", listen);
-    if (window.parent !== window) window.parent.postMessage({ kit: "ready", slug }, location.origin);
-    return () => window.removeEventListener("message", listen);
+    report("ready");
+    if (!new URLSearchParams(location.search).has("tile")) return () => window.removeEventListener("message", listen);
+
+    // As a tile on the wall: a click opens the component page, the keyboard passes it by, long demos pan on their own.
+    const node = stage.current!;
+    node.dataset.tile = "";
+    const open = (event: MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      report("open");
+    };
+    const skip = () => document.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((el) => el.tabIndex !== -1 && (el.tabIndex = -1));
+    const watch = new MutationObserver(skip);
+    watch.observe(document.body, { childList: true, subtree: true, attributeFilter: ["tabindex"] });
+    skip();
+    window.addEventListener("click", open, true);
+    let frame = 0;
+    let last = 0;
+    let at = 0;
+    const pan = (now: number) => {
+      const room = document.documentElement.scrollHeight - innerHeight;
+      if (last && room > 40) {
+        at = Math.min(room, at + Math.min(now - last, 50) * 0.16);
+        window.scrollTo({ top: at, behavior: "instant" });
+      }
+      last = now;
+      frame = requestAnimationFrame(pan);
+    };
+    const wait = setTimeout(() => {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) frame = requestAnimationFrame(pan);
+    }, 900);
+    return () => {
+      window.removeEventListener("message", listen);
+      window.removeEventListener("click", open, true);
+      watch.disconnect();
+      clearTimeout(wait);
+      cancelAnimationFrame(frame);
+    };
   }, [slug]);
 
   return (
-    <main>
+    <main ref={stage} className="stage">
       <h1 className="sr-only">Preview</h1>
       <Demo key={run} {...props} />
     </main>

@@ -4,19 +4,26 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
-Chưa bắt đầu. Mới có bộ tài liệu khởi động.
-
-## Đang làm
-
-Chưa có.
+- Giai đoạn 1 xong: website, registry, CI, 8 component (*).
+- Giai đoạn 2 đang làm: xem số component ở `lib/generated/catalog.json`.
 
 ## Việc tiếp theo
 
-1. Giai đoạn 1 trong `docs/lo-trinh.md`, rồi làm liền giai đoạn 2.
+1. Làm tiếp các lô 5 đến 8 component tới 40, đủ 14 danh mục, mỗi danh mục ít nhất 2.
+2. Giai đoạn 3: ảnh chia sẻ (OG), Lighthouse từ 90, SEO theo tên thật của trang.
 
 ## Chờ Linh
 
-- Nối Vercel khi hết giai đoạn 1: https://vercel.com/new (chọn repo `healing-kit`)
+- Nối Vercel: https://vercel.com/new (chọn repo `healing-kit`, giữ nguyên mọi mặc định). `vercel.json` đã tắt deploy cho nhánh `claude/**`.
+
+## Lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Website ở http://localhost:3100 |
+| `npm run check` | Luật, file sinh, lint, kiểu, build, test |
+| `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
+| `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
 ## Quyết định đã chốt
 
@@ -26,3 +33,9 @@ Chưa có.
 | 22/12/2026 | Làm mọi loại component, 14 danh mục | Lời của Linh ("mình muốn làm mọi thứ") |
 | 22/12/2026 | Tên Healing Kit; miễn phí toàn bộ, license MIT | Claude chọn: cùng license với các dự án khác của Linh. Đổi license dễ nhất là trước khi ra mắt |
 | 22/12/2026 | Claude tự chọn hướng thiết kế, tự chuyển component sang `stable` | Linh xem lại theo lô, không chặn tiến độ |
+| 22/12/2026 | Hướng thiết kế: Phòng trưng bày | Chi tiết và điểm chấm ở `docs/ui-rules.md` |
+| 22/12/2026 | Lệnh cài đi thẳng qua GitHub: `npx shadcn@latest add hoanghuilinh/healing-kit/<slug>` | Dùng được ngay, không chờ tên miền. `public/r/*.json` vẫn sinh sẵn để sau này dùng namespace `@healing-kit` |
+| 22/12/2026 | Xem trước chạy trong iframe `/preview/<slug>` | Cô lập lớp nổi, bề rộng màn hình và theme; gửi thông số bằng postMessage |
+| 22/12/2026 | Ghim TypeScript 6.0, shiki 4.8.0, Playwright 1.63.0 | typescript-eslint chưa nhận TS 7; shiki 4.8.1 thiếu gói con; Playwright khớp trình duyệt có sẵn trong phiên cloud |
+| 22/12/2026 | Thêm `shiki` (tô màu code lúc build), `serve` (chạy bản tĩnh khi test), `@axe-core/playwright` | Chỉ dùng lúc build và test, người dùng không tải |
+| 22/12/2026 | `source.relation: "idea"` | Phân biệt lấy ý tưởng với lấy code từ nguồn mở |
