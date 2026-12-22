@@ -8,18 +8,18 @@ import { catalog, categories, type Category } from "@/lib/catalog";
 import { tile } from "@/lib/details";
 
 // Treo kiểu salon: ba cột rộng khác nhau, mép dưới không thẳng hàng. Trên màn hình nhỏ các cột tan ra thành một dãy theo `order`.
-const LEFT = ["hold-to-confirm", "dock"];
-const MIDDLE = ["mesh-drift", "morph-dialog"];
-const RIGHT = ["tilt-card", "number-roll"];
-const BASE = ["marquee"];
+const LEFT = ["command-bar", "dock"];
+const MIDDLE = ["dither-sky", "image-accordion"];
+const RIGHT = ["tear-ticket", "stack-deck"];
+const BASE = ["studio-dashboard"];
 const ORDER: Record<string, string> = {
-  "mesh-drift": "max-lg:order-1 max-lg:sm:col-span-2",
-  "hold-to-confirm": "max-lg:order-2",
-  "tilt-card": "max-lg:order-3 max-sm:hidden",
+  "dither-sky": "max-lg:order-1 max-lg:sm:col-span-2",
+  "command-bar": "max-lg:order-2",
+  "tear-ticket": "max-lg:order-3",
   dock: "max-lg:order-4 max-sm:hidden",
-  "number-roll": "max-lg:order-5 max-sm:hidden",
-  "morph-dialog": "max-lg:order-6 max-lg:sm:col-span-2",
-  marquee: "max-lg:order-7 max-lg:sm:col-span-2",
+  "stack-deck": "max-lg:order-5 max-sm:hidden",
+  "image-accordion": "max-lg:order-6 max-lg:sm:col-span-2 max-sm:hidden",
+  "studio-dashboard": "max-lg:order-7 max-lg:sm:col-span-2",
 };
 
 export default function HomePage() {
@@ -27,9 +27,14 @@ export default function HomePage() {
     slugs.map((slug) => {
       const entry = catalog.find((e) => e.slug === slug)!;
       const { width, height } = wall.find((w) => w.slug === slug)!;
-      return <Work key={slug} entry={tile(entry)} width={width} height={height} still="/thumbs/wall" run="seen" eager={slug === "mesh-drift"} heading="h2" className={ORDER[slug]} />;
+      return <Work key={slug} entry={tile(entry)} width={width} height={height} still="/thumbs/wall" run="seen" eager={slug === "dither-sky"} heading="h2" className={ORDER[slug]} />;
     });
-  const fresh = [...catalog].filter((e) => !wall.some((w) => w.slug === e.slug)).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, 6);
+  // Mới nhất trước, mỗi danh mục một cái để sáu ô không giống nhau.
+  const fresh = [...catalog]
+    .filter((e) => !wall.some((w) => w.slug === e.slug))
+    .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+    .filter((e, i, all) => all.findIndex((other) => other.category === e.category) === i)
+    .slice(0, 6);
   const used = (Object.keys(categories) as Category[]).map((key) => ({ key, entries: catalog.filter((e) => e.category === key) })).filter((c) => c.entries.length);
 
   return (

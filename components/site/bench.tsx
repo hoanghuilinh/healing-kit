@@ -25,6 +25,8 @@ export interface BenchData {
   usage: string;
   usageHtml: string;
   needs: string[];
+  /** Other kit components this file imports. */
+  parts: { slug: string; title: string }[];
 }
 
 const WIDTHS = [
@@ -69,7 +71,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
 
           <div className="mt-6 max-lg:hidden">{copyCode}</div>
           <div className="mt-3"><InstallLine slug={entry.slug} onCopy={() => take(entry.slug)} /></div>
-          <Needs slug={entry.slug} packages={data.needs} />
+          <Needs slug={entry.slug} packages={data.needs} parts={data.parts} />
 
           {controls.length > 0 && (
             <section aria-label="Settings" className="mt-6 border-t pt-4">
@@ -118,12 +120,25 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
   );
 }
 
-function Needs({ slug, packages }: { slug: string; packages: string[] }) {
+function Needs({ slug, packages, parts }: { slug: string; packages: string[]; parts: { slug: string; title: string }[] }) {
   const line = `npm i ${packages.join(" ")}`;
   return (
     <div className="mt-3 text-label text-muted-foreground">
+      {parts.length > 0 && (
+        <p className="mb-2">
+          Made with{" "}
+          {parts.map((part, i) => (
+            <React.Fragment key={part.slug}>
+              {i > 0 && (i === parts.length - 1 ? " and " : ", ")}
+              <Link href={`/components/${part.slug}`} className="text-foreground underline underline-offset-4">{part.title}</Link>
+            </React.Fragment>
+          ))}
+          . The command brings {parts.length > 1 ? "them" : "it"} along.
+        </p>
+      )}
       <p>
         Copying by hand? Paste into <code className="font-mono whitespace-nowrap text-foreground">ui/{slug}.tsx</code>
+        {parts.length > 0 && (parts.length > 1 ? ", copy the others too" : ", copy the other one too")}
         {packages.length ? " and run" : ". Nothing else to install."}
       </p>
       {packages.length > 0 && (

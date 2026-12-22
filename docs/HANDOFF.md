@@ -4,13 +4,15 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
-- Giai đoạn 1 xong: website, registry, CI, 8 component (*).
-- Giai đoạn 2 đang làm: xem số component ở `lib/generated/catalog.json`.
+- Giai đoạn 1 và 2 xong: website, registry, CI, 40 component `stable`, đủ 14 danh mục, mỗi danh mục từ 2 trở lên.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 12 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
-1. Làm tiếp các lô 5 đến 8 component tới 40, đủ 14 danh mục, mỗi danh mục ít nhất 2.
+1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Giai đoạn 3: ảnh chia sẻ (OG), Lighthouse từ 90, SEO theo tên thật của trang.
+3. Lô mới sau khi mở cửa: dày thêm Scroll, Feedback và Pages (mỗi mục mới có 2).
 
 ## Chờ Linh
 
@@ -39,3 +41,5 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Ghim TypeScript 6.0, shiki 4.8.0, Playwright 1.63.0 | typescript-eslint chưa nhận TS 7; shiki 4.8.1 thiếu gói con; Playwright khớp trình duyệt có sẵn trong phiên cloud |
 | 22/12/2026 | Thêm `shiki` (tô màu code lúc build), `serve` (chạy bản tĩnh khi test), `@axe-core/playwright` | Chỉ dùng lúc build và test, người dùng không tải |
 | 22/12/2026 | `source.relation: "idea"` | Phân biệt lấy ý tưởng với lấy code từ nguồn mở |
+| 22/12/2026 | Component được dùng lại component khác trong kho qua `@/components/ui/<slug>` | Block và trang mẫu gọn, CLI tự kéo phần phụ thuộc; người copy tay thấy danh sách ở trang chi tiết |
+| 22/12/2026 | Trang mẫu tự mang `main` và `h1`; khung xem trước nhường lại hai thẻ này | Dán về dự án là đúng cấu trúc ngay |

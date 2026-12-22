@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Bench } from "@/components/site/bench";
 import { Work } from "@/components/site/work";
 import { catalog, categories, ENGINES } from "@/lib/catalog";
-import { credit, detail, sizeOf, tile } from "@/lib/details";
+import { credit, detail, partsOf, sizeOf, tile } from "@/lib/details";
 import { highlight, highlightUsage } from "@/lib/highlight";
 
 export const dynamicParams = false;
@@ -23,6 +23,8 @@ export default async function ComponentPage({ params }: Props) {
   const from = credit(info);
   const [codeHtml, usageHtml] = await Promise.all([highlight(info.code, info.spots), highlightUsage(info.usage)]);
   const facts = [ENGINES[entry.engine], sizeOf(entry.slug), info.dependencies.length ? `uses ${info.dependencies.join(" and ")}` : "no dependencies"].join(", ");
+  const parts = partsOf(entry.slug);
+  const needs = [...new Set([entry.slug, ...parts].flatMap((slug) => detail(slug).dependencies))].sort();
   const related = catalog
     .filter((other) => other.slug !== entry.slug)
     .map((other) => ({ other, score: (other.category === entry.category ? 3 : 0) + other.tags.filter((tag) => entry.tags.includes(tag)).length * 2 + (other.engine === entry.engine ? 0.5 : 0) }))
@@ -31,7 +33,7 @@ export default async function ComponentPage({ params }: Props) {
 
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 pb-32 md:px-10 md:pt-8">
-      <Bench data={{ entry: { ...tile(entry), category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs: info.dependencies }}>
+      <Bench data={{ entry: { ...tile(entry), category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
         <div className="space-y-10">
           {info.groups.map((group) => (
             <section key={group.name} className="overflow-x-auto" tabIndex={0} aria-label={group.name}>

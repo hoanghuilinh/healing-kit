@@ -5,14 +5,14 @@ import * as React from "react";
 import { CodeInput, type CodeInputProps } from "@/components/ui/code-input";
 
 export default function CodeInputDemo(props: Partial<CodeInputProps>) {
-  const [status, setStatus] = React.useState<CodeInputProps["status"]>("idle");
+  const [status, setStatus] = React.useState<"idle" | "checking" | "error" | "success">("idle");
   const [code, setCode] = React.useState("246");
   const message = {
     idle: "Any code that starts with 2468 works here.",
     checking: "Checking the code",
     error: "That code did not match. Check the message and try again.",
     success: "You are signed in.",
-  }[status!];
+  }[status];
 
   return (
     <div className="flex min-h-svh items-center justify-center p-5">
