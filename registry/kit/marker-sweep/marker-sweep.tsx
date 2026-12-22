@@ -16,8 +16,9 @@ export interface MarkerSweepProps extends React.ComponentProps<"mark"> {
 }
 
 /** A marker pen for words that matter. It draws in reading order, line after line, once the words are on screen. */
-export function MarkerSweep({ color = "#ffc21a", shape = "marker", speed = 900, delay = 200, className, style, ...props }: MarkerSweepProps) {
+export function MarkerSweep({ color = "#ffc21a", shape = "marker", speed = 900, delay = 200, className, style, ref, ...props }: MarkerSweepProps) {
   const root = React.useRef<HTMLElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   const [time, setTime] = React.useState<number | null>(null);
 
   React.useEffect(() => {

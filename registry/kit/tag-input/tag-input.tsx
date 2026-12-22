@@ -30,6 +30,7 @@ export function TagInput({
   disabled,
   id,
   "aria-label": label = "Tags",
+  ref,
   ...props
 }: TagInputProps) {
   const [inner, setInner] = React.useState(defaultValue);
@@ -42,6 +43,7 @@ export function TagInput({
   const base = React.useId();
   const box = React.useRef<HTMLDivElement>(null);
   const field = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => field.current!);
   const full = tags.length >= max;
 
   const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();

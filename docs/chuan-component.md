@@ -51,6 +51,7 @@ registry/kit/<slug>/
 
 - `default` trong `controls` khác giá trị mặc định viết trong phần nhận props của component.
 - `dependencies` khác các gói thật sự được import.
+- Thẻ vừa có `ref` riêng vừa nhận `{...props}` mà không tách `ref` ra: người dùng truyền `ref` là component mất chỗ bám. Dùng `React.useImperativeHandle(ref, () => root.current!)`.
 - Demo không có dạng `export default function XDemo(props: Partial<XProps>)` với đúng một `{...props}` trên component.
 
 `kind` là tên người ta gõ vào Google khi cần loại này, viết thường trừ tên viết tắt, tối đa 34 ký tự. Component `stable` cần ảnh ở `public/og/`: chạy `npm run thumbs <slug>` rồi `npm run og <slug>`.

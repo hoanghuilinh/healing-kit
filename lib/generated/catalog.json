@@ -245,6 +245,27 @@
     "tile": 860
   },
   {
+    "slug": "landing-page",
+    "title": "Landing Page",
+    "kind": "SaaS landing page template",
+    "description": "Full home page for a product: a hero with the product running in it, how it works, a fitted price and answers.",
+    "category": "pages",
+    "tags": [
+      "landing page",
+      "saas",
+      "startup",
+      "home page",
+      "marketing",
+      "product",
+      "hero",
+      "pricing"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1200
+  },
+  {
     "slug": "lens-zoom",
     "title": "Lens Zoom",
     "kind": "image magnifier",
@@ -378,6 +399,45 @@
     "tile": 480
   },
   {
+    "slug": "open-wide",
+    "title": "Open Wide",
+    "kind": "scroll expanding hero image",
+    "description": "Hero where a small picture sits inside the headline, pushes the words aside and opens to the full screen as you scroll.",
+    "category": "scroll",
+    "tags": [
+      "hero",
+      "scroll expand",
+      "image reveal",
+      "video hero",
+      "zoom",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1200
+  },
+  {
+    "slug": "paper-pop",
+    "title": "Paper Pop",
+    "kind": "confetti",
+    "description": "Confetti for finished tasks and good news. Cut paper flutters down, lands on the bottom edge and rests there.",
+    "category": "feedback",
+    "tags": [
+      "confetti",
+      "celebration",
+      "success",
+      "party",
+      "canvas",
+      "reward",
+      "checkout"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
     "slug": "peek-sheet",
     "title": "Peek Sheet",
     "kind": "bottom sheet with snap points",
@@ -395,6 +455,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 640
+  },
+  {
+    "slug": "portfolio-page",
+    "title": "Portfolio Page",
+    "kind": "portfolio template",
+    "description": "Full page for a designer, maker or studio. Projects wait as thin slits and open one at a time as you point or scroll.",
+    "category": "pages",
+    "tags": [
+      "portfolio",
+      "personal site",
+      "designer",
+      "studio",
+      "projects list",
+      "hover image",
+      "landing page"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1200
   },
   {
     "slug": "pricing-fit",
@@ -472,6 +552,48 @@
     "tile": 760
   },
   {
+    "slug": "route-line",
+    "title": "Route Line",
+    "kind": "scroll animated timeline",
+    "description": "Timeline for trips, histories and how-it-works sections, with a winding road that draws itself as you scroll.",
+    "category": "scroll",
+    "tags": [
+      "timeline",
+      "roadmap",
+      "itinerary",
+      "how it works",
+      "path drawing",
+      "steps",
+      "svg line"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1000
+  },
+  {
+    "slug": "save-status",
+    "title": "Save Status",
+    "kind": "autosave status indicator",
+    "description": "Small sign for editors and forms that says work is saving, saved, offline or stuck, with a hook that does the saving.",
+    "category": "feedback",
+    "tags": [
+      "autosave",
+      "saving",
+      "saved",
+      "offline",
+      "sync",
+      "hook",
+      "useAutosave",
+      "editor",
+      "retry"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 560
+  },
+  {
     "slug": "scrub-chart",
     "title": "Scrub Chart",
     "kind": "interactive line chart",
@@ -489,6 +611,44 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 660
+  },
+  {
+    "slug": "side-scroll",
+    "title": "Side Scroll",
+    "kind": "horizontal scroll section",
+    "description": "Row of pictures or panels that moves sideways while the page scrolls down, and becomes a swipe row on phones.",
+    "category": "scroll",
+    "tags": [
+      "horizontal scroll",
+      "pinned section",
+      "sticky",
+      "gallery",
+      "showcase",
+      "storytelling"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1100
+  },
+  {
+    "slug": "skeleton-swap",
+    "title": "Skeleton Swap",
+    "kind": "loading skeleton",
+    "description": "Loading placeholder traced from your own component, so you never build a skeleton by hand and nothing jumps.",
+    "category": "feedback",
+    "tags": [
+      "skeleton",
+      "shimmer",
+      "loading",
+      "placeholder",
+      "suspense",
+      "auto skeleton"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 720
   },
   {
     "slug": "sliding-tabs",

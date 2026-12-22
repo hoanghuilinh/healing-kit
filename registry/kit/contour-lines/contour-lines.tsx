@@ -53,8 +53,9 @@ void main() {
 }`;
 
 /** A living height map behind your content. The land rises under the pointer, and the ink follows the theme. */
-export function ContourLines({ lines = 22, weight = 1, lift = 0.7, speed = 1, strength = 0.55, color, className, children, ...props }: ContourLinesProps) {
+export function ContourLines({ lines = 22, weight = 1, lift = 0.7, speed = 1, strength = 0.55, color, className, children, ref, ...props }: ContourLinesProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   const host = React.useRef<HTMLDivElement>(null);
   const shader = React.useRef<ReturnType<typeof createShader>>(null);
 

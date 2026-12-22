@@ -220,6 +220,26 @@
       ]
     },
     {
+      "name": "landing-page",
+      "type": "registry:ui",
+      "title": "Landing Page",
+      "description": "Full home page for a product: a hero with the product running in it, how it works, a fitted price and answers.",
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/answer-list",
+        "hoanghuilinh/healing-kit/pricing-fit",
+        "hoanghuilinh/healing-kit/word-reveal"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/landing-page/landing-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "lens-zoom",
       "type": "registry:ui",
       "title": "Lens Zoom",
@@ -329,6 +349,36 @@
       ]
     },
     {
+      "name": "open-wide",
+      "type": "registry:ui",
+      "title": "Open Wide",
+      "description": "Hero where a small picture sits inside the headline, pushes the words aside and opens to the full screen as you scroll.",
+      "files": [
+        {
+          "path": "registry/kit/open-wide/open-wide.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "paper-pop",
+      "type": "registry:ui",
+      "title": "Paper Pop",
+      "description": "Confetti for finished tasks and good news. Cut paper flutters down, lands on the bottom edge and rests there.",
+      "files": [
+        {
+          "path": "registry/kit/paper-pop/paper-pop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "peek-sheet",
       "type": "registry:ui",
       "title": "Peek Sheet",
@@ -345,6 +395,27 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "portfolio-page",
+      "type": "registry:ui",
+      "title": "Portfolio Page",
+      "description": "Full page for a designer, maker or studio. Projects wait as thin slits and open one at a time as you point or scroll.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/copy-chip"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/portfolio-page/portfolio-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     },
     {
@@ -420,6 +491,39 @@
       ]
     },
     {
+      "name": "route-line",
+      "type": "registry:ui",
+      "title": "Route Line",
+      "description": "Timeline for trips, histories and how-it-works sections, with a winding road that draws itself as you scroll.",
+      "files": [
+        {
+          "path": "registry/kit/route-line/route-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "save-status",
+      "type": "registry:ui",
+      "title": "Save Status",
+      "description": "Small sign for editors and forms that says work is saving, saved, offline or stuck, with a hook that does the saving.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/save-status/save-status.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "scrub-chart",
       "type": "registry:ui",
       "title": "Scrub Chart",
@@ -432,6 +536,36 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "side-scroll",
+      "type": "registry:ui",
+      "title": "Side Scroll",
+      "description": "Row of pictures or panels that moves sideways while the page scrolls down, and becomes a swipe row on phones.",
+      "files": [
+        {
+          "path": "registry/kit/side-scroll/side-scroll.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "name": "skeleton-swap",
+      "type": "registry:ui",
+      "title": "Skeleton Swap",
+      "description": "Loading placeholder traced from your own component, so you never build a skeleton by hand and nothing jumps.",
+      "files": [
+        {
+          "path": "registry/kit/skeleton-swap/skeleton-swap.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {

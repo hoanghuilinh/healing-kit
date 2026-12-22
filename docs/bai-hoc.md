@@ -33,3 +33,9 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Ảnh hạt nhỏ chụp ở mật độ 1x trông như vỡ. Kiểm tra ảnh điện thoại ở 2x hoặc 3x.
 - Đo cả 40 trang mới lộ Heat Calendar (77 điểm): hàng trăm ô mỗi ô một hiệu ứng, rê chuột là vẽ lại tất cả. Danh sách dài: cho hiệu ứng vào từng hàng, giữ lại phần không đổi.
 - Lighthouse dao động tới 10 điểm. Trang nào sát 90 thì đo 3 lần, lấy số giữa.
+
+## Component cuộn và lớp chuyển động
+- `mouseenter` cũng bắn khi trang trượt dưới con chuột đứng yên. Danh sách mở theo hover phải nghe `mousemove`, nếu không người dùng Tab sẽ bị chuột "cướp" hàng đang mở.
+- Class `scale-x-0` của Tailwind dùng thuộc tính `scale`, không phải `transform`: đặt `style.transform` bằng JavaScript thì hai cái nhân vào nhau, kết quả vẫn là 0.
+- `text-decoration` của thẻ cha vẽ đè lên thẻ con: màu trong suốt sẽ bị chồng đậm dần, phải dùng màu đặc.
+- React StrictMode dựng effect hai lần: hiệu ứng "chạy một lần lúc mở" phải đặt lại mốc khi dọn, nếu không ở máy dev sẽ không thấy gì.

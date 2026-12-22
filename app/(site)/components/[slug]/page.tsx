@@ -24,9 +24,9 @@ export default async function ComponentPage({ params }: Props) {
   const info = detail(entry.slug);
   const from = credit(info);
   const [codeHtml, usageHtml] = await Promise.all([highlight(info.code, info.spots), highlightUsage(info.usage)]);
-  const facts = [ENGINES[entry.engine], sizeOf(entry.slug), info.dependencies.length ? `uses ${info.dependencies.join(" and ")}` : "no dependencies"].join(", ");
   const parts = partsOf(entry.slug);
   const needs = [...new Set([entry.slug, ...parts].flatMap((slug) => detail(slug).dependencies))].sort();
+  const facts = [ENGINES[entry.engine], sizeOf(entry.slug), needs.length ? `uses ${needs.join(" and ")}` : "no dependencies"].join(", ");
   const related = catalog
     .filter((other) => other.slug !== entry.slug)
     .map((other) => ({ other, score: (other.category === entry.category ? 3 : 0) + other.tags.filter((tag) => entry.tags.includes(tag)).length * 2 + (other.engine === entry.engine ? 0.5 : 0) }))

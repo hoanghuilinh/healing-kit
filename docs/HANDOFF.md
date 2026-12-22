@@ -4,16 +4,17 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
-- Giai đoạn 1 và 2 xong: website, registry, CI, 40 component `stable`, đủ 14 danh mục, mỗi danh mục từ 2 trở lên.
+- Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 12 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page. Tổng 48 component `stable`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 20 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô mới: dày thêm Scroll, Feedback và Pages (mỗi mục mới có 2).
+3. Lô 7: Scroll và Feedback đã có 5, Forms và Pages 4, còn lại mỗi mục 3. Ưu tiên AI (nguồn trích dẫn, xem và sửa bản nháp), Data (bảng dữ liệu) và Overlays (menu, tooltip).
 
 ## Chờ Linh
 
@@ -50,3 +51,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 22/12/2026 | Shader có `density`: vẽ đúng số pixel cần rồi phóng to | Dither Sky và Mesh Drift bớt 9 lần khối lượng vẽ, hình không đổi |
 | 22/12/2026 | Shader biên dịch ngầm, xong mới vẽ | Trang không đứng lại lúc mở; trong lúc chờ đã có nền màu CSS |
 | 22/12/2026 | Favicon là chữ H và chấm đỏ của website | Không cần icon mới, khớp dấu "đã lấy" |
+| 22/12/2026 | Skeleton Swap dùng gạch ngang chữ thật dày để làm khung chờ | Đúng bề rộng từng dòng mà không cần JavaScript đo; đánh đổi: thanh vuông góc, không bo tròn được |
+| 22/12/2026 | Side Scroll thành hàng vuốt ngang trên màn cảm ứng | Ghim trang rồi kéo ngang trên điện thoại hay làm người ta lạc; vuốt ngang là thói quen sẵn có |
+| 22/12/2026 | Landing Page nhận `demo` là phần tử bất kỳ, tờ báo nằm ở bản demo | Người dùng thay bằng sản phẩm của họ, component không mang theo thứ họ phải xoá |
+| 22/12/2026 | `generate` báo lỗi khi component làm mất `ref` của người dùng | Soát lô 6 lộ 9 component cũ và 4 component mới mắc lỗi này |

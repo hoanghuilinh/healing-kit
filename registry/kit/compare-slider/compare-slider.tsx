@@ -32,9 +32,11 @@ export function CompareSlider({
   className,
   style,
   "aria-label": label = "Comparison divider",
+  ref,
   ...props
 }: CompareSliderProps) {
   const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
   // Starts nearly closed and opens when it comes into view, which shows that the divider moves.
   const [at, setAt] = React.useState(92);
   const [held, setHeld] = React.useState(false);
