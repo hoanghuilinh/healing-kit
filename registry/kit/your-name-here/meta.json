@@ -1,0 +1,16 @@
+{
+  "slug": "your-name-here",
+  "title": "Your Name Here",
+  "kind": "code block with editable values",
+  "description": "Instructions with gaps in them. Type your project name once and every command on the page is ready to copy. Pick your package manager once, too.",
+  "category": "data",
+  "tags": ["code block", "snippet", "documentation", "package manager tabs", "npm pnpm yarn bun", "variables", "copy command"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 22,
+  "tile": 700,
+  "controls": [],
+  "source": { "id": "original" }
+}

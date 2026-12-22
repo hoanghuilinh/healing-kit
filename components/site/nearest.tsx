@@ -3,23 +3,24 @@
 import * as React from "react";
 import Link from "next/link";
 
-import { catalog } from "@/lib/catalog";
-import { search } from "@/lib/search";
+import type { Entry } from "@/lib/categories";
 
 import { picture } from "./load";
 
-const never = () => () => {};
-
 /** For an address with nothing behind it: the components whose names come closest to it. */
 export function Nearest() {
-  const path = React.useSyncExternalStore(never, () => window.location.pathname, () => "");
-  const last = decodeURIComponent(path.split("/").filter(Boolean).at(-1) ?? "").replace(/\.\w+$/, "");
-  if (!last) return null;
+  const [found, setFound] = React.useState<{ last: string; entries: Entry[] }>();
+  // Next sends this page along with every other one, so the collection only comes once somebody is really lost.
+  React.useEffect(() => {
+    const last = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/\.\w+$/, "");
+    if (last) void Promise.all([import("@/lib/catalog"), import("@/lib/search")]).then(([{ catalog }, { search }]) => setFound({ last, entries: search(catalog, last).entries.slice(0, 3) }));
+  }, []);
+  if (!found) return null;
   return (
     <section aria-labelledby="nearest" className="mt-16">
-      <h2 id="nearest" className="text-lead font-medium">Closest to “{last.slice(0, 40)}”</h2>
+      <h2 id="nearest" className="text-lead font-medium">Closest to “{found.last.slice(0, 40)}”</h2>
       <ul className="mt-5 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {search(catalog, last).entries.slice(0, 3).map((entry) => (
+        {found.entries.map((entry) => (
           <li key={entry.slug} className="relative text-label">
             {(["light", "dark"] as const).map((theme) => (
               <img key={theme} {...picture("/thumbs", entry.slug, theme)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" className={`aspect-[4/3] w-full rounded-[3px] object-cover shadow-work ${theme === "light" ? "dark:hidden" : "not-dark:hidden"}`} />

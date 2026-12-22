@@ -21,18 +21,20 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 18 xong: Small World (địa cầu có giờ và đêm thật), Point Here (mã QR), Clear Pebble (kính lỏng), Low Tide (header co lại khi cuộn), Way Up (nút lên đầu trang, quay lại chỗ cũ), Fine Sand (chữ bằng cát), Whole Wall (menu toàn màn hình), Arm's Reach (nút nổi).
 - Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy).
 - Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio).
-- Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách). Tổng 168 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 12 bộ theo việc đang làm (mới: dashboard, form, tiệc và ra mắt, nhạc và phim), một lệnh cài cả bộ, bỏ bớt món được. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách).
+- Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng). Tổng 176 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 16 bộ theo việc đang làm (mới: trang tài liệu, câu chuyện cuộn, nơi để ghé, công cụ cho nhóm), một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
+- Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 137 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 146 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 22: giờ mở cửa, ô số điện thoại, góp ý nhanh, sơ đồ tổ chức, điểm chạm trên ảnh, trang tài liệu, trang nhật ký thay đổi, trang CV.
+3. Lô 23: trang CV (in ra đúng một trang A4), cùng các ý mới.
 
 ## Chờ Linh
 
@@ -47,6 +49,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
 | `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
+| `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
 | `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
 | `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
@@ -119,3 +122,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Change Hats dùng Popover, không dùng Select | Trong menu còn có ô gõ tên mới và các link; Select không chứa được |
 | 23/12/2026 | Paint and Ask chọn vật ngay trong trình duyệt, không gọi model nào | Chạm một cái là chọn xong trong 0,1 tới 0,4 giây, không tốn tiền, ảnh không rời máy. Đánh đổi: vật cùng màu với nền thì chọn hụt, lúc đó tô tay |
 | 23/12/2026 | `check:rules` cấm `aria-label` trên icon | Icon [HL] luôn tự ẩn khi không có `title`, nên nhãn đó không ai nghe được. Đã sửa 5 món cũ |
+| 23/12/2026 | Long Distance tự viết bảng số của 102 nước, không dùng thư viện | Cả component lẫn bảng số vẫn là một file dán vào là chạy. Đánh đổi: chỉ biết độ dài và cách nhóm số, không biết số có tồn tại thật không; máy chủ vẫn nên kiểm tra |
+| 23/12/2026 | Quick Word chép lại phần tử được chỉ, không chụp màn hình | Không xin quyền, không thêm thư viện, và không vô tình gửi đi phần khác của trang. Gửi kèm đường dẫn CSS để tìm lại đúng chỗ |
+| 23/12/2026 | Look Closer bay theo công thức của van Wijk và Nuij (2003), tự viết | Lùi ra rồi mới tiến vào nên không chóng mặt khi hai vật xa nhau; danh sách bên cạnh nói cùng nội dung cho người không dùng chuột |
+| 23/12/2026 | Your Name Here: còn chỗ trống thì nút Copy không chép mà dẫn tới chỗ trống | Lệnh thủng một lỗ dán vào terminal là lỗi khó hiểu nhất với người mới |
+| 23/12/2026 | Ảnh demo tĩnh dựng từ shader bằng cùng công cụ làm phim | Bộ ảnh cùng một giọng, không mượn ảnh ai, và sửa được từng vật trong cảnh |
+| 23/12/2026 | Trang CV dời sang lô 23, thay bằng Your Name Here | Trang tài liệu cần khối code điền được tên, và khối đó đáng đứng riêng |

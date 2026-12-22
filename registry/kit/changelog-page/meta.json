@@ -1,0 +1,18 @@
+{
+  "slug": "changelog-page",
+  "title": "Changelog Page",
+  "kind": "changelog template",
+  "description": "Full page for releases that starts where you are. Pick the version you have in the headline: it lists what is new to you and what to do before you move.",
+  "category": "pages",
+  "tags": ["changelog", "release notes", "what's new", "updates", "version history", "migration", "upgrade guide"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 22,
+  "tile": 1200,
+  "controls": [
+    { "prop": "lead", "type": "text", "default": "What changed since" }
+  ],
+  "source": { "id": "original" }
+}

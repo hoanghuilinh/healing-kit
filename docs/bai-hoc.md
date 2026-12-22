@@ -187,3 +187,20 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Nhuộm màu bằng blend "color" của canvas ra màu bẩn. Tính lại từng điểm theo độ sáng so với độ sáng trung bình của vật.
 - Test nền WebGL đợi một mốc cố định thì đỏ trên máy CI không có card đồ hoạ. Đợi canvas có mặt rồi mới chụp.
 - Ảnh lưới và khung thấp là chỗ lộ lỗi bố cục mà màn 900px không thấy: lần này lộ danh sách đè chữ và lớp bạc bị cắt.
+
+## Từ lô 22
+
+- Mọi thứ nằm trong `role="slider"` (và `button`, `img`, `tab`) đều bị trình đọc màn hình bỏ qua. Cả một bảng giờ bọc trong slider là mất hết chữ. Tách slider thành một lớp phủ trong suốt nằm trên bảng.
+- `useSyncExternalStore` cho giờ hiện tại: bản dựng sẵn đừng trả về 0. Đồng hồ giả của Playwright hiểu `Intl.DateTimeFormat().format(0)` là "bây giờ", nên HTML và trình duyệt lệch nhau. Trả về 1.
+- Component nói theo giờ thật thì ảnh lưới phải khoá giờ (`now` trong `SPECIAL` của `scripts/thumbs.mjs`), không thì mỗi lần chụp ra một ảnh khác.
+- Trang 404 của Next đi kèm mọi trang khác. Thứ gì nó `import` thẳng thì trang nào cũng tải theo; lần này là cả danh mục 19 KB. Thứ nặng thì `import()` lúc cần. Kiểm tra bằng cách tìm một câu trong `out/_next/static/chunks/*.js` rồi xem trang nào gọi file đó.
+- Tên và kiểu dùng ở trình duyệt để riêng một file (`lib/categories.ts`), tách khỏi file có dữ liệu. `import` một hằng số nhỏ cũng kéo theo cả JSON nếu file đó lọc dữ liệu ngay lúc mở.
+- Con của lưới có nội dung `w-max` sẽ nong rộng cả lưới ở 375px. Đặt cột là `grid-cols-[minmax(0,1fr)]`.
+- Chữ đứng một mình trong thẻ khối thì khung của thẻ rộng cả dòng. Muốn viền đúng chữ thì đo bằng `Range.getBoundingClientRect()`.
+- Dựng cảnh bằng khoảng cách (SDF): khối bao trả về khoảng cách ngắn hơn tầm soi bóng khuất thì tường có vệt bẩn. Chỉ dùng khối bao khi còn cách xa hơn tầm đó.
+- Ô nhập trong khối code nên có `font-size` 16px trên màn cảm ứng (`pointer-coarse:text-base`), không thì iPhone tự phóng to trang khi chạm vào.
+- Ghi chú "đã xong bước 2" chỉ hiện khi quay lại. Hiện ngay lúc vừa bấm xong là nói lại điều người ta vừa làm.
+- Nút có `role="combobox"` (ô chọn của Base UI) không lấy tên từ chữ bên trong: chữ đó là giá trị đang chọn. Đặt `aria-label="Country"` làm tên, để "Vietnam" ở trong làm giá trị.
+- Nút thu còn mỗi icon trên điện thoại: giấu chữ bằng `max-lg:sr-only`, đừng dùng `hidden` kèm `aria-label`. Trên màn rộng axe so chữ nhìn thấy với `aria-label`, thừa một phím tắt "⌘K" cũng là lệch.
+- `text-muted-foreground` trên `bg-muted` hay `bg-accent` chỉ được 4,34:1. Trên nền xám dùng `text-foreground/70`; dòng đang được chọn trong danh sách thì cho cả chữ phụ về màu chữ chính.
+- Test "đứng yên" so hai ảnh chụp: để Playwright giấu con trỏ chữ lúc chụp thì Chrome vẽ lại ô nhập và góc bo lệch vài điểm màu. Tự chèn `caret-color: transparent` từ đầu rồi chụp với `caret: "initial"`.

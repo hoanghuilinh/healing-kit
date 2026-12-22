@@ -14,7 +14,7 @@ export default function SetsPage() {
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 md:px-10 md:pt-8">
       <h1 className="text-title font-medium">What are you making?</h1>
       <p className="mt-4 mb-14 max-w-xl text-lead text-pretty text-muted-foreground">Each set holds the parts one kind of project needs, in the order you will need them. One command installs all of it.</p>
-      <SetGrid heading="h2" />
+      <SetGrid heading="h2" first />
     </main>
   );
 }

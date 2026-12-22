@@ -47,15 +47,17 @@ for (const { slug, engine } of catalog) {
     test("giảm chuyển động thì đứng yên", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 800, height: 600 });
-      // Địa cầu và đảo nhỏ đếm theo giờ thật, đúng lúc sang số thì ảnh đổi. Giữ nguyên giờ để chỉ đo chuyển động.
-      if (["small-world", "small-island"].includes(slug)) await page.clock.setFixedTime(new Date());
+      // Mấy món này nói giờ thật, đúng lúc sang số thì ảnh đổi. Giữ nguyên giờ để chỉ đo chuyển động.
+      if (["small-world", "small-island", "open-hours", "long-distance"].includes(slug)) await page.clock.setFixedTime(new Date());
       await page.goto(`/preview/${slug}`);
+      // Con trỏ chữ nhấp nháy thì không tính. Tự giấu ngay từ đầu: để Playwright giấu lúc chụp thì Chrome vẽ lại ô nhập, góc bo lệch vài điểm màu.
+      await page.addStyleTag({ content: "* { caret-color: transparent !important }" });
       // Nền WebGL chỉ gắn vào trang khi đã vẽ xong. Máy không có card đồ hoạ thì lâu hơn 700ms, chụp sớm là chụp khung trống.
       if (engine === "webgl") await page.locator(".stage canvas").first().waitFor();
       await page.waitForTimeout(700);
-      const first = await page.screenshot({ caret: "hide" });
+      const first = await page.screenshot({ caret: "initial" });
       await page.waitForTimeout(500);
-      expect(first.equals(await page.screenshot({ caret: "hide" }))).toBe(true);
+      expect(first.equals(await page.screenshot({ caret: "initial" }))).toBe(true);
     });
   });
 }

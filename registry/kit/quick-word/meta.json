@@ -1,0 +1,20 @@
+{
+  "slug": "quick-word",
+  "title": "Quick Word",
+  "kind": "feedback widget",
+  "description": "A word about the page, without leaving it. Point at the thing you mean and a small copy of it goes along, no screenshot needed.",
+  "category": "feedback",
+  "tags": ["feedback widget", "bug report", "visual feedback", "element picker", "comment", "survey", "floating button"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 22,
+  "tile": 960,
+  "controls": [
+    { "prop": "label", "type": "text", "default": "Feedback" },
+    { "prop": "question", "type": "text", "default": "What is on your mind?" },
+    { "prop": "side", "type": "select", "options": ["left", "right"], "default": "right" }
+  ],
+  "source": { "id": "original" }
+}

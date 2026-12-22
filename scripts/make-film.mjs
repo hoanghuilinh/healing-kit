@@ -1,21 +1,27 @@
 // Dựng phim cho component từ một shader, không mượn phim của ai. Cần ffmpeg.
 // node scripts/make-film.mjs lamp            dựng cả phim vào public/art/lamp.{webm,mp4,webp}
 // node scripts/make-film.mjs lamp 0.3 0.8    chỉ vẽ thử vài khung (từ 0 tới 1) vào thư mục tạm, để xem trước khi dựng
+// node scripts/make-film.mjs corner --still=2000x1500    một tấm ảnh tĩnh, ra public/art/corner.webp (thêm --try: chỉ vẽ thử, không khử răng cưa)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
-const [name, ...tries] = process.argv.slice(2);
-const [W, H, FRAMES, FPS] = [1280, 800, 150, 30];
+const flags = process.argv.slice(2).filter((one) => one.startsWith("--"));
+const [name, ...tries] = process.argv.slice(2).filter((one) => !one.startsWith("--"));
+const still = flags.find((one) => one.startsWith("--still="))?.slice(8).split("x").map(Number);
+const draft = flags.includes("--try");
+if (still) tries.splice(0, tries.length, 0);
+const [W, H] = still ?? [1280, 800];
+const [FRAMES, FPS] = [150, 30];
 const dir = mkdtempSync(path.join(tmpdir(), `film-${name}-`));
 const times = tries.length ? tries.map(Number) : Array.from({ length: FRAMES }, (_, i) => i / (FRAMES - 1));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const problem = await page.evaluate(
-  ([w, h, fragment]) => {
+  ([w, h, smooth, fragment]) => {
     const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
     const program = gl.createProgram();
@@ -33,7 +39,7 @@ const problem = await page.evaluate(
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(gl.getUniformLocation(program, "R"), w, h);
-    gl.uniform1f(gl.getUniformLocation(program, "AA"), 4);
+    gl.uniform1f(gl.getUniformLocation(program, "AA"), smooth);
     const at = gl.getUniformLocation(program, "T");
     gl.enable(gl.SCISSOR_TEST);
     window.frame = (time) => {
@@ -48,13 +54,17 @@ const problem = await page.evaluate(
       return canvas.toDataURL("image/png");
     };
   },
-  [W, H, readFileSync(path.join(import.meta.dirname, `films/${name}.glsl`), "utf8")],
+  [W, H, draft ? 1 : 4, readFileSync(path.join(import.meta.dirname, `films/${name}.glsl`), "utf8")],
 );
 if (problem) throw new Error(problem);
 for (const [i, time] of times.entries()) writeFileSync(`${dir}/${String(i).padStart(4, "0")}.png`, Buffer.from((await page.evaluate((t) => window.frame(t), time)).split(",")[1], "base64"));
 await browser.close();
 
-if (tries.length) console.log(dir);
+if (still && !draft) {
+  execFileSync("convert", [`${dir}/0000.png`, "-quality", "86", path.join(import.meta.dirname, `../public/art/${name}.webp`)]);
+  rmSync(dir, { recursive: true });
+  console.log(`Xem public/art/${name}.webp`);
+} else if (tries.length) console.log(dir);
 else {
   const out = path.join(import.meta.dirname, `../public/art/${name}`);
   const encode = (...args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", `${dir}/%04d.png`, "-pix_fmt", "yuv420p", "-an", ...args]);

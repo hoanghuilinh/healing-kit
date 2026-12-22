@@ -2958,3 +2958,289 @@ test("good-company: rê vào một hãng thì nghe hãng đó nói và cả bứ
   await expect(page.getByRole("listitem")).toHaveCount(12);
   await expect(page.getByRole("button", { name: /Hold still|Keep changing/ })).toHaveCount(0);
 });
+
+test("open-hours: biết giờ ở cửa, hỏi được giờ khác bằng phím và bằng chuột, đến giờ thì tự lật biển", async ({ page }) => {
+  await page.clock.setFixedTime("2026-06-04T09:20:00Z");
+  await open(page, "open-hours", 960);
+  const says = page.locator("h2:not(.sr-only)");
+  const slider = page.getByRole("slider", { name: "Ask about another time" });
+  await expect(says).toHaveText("Open until 13:00");
+  await expect(page.getByText("Closes in 2 hours 40 minutes. It is 10:20 in Lisbon.")).toBeVisible();
+  await expect(async () => {
+    await slider.press("ArrowDown");
+    await expect(says).toHaveText(/^Friday at/, { timeout: 500 });
+  }).toPass();
+  await expect(slider).toHaveAttribute("aria-valuetext", /Friday at 10:15: Open until 13:00/);
+  await slider.press("Escape");
+  await expect(says).toHaveText("Open until 13:00");
+  // Rê vào thứ Hai, ngày nghỉ.
+  const monday = (await page.locator("[data-lane]").first().boundingBox())!;
+  await page.mouse.move(monday.x + monday.width / 2, monday.y + monday.height / 2);
+  await expect(says).toHaveText(/^Monday at/);
+  await expect(page.getByText("Opens Tuesday at 9:00")).toBeVisible();
+  await page.mouse.move(2, 2);
+  await expect(says).toHaveText("Open until 13:00");
+  await page.clock.setFixedTime("2026-06-04T12:01:00Z");
+  await expect(says).toHaveText("Opens at 15:00", { timeout: 12000 });
+});
+
+test("open-hours: quán mở qua nửa đêm, ngày lễ, và mở suốt ngày đêm", async ({ page }) => {
+  await open(page, "open-hours", 960);
+  const says = page.locator("h2:not(.sr-only)");
+  const night = Array.from({ length: 7 }, () => ["18:00-1:00"]);
+  await expect(async () => {
+    await tune(page, { week: night, moment: Date.parse("2026-06-04T23:20:00Z") });
+    await expect(says).toHaveText("Open until 1:00", { timeout: 500 });
+  }).toPass();
+  await tune(page, { moment: Date.parse("2026-12-25T10:00:00Z") });
+  await expect(says).toHaveText("Opens tomorrow at 10:00");
+  await expect(page.getByText("Christmas")).toBeVisible();
+  await tune(page, { week: Array.from({ length: 7 }, () => ["0:00-24:00"]), except: {}, moment: Date.parse("2026-06-04T09:20:00Z") });
+  await expect(says).toHaveText("Open day and night");
+  await expect(page.getByText("All day")).toHaveCount(7);
+  await tune(page, { week: Array.from({ length: 7 }, () => []), except: {}, moment: Date.parse("2026-06-04T09:20:00Z") });
+  await expect(says).toHaveText("Closed for now");
+});
+
+test("long-distance: nhận ra nước từ mã, con trỏ đứng đúng chỗ khi sửa giữa số, thiếu số thì nói rõ", async ({ page }) => {
+  await open(page, "long-distance", 640);
+  const field = page.getByLabel("Their phone number");
+  const sent = page.locator('input[name="phone"]');
+  const country = (name: string) => page.getByRole("combobox", { name: "Country", exact: true }).filter({ hasText: name });
+  await expect(country("Vietnam")).toBeAttached();
+  await field.blur();
+  await expect(async () => {
+    await field.focus();
+    await field.blur();
+    await expect(page.getByText(/digits are missing for a number in Vietnam/)).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  // Số 0 đứng đầu vẫn nằm đó như người ta quen viết, nhưng không đi theo số gửi lên.
+  await field.fill("0912345678");
+  await expect(field).toHaveValue("0912 345 678");
+  await expect(sent).toHaveValue("+84912345678");
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+  // Xoá số đầu rồi gõ lại: khoảng trắng dời chỗ nhưng con trỏ thì không.
+  await field.fill("912345678");
+  await field.press("Home");
+  await field.press("Delete");
+  await expect(field).toHaveValue(/^123 45/);
+  await field.press("9");
+  await expect(field).toHaveValue("912 345 678");
+  expect(await field.evaluate((node: HTMLInputElement) => node.selectionStart)).toBe(1);
+  // Dán cả số có mã nước khác.
+  await field.fill("+44 7911 123456");
+  await expect(country("United Kingdom")).toBeAttached();
+  await expect(sent).toHaveValue("+447911123456");
+  // Ô trống mà bấm xoá tiếp thì gỡ dần mã nước.
+  await field.fill("");
+  await field.press("Backspace");
+  await expect(field).toHaveValue("+4");
+  await field.press("7");
+  await expect(country("Norway")).toBeAttached();
+});
+
+test("long-distance: tìm nước theo tên quen, chọn bằng bàn phím thì số vẫn còn và focus về ô số", async ({ page }) => {
+  await open(page, "long-distance", 640);
+  const field = page.getByLabel("Their phone number");
+  await field.fill("20 7946 0958");
+  await expect(async () => {
+    await page.getByRole("combobox", { name: "Country", exact: true }).click({ timeout: 500 });
+    await expect(page.getByRole("combobox", { name: "Country or code" })).toBeFocused({ timeout: 1000 });
+  }).toPass();
+  await page.keyboard.type("uk");
+  await expect(page.getByRole("option").first()).toContainText("United Kingdom");
+  await page.keyboard.press("Enter");
+  await expect(page.locator('input[name="phone"]')).toHaveValue("+442079460958");
+  await expect(field).toBeFocused();
+});
+
+test("quick-word: chỉ vào một chữ bằng bàn phím, gửi đi, và trang vẫn bấm được trong lúc viết", async ({ page }) => {
+  await open(page, "quick-word", 960);
+  const words = page.getByRole("textbox", { name: "What is on your mind?" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Feedback" }).click({ timeout: 500 });
+    await expect(words).toBeFocused({ timeout: 1500 });
+  }).toPass();
+  await words.fill("Boats do not run at 25:10.");
+  await page.getByRole("button", { name: "Point at it" }).click();
+  const sheet = page.getByRole("application");
+  await expect(sheet).toBeFocused();
+  const now = sheet.getByRole("status");
+  await expect(async () => {
+    await page.keyboard.press("ArrowDown");
+    expect(await now.textContent()).toBe("Text 25:10");
+  }).toPass({ intervals: [60], timeout: 20000 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Leave out 25:10" })).toBeVisible();
+  await expect(words).toHaveValue("Boats do not run at 25:10.");
+  // Bấm vào trang không làm mất ô đang viết.
+  await page.getByRole("button", { name: "Book" }).first().click();
+  await expect(words).toBeVisible();
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Thank you. A person reads every one of these.")).toBeVisible();
+  await expect(page.getByText("Thank you. A person reads every one of these.")).toHaveCount(0, { timeout: 12000 });
+  await page.getByRole("button", { name: "Feedback" }).click();
+  await expect(words).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Point at it" })).toBeVisible();
+});
+
+test("quick-word: đóng lại giữa chừng thì chữ còn nguyên, chuột chỉ vào cả nút chứ không phải chữ trong nút", async ({ page }) => {
+  await open(page, "quick-word", 960);
+  const words = page.getByRole("textbox", { name: "What is on your mind?" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Feedback" }).click({ timeout: 500 });
+    await expect(words).toBeFocused({ timeout: 1500 });
+  }).toPass();
+  await words.fill("Half a thought");
+  await page.keyboard.press("Escape");
+  await expect(words).toHaveCount(0);
+  await page.getByRole("button", { name: /^Feedback ?, not sent yet$/ }).click();
+  await expect(words).toHaveValue("Half a thought");
+  await page.getByRole("button", { name: "Point at it" }).click();
+  await expect(page.getByRole("application")).toBeFocused();
+  const book = (await page.getByText("Book", { exact: true }).first().boundingBox())!;
+  await page.mouse.click(book.x + book.width / 2, book.y + book.height / 2);
+  await expect(page.getByRole("button", { name: "Leave out Book" })).toBeVisible();
+  await expect(page.getByText("Button", { exact: true })).toBeVisible();
+});
+
+test("who-to-ask: hỏi theo việc cần thì ra đúng người, mũi tên đi giữa các thẻ và focus đi theo", async ({ page }) => {
+  await open(page, "who-to-ask", 1000);
+  const chart = page.getByRole("group", { name: "Org chart" });
+  const middle = chart.locator("[aria-current]");
+  await expect(middle).toContainText("Rosa Bell");
+  const ask = page.getByRole("combobox");
+  await expect(async () => {
+    await ask.fill("");
+    await ask.pressSequentially("holiday", { delay: 20 });
+    await expect(page.getByRole("option").first()).toContainText("Nora Quinn", { timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("Enter");
+  await expect(middle).toContainText("Nora Quinn");
+  // Đường từ người trên cùng xuống tới người đó.
+  await expect(chart.getByRole("button")).toHaveText([/Ines Duarte/, /Arthur Penn/, /Nora Quinn/]);
+  await middle.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(middle).toContainText("Arthur Penn");
+  await expect(middle).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(middle).toContainText("Rosa Bell");
+  await page.keyboard.press("ArrowDown");
+  await expect(middle).toContainText("Kofi Mensah");
+  await expect(middle).toBeFocused();
+  // Người đứng giữa nằm đúng giữa bảng, khay đội nằm dưới.
+  const [board, card] = [(await chart.boundingBox())!, () => middle.evaluate((node) => { const { x, width } = node.parentElement!.getBoundingClientRect(); return x + width / 2; })];
+  await expect.poll(async () => Math.abs((await card()) - board.x - board.width / 2)).toBeLessThan(2);
+  await expect(chart.getByRole("link", { name: "Write to Kofi" })).toHaveAttribute("href", "mailto:kofi@example.com");
+});
+
+test("look-closer: chọn trong danh sách hay bấm vào vật trong ảnh thì máy quay tới, Esc thì lùi ra", async ({ page }) => {
+  await open(page, "look-closer", 1000);
+  const frame = page.locator('[style*="--close"]');
+  const close = () => frame.evaluate((node: HTMLElement) => Number(node.style.getPropertyValue("--close")));
+  const lamp = page.getByRole("button", { name: /^Floor lamp/ });
+  expect(await close()).toBe(1);
+  await expect(async () => {
+    await lamp.click({ timeout: 500 });
+    await expect(lamp).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
+  }).toPass();
+  await expect.poll(close).toBeGreaterThan(2);
+  await page.keyboard.press("Escape");
+  await expect(lamp).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(close).toBe(1);
+  // Bấm vào lưng ghế, cách chấm một đoạn.
+  const box = (await frame.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.5);
+  await expect(page.getByRole("button", { name: /^Armchair/ })).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(close).toBeGreaterThan(1.3);
+  // Vuốt sang trái thì tới món kế tiếp.
+  await page.mouse.move(box.x + box.width * 0.7, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + 64, { steps: 6 });
+  await page.mouse.up();
+  await expect(lamp).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "See it all" }).click();
+  await expect.poll(close).toBe(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: /^Side table/ }).click();
+  await expect.poll(close, { intervals: [30], timeout: 400 }).toBeGreaterThan(2);
+});
+
+test("your-name-here: điền một chỗ thì mọi chỗ đổi theo, còn trống thì Copy dẫn tới chỗ trống", async ({ page }) => {
+  await open(page, "your-name-here", 760);
+  const folder = page.getByRole("textbox", { name: "project name" });
+  const town = page.getByRole("textbox", { name: "your address" });
+  await expect(folder).toHaveCount(3);
+  await expect(async () => {
+    await folder.first().fill("Moon Boat 2");
+    await expect(folder.last()).toHaveValue("moon-boat-2", { timeout: 500 });
+  }).toPass();
+  await page.getByRole("tab", { name: "pnpm" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "npm", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Copy" }).first().click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npm create breadbin@latest moon-boat-2\ncd moon-boat-2\nnpm run dev");
+  await page.getByRole("button", { name: "Copy", exact: true }).last().click();
+  await expect(town).toBeFocused();
+  await expect(page.getByRole("status").last()).toHaveText("Fill in: your address");
+  await page.keyboard.type("the bay");
+  await page.getByRole("button", { name: /^(Copy|Fill in)/ }).last().click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('address: "https://the-bay.example.com",');
+});
+
+test("docs-page: tích bước nào thì lần sau mở lại đúng bước đó, tìm trang bằng phím", async ({ page }) => {
+  await open(page, "docs-page", 1280);
+  const second = page.getByRole("button", { name: "Step 2 is done" });
+  await expect(async () => {
+    await second.click({ timeout: 500 });
+    await expect(second).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass();
+  await expect(page.getByRole("button", { name: "Step 1 is done" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: /Go on with step 3/ })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("link", { name: /Go on with step 3/ }).click();
+  await expect(page).toHaveURL(/#\w/);
+  const search = page.getByRole("combobox", { name: "Search the docs" });
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.type("domain");
+  await expect(page.getByRole("option").first()).toContainText("Your own address");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#address$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Not quite" }).click();
+  await expect(page.getByRole("textbox", { name: "What was missing?" })).toBeFocused();
+  await page.keyboard.type("Where the folder goes");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Thank you, that helps the next person.")).toBeVisible();
+});
+
+test("changelog-page: chọn bản đang dùng thì chỉ còn đoạn đường từ đó tới nay, và nhớ cho lần sau", async ({ page }) => {
+  await open(page, "changelog-page", 1280);
+  const mine = page.getByRole("combobox", { name: "The version you have" });
+  const jobs = page.getByRole("region", { name: "Before you go to 3.1" });
+  await expect(mine).toHaveValue("2.6");
+  await expect(jobs.getByRole("checkbox")).toHaveCount(2);
+  await expect(async () => {
+    await mine.selectOption("2.5");
+    await expect(jobs.getByRole("checkbox")).toHaveCount(3, { timeout: 500 });
+  }).toPass();
+  // Việc phải làm xếp từ bản cũ tới bản mới, đúng thứ tự cần làm.
+  await expect(jobs.getByRole("listitem").first()).toContainText("Rename the folder");
+  for (const box of await jobs.getByRole("checkbox").all()) await box.check({ force: true });
+  await expect(jobs.getByText("Ready when you are")).toBeVisible();
+  await expect(page.getByText("You have everything from here on")).toHaveCount(6);
+  const old = page.getByRole("button", { name: "Lists that sort themselves" });
+  await expect(old).toHaveAttribute("aria-expanded", "false");
+  await old.click();
+  await expect(page.getByText("An empty folder no longer stops everything.")).toBeInViewport();
+  await page.reload();
+  await expect(mine).toHaveValue("2.5");
+  await mine.selectOption("3.1");
+  await expect(page.getByText("Nothing. 3.1 is the newest one, and you have it.")).toBeVisible();
+  await expect(jobs).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Drafts you can send around" })).toHaveAttribute("aria-expanded", "false");
+});

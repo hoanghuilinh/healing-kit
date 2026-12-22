@@ -69,6 +69,18 @@ test("tìm kiếm: phím tắt, chịu lỗi gõ, mở bằng bàn phím", async
   await expect(page).toHaveURL(/\/components\/marquee$/);
 });
 
+test("tìm kiếm: gõ thứ đang làm thì ra cả bộ, ở ô tìm nhanh và ở trang danh sách", async ({ page }) => {
+  await page.goto("/docs");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox").fill("shop");
+  await expect(page.getByRole("option").first()).toContainText("A shop");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/sets\/shop$/);
+  await page.goto("/components?q=restaurant");
+  await page.getByRole("link", { name: /A place to visit/ }).click();
+  await expect(page).toHaveURL(/\/sets\/place$/);
+});
+
 test("lọc: theo danh mục trên URL, không có kết quả thì gợi ý gần nhất", async ({ page }) => {
   await page.goto("/components?category=text");
   await expect(page.locator("[data-work]")).toHaveCount(catalog.filter((c) => c.status === "stable" && c.category === "text").length);
