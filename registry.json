@@ -1768,6 +1768,30 @@
       ]
     },
     {
+      "name": "product-page",
+      "type": "registry:ui",
+      "title": "Product Page",
+      "description": "A whole page for one thing you sell. People turn it around, see it in its real size, and watch it jump into the bag. A sold out color offers to write when it is back.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/all-around",
+        "hoanghuilinh/healing-kit/life-size",
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/product-page/product-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "prompt-box",
       "type": "registry:ui",
       "title": "Prompt Box",
@@ -1925,6 +1949,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "resume-page",
+      "type": "registry:ui",
+      "title": "Resume Page",
+      "description": "A resume where every year has the same width. Press a skill and the places it was used light up, with the years added up for you. It always prints on one sheet.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/resume-page/resume-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     },
     {

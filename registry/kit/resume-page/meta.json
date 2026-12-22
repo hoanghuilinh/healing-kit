@@ -1,0 +1,29 @@
+{
+  "slug": "resume-page",
+  "title": "Resume Page",
+  "kind": "resume template",
+  "description": "A resume where every year has the same width. Press a skill and the places it was used light up, with the years added up for you. It always prints on one sheet.",
+  "category": "pages",
+  "tags": ["cv", "curriculum vitae", "portfolio", "timeline", "print", "job application", "template", "skills"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 1200,
+  "controls": [
+    { "prop": "paper", "type": "select", "options": ["A4", "Letter"], "default": "A4" },
+    {
+      "prop": "color",
+      "type": "palette",
+      "default": "Lamp",
+      "options": {
+        "Lamp": "#ffb938",
+        "Sea": "#5cc9bf",
+        "Rose": "#ff9c8a",
+        "Sky": "#8fb8ff"
+      }
+    }
+  ],
+  "source": { "id": "original" }
+}

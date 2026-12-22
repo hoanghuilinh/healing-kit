@@ -233,6 +233,8 @@ export function GoodSeats({ hall, zones, scene, people = 2, most = 6, format = (
     const score = (group: Group) => Math.abs(group.x) / wide + Math.abs(group.row - hall.length * 0.4) / hall.length;
     return open.reduce<Group | null>((top, group) => (!top || score(group) < score(top) ? group : top), null);
   };
+  /** What is read out when nobody has pointed at anything yet. */
+  const told = shown ?? best();
   const change = (next: number) => {
     setOwn(next);
     // The new group stays where the old one was, if there is room.
@@ -278,9 +280,10 @@ export function GoodSeats({ hall, zones, scene, people = 2, most = 6, format = (
             viewBox={`${-wide} -46 ${wide * 2} ${deep + 46}`}
             role="listbox"
             aria-label={`${count === 1 ? "A free seat" : `${count} free seats together`}. Arrow keys move, Enter chooses.`}
-            aria-activedescendant={shown ? `${id}${shown.id}` : undefined}
+            aria-activedescendant={`${id}${told?.id}`}
             tabIndex={0}
             onKeyDown={keys}
+            onFocus={(event) => !shown && event.currentTarget.matches(":focus-visible") && setAim(told)}
             onBlur={() => setAim(null)}
             onPointerMove={(event) => {
               const next = point(event);
@@ -327,10 +330,8 @@ export function GoodSeats({ hall, zones, scene, people = 2, most = 6, format = (
                 </g>
               );
             })}
-            {shown && (
-              // Only the group you are at is read out. A list of hundreds would help nobody.
-              <g key={shown.id} id={`${id}${shown.id}`} role="option" aria-selected={shown.id === picked?.id} aria-label={`Row ${hall[shown.row].name}, ${list(shown.seats.map((seat) => seat.no))}, ${format(zones[shown.zone].price * count)}`} />
-            )}
+            {/* Only the group you are at is read out. A list of hundreds would help nobody. */}
+            <g key={told?.id} id={`${id}${told?.id}`} role="option" aria-selected={Boolean(told && told.id === picked?.id)} aria-disabled={!told || undefined} aria-label={told ? `Row ${hall[told.row].name}, ${list(told.seats.map((seat) => seat.no))}, ${format(zones[told.zone].price * count)}` : `There are no ${count} free seats together`} />
           </svg>
           <div role="group" aria-label="Show one price only" className="flex flex-wrap gap-2">
             {zones.map((zone, i) => (

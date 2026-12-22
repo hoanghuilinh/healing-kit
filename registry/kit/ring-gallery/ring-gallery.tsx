@@ -43,7 +43,7 @@ export function RingGallery({ ref, items, label, defaultIndex = 0, onIndexChange
 
   const draw = React.useEffectEvent(() => {
     const radius = (1 + gap) / (2 * Math.tan((bend * Math.PI) / 360));
-    [...ring.current!.children].forEach((child, i) => {
+    [...(ring.current?.children ?? [])].forEach((child, i) => {
       const node = child as HTMLElement;
       const off = wrap(i - spin.current.at + count / 2, count) - count / 2;
       const angle = off * bend;

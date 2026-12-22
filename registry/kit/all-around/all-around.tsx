@@ -52,8 +52,8 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
 
   /** The side that faces you, if you stopped at one. */
   const facing = (at: number, slack: number) => stops.findIndex((stop) => Math.abs(between(at, stop.at)) <= slack);
-  const tell = React.useEffectEvent((at: number) => {
-    const [node, here] = [plate.current!, facing(at, 12)];
+  const tell = React.useEffectEvent((node: HTMLElement, at: number) => {
+    const here = facing(at, 12);
     node.style.setProperty("--turn", `${at.toFixed(2)}deg`);
     node.setAttribute("aria-valuenow", String(Math.round(round(at)) % 360));
     node.setAttribute("aria-valuetext", here < 0 ? `Turned ${Math.round(round(at))} degrees` : stops[here].label);
@@ -93,7 +93,7 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
       speed = (speed - pull * push * step) * fade;
       if (Math.abs(at - to) < 0.1 && Math.abs(speed) < 1) [at, speed] = [to, 0];
       show();
-      tell(at);
+      tell(node, at);
       frame = at === to ? 0 : requestAnimationFrame(tick);
     };
     const go = (next: number, slow: number) => {
@@ -101,7 +101,7 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
       if (calm.matches) {
         [at, speed] = [to, 0];
         show();
-        return tell(at);
+        return tell(node, at);
       }
       if (frame) return;
       last = performance.now();
@@ -130,7 +130,7 @@ export function AllAround({ ref, src, poster, name, stops = [], reach = 300, gli
       at = to = hold.at + ((event.clientX - hold.x) / node.clientWidth) * pace().reach;
       hold.trail = [...hold.trail.filter(([time]) => event.timeStamp - time < 90), [event.timeStamp, at]];
       show();
-      tell(at);
+      tell(node, at);
     };
     const up = (event: PointerEvent) => {
       if (!hold) return;

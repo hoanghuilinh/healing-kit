@@ -97,17 +97,18 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     onMarksChange?.(next);
   };
 
-  const measure = React.useEffectEvent(() => {
-    const home = text.current!.getBoundingClientRect();
+  const measure = React.useEffectEvent((host: HTMLElement) => {
+    const home = host.getBoundingClientRect();
     setWidth(home.width);
-    const found = marks.map((mark) => [mark.id, rangeOf(text.current!, mark.start, mark.end)] as const);
+    const found = marks.map((mark) => [mark.id, rangeOf(host, mark.start, mark.end)] as const);
     setBoxes(Object.fromEntries(found.map(([id, range]) => [id, range ? lines(range, home) : []])));
     setSaid(Object.fromEntries(found.map(([id, range]) => [id, range?.toString() ?? ""])));
   });
   React.useLayoutEffect(() => {
     // The first measure happens when the observer starts, and again each time the lines may break elsewhere.
-    const watch = new ResizeObserver(() => measure());
-    watch.observe(text.current!);
+    const host = text.current!;
+    const watch = new ResizeObserver(() => measure(host));
+    watch.observe(host);
     return () => watch.disconnect();
   }, [marks]);
 
@@ -121,11 +122,10 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
   const below = (at: Box[]) => window.matchMedia("(pointer: coarse)").matches || text.current!.getBoundingClientRect().top + (at[0]?.y ?? 0) < 72;
 
   // Reads the selection once the hand is off the mouse, so the tools never run after it.
-  const read = React.useEffectEvent(() => {
+  const read = React.useEffectEvent((host: HTMLElement) => {
     const picked = window.getSelection();
     if (!picked || picked.isCollapsed || !picked.rangeCount) return;
     const range = picked.getRangeAt(0);
-    const host = text.current!;
     if (!host.contains(range.commonAncestorContainer) || !picked.toString().trim()) return;
     const before = document.createRange();
     before.selectNodeContents(host);
@@ -137,12 +137,12 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     setHeld({ start, end: start + range.toString().length, at, under: below(at) });
   });
   React.useEffect(() => {
-    const node = root.current!;
+    const [node, host] = [root.current!, text.current!];
     let down = false;
     let wait: ReturnType<typeof setTimeout>;
     const later = (time: number) => {
       clearTimeout(wait);
-      wait = setTimeout(() => !down && read(), time);
+      wait = setTimeout(() => !down && read(host), time);
     };
     const press = (event: PointerEvent) => {
       down = true;
