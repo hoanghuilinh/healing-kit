@@ -1,0 +1,19 @@
+{
+  "slug": "draft-review",
+  "title": "Draft Review",
+  "kind": "AI text diff review",
+  "description": "Suggested edits shown inside the text. Press any change to flip it back to your own words.",
+  "category": "ai",
+  "tags": ["diff", "track changes", "suggestions", "accept", "reject", "rewrite", "proofread", "writing"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 640,
+  "controls": [
+    { "prop": "show", "type": "select", "options": ["both", "result"], "default": "both" },
+    { "prop": "tint", "type": "palette", "default": "Leaf", "options": { "Leaf": "#22c55e", "Sky": "#0ea5e9", "Honey": "#f59e0b", "Berry": "#d946ef" } },
+    { "prop": "doneLabel", "type": "text", "default": "Use this text" }
+  ],
+  "source": { "id": "original" }
+}

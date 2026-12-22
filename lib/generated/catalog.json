@@ -171,6 +171,47 @@
     "tile": 640
   },
   {
+    "slug": "draft-review",
+    "title": "Draft Review",
+    "kind": "AI text diff review",
+    "description": "Suggested edits shown inside the text. Press any change to flip it back to your own words.",
+    "category": "ai",
+    "tags": [
+      "diff",
+      "track changes",
+      "suggestions",
+      "accept",
+      "reject",
+      "rewrite",
+      "proofread",
+      "writing"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
+    "slug": "drill-menu",
+    "title": "Drill Menu",
+    "kind": "nested dropdown menu",
+    "description": "Menu whose levels slide inside one panel. Nothing flies out sideways, each row shows its current choice, and it works under a thumb.",
+    "category": "overlays",
+    "tags": [
+      "dropdown",
+      "menu",
+      "submenu",
+      "nested menu",
+      "account menu",
+      "settings",
+      "drill down"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 560
+  },
+  {
     "slug": "file-drop",
     "title": "File Drop",
     "kind": "file upload dropzone",
@@ -188,6 +229,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 560
+  },
+  {
+    "slug": "glide-tooltip",
+    "title": "Glide Tooltip",
+    "kind": "animated tooltip for toolbars",
+    "description": "One label that glides along a row of buttons, shows the shortcut as real keys, and lets a finger hold and slide to read them all.",
+    "category": "overlays",
+    "tags": [
+      "tooltip",
+      "toolbar",
+      "keyboard shortcut",
+      "kbd",
+      "hint",
+      "hover label",
+      "touch"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 480
   },
   {
     "slug": "heat-calendar",
@@ -264,6 +325,48 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 1200
+  },
+  {
+    "slug": "lane-board",
+    "title": "Lane Board",
+    "kind": "drag and drop kanban board",
+    "description": "Cards you carry between lanes with a mouse, a finger, the arrow keys or a menu. A lane with a limit refuses more when it is full.",
+    "category": "data",
+    "tags": [
+      "kanban",
+      "drag and drop",
+      "board",
+      "sortable",
+      "tasks",
+      "columns",
+      "WIP limit",
+      "trello"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 900
+  },
+  {
+    "slug": "ledger-table",
+    "title": "Ledger Table",
+    "kind": "sortable data table",
+    "description": "Table that adds itself up. Rows travel when you sort, totals follow the rows you pick, and it folds into two lines on a phone.",
+    "category": "data",
+    "tags": [
+      "table",
+      "data grid",
+      "sort",
+      "select rows",
+      "totals",
+      "sum",
+      "responsive table",
+      "checkbox"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 800
   },
   {
     "slug": "lens-zoom",
@@ -669,6 +772,27 @@
     "tile": 640
   },
   {
+    "slug": "source-notes",
+    "title": "Source Notes",
+    "kind": "AI citations and sources",
+    "description": "Answer with numbered sources. Press a mark to read the passage, or a source to see every line it backs.",
+    "category": "ai",
+    "tags": [
+      "citations",
+      "sources",
+      "references",
+      "footnotes",
+      "chat",
+      "RAG",
+      "answer",
+      "grounding"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
+  },
+  {
     "slug": "split-action",
     "title": "Split Action",
     "kind": "split button",
@@ -685,6 +809,26 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 560
+  },
+  {
+    "slug": "spot-tour",
+    "title": "Spot Tour",
+    "kind": "product tour",
+    "description": "Guided tour that walks a light from one thing to the next. What is in the light still works, so people learn by doing.",
+    "category": "overlays",
+    "tags": [
+      "tour",
+      "onboarding",
+      "walkthrough",
+      "spotlight",
+      "coach marks",
+      "guide",
+      "first run"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 640
   },
   {
     "slug": "stack-deck",
@@ -871,6 +1015,27 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 600
+  },
+  {
+    "slug": "voice-pebble",
+    "title": "Voice Pebble",
+    "kind": "AI voice button",
+    "description": "Voice button for an assistant. Rings of sound travel in while you talk and out when it answers, so you always know whose turn it is.",
+    "category": "ai",
+    "tags": [
+      "voice",
+      "microphone",
+      "speech",
+      "orb",
+      "listening",
+      "audio level",
+      "useMicLevel",
+      "hook"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 520
   },
   {
     "slug": "waitlist-page",

@@ -1,0 +1,19 @@
+{
+  "slug": "ledger-table",
+  "title": "Ledger Table",
+  "kind": "sortable data table",
+  "description": "Table that adds itself up. Rows travel when you sort, totals follow the rows you pick, and it folds into two lines on a phone.",
+  "category": "data",
+  "tags": ["table", "data grid", "sort", "select rows", "totals", "sum", "responsive table", "checkbox"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 800,
+  "controls": [
+    { "prop": "selectable", "type": "switch", "default": true },
+    { "prop": "duration", "type": "range", "min": 0, "max": 1200, "step": 20, "default": 420, "unit": "ms" },
+    { "prop": "locale", "type": "text", "default": "en-US" }
+  ],
+  "source": { "id": "original" }
+}

@@ -12,6 +12,19 @@ export type StageReport = { kit: "ready" | "open"; slug: string };
 
 const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]";
 
+// A demo that opens by itself moves focus into itself. Inside a frame that would take the keyboard away
+// from the page around it, so nothing here may take focus until someone comes in on purpose.
+if (typeof window !== "undefined" && window.parent !== window) {
+  const real = HTMLElement.prototype.focus;
+  const signs = ["pointerdown", "keydown", "focus"] as const;
+  const welcome = () => {
+    HTMLElement.prototype.focus = real;
+    signs.forEach((sign) => window.removeEventListener(sign, welcome, true));
+  };
+  HTMLElement.prototype.focus = () => {};
+  signs.forEach((sign) => window.addEventListener(sign, welcome, true));
+}
+
 /** Runs one demo alone in a frame, and takes orders from the page that holds the frame. */
 export function PreviewStage({ slug, page }: { slug: string; page: boolean }) {
   // A sample page brings its own main and h1.

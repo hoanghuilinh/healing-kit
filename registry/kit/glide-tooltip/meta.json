@@ -1,0 +1,20 @@
+{
+  "slug": "glide-tooltip",
+  "title": "Glide Tooltip",
+  "kind": "animated tooltip for toolbars",
+  "description": "One label that glides along a row of buttons, shows the shortcut as real keys, and lets a finger hold and slide to read them all.",
+  "category": "overlays",
+  "tags": ["tooltip", "toolbar", "keyboard shortcut", "kbd", "hint", "hover label", "touch"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 480,
+  "controls": [
+    { "prop": "side", "type": "select", "options": ["top", "bottom"], "default": "bottom" },
+    { "prop": "delay", "type": "range", "min": 0, "max": 1000, "step": 50, "default": 350, "unit": "ms" },
+    { "prop": "duration", "type": "range", "min": 0, "max": 900, "step": 20, "default": 320, "unit": "ms" },
+    { "prop": "gap", "type": "range", "min": 2, "max": 24, "step": 1, "default": 12, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}
