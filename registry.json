@@ -4,6 +4,39 @@
   "homepage": "https://github.com/hoanghuilinh/healing-kit",
   "items": [
     {
+      "name": "answer-list",
+      "type": "registry:ui",
+      "title": "Answer List",
+      "description": "FAQ section with a search that ignores accents, where the browser's own find opens the right answer.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/answer-list/answer-list.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
+      "name": "bento-wall",
+      "type": "registry:ui",
+      "title": "Bento Wall",
+      "description": "Feature section on tiles of mixed sizes that packs itself at any width and never leaves a hole.",
+      "files": [
+        {
+          "path": "registry/kit/bento-wall/bento-wall.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "code-input",
       "type": "registry:ui",
       "title": "Code Input",
@@ -14,6 +47,24 @@
       "files": [
         {
           "path": "registry/kit/code-input/code-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "command-bar",
+      "type": "registry:ui",
+      "title": "Command Bar",
+      "description": "Search for actions and pages that forgives skipped letters, initials and missing accents.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/command-bar/command-bar.tsx",
           "type": "registry:ui"
         }
       ],
@@ -37,6 +88,54 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "contour-lines",
+      "type": "registry:ui",
+      "title": "Contour Lines",
+      "description": "Topographic background for heroes and covers, where the land rises under the pointer.",
+      "files": [
+        {
+          "path": "registry/kit/contour-lines/contour-lines.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
+      "name": "copy-chip",
+      "type": "registry:ui",
+      "title": "Copy Chip",
+      "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/copy-chip/copy-chip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "dither-sky",
+      "type": "registry:ui",
+      "title": "Dither Sky",
+      "description": "Animated sky for covers and heroes, printed in a few flat colors like an old game screen.",
+      "files": [
+        {
+          "path": "registry/kit/dither-sky/dither-sky.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {
@@ -136,6 +235,36 @@
       ]
     },
     {
+      "name": "letter-swap",
+      "type": "registry:ui",
+      "title": "Letter Swap",
+      "description": "Headline word that turns into the next one, while the letters they share travel to their new place.",
+      "files": [
+        {
+          "path": "registry/kit/letter-swap/letter-swap.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "marker-sweep",
+      "type": "registry:ui",
+      "title": "Marker Sweep",
+      "description": "Highlighter for the words that matter, drawn line by line in reading order as they come on screen.",
+      "files": [
+        {
+          "path": "registry/kit/marker-sweep/marker-sweep.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
       "name": "marquee",
       "type": "registry:ui",
       "title": "Marquee",
@@ -219,6 +348,27 @@
       ]
     },
     {
+      "name": "pricing-fit",
+      "type": "registry:ui",
+      "title": "Pricing Fit",
+      "description": "Pricing section where visitors set their size and the cheapest plan that fits steps forward.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/pricing-fit/pricing-fit.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "prompt-box",
       "type": "registry:ui",
       "title": "Prompt Box",
@@ -270,6 +420,21 @@
       ]
     },
     {
+      "name": "scrub-chart",
+      "type": "registry:ui",
+      "title": "Scrub Chart",
+      "description": "Line chart for one number over time. Move to read a day, drag to measure the change between two.",
+      "files": [
+        {
+          "path": "registry/kit/scrub-chart/scrub-chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "sliding-tabs",
       "type": "registry:ui",
       "title": "Sliding Tabs",
@@ -285,6 +450,43 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "split-action",
+      "type": "registry:ui",
+      "title": "Split Action",
+      "description": "Button with more than one way to do the job. The way you pick stays on the button.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/split-action/split-action.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "stack-deck",
+      "type": "registry:ui",
+      "title": "Stack Deck",
+      "description": "Pile of cards for photos, tips or profiles that you leaf through by throwing the top one.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/stack-deck/stack-deck.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -336,6 +538,30 @@
       ]
     },
     {
+      "name": "studio-dashboard",
+      "type": "registry:ui",
+      "title": "Studio Dashboard",
+      "description": "Morning page for a small shop: sales you can measure, a year of orders, and who is waiting for a reply.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/heat-calendar",
+        "hoanghuilinh/healing-kit/number-roll",
+        "hoanghuilinh/healing-kit/scrub-chart",
+        "hoanghuilinh/healing-kit/sliding-tabs"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/studio-dashboard/studio-dashboard.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "tag-input",
       "type": "registry:ui",
       "title": "Tag Input",
@@ -351,6 +577,21 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "tear-ticket",
+      "type": "registry:ui",
+      "title": "Tear Ticket",
+      "description": "Ticket with a stub people pull off to check in, claim a gift or redeem an offer.",
+      "files": [
+        {
+          "path": "registry/kit/tear-ticket/tear-ticket.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -403,6 +644,29 @@
       ],
       "categories": [
         "overlays"
+      ]
+    },
+    {
+      "name": "waitlist-page",
+      "type": "registry:ui",
+      "title": "Waitlist Page",
+      "description": "Full page for a product that is not out yet. People leave an address and get a numbered ticket to share.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/copy-chip",
+        "hoanghuilinh/healing-kit/dither-sky",
+        "hoanghuilinh/healing-kit/tear-ticket"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/waitlist-page/waitlist-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     },
     {

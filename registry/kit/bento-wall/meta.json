@@ -1,0 +1,18 @@
+{
+  "slug": "bento-wall",
+  "title": "Bento Wall",
+  "description": "Feature section on tiles of mixed sizes that packs itself at any width and never leaves a hole.",
+  "category": "blocks",
+  "tags": ["bento", "features", "grid", "landing page", "section", "tiles"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1080,
+  "controls": [
+    { "prop": "gap", "type": "range", "min": 0, "max": 32, "step": 2, "default": 12, "unit": "px" },
+    { "prop": "radius", "type": "range", "min": 0, "max": 48, "step": 2, "default": 28, "unit": "px" },
+    { "prop": "row", "type": "range", "min": 11, "max": 22, "step": 0.5, "default": 15, "unit": "rem" }
+  ],
+  "source": { "id": "original" }
+}

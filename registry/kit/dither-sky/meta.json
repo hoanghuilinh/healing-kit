@@ -1,0 +1,25 @@
+{
+  "slug": "dither-sky",
+  "title": "Dither Sky",
+  "description": "Animated sky for covers and heroes, printed in a few flat colors like an old game screen.",
+  "category": "backgrounds",
+  "tags": ["dither", "pixel", "clouds", "retro", "hero", "shader", "animated background"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Dusk", "options": {
+      "Dusk": ["#1b1b3a", "#5b3f8c", "#e0607e", "#ffb26b", "#fff1c9"],
+      "Noon": ["#1559b3", "#3f8fe0", "#9accf2", "#ffffff"],
+      "Storm": ["#10201f", "#24514d", "#6d9c8c", "#e4ecd0"],
+      "Two inks": ["#c23b22", "#f7e9d4"],
+      "Newsprint": ["#1a1a1a", "#8c8c8c", "#ffffff"]
+    } },
+    { "prop": "pixel", "type": "range", "min": 1, "max": 12, "step": 1, "default": 3, "unit": "px" },
+    { "prop": "cover", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.55 },
+    { "prop": "speed", "type": "range", "min": 0, "max": 8, "step": 0.5, "default": 1 },
+    { "prop": "sun", "type": "range", "min": 0, "max": 1, "step": 0.02, "default": 0.72 }
+  ],
+  "source": { "id": "original" }
+}

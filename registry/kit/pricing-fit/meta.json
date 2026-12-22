@@ -1,0 +1,18 @@
+{
+  "slug": "pricing-fit",
+  "title": "Pricing Fit",
+  "description": "Pricing section where visitors set their size and the cheapest plan that fits steps forward.",
+  "category": "blocks",
+  "tags": ["pricing", "plans", "saas", "calculator", "section", "monthly yearly"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1080,
+  "controls": [
+    { "prop": "yearly", "type": "range", "min": 0, "max": 0.5, "step": 0.05, "default": 0.2 },
+    { "prop": "currency", "type": "select", "options": ["USD", "EUR", "GBP", "SGD"], "default": "USD" },
+    { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "de-DE", "ja-JP"], "default": "en-US" }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "split-action",
+  "title": "Split Action",
+  "description": "Button with more than one way to do the job. The way you pick stays on the button.",
+  "category": "buttons",
+  "tags": ["split button", "dropdown button", "menu", "send", "publish"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 560,
+  "controls": [
+    { "prop": "tone", "type": "select", "options": ["solid", "quiet"], "default": "solid" },
+    { "prop": "duration", "type": "range", "min": 0, "max": 1000, "step": 20, "default": 320, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

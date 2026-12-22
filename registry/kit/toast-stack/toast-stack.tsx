@@ -30,7 +30,7 @@ export interface ToastStackProps {
 
 let serial = 0;
 
-type Extra = { icon?: React.ReactNode; count: number };
+type Extra = { icon?: React.ReactNode; count: number; group?: string };
 
 /** Wrap your app once, then call useToast anywhere inside. */
 export function ToastStack({ children, position = "bottom-right", timeout = 5000, limit = 4, peek = 10 }: ToastStackProps) {
@@ -63,14 +63,17 @@ export function useToast() {
 
   return React.useCallback(
     ({ title, description, icon, group, action }: ToastNote) => {
-      const before = group ? latest.current.find((toast) => toast.id === group && toast.transitionStatus !== "ending") : undefined;
+      const before = group ? latest.current.find((toast) => toast.data?.group === group && toast.transitionStatus !== "ending") : undefined;
       const count = (before?.data?.count ?? 0) + 1;
-      const id = group ?? `note-${(serial += 1)}`;
+      // A group that is already in front updates in place. One that got buried comes back on top.
+      const front = before && latest.current[0] === before;
+      if (before && !front) close(before.id);
+      const id = front ? before.id : `note-${(serial += 1)}`;
       return add({
         id,
         title: typeof title === "function" ? title(count) : title,
         description,
-        data: { icon, count },
+        data: { icon, count, group },
         actionProps: action && { children: action.label, onClick: () => (action.onClick(count), close(id)) },
       });
     },

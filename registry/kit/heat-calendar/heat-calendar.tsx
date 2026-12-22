@@ -17,6 +17,8 @@ export interface HeatCalendarProps extends Omit<React.ComponentProps<"div">, "ch
   /** 0 starts weeks on Sunday, 1 on Monday. */
   weekStart?: number;
   locale?: string;
+  /** Any CSS color for the busiest days. Quiet days are thinner mixes of it. */
+  color?: string;
   /** Turns a value into words. */
   describe?: (value: number) => string;
 }
@@ -33,6 +35,7 @@ export function HeatCalendar({
   gap = 3,
   weekStart = 1,
   locale = "en-US",
+  color = "var(--primary)",
   describe = (value) => (value ? `${value} ${value === 1 ? "entry" : "entries"}` : "Nothing"),
   className,
   "aria-label": label = "Activity by day",
@@ -74,7 +77,7 @@ export function HeatCalendar({
   });
   const say = (time: number) => `${describe(data[key(time)] ?? 0)} on ${format.full.format(time)}`;
   const focus = day ?? last;
-  const shade = (n: number) => (n ? `color-mix(in oklab, var(--primary) ${[0, 24, 48, 74, 100][n]}%, var(--muted))` : "var(--muted)");
+  const shade = (n: number) => (n ? `color-mix(in oklab, ${color} ${[0, 24, 48, 74, 100][n]}%, var(--muted))` : "var(--muted)");
 
   const move = (event: React.KeyboardEvent) => {
     const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];

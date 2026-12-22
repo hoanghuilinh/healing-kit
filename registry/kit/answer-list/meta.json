@@ -1,0 +1,18 @@
+{
+  "slug": "answer-list",
+  "title": "Answer List",
+  "description": "FAQ section with a search that ignores accents, where the browser's own find opens the right answer.",
+  "category": "blocks",
+  "tags": ["faq", "accordion", "help", "support", "questions", "section"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 960,
+  "controls": [
+    { "prop": "single", "type": "switch", "default": true },
+    { "prop": "search", "type": "switch", "default": true },
+    { "prop": "placeholder", "type": "text", "default": "Search the answers" }
+  ],
+  "source": { "id": "original" }
+}

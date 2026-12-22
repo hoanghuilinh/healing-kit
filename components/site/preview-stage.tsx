@@ -13,7 +13,9 @@ export type StageReport = { kit: "ready" | "open"; slug: string };
 const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]";
 
 /** Runs one demo alone in a frame, and takes orders from the page that holds the frame. */
-export function PreviewStage({ slug }: { slug: string }) {
+export function PreviewStage({ slug, page }: { slug: string; page: boolean }) {
+  // A sample page brings its own main and h1.
+  const Stage = page ? "div" : "main";
   const Demo = demos[slug as keyof typeof demos] as React.ComponentType<Record<string, unknown>>;
   const [props, setProps] = React.useState<Record<string, unknown>>({});
   const [run, setRun] = React.useState(0);
@@ -69,9 +71,9 @@ export function PreviewStage({ slug }: { slug: string }) {
   }, [slug]);
 
   return (
-    <main ref={stage} className="stage">
-      <h1 className="sr-only">Preview</h1>
+    <Stage ref={stage as React.Ref<never>} className="stage">
+      {!page && <h1 className="sr-only">Preview</h1>}
       <Demo key={run} {...props} />
-    </main>
+    </Stage>
   );
 }

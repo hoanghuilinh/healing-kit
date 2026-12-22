@@ -1,0 +1,18 @@
+{
+  "slug": "studio-dashboard",
+  "title": "Studio Dashboard",
+  "description": "Morning page for a small shop: sales you can measure, a year of orders, and who is waiting for a reply.",
+  "category": "pages",
+  "tags": ["dashboard", "analytics", "shop", "admin", "overview", "charts"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "tile": 1200,
+  "controls": [
+    { "prop": "accent", "type": "text", "default": "var(--primary)" },
+    { "prop": "currency", "type": "select", "options": ["USD", "EUR", "GBP", "SGD"], "default": "USD" },
+    { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "de-DE", "ja-JP"], "default": "en-US" }
+  ],
+  "source": { "id": "original" }
+}

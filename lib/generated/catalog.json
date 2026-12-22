@@ -1,5 +1,41 @@
 [
   {
+    "slug": "answer-list",
+    "title": "Answer List",
+    "description": "FAQ section with a search that ignores accents, where the browser's own find opens the right answer.",
+    "category": "blocks",
+    "tags": [
+      "faq",
+      "accordion",
+      "help",
+      "support",
+      "questions",
+      "section"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 960
+  },
+  {
+    "slug": "bento-wall",
+    "title": "Bento Wall",
+    "description": "Feature section on tiles of mixed sizes that packs itself at any width and never leaves a hole.",
+    "category": "blocks",
+    "tags": [
+      "bento",
+      "features",
+      "grid",
+      "landing page",
+      "section",
+      "tiles"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1080
+  },
+  {
     "slug": "code-input",
     "title": "Code Input",
     "description": "One-time code field for sign in and two-factor checks, whose boxes join into one when the code is right.",
@@ -18,6 +54,24 @@
     "tile": 560
   },
   {
+    "slug": "command-bar",
+    "title": "Command Bar",
+    "description": "Search for actions and pages that forgives skipped letters, initials and missing accents.",
+    "category": "forms",
+    "tags": [
+      "command palette",
+      "search",
+      "fuzzy",
+      "autocomplete",
+      "combobox",
+      "cmdk"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 620
+  },
+  {
     "slug": "compare-slider",
     "title": "Compare Slider",
     "description": "Before and after viewer for photos, renders or redesigns, with a divider that can lean.",
@@ -33,6 +87,61 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 640
+  },
+  {
+    "slug": "contour-lines",
+    "title": "Contour Lines",
+    "description": "Topographic background for heroes and covers, where the land rises under the pointer.",
+    "category": "backgrounds",
+    "tags": [
+      "topographic",
+      "map",
+      "lines",
+      "hero",
+      "shader",
+      "animated background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 800
+  },
+  {
+    "slug": "copy-chip",
+    "title": "Copy Chip",
+    "description": "Copy button for links, keys and codes that keeps both ends readable and confirms with a spread of ink.",
+    "category": "buttons",
+    "tags": [
+      "copy",
+      "clipboard",
+      "share link",
+      "api key",
+      "invite",
+      "truncate"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 520
+  },
+  {
+    "slug": "dither-sky",
+    "title": "Dither Sky",
+    "description": "Animated sky for covers and heroes, printed in a few flat colors like an old game screen.",
+    "category": "backgrounds",
+    "tags": [
+      "dither",
+      "pixel",
+      "clouds",
+      "retro",
+      "hero",
+      "shader",
+      "animated background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 800
   },
   {
     "slug": "dock",
@@ -140,6 +249,40 @@
     "tile": 860
   },
   {
+    "slug": "letter-swap",
+    "title": "Letter Swap",
+    "description": "Headline word that turns into the next one, while the letters they share travel to their new place.",
+    "category": "text",
+    "tags": [
+      "rotating text",
+      "word rotate",
+      "morphing text",
+      "headline",
+      "hero"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 660
+  },
+  {
+    "slug": "marker-sweep",
+    "title": "Marker Sweep",
+    "description": "Highlighter for the words that matter, drawn line by line in reading order as they come on screen.",
+    "category": "text",
+    "tags": [
+      "highlight",
+      "marker",
+      "underline",
+      "quote",
+      "emphasis"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 660
+  },
+  {
     "slug": "marquee",
     "title": "Marquee",
     "description": "Endless row for quotes, logos or photos that eases to a stop when you reach for it.",
@@ -233,6 +376,24 @@
     "tile": 640
   },
   {
+    "slug": "pricing-fit",
+    "title": "Pricing Fit",
+    "description": "Pricing section where visitors set their size and the cheapest plan that fits steps forward.",
+    "category": "blocks",
+    "tags": [
+      "pricing",
+      "plans",
+      "saas",
+      "calculator",
+      "section",
+      "monthly yearly"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1080
+  },
+  {
     "slug": "prompt-box",
     "title": "Prompt Box",
     "description": "Message box for an assistant, with rotating ideas to start from, attachments, and send that turns into stop.",
@@ -286,6 +447,24 @@
     "tile": 760
   },
   {
+    "slug": "scrub-chart",
+    "title": "Scrub Chart",
+    "description": "Line chart for one number over time. Move to read a day, drag to measure the change between two.",
+    "category": "data",
+    "tags": [
+      "line chart",
+      "area chart",
+      "analytics",
+      "trend",
+      "graph",
+      "sales"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 660
+  },
+  {
     "slug": "sliding-tabs",
     "title": "Sliding Tabs",
     "description": "Tabs whose pill stretches across to the next one and inks each label as it passes.",
@@ -301,6 +480,40 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 640
+  },
+  {
+    "slug": "split-action",
+    "title": "Split Action",
+    "description": "Button with more than one way to do the job. The way you pick stays on the button.",
+    "category": "buttons",
+    "tags": [
+      "split button",
+      "dropdown button",
+      "menu",
+      "send",
+      "publish"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 560
+  },
+  {
+    "slug": "stack-deck",
+    "title": "Stack Deck",
+    "description": "Pile of cards for photos, tips or profiles that you leaf through by throwing the top one.",
+    "category": "cards",
+    "tags": [
+      "swipe",
+      "card stack",
+      "carousel",
+      "photos",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 660
   },
   {
     "slug": "steady-stream",
@@ -355,6 +568,24 @@
     "tile": 1000
   },
   {
+    "slug": "studio-dashboard",
+    "title": "Studio Dashboard",
+    "description": "Morning page for a small shop: sales you can measure, a year of orders, and who is waiting for a reply.",
+    "category": "pages",
+    "tags": [
+      "dashboard",
+      "analytics",
+      "shop",
+      "admin",
+      "overview",
+      "charts"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1200
+  },
+  {
     "slug": "tag-input",
     "title": "Tag Input",
     "description": "Field for several short values, with suggestions, pasted lists and a safe way to delete.",
@@ -371,6 +602,24 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 520
+  },
+  {
+    "slug": "tear-ticket",
+    "title": "Tear Ticket",
+    "description": "Ticket with a stub people pull off to check in, claim a gift or redeem an offer.",
+    "category": "cards",
+    "tags": [
+      "ticket",
+      "coupon",
+      "event",
+      "check-in",
+      "drag",
+      "voucher"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 700
   },
   {
     "slug": "thinking-steps",
@@ -424,6 +673,24 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "tile": 600
+  },
+  {
+    "slug": "waitlist-page",
+    "title": "Waitlist Page",
+    "description": "Full page for a product that is not out yet. People leave an address and get a numbered ticket to share.",
+    "category": "pages",
+    "tags": [
+      "waitlist",
+      "coming soon",
+      "launch",
+      "email capture",
+      "landing page",
+      "signup"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "tile": 1200
   },
   {
     "slug": "word-reveal",
