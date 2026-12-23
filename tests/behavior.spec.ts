@@ -545,9 +545,12 @@ test("theme-wipe: đổi giao diện, giảm chuyển động thì đổi ngay",
 
 test("mega-nav: khung lướt giữa hai menu, ảnh theo dòng đang trỏ, màn hẹp mở nhóm tại chỗ", async ({ page }) => {
   await open(page, "mega-nav");
-  await page.getByRole("button", { name: "Journeys" }).hover();
   const ridge = page.getByRole("link", { name: /Ridge to ridge/ });
-  await ridge.hover();
+  await expect(async () => {
+    await page.mouse.move(5, 700);
+    await page.getByRole("button", { name: "Journeys" }).hover();
+    await ridge.hover({ timeout: 1000 });
+  }).toPass();
   await expect(page.locator("img[src*=ridges].opacity-100").last()).toBeVisible();
   await page.getByRole("button", { name: "Stays" }).hover();
   await expect(page.getByRole("link", { name: /City rooms/ })).toBeVisible();
@@ -3727,12 +3730,12 @@ test("think-twice: hỏi rõ mất gì, còn gì; xoá rồi vẫn hoàn tác đ
   await expect(page.getByRole("listitem").first()).not.toHaveClass(/opacity-25/);
   await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
 
-  await tune(page, { grace: 1 });
+  await tune(page, { grace: 3 });
   await bin.click();
   await dialog.getByRole("button", { name: "Delete 214 photos" }).click();
   // Trỏ vào thì đồng hồ dừng.
   await page.getByRole("button", { name: "Undo" }).hover();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(3500);
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(3);
   await page.mouse.move(5, 5);

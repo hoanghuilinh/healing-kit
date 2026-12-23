@@ -22,7 +22,7 @@ function write(file, content) {
 }
 const json = (value) => JSON.stringify(value, null, 2) + "\n";
 
-const helper = read("registry/lib/shader.ts").trimEnd();
+const helper = read("registry/lib/shader.ts").split("\n\n// Dòng này không theo")[0].trimEnd();
 const slugs = readdirSync(KIT).filter((d) => existsSync(path.join(KIT, d, "meta.json"))).sort();
 
 /** Giá trị mặc định nằm ở đâu trong code, để website đổi đúng chỗ khi người dùng chỉnh thông số. */
@@ -87,7 +87,7 @@ const catalog = slugs.map((slug) => {
   if (at >= 0) {
     const own = source.slice(0, at);
     // Component không đổi màu hex thì không mang theo hàm thừa.
-    source = `${own}${HELPER_MARK}\n${own.includes("hexToRgb(") ? helper : helper.slice(0, helper.indexOf("\n\nfunction hexToRgb"))}\n`;
+    source = `${own}${HELPER_MARK}\n${/\bhexToRgb\b/.test(own) ? helper : helper.slice(0, helper.indexOf("\n\nfunction hexToRgb"))}\n`;
     write(file, source);
   }
   const demo = read(`registry/kit/${slug}/demo.tsx`);

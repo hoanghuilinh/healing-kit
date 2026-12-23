@@ -233,6 +233,9 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Test tìm nút theo tên mà nút có `role="status"` bên trong: chữ nằm trong vùng đó vẫn tính vào tên nút, nhưng cả hai cùng đổi chữ thì tìm theo chữ ra hai chỗ. Tách câu báo ra ngoài nút, để `sr-only`.
 - Vẽ đồ ăn bằng shader: dựng bản đồ độ cao rồi tính sáng từ đó, thêm hạt dầu bóng và bóng đổ ngắn. Vật có số lượng thay đổi (trứng) thì vẽ rời, nền trong suốt, rồi xếp bằng CSS.
 - `generate` chỉ kèm `hexToRgb` khi component có gọi. Shader không nhận màu thì file dán về gọn hơn, và ESLint của người dùng không báo hàm thừa.
+- Bản đầu của việc trên tìm chữ `hexToRgb(` nên bỏ sót chỗ viết `flatMap(hexToRgb)`, ba nền cũ hỏng. `tsc` ở máy im lặng vì `registry/lib/shader.ts` không có `export`: TypeScript coi hàm trong đó là hàm chung của cả dự án. Đã thêm `export` để từ nay `tsc` báo ngay. Bài học: sửa script sinh file thì chạy test của mọi component dùng nó, không chỉ món đang làm.
+- Đưa focus tới phần tử vừa hiện: `setState` trong `setTimeout` hay sau `await` thì React vẽ trễ hơn một khung hình trên máy chậm, nên `requestAnimationFrame(() => ref.current?.focus())` trượt mất. Dùng effect theo state. Trong sự kiện bấm thì `requestAnimationFrame` vẫn đúng.
 - Vạch dày đặc (90 ngày) ở 375px: khe giữa các vạch xuống 1px, ngày có chuyện thì tô thêm nền nhạt cùng màu, không thì vạch đỏ mảnh quá mắt không thấy.
 - Đếm bằng vạch tay: từ 2000 vạch trở lên thì mỗi vạch tính cho nhiều đơn vị, và nói rõ một vạch là bao nhiêu.
 - Ô `palette` trong `controls` cần `options` dạng `{"Tên": "#mã"}` và `default` là tên.
+- `onPointerEnter` của React không chạy khi phần tử che bên trên bị gỡ ngay dưới con trỏ (lớp nền hộp thoại vừa đóng). Thứ hiện ra ngay sau một lớp phủ thì dùng `onPointerOver`. Lỗi này chỉ hiện 1 lần trong 6, test chập chờn ở CI mới lộ ra: test chập chờn thì tìm nguyên nhân, đừng chỉ chạy lại.

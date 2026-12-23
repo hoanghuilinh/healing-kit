@@ -253,7 +253,8 @@ function Last({ asked, from, kept, grace, onAnswer, onLeave }: { asked: Asked; f
   return (
     <div
       ref={pill}
-      onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)}
+      // Not onPointerEnter: React misses it when the backdrop goes away right under the pointer.
+      onPointerOver={(event) => event.pointerType === "mouse" && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}

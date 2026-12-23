@@ -79,11 +79,11 @@ export function CheckoutPage({ brand, back = "#", items, delivery, currency = "E
       throw new Error("missing");
     }
     await onPay({ ...form, delivery: way, items: list.map((item) => ({ id: item.id, count: counts[item.id] })), total });
-    setTimeout(() => {
-      setPaid(true);
-      requestAnimationFrame(() => done.current?.focus());
-    }, 900);
+    setTimeout(() => setPaid(true), 900);
   };
+  React.useEffect(() => {
+    if (paid) done.current?.focus();
+  }, [paid]);
 
   const ring = "outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   const step = cn("grid size-9 place-items-center rounded-full hover:bg-foreground/10 pointer-coarse:size-11", ring);

@@ -202,3 +202,6 @@ function hexToRgb(hex: string) {
   const full = value.length === 3 ? value.replace(/./g, "$&$&") : value;
   return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255);
 }
+
+// Dòng này không theo vào component. Có nó thì file là một module, và tsc báo được khi component thiếu phần đuôi.
+export { createShader, hexToRgb };

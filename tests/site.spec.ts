@@ -101,7 +101,8 @@ test("lọc Just added: chỉ hiện lô mới nhất, chọn danh mục thì th
   await page.goto("/components");
   await page.getByRole("button", { name: /^Just added/ }).click();
   await expect(page).toHaveURL(/new=1/);
-  await expect(page.locator("article")).toHaveCount(8);
+  const newest = Math.max(...catalog.map((c) => c.batch));
+  await expect(page.locator("article")).toHaveCount(catalog.filter((c) => c.batch === newest && c.status === "stable").length);
   await page.getByRole("button", { name: /^Text/ }).click();
   await expect(page).not.toHaveURL(/new=/);
 });
