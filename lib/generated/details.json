@@ -11284,6 +11284,125 @@
       "id": "original"
     }
   },
+  "mother-tongue": {
+    "dependencies": [
+      "@base-ui/react",
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "placeholder",
+        "type": "text",
+        "default": "Japanese, japonais, 日本語"
+      }
+    ],
+    "spots": {
+      "placeholder": [
+        3022,
+        3047
+      ]
+    },
+    "groups": [
+      {
+        "name": "Tongue",
+        "props": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "description": "As in the lang attribute: \"en\", \"pt-BR\"."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "description": "Its name in its own words. Left out, the browser knows it."
+          },
+          {
+            "name": "letter",
+            "type": "string",
+            "required": false,
+            "description": "A letter that belongs to it, in place of a flag."
+          },
+          {
+            "name": "done",
+            "type": "number",
+            "required": false,
+            "description": "How much of the site is in this language, from 0 to 1."
+          }
+        ]
+      },
+      {
+        "name": "MotherTongueProps",
+        "props": [
+          {
+            "name": "languages",
+            "type": "Tongue[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onValueChange",
+            "type": "(code: string) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onTry",
+            "type": "(code: string) => void",
+            "required": false,
+            "description": "Called with the language to show for now, while somebody looks around. In the end that is the chosen one."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "Names the button and the list, in the language of the page.",
+            "default": "\"Language\""
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "description": "Shows that every name works, not only the English one.",
+            "default": "\"Japanese, japonais, 日本語\""
+          },
+          {
+            "name": "empty",
+            "type": "string",
+            "required": false,
+            "description": "Shown when there is no such language.",
+            "default": "\"Not here yet\""
+          },
+          {
+            "name": "partly",
+            "type": "(percent: number) => string",
+            "required": false,
+            "description": "Says how much of the site is in a language.",
+            "default": "(percent) => `${percent}% done`"
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { Popover } from \"@base-ui/react/popover\";\nimport { CheckIcon, ChevronDownIcon, LanguageIcon, MagnifierIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface Tongue {\n  /** As in the lang attribute: \"en\", \"pt-BR\". */\n  code: string;\n  /** Its name in its own words. Left out, the browser knows it. */\n  name?: string;\n  /** A letter that belongs to it, in place of a flag. */\n  letter?: string;\n  /** How much of the site is in this language, from 0 to 1. */\n  done?: number;\n}\n\nexport interface MotherTongueProps extends Omit<React.ComponentProps<\"div\">, \"onChange\"> {\n  languages: Tongue[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (code: string) => void;\n  /** Called with the language to show for now, while somebody looks around. In the end that is the chosen one. */\n  onTry?: (code: string) => void;\n  /** Names the button and the list, in the language of the page. */\n  label?: string;\n  /** Shows that every name works, not only the English one. */\n  placeholder?: string;\n  /** Shown when there is no such language. */\n  empty?: string;\n  /** Says how much of the site is in a language. */\n  partly?: (percent: number) => string;\n}\n\n/** Letters people know their language by. */\nconst LETTERS: Record<string, string> = { ar: \"ع\", cs: \"Ř\", da: \"Ø\", de: \"ß\", el: \"Ω\", en: \"A\", es: \"Ñ\", fa: \"پ\", fi: \"Ä\", fr: \"Ç\", he: \"ש\", hi: \"अ\", hu: \"Ő\", id: \"I\", it: \"È\", ja: \"あ\", ko: \"한\", nb: \"Å\", nl: \"Ĳ\", pl: \"Ł\", pt: \"Ã\", ro: \"Ț\", ru: \"Я\", sv: \"Å\", th: \"ก\", tr: \"Ğ\", uk: \"Ї\", vi: \"Ư\", zh: \"文\", \"zh-CN\": \"简\", \"zh-Hans\": \"简\", \"zh-Hant\": \"繁\", \"zh-HK\": \"繁\", \"zh-TW\": \"繁\" };\n\nconst base = (code: string) => code.split(\"-\")[0];\nconst same = (a: string, b: string) => a === b || base(a) === base(b);\nconst letter = (one: Tongue) => one.letter ?? LETTERS[one.code] ?? LETTERS[base(one.code)] ?? own(one).charAt(0);\n\nconst books = new Map<string, Intl.DisplayNames | null>();\n/** What a language is called in another one. */\nfunction named(code: string, inside: string) {\n  if (!books.has(inside)) {\n    try {\n      books.set(inside, new Intl.DisplayNames([inside], { type: \"language\", fallback: \"none\" }));\n    } catch {\n      books.set(inside, null);\n    }\n  }\n  try {\n    return books.get(inside)?.of(code) ?? \"\";\n  } catch {\n    return \"\";\n  }\n}\n\nconst own = (one: Tongue) => {\n  const name = one.name ?? (named(one.code, one.code) || one.code);\n  return name.charAt(0).toLocaleUpperCase(one.code) + name.slice(1);\n};\n\n/** Without its accents, because not every keyboard has them. */\nconst plain = (text: string) =>\n  text\n    .normalize(\"NFD\")\n    .replace(/\\p{M}/gu, \"\")\n    .toLowerCase()\n    .replace(/đ/g, \"d\")\n    .replace(/ı/g, \"i\")\n    .trim();\n\nconst never = () => () => {};\nconst spoken = () => navigator.languages.join();\n\n/** A language switcher for people who cannot read the page yet. */\nexport function MotherTongue({ languages, value, defaultValue, onValueChange, onTry, label = \"Language\", placeholder = \"Japanese, japonais, 日本語\", empty = \"Not here yet\", partly = (percent) => `${percent}% done`, className, ...props }: MotherTongueProps) {\n  const id = React.useId();\n  const popup = React.useRef<HTMLDivElement>(null);\n  const button = React.useRef<HTMLButtonElement>(null);\n  const [mine, setMine] = React.useState(defaultValue ?? languages[0]?.code);\n  const [before, setBefore] = React.useState<string>();\n  const [open, setOpen] = React.useState(false);\n  const [dir, setDir] = React.useState<string>();\n  const [query, setQuery] = React.useState(\"\");\n  const [active, setActive] = React.useState(-1);\n  const wanted = React.useSyncExternalStore(never, spoken, () => \"\")\n    .split(\",\")\n    .filter(Boolean);\n\n  const code = value ?? mine;\n  const now = languages.find((one) => one.code === code) ?? languages[0];\n  // Beside the button: the language they came from, or the first one of theirs that the site speaks.\n  const first = wanted.map((want) => languages.find((one) => one.code === want) ?? languages.find((one) => same(one.code, want))).find(Boolean);\n  const other = languages.find((one) => one.code === before) ?? first;\n\n  const words = plain(open ? query : \"\");\n  const list = languages.flatMap((one) => {\n    const name = named(one.code, code);\n    if (!words) return [{ one, name }];\n    // The name in every language of the site, and in those of the visitor.\n    const names = [own(one), name, ...[\"en\", ...wanted, ...languages.map((other) => other.code)].map((inside) => named(one.code, inside)), one.code];\n    const hit = names.find((text) => plain(text).startsWith(words) || plain(text).includes(` ${words}`));\n    return hit === undefined ? [] : [{ one, name: hit === own(one) || hit === one.code ? name : hit }];\n  });\n  const at = active < 0 ? (words ? 0 : list.findIndex(({ one }) => one === now)) : Math.min(active, list.length - 1);\n\n  // The page tries on whatever is lit up, but not everything the pointer passes on its way.\n  const trying = (open && list[at]?.one.code) || code;\n  const told = React.useRef(code);\n  const tell = React.useEffectEvent(() => {\n    if (told.current === trying) return;\n    told.current = trying;\n    onTry?.(trying);\n  });\n  React.useEffect(() => {\n    const rest = setTimeout(tell, 80);\n    return () => clearTimeout(rest);\n  }, [trying]);\n\n  const go = (next: string) => {\n    if (next !== code) setBefore(code);\n    setMine(next);\n    setOpen(false);\n    onValueChange?.(next);\n  };\n  const keys = (event: React.KeyboardEvent) => {\n    if (event.nativeEvent.isComposing) return;\n    const way = ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] } as Record<string, number[]>)[event.key];\n    if (event.key === \"Enter\" && list[at]) {\n      event.preventDefault();\n      return go(list[at].one.code);\n    }\n    // In the middle of a word, left and right belong to the word.\n    if (!way || (way[0] && query)) return;\n    event.preventDefault();\n    // By where things are, so that it is right for any number of columns, and from right to left as well.\n    const boxes = Array.from(popup.current?.querySelectorAll(\"[role=option]\") ?? [], (one) => one.getBoundingClientRect());\n    const here = boxes[at];\n    if (!here) return;\n    const far = boxes.map((box) => {\n      const [x, y] = [box.x - here.x, box.y - here.y];\n      const along = x * way[0] + y * way[1];\n      return along > 4 ? along + Math.abs(x * way[1] + y * way[0]) * 9 : Infinity;\n    });\n    const next = far.indexOf(Math.min(...far));\n    if (far[next] === Infinity) return;\n    setActive(next);\n    popup.current?.querySelectorAll(\"[role=option]\")[next]?.scrollIntoView({ block: \"nearest\" });\n  };\n\n  return (\n    <div className={cn(\"flex items-center text-sm font-medium\", className)} {...props}>\n      <Popover.Root\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n          setQuery(\"\");\n          setActive(-1);\n          // The list hangs outside the page, where it would not know which way the page reads.\n          if (button.current) setDir(getComputedStyle(button.current).direction);\n        }}\n      >\n        <Popover.Trigger ref={button} className=\"flex h-11 items-center gap-2 rounded-full px-3 outline-none hover:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/6\">\n          <LanguageIcon title={label} className=\"size-5\" />\n          <span lang={now.code} suppressHydrationWarning>\n            {own(now)}\n          </span>\n          <ChevronDownIcon aria-hidden className=\"-ml-0.5 size-4 opacity-60\" />\n        </Popover.Trigger>\n        <Popover.Portal>\n          <Popover.Positioner align=\"end\" sideOffset={6} collisionPadding={12} className=\"z-50\">\n            <Popover.Popup\n              ref={popup}\n              lang={code}\n              dir={dir}\n              className=\"flex max-h-[min(30rem,var(--available-height))] w-160 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) flex-col rounded-3xl border bg-popover text-popover-foreground shadow-xl outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none\"\n            >\n              <Popover.Title className=\"sr-only\">{label}</Popover.Title>\n              <label className=\"flex h-13 shrink-0 items-center gap-3 border-b border-border px-4\">\n                <MagnifierIcon aria-hidden className=\"size-5 text-muted-foreground\" />\n                <input\n                  role=\"combobox\"\n                  aria-label={label}\n                  aria-expanded\n                  aria-controls={`${id}-list`}\n                  aria-activedescendant={list[at] && `${id}-${list[at].one.code}`}\n                  aria-autocomplete=\"list\"\n                  autoComplete=\"off\"\n                  autoCapitalize=\"none\"\n                  spellCheck={false}\n                  value={query}\n                  onChange={(event) => {\n                    setQuery(event.target.value);\n                    setActive(-1);\n                  }}\n                  onKeyDown={keys}\n                  placeholder={placeholder}\n                  className=\"h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground\"\n                />\n              </label>\n              <ul id={`${id}-list`} role=\"listbox\" aria-label={label} onPointerLeave={() => setActive(-1)} className=\"grid min-h-0 grid-cols-1 gap-1 overflow-y-auto overscroll-contain p-2 sm:grid-cols-3\">\n                {list.map(({ one, name }, i) => (\n                  <li\n                    key={one.code}\n                    id={`${id}-${one.code}`}\n                    role=\"option\"\n                    aria-selected={i === at}\n                    aria-current={one === now || undefined}\n                    onPointerMove={(event) => event.pointerType === \"mouse\" && i !== at && setActive(i)}\n                    onClick={() => go(one.code)}\n                    className=\"group flex cursor-pointer items-center gap-3 rounded-[1.25rem] p-2 text-start aria-selected:bg-muted\"\n                  >\n                    <span aria-hidden lang={one.code} className=\"grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-lg font-semibold group-aria-selected:bg-foreground group-aria-selected:text-background\">\n                      {letter(one)}\n                    </span>\n                    <span className=\"min-w-0 flex-1 leading-tight\">\n                      <span className=\"flex items-center gap-1.5\">\n                        <span lang={one.code} dir=\"auto\" className=\"truncate text-base font-medium\">\n                          {own(one)}\n                        </span>\n                        {one === now && <CheckIcon aria-hidden className=\"size-4 shrink-0\" />}\n                      </span>\n                      <span className=\"block truncate text-[0.8125rem] font-normal text-foreground/70\">\n                        {name !== own(one) && name}\n                        {one.done !== undefined && one.done < 1 && (\n                          <>\n                            {name !== own(one) && \", \"}\n                            <bdi>{partly(Math.round(one.done * 100))}</bdi>\n                          </>\n                        )}\n                      </span>\n                    </span>\n                  </li>\n                ))}\n                {!list.length && (\n                  <li role=\"option\" aria-selected={false} aria-disabled className=\"p-4 text-muted-foreground sm:col-span-3\">\n                    {empty}\n                  </li>\n                )}\n              </ul>\n            </Popover.Popup>\n          </Popover.Positioner>\n        </Popover.Portal>\n      </Popover.Root>\n      {other && other !== now && (\n        <>\n          <span aria-hidden className=\"mx-1 h-4 w-px bg-foreground/20\" />\n          <button type=\"button\" lang={other.code} suppressHydrationWarning onClick={() => go(other.code)} className=\"h-11 rounded-full px-3 outline-none hover:bg-foreground/6 focus-visible:ring-3 focus-visible:ring-ring/50\">\n            {own(other)}\n          </button>\n        </>\n      )}\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { MotherTongue, type Tongue } from \"@/components/ui/mother-tongue\";\n\nconst languages: Tongue[] = [\n  { code: \"en\" },\n  { code: \"vi\" },\n  { code: \"ja\" },\n  { code: \"ko\" },\n  { code: \"zh\" },\n  { code: \"fr\" },\n  { code: \"es\" },\n  { code: \"de\" },\n  { code: \"uk\" },\n  { code: \"ar\" },\n  { code: \"hi\", done: 0.8 },\n  { code: \"tr\", done: 0.6 },\n];\n\nconst words: Record<string, [string, string, string]> = {\n  en: [\"Open until six\", \"Last entry is at five. Children come in free.\", \"Buy a ticket\"],\n  vi: [\"Mở cửa đến 6 giờ tối\", \"Vào cửa muộn nhất lúc 5 giờ. Trẻ em được miễn phí.\", \"Mua vé\"],\n  ja: [\"午後6時まで開館\", \"最終入館は午後5時です。お子さまは無料です。\", \"チケットを買う\"],\n  ko: [\"오후 6시까지 관람\", \"마지막 입장은 오후 5시입니다. 어린이는 무료입니다.\", \"티켓 구매\"],\n  zh: [\"开放至下午六点\", \"最后入场时间为下午五点。儿童免费。\", \"购票\"],\n  fr: [\"Ouvert jusqu’à 18 h\", \"Dernière entrée à 17 h. Gratuit pour les enfants.\", \"Acheter un billet\"],\n  es: [\"Abierto hasta las seis\", \"Última entrada a las cinco. Los niños entran gratis.\", \"Comprar entrada\"],\n  de: [\"Geöffnet bis 18 Uhr\", \"Letzter Einlass um 17 Uhr. Kinder haben freien Eintritt.\", \"Ticket kaufen\"],\n  uk: [\"Відчинено до 18:00\", \"Останній вхід о 17:00. Для дітей вхід вільний.\", \"Купити квиток\"],\n  ar: [\"مفتوح حتى السادسة\", \"آخر دخول في الخامسة. الدخول مجاني للأطفال.\", \"شراء تذكرة\"],\n  hi: [\"शाम छह बजे तक खुला\", \"आख़िरी प्रवेश पाँच बजे। बच्चों का प्रवेश निःशुल्क।\", \"टिकट खरीदें\"],\n  tr: [\"18.00’e kadar açık\", \"Son giriş 17.00’de. Çocuklar ücretsiz.\", \"Bilet al\"],\n};\n\nconst from = (code: string) => (code === \"ar\" ? \"rtl\" : \"ltr\");\n\nexport default function MotherTongueDemo() {\n  const [chosen, setChosen] = React.useState(\"en\");\n  const [shown, setShown] = React.useState(\"en\");\n  const [title, note, action] = words[shown];\n  return (\n    <main className=\"flex min-h-svh flex-col bg-[#f3ede2] p-5 text-[#22201c] sm:p-8 dark:bg-[#1b1917] dark:text-[#f3ede2]\">\n      {/* The menu stays where it is until somebody has chosen. */}\n      <header dir={from(chosen)} className=\"flex items-center justify-between gap-4\">\n        <p lang=\"en\" dir=\"ltr\" className=\"leading-[1.1] font-semibold\">\n          Harbor\n          <br />\n          Museum\n        </p>\n        <MotherTongue languages={languages} value={chosen} onValueChange={setChosen} onTry={setShown} className=\"-me-3\" data-kit-props />\n      </header>\n      <article lang={shown} dir={from(shown)} className=\"grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(13rem,1fr)_auto] gap-6 pt-5 sm:grid-cols-[minmax(0,1fr)_42%] sm:grid-rows-1 sm:gap-8 sm:pt-6\">\n        <div className=\"relative overflow-clip rounded-3xl sm:order-last\">\n          <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\" alt=\"\" className=\"absolute size-full object-cover object-[50%_25%]\" />\n        </div>\n        <div key={shown} className=\"self-end transition-opacity duration-200 motion-reduce:transition-none starting:opacity-0\">\n          <h2 className=\"text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl\">{title}</h2>\n          <p className=\"mt-4 min-h-14 max-w-md text-lg text-pretty\">{note}</p>\n          <button type=\"button\" className=\"mt-4 h-11 rounded-full bg-[#22201c] px-5 font-medium text-[#f3ede2] outline-none hover:bg-[#3b3731] focus-visible:ring-3 focus-visible:ring-[#22201c]/40 dark:bg-[#f3ede2] dark:text-[#22201c] dark:hover:bg-white\">\n            {action}\n          </button>\n        </div>\n      </article>\n    </main>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "moving-boxes": {
     "dependencies": [
       "@healing-icons/react"

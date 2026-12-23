@@ -1565,6 +1565,25 @@
       ]
     },
     {
+      "name": "mother-tongue",
+      "type": "registry:ui",
+      "title": "Mother Tongue",
+      "description": "A language switcher for people who cannot read the page yet. Every language goes by its own name and a letter of its own, no flags. You can look for it in any language, the page tries it on while you hover, and the way back stays in the words you came from.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/mother-tongue/mother-tongue.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "moving-boxes",
       "type": "registry:ui",
       "title": "Moving Boxes",

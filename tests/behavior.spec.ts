@@ -5897,6 +5897,8 @@ test("getting-warmer: gõ sai vẫn hiểu; hai chữ chọi nhau thì nói rõ 
   await open(page, "getting-warmer");
   const field = page.getByRole("combobox");
   await expect(async () => {
+    // Điền trước khi trang sẵn sàng thì React không biết; điền lại đúng chữ cũ cũng không báo gì, nên phải xoá trước.
+    await field.fill("");
     await field.fill("Chikcen soup");
     await expect(page.getByText("Read as chicken")).toBeVisible({ timeout: 1000 });
   }).toPass();
@@ -5941,4 +5943,88 @@ test("getting-warmer: mỗi vạch là một món; rê vào chữ gợi ý thì 
   await expect(field).toHaveAttribute("aria-activedescendant", (await second.getAttribute("id"))!);
   await field.press("Enter");
   await expect(page.getByText("Tonight: Lemon roast chicken.")).toBeVisible();
+});
+
+test("mother-tongue: gõ tên bằng thứ tiếng nào cũng ra, kể cả tiếng của người xem, không cần dấu", async ({ browser }) => {
+  // Trình duyệt tiếng Ý, mà trang không có tiếng Ý.
+  const page = await (await browser.newContext({ locale: "it-IT", baseURL: test.info().project.use.baseURL })).newPage();
+  await open(page, "mother-tongue");
+  const field = page.getByRole("combobox", { name: "Language" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Language English" }).click();
+    await expect(field).toBeFocused({ timeout: 1000 });
+  }).toPass();
+  await expect(page.getByRole("option")).toHaveCount(12);
+  for (const [typed, found] of [["nhat", "日本語Tiếng Nhật"], ["Japonais", "日本語japonais"], ["日本", "日本語Japanese"], ["giapp", "日本語giapponese"], ["turk", "TürkçeTurkish, 60% done"], ["alem", "Deutschalemán"], ["uk", "УкраїнськаUkrainian"]]) {
+    await field.fill(typed);
+    await expect(page.getByRole("option").first()).toHaveText(new RegExp(`${found}$`));
+  }
+  await field.fill("klingon");
+  await expect(page.getByRole("option")).toHaveText("Not here yet");
+  await field.press("Enter");
+  await expect(field).toBeVisible();
+  await page.context().close();
+});
+
+test("mother-tongue: dừng ở tiếng nào thì trang thử tiếng đó, bỏ đi thì về như cũ, chọn rồi vẫn có lối về", async ({ page }) => {
+  await open(page, "mother-tongue");
+  const article = page.locator("article");
+  const button = page.getByRole("button", { name: /^Language/ });
+  await expect(async () => {
+    await button.click();
+    await expect(page.getByRole("listbox")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.getByRole("option", { name: "العربية" }).hover();
+  await expect(article).toHaveAttribute("dir", "rtl");
+  await expect(article).toHaveAttribute("lang", "ar");
+  // Nút bấm vẫn đứng yên một chỗ cho tới khi chọn thật.
+  await expect(button).toHaveAccessibleName("Language English");
+  await page.keyboard.press("Escape");
+  await expect(article).toHaveAttribute("lang", "en");
+
+  await button.click();
+  await page.getByRole("option", { name: "日本語" }).click();
+  await expect(article).toHaveAttribute("lang", "ja");
+  await expect(button).toHaveAccessibleName("Language 日本語");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(article).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("button", { name: "日本語", exact: true })).toBeVisible();
+});
+
+test("mother-tongue: phím mũi tên đi theo đúng số cột, từ phải sang trái cũng đúng; máy người xem dùng tiếng nào thì mời tiếng đó", async ({ browser }) => {
+  const page = await (await browser.newContext({ locale: "vi-VN", baseURL: test.info().project.use.baseURL })).newPage();
+  await open(page, "mother-tongue");
+  await expect(page.getByRole("button", { name: "Tiếng Việt", exact: true })).toBeVisible();
+  const button = page.getByRole("button", { name: /^Language/ });
+  const lit = page.locator("[role=option][aria-selected=true]");
+  await expect(async () => {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(lit).toHaveText(/English/, { timeout: 1000 });
+  }).toPass();
+  await page.keyboard.press("ArrowDown");
+  await expect(lit).toHaveText(/한국어/);
+  await page.keyboard.press("ArrowRight");
+  await expect(lit).toHaveText(/中文/);
+  await page.keyboard.press("ArrowUp");
+  await expect(lit).toHaveText(/Tiếng Việt/);
+  await page.keyboard.press("ArrowUp");
+  await expect(lit).toHaveText(/Tiếng Việt/);
+  await expect(page.getByRole("combobox")).toHaveAttribute("aria-activedescendant", (await lit.getAttribute("id"))!);
+  await page.setViewportSize({ width: 390, height: 720 });
+  await page.keyboard.press("ArrowDown");
+  await expect(lit).toHaveText(/日本語/);
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.getByRole("combobox").fill("arab");
+  await page.keyboard.press("Enter");
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAccessibleName("Language العربية");
+
+  // Trang tiếng Ả Rập: bảng chọn đọc từ phải sang trái, mũi tên trái là đi tới.
+  await page.keyboard.press("Enter");
+  await expect(lit).toHaveText(/العربية/);
+  await expect(page.locator("[role=dialog]")).toHaveAttribute("dir", "rtl");
+  await page.keyboard.press("ArrowLeft");
+  await expect(lit).toHaveText(/हिन्दी/);
+  await page.context().close();
 });

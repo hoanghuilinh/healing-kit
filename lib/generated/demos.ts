@@ -92,6 +92,7 @@ export const demos = {
   "mega-nav": dynamic(() => import("@/registry/kit/mega-nav/demo")),
   "mesh-drift": dynamic(() => import("@/registry/kit/mesh-drift/demo")),
   "morph-dialog": dynamic(() => import("@/registry/kit/morph-dialog/demo")),
+  "mother-tongue": dynamic(() => import("@/registry/kit/mother-tongue/demo")),
   "moving-boxes": dynamic(() => import("@/registry/kit/moving-boxes/demo")),
   "near-hand": dynamic(() => import("@/registry/kit/near-hand/demo")),
   "needle-field": dynamic(() => import("@/registry/kit/needle-field/demo")),

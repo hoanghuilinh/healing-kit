@@ -1920,6 +1920,29 @@
     "tile": 800
   },
   {
+    "slug": "mother-tongue",
+    "title": "Mother Tongue",
+    "kind": "language switcher",
+    "description": "A language switcher for people who cannot read the page yet. Every language goes by its own name and a letter of its own, no flags. You can look for it in any language, the page tries it on while you hover, and the way back stays in the words you came from.",
+    "category": "navigation",
+    "tags": [
+      "language switcher",
+      "language picker",
+      "locale",
+      "i18n",
+      "translation",
+      "rtl",
+      "internationalization",
+      "popover",
+      "listbox"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "moving-boxes",
     "title": "Moving Boxes",
     "kind": "treemap",
