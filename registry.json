@@ -160,6 +160,21 @@
       ]
     },
     {
+      "name": "by-candlelight",
+      "type": "registry:ui",
+      "title": "By Candlelight",
+      "description": "A headline on a dark wall and a candle in your hand. Every letter throws its own shadow away from the flame, and a click blows it out.",
+      "files": [
+        {
+          "path": "registry/kit/by-candlelight/by-candlelight.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
       "name": "by-heart",
       "type": "registry:ui",
       "title": "By Heart",
@@ -511,6 +526,21 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "deep-end",
+      "type": "registry:ui",
+      "title": "Deep End",
+      "description": "A story told on the way down through the sea. The water darkens the way real water does, a color card loses red first and blue last, and in the dark whatever you stir lights up.",
+      "files": [
+        {
+          "path": "registry/kit/deep-end/deep-end.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {

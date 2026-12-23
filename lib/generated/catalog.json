@@ -190,6 +190,29 @@
     "tile": 420
   },
   {
+    "slug": "by-candlelight",
+    "title": "By Candlelight",
+    "kind": "text shadow effect",
+    "description": "A headline on a dark wall and a candle in your hand. Every letter throws its own shadow away from the flame, and a click blows it out.",
+    "category": "text",
+    "tags": [
+      "text shadow",
+      "candle",
+      "flashlight",
+      "light follows cursor",
+      "headline",
+      "hero",
+      "warm",
+      "restaurant",
+      "flame"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
+  },
+  {
     "slug": "by-heart",
     "title": "By Heart",
     "kind": "flashcards",
@@ -611,6 +634,29 @@
     "addedAt": "2026-12-22",
     "batch": 16,
     "tile": 920
+  },
+  {
+    "slug": "deep-end",
+    "title": "Deep End",
+    "kind": "scroll storytelling section",
+    "description": "A story told on the way down through the sea. The water darkens the way real water does, a color card loses red first and blue last, and in the dark whatever you stir lights up.",
+    "category": "scroll",
+    "tags": [
+      "scrollytelling",
+      "scroll counter",
+      "depth",
+      "ocean",
+      "background color on scroll",
+      "sticky",
+      "canvas",
+      "timeline",
+      "story"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
   },
   {
     "slug": "dither-sky",

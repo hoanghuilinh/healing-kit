@@ -1,0 +1,25 @@
+{
+  "slug": "by-candlelight",
+  "title": "By Candlelight",
+  "kind": "text shadow effect",
+  "description": "A headline on a dark wall and a candle in your hand. Every letter throws its own shadow away from the flame, and a click blows it out.",
+  "category": "text",
+  "tags": ["text shadow", "candle", "flashlight", "light follows cursor", "headline", "hero", "warm", "restaurant", "flame"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 1000,
+  "controls": [
+    {
+      "prop": "wall",
+      "type": "palette",
+      "options": { "Plaster": "#2a1f18", "Pine": "#17251e", "Ink": "#191d2b", "Wine": "#2d161a" },
+      "default": "Plaster"
+    },
+    { "prop": "lift", "type": "range", "min": 0.4, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "text", "type": "text", "default": "After nine, only candles" }
+  ],
+  "source": { "id": "original" }
+}
