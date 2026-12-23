@@ -3226,6 +3226,28 @@
     "tile": 1000
   },
   {
+    "slug": "still-up",
+    "title": "Still Up",
+    "kind": "status page with uptime bars",
+    "description": "How your services have been lately, one stripe for each day. Trouble sits at the hour it happened, and is told in plain words.",
+    "category": "feedback",
+    "tags": [
+      "uptime",
+      "incident",
+      "status page",
+      "monitoring",
+      "outage",
+      "timeline",
+      "health",
+      "sla"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "still-water",
     "title": "Still Water",
     "kind": "water ripple background",

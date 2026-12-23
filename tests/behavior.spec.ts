@@ -3672,3 +3672,32 @@ test("two-minds: tô chỗ hai bên nói khác, giữ cả một bên rồi đ�
   await tune(page, { marks: false });
   await expect(page.locator("mark")).toHaveCount(0);
 });
+
+test("still-up: rê theo ngày để đọc từng dịch vụ, phím đi từng ngày, sự cố kể bằng lời", async ({ page }) => {
+  await open(page, "still-up", 960);
+  await expect(page.getByRole("heading", { name: "Slow right now: Uploads" })).toBeVisible();
+  const rows = page.locator("section ul > li");
+  await expect(rows.nth(0)).toContainText("99.89%");
+  await expect(rows.nth(3)).toContainText("100%");
+  const day = page.getByRole("slider", { name: "Day" });
+  const box = (await page.locator("section ul").boundingBox())!;
+  // 24/11 là ngày thứ 74 trong 90 ngày.
+  await expect(async () => {
+    await page.mouse.move(box.x + 5, box.y + 100);
+    await page.mouse.move(box.x + (box.width * 73.5) / 90, box.y + 100);
+    await expect(rows.nth(0)).toContainText("Down for 2 h 15 min", { timeout: 500 });
+  }).toPass();
+  await expect(rows.nth(2)).toContainText("Fine");
+  await expect(day).toHaveAttribute("aria-valuetext", "Tuesday, November 24. Website: down for 2 h 15 min. Uploads: down for 2 h 15 min");
+  await page.mouse.move(5, 5);
+  await expect(rows.nth(0)).toContainText("99.89%");
+  await day.focus();
+  await expect(day).toHaveAttribute("aria-valuetext", "Today. Uploads: slow for 1 h 50 min");
+  await page.keyboard.press("ArrowLeft");
+  await expect(day).toHaveAttribute("aria-valuetext", "Wednesday, December 9. Everything was fine");
+  await page.getByRole("button", { name: "2 earlier" }).click();
+  await expect(page.getByText("Prints down for 1 day 2 h, Oct 12")).toBeVisible();
+  await tune(page, { incidents: [] });
+  await expect(page.getByRole("heading", { name: "Everything is working" })).toBeVisible();
+  await expect(page.getByText("Nothing went wrong in 90 days.")).toBeVisible();
+});

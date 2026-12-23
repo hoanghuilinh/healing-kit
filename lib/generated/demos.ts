@@ -156,6 +156,7 @@ export const demos = {
   "step-inside": dynamic(() => import("@/registry/kit/step-inside/demo")),
   "step-progress": dynamic(() => import("@/registry/kit/step-progress/demo")),
   "sticky-steps": dynamic(() => import("@/registry/kit/sticky-steps/demo")),
+  "still-up": dynamic(() => import("@/registry/kit/still-up/demo")),
   "still-water": dynamic(() => import("@/registry/kit/still-water/demo")),
   "story-time": dynamic(() => import("@/registry/kit/story-time/demo")),
   "strong-word": dynamic(() => import("@/registry/kit/strong-word/demo")),

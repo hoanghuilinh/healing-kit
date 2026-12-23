@@ -18494,6 +18494,141 @@
       ]
     }
   },
+  "still-up": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "days",
+        "type": "range",
+        "min": 14,
+        "max": 120,
+        "step": 1,
+        "default": 90
+      },
+      {
+        "prop": "tell",
+        "type": "range",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 2
+      }
+    ],
+    "spots": {
+      "days": [
+        1677,
+        1679
+      ],
+      "tell": [
+        1688,
+        1689
+      ]
+    },
+    "groups": [
+      {
+        "name": "StillUpService",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "StillUpIncident",
+        "props": [
+          {
+            "name": "services",
+            "type": "string[]",
+            "required": true,
+            "description": "Ids of the services it touched."
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "description": "When it began, such as \"2026-11-24T14:05Z\"."
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": false,
+            "description": "When it was over. Left out, it is still going on."
+          },
+          {
+            "name": "kind",
+            "type": "\"down\" | \"slow\"",
+            "required": true,
+            "description": "Slow is the milder one: it does not count against the uptime."
+          },
+          {
+            "name": "what",
+            "type": "string",
+            "required": true,
+            "description": "What went wrong, in words anyone gets."
+          }
+        ]
+      },
+      {
+        "name": "StillUpProps",
+        "props": [
+          {
+            "name": "services",
+            "type": "StillUpService[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "incidents",
+            "type": "StillUpIncident[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "checked",
+            "type": "string",
+            "required": true,
+            "description": "When it was last looked at. The last day ends here."
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "required": false,
+            "description": "How many days to look back.",
+            "default": "90"
+          },
+          {
+            "name": "tell",
+            "type": "number",
+            "required": false,
+            "description": "How many incidents to tell about before the rest folds away.",
+            "default": "2"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "default": "\"en\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface StillUpService {\n  id: string;\n  name: string;\n}\n\nexport interface StillUpIncident {\n  /** Ids of the services it touched. */\n  services: string[];\n  /** When it began, such as \"2026-11-24T14:05Z\". */\n  from: string;\n  /** When it was over. Left out, it is still going on. */\n  to?: string;\n  /** Slow is the milder one: it does not count against the uptime. */\n  kind: \"down\" | \"slow\";\n  /** What went wrong, in words anyone gets. */\n  what: string;\n}\n\nexport interface StillUpProps extends Omit<React.ComponentProps<\"section\">, \"children\"> {\n  services: StillUpService[];\n  incidents: StillUpIncident[];\n  /** When it was last looked at. The last day ends here. */\n  checked: string;\n  /** How many days to look back. */\n  days?: number;\n  /** How many incidents to tell about before the rest folds away. */\n  tell?: number;\n  locale?: string;\n}\n\nconst DAY = 86400000;\nconst color = { down: \"bg-red-600 dark:bg-red-500\", slow: \"bg-amber-500 dark:bg-amber-400\" };\nconst tint = { down: \"bg-red-600/25 dark:bg-red-500/35\", slow: \"bg-amber-500/30 dark:bg-amber-400/30\" };\n\nconst long = (ms: number) => {\n  const minutes = Math.max(1, Math.round(ms / 60000));\n  const [d, h, m] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];\n  return [d && `${d} ${d === 1 ? \"day\" : \"days\"}`, h && `${h} h`, m && !d && `${m} min`].filter(Boolean).slice(0, 2).join(\" \");\n};\n\n/** How things have been lately, one stripe for each day. Trouble sits at the hour it happened, and says what it was. */\nexport function StillUp({ ref, services, incidents, checked, days = 90, tell = 2, locale = \"en\", className, ...props }: StillUpProps) {\n  const root = React.useRef<HTMLElement>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const input = React.useRef<HTMLInputElement>(null);\n  const id = React.useId();\n  const [day, setDay] = React.useState<number | null>(null);\n  const [byHand, setByHand] = React.useState(false);\n  const [all, setAll] = React.useState(false);\n\n  const now = Date.parse(checked);\n  const start = Math.floor(now / DAY) * DAY - (days - 1) * DAY;\n  const write = (at: number, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...how, timeZone: \"UTC\" }).format(at).replace(/\\s(?=[AP]M)/, \"\\u00a0\");\n  const past = incidents\n    .map((one) => ({ ...one, start: Date.parse(one.from), end: one.to ? Date.parse(one.to) : now, open: !one.to }))\n    .filter((one) => one.end > start && one.start < now)\n    .sort((a, b) => b.start - a.start);\n\n  /** The hours of trouble a service had on a day. */\n  const trouble = (service: string, at: number) =>\n    past.flatMap((one) => {\n      const [from, to] = [Math.max(one.start, start + at * DAY), Math.min(one.end, start + (at + 1) * DAY, now)];\n      return one.services.includes(service) && to > from ? [{ ...one, from, to }] : [];\n    });\n  const sum = (list: { from: number; to: number }[]) => list.reduce((total, one) => total + one.to - one.from, 0);\n  const reading = (service: string, at: number) => {\n    const list = trouble(service, at);\n    const down = sum(list.filter((one) => one.kind === \"down\"));\n    if (down) return `Down for ${long(down)}`;\n    return list.length ? `Slow for ${long(sum(list))}` : \"Fine\";\n  };\n  const uptime = (service: string) => {\n    const down = past.filter((one) => one.kind === \"down\" && one.services.includes(service)).reduce((total, one) => total + one.end - Math.max(one.start, start), 0);\n    // Rounded down, so that 100% means it never went away.\n    return `${(Math.floor((1 - down / (now - start)) * 10000) / 100).toLocaleString(locale)}%`;\n  };\n\n  const open = (kind: \"down\" | \"slow\") => services.filter((service) => past.some((one) => one.open && one.kind === kind && one.services.includes(service.id))).map((service) => service.name);\n  const [down, slow] = [open(\"down\"), open(\"slow\").filter((name) => !open(\"down\").includes(name))];\n  const heading = [down.length && `Down right now: ${down.join(\", \")}`, slow.length && `Slow right now: ${slow.join(\", \")}`].filter(Boolean).join(\". \") || \"Everything is working\";\n\n  const spot = (at: number) => ({ left: `calc((100% + var(--gap)) * ${at / days})`, width: `calc((100% + var(--gap)) / ${days} - var(--gap))` });\n  const point = (event: React.PointerEvent) => {\n    const { left, width } = event.currentTarget.getBoundingClientRect();\n    setDay(Math.max(0, Math.min(days - 1, Math.floor(((event.clientX - left) / width) * days))));\n  };\n  const date = (at: number, weekday?: \"long\") => (at === days - 1 ? \"Today\" : write(start + at * DAY, { weekday, month: weekday ?? \"short\", day: \"numeric\" }));\n  const seen = day ?? days - 1;\n  const bad = services.filter((service) => trouble(service.id, seen).length);\n\n  return (\n    <section ref={root} aria-labelledby={id} className={cn(\"@container w-full text-foreground\", className)} {...props}>\n      <h2 id={id} className=\"text-2xl leading-tight font-semibold tracking-tight text-balance\">\n        {heading}\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        Checked <time dateTime={checked}>{write(now, { month: \"short\", day: \"numeric\", hour: \"numeric\", minute: \"2-digit\" })}</time>, UTC\n      </p>\n\n      <div\n        className={cn(\"relative mt-6 touch-pan-y rounded-lg select-none\", !byHand && \"has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-8 has-[:focus-visible]:outline-ring/80\")}\n        onPointerDown={(event) => {\n          event.preventDefault();\n          setByHand(true);\n          input.current?.focus({ preventScroll: true });\n          if (event.pointerType !== \"mouse\") event.currentTarget.setPointerCapture(event.pointerId);\n          point(event);\n        }}\n        onPointerMove={(event) => (event.pointerType === \"mouse\" || event.buttons > 0) && point(event)}\n        onPointerLeave={(event) => event.pointerType === \"mouse\" && setDay(null)}\n      >\n        <ul className=\"space-y-5 [--gap:1px] @lg:[--gap:2px]\">\n          {services.map((service) => {\n            const state = down.includes(service.name) ? \"down\" : slow.includes(service.name) ? \"slow\" : undefined;\n            const kinds = Array.from({ length: days }, (_, i) => trouble(service.id, i)).map((list) => (list.some((one) => one.kind === \"down\") ? \"down\" : list[0]?.kind));\n            const count = past.filter((one) => one.services.includes(service.id)).length;\n            return (\n              <li key={service.id}>\n                <div className=\"flex items-baseline justify-between gap-4 text-sm\">\n                  <p className=\"flex min-w-0 items-center gap-2 font-medium\">\n                    <span className=\"truncate\">{service.name}</span>\n                    {state && (\n                      <span className=\"flex shrink-0 items-center gap-1.5 font-normal text-muted-foreground\">\n                        <span className={cn(\"size-2 rounded-full\", color[state])} aria-hidden />\n                        {state} right now\n                      </span>\n                    )}\n                  </p>\n                  <p className={cn(\"shrink-0 tabular-nums\", day !== null && reading(service.id, day) !== \"Fine\" ? \"font-medium\" : \"text-muted-foreground\")}>{day === null ? uptime(service.id) : reading(service.id, day)}</p>\n                </div>\n                <div role=\"img\" aria-label={`${uptime(service.id)} up over ${days} days, ${count || \"no\"} ${count === 1 ? \"incident\" : \"incidents\"}`} className=\"relative mt-2 h-10 transition-[clip-path] duration-900 ease-out motion-reduce:transition-none motion-safe:starting:[clip-path:inset(0_100%_0_0)] [clip-path:inset(0_-4px_0_0)]\">\n                  <div className=\"flex h-full gap-(--gap)\">\n                    {Array.from({ length: days }, (_, i) => (\n                      <span key={i} className={cn(\"flex-1 rounded-[2px]\", kinds[i] ? tint[kinds[i]] : \"bg-foreground/12\")} style={i === days - 1 ? { flexShrink: 0, clipPath: `inset(0 0 ${100 - (((now % DAY) || DAY) / DAY) * 100}% 0)` } : undefined} />\n                    ))}\n                  </div>\n                  {day !== null && <span className=\"absolute inset-y-0 rounded-[2px] bg-foreground/40\" style={spot(day)} />}\n                  {past\n                    .filter((one) => one.services.includes(service.id))\n                    .flatMap((one) => {\n                      const first = Math.max(0, Math.floor((one.start - start) / DAY));\n                      return Array.from({ length: Math.ceil((one.end - start) / DAY) - first }, (_, i) => first + i).map((at) => {\n                        const [from, to] = [Math.max(one.start - start - at * DAY, 0) / DAY, Math.min(one.end - start - at * DAY, DAY) / DAY];\n                        return <span key={`${one.from}${at}`} className={cn(\"absolute min-h-1.5 rounded-[2px]\", color[one.kind])} style={{ ...spot(at), top: `min(${from * 100}%, 100% - 0.375rem)`, height: `${(to - from) * 100}%` }} />;\n                      });\n                    })}\n                </div>\n              </li>\n            );\n          })}\n        </ul>\n        <input\n          ref={input}\n          type=\"range\"\n          aria-label=\"Day\"\n          aria-valuetext={`${date(seen, \"long\")}. ${bad.length ? bad.map((service) => `${service.name}: ${reading(service.id, seen).toLowerCase()}`).join(\". \") : \"Everything was fine\"}`}\n          min={0}\n          max={days - 1}\n          value={seen}\n          onChange={(event) => setDay(Number(event.target.value))}\n          onFocus={() => setDay((now) => now ?? days - 1)}\n          onBlur={() => setDay(null)}\n          onKeyDown={() => setByHand(false)}\n          className=\"pointer-events-none absolute inset-0 size-full opacity-0\"\n        />\n        <div aria-hidden className=\"relative mt-2 flex h-6 items-center justify-between text-xs text-muted-foreground tabular-nums\">\n          <span className={cn(\"transition-opacity\", day !== null && day < days * 0.2 && \"opacity-0\")}>{days} days ago</span>\n          <span className={cn(\"transition-opacity\", day !== null && day > days * 0.8 && \"opacity-0\")}>Today</span>\n          {day !== null && (\n            <span className=\"absolute rounded-full bg-foreground px-2 py-1 font-medium whitespace-nowrap text-background\" style={{ left: `${((day + 0.5) / days) * 100}%`, translate: `${(-(day + 0.5) / days) * 100}%` }}>\n              {date(day)}\n            </span>\n          )}\n        </div>\n      </div>\n\n      {past.length ? (\n        <ol className=\"mt-4 divide-y border-t text-sm\">\n          {past.slice(0, all ? undefined : tell).map((one) => {\n            const [first, last] = [one.start, one.end - 1].map((at) => Math.floor((at - start) / DAY));\n            const off = day !== null && (day < first || day > last);\n            return (\n              <li key={one.from + one.what} className=\"flex gap-3 py-3.5\" onPointerEnter={(event) => event.pointerType === \"mouse\" && setDay(Math.max(0, first))} onPointerLeave={() => setDay(null)}>\n                <span aria-hidden className={cn(\"mt-1.5 h-2.5 w-1.5 shrink-0 rounded-[2px] transition-opacity\", color[one.kind], off && \"opacity-30\")} />\n                <div className=\"min-w-0\">\n                  <p className={cn(\"text-pretty transition-colors\", off ? \"text-muted-foreground\" : \"font-medium\")}>{one.what}</p>\n                  <p className=\"mt-0.5 text-muted-foreground\">\n                    {one.services.map((service) => services.find((known) => known.id === service)?.name).join(\", \")} {one.open ? `${one.kind} since ${write(one.start, { month: \"short\", day: \"numeric\", hour: \"numeric\", minute: \"2-digit\" })}` : `${one.kind} for ${long(one.end - one.start)}, ${write(one.start, { month: \"short\", day: \"numeric\" })}`}\n                  </p>\n                </div>\n              </li>\n            );\n          })}\n        </ol>\n      ) : (\n        <p className=\"mt-4 border-t pt-3.5 text-sm text-muted-foreground\">Nothing went wrong in {days} days.</p>\n      )}\n      {past.length > tell && !all && (\n        <button type=\"button\" onClick={() => setAll(true)} className=\"-ml-3 h-9 rounded-full px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/80\">\n          {past.length - tell} earlier\n        </button>\n      )}\n    </section>\n  );\n}\n",
+    "usage": "import { StillUp, type StillUpIncident } from \"@/components/ui/still-up\";\n\nconst services = [\n  { id: \"site\", name: \"Website\" },\n  { id: \"uploads\", name: \"Uploads\" },\n  { id: \"prints\", name: \"Prints\" },\n  { id: \"mail\", name: \"Email\" },\n];\n\nconst incidents: StillUpIncident[] = [\n  { services: [\"uploads\"], from: \"2026-12-10T07:40Z\", kind: \"slow\", what: \"Everyone is sending in their holiday photos. We are making room.\" },\n  { services: [\"site\", \"uploads\"], from: \"2026-11-24T14:05Z\", to: \"2026-11-24T16:20Z\", kind: \"down\", what: \"We shipped a mistake, and put the old version back.\" },\n  { services: [\"mail\"], from: \"2026-11-02T19:10Z\", to: \"2026-11-03T06:30Z\", kind: \"slow\", what: \"The company that delivers our mail had a long night.\" },\n  { services: [\"prints\"], from: \"2026-10-12T08:15Z\", to: \"2026-10-13T11:00Z\", kind: \"down\", what: \"A printer broke down. The new part came the next morning.\" },\n];\n\nexport default function StillUpDemo() {\n  return (\n    <div className=\"grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center p-4 sm:p-8\">\n      <StillUp services={services} incidents={incidents} checked=\"2026-12-10T09:30Z\" className=\"max-w-2xl\" data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "still-water": {
     "dependencies": [],
     "kitUses": [],

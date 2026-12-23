@@ -2672,6 +2672,21 @@
       ]
     },
     {
+      "name": "still-up",
+      "type": "registry:ui",
+      "title": "Still Up",
+      "description": "How your services have been lately, one stripe for each day. Trouble sits at the hour it happened, and is told in plain words.",
+      "files": [
+        {
+          "path": "registry/kit/still-up/still-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "still-water",
       "type": "registry:ui",
       "title": "Still Water",
