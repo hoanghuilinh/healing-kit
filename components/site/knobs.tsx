@@ -8,6 +8,8 @@ import { readColor, same, type Control, type Point, type Shape, type Stop, type 
 import { paramsOf, shapeOf, shapesLike, SVG_SHAPES } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
+import { Pictures } from "./pictures";
+
 type Of<T extends Control["type"]> = Extract<Control, { type: T }>;
 /** An SVG the visitor chose. It never leaves their browser. */
 export interface OwnFile {
@@ -73,6 +75,13 @@ export function Knob(props: KnobProps) {
     case "shape":
     case "form":
       return <Shapes {...props} id={id} name={name} back={back} control={control} value={value as Shape} />;
+    case "picture":
+      return (
+        <div className="py-1.5 text-label">
+          <Head name={name} back={back} />
+          <Pictures value={String(value)} onPick={onChange} className="mt-1 -ml-1 flex-wrap" />
+        </div>
+      );
     default:
       return control.type === "select" && control.labels && !fits(control) ? (
         <div className="py-1.5 text-label">
@@ -98,7 +107,7 @@ function PutBack({ name, onClick }: { name: string; onClick: () => void }) {
   );
 }
 
-function Head({ id, name, back }: { id: string; name: string; back: React.ReactNode }) {
+function Head({ id, name, back }: { id?: string; name: string; back: React.ReactNode }) {
   return (
     <div className="flex items-center gap-1">
       <label htmlFor={id} className="mr-auto">{name}</label>

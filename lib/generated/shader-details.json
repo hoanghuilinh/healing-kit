@@ -3903,8 +3903,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "torus3D",
@@ -4498,8 +4499,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "cube3D",
@@ -6091,8 +6093,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "blob3D",
@@ -6543,8 +6546,9 @@
     "controls": [
       {
         "prop": "mode",
-        "label": "Mode",
+        "label": "Colors",
         "group": "Colors",
+        "within": "Kind",
         "type": "select",
         "options": [
           "rainbow",
@@ -8625,8 +8629,9 @@
       },
       {
         "prop": "fresnel",
-        "label": "Amount",
+        "label": "Fresnel",
         "group": "Fresnel",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -8736,8 +8741,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "gem3D",
@@ -11487,8 +11493,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "flowerSDF",
@@ -12536,8 +12543,9 @@
     "controls": [
       {
         "prop": "stock",
-        "label": "Kind",
+        "label": "Stock",
         "group": "Stock",
+        "within": "Kind",
         "type": "select",
         "options": [
           "portrait400",
@@ -12577,8 +12585,9 @@
       },
       {
         "prop": "halation",
-        "label": "Amount",
+        "label": "Halation",
         "group": "Halation",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -13894,8 +13903,9 @@
       },
       {
         "prop": "highlight",
-        "label": "Amount",
+        "label": "Highlight",
         "group": "Highlight",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -14373,8 +14383,9 @@
     "controls": [
       {
         "prop": "shape3d",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "form",
         "default": {
           "type": "ribbon",
@@ -14417,8 +14428,9 @@
       },
       {
         "prop": "lighting",
-        "label": "Amount",
+        "label": "Lighting",
         "group": "Lighting",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 200,
@@ -14949,8 +14961,9 @@
       },
       {
         "prop": "frostAmount",
-        "label": "Amount",
+        "label": "Frost",
         "group": "Frost",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -15039,8 +15052,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "octahedron3D",
@@ -15656,8 +15670,9 @@
       },
       {
         "prop": "highlight",
-        "label": "Amount",
+        "label": "Highlight",
         "group": "Highlight",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 2,
@@ -15683,8 +15698,9 @@
       },
       {
         "prop": "fresnel",
-        "label": "Amount",
+        "label": "Fresnel",
         "group": "Fresnel",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -15734,8 +15750,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "sphere3D",
@@ -16847,8 +16864,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "heartSDF",
@@ -18683,8 +18701,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "flowerSDF",
@@ -19195,8 +19214,9 @@
       },
       {
         "prop": "scanlines",
-        "label": "Amount",
+        "label": "Scanlines",
         "group": "Scanlines",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -19275,8 +19295,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "gyroscope3D",
@@ -19645,8 +19666,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "starSDF",
@@ -20694,8 +20716,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "ringSDF",
@@ -21541,8 +21564,9 @@
       },
       {
         "prop": "spread",
-        "label": "Amount",
+        "label": "Spread",
         "group": "Spread",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -21591,8 +21615,9 @@
       },
       {
         "prop": "dispersion",
-        "label": "Amount",
+        "label": "Dispersion",
         "group": "Dispersion",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -21671,8 +21696,9 @@
       },
       {
         "prop": "noise",
-        "label": "Amount",
+        "label": "Noise",
         "group": "Noise",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -22477,8 +22503,9 @@
       },
       {
         "prop": "smoke",
-        "label": "Amount",
+        "label": "Smoke",
         "group": "Smoke",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -22517,8 +22544,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "roundedRectSDF",
@@ -23010,8 +23038,9 @@
       },
       {
         "prop": "style",
-        "label": "Kind",
+        "label": "Style",
         "group": "Style",
+        "within": "Kind",
         "type": "select",
         "options": [
           "solid",
@@ -23994,8 +24023,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "metaballs3D",
@@ -25764,8 +25794,9 @@
       },
       {
         "prop": "stars",
-        "label": "Amount",
+        "label": "Stars",
         "group": "Stars",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1,
@@ -25864,8 +25895,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "sphere3D",
@@ -26365,8 +26397,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "heartSDF",
@@ -27452,8 +27485,9 @@
       },
       {
         "prop": "iridescence",
-        "label": "Amount",
+        "label": "Iridescence",
         "group": "Iridescence",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 1.5,
@@ -27562,8 +27596,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "dodecahedron3D",
@@ -29319,8 +29354,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "torus3D",
@@ -30989,8 +31025,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "link3D",
@@ -32238,8 +32275,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "octahedron3D",
@@ -33224,8 +33262,9 @@
     "controls": [
       {
         "prop": "preset",
-        "label": "Preset",
+        "label": "Pattern",
         "group": "Pattern",
+        "within": "Preset",
         "type": "select",
         "options": [
           "coral",
@@ -35625,8 +35664,9 @@
       },
       {
         "prop": "foldCount",
-        "label": "Count",
+        "label": "Folds",
         "group": "Folds",
+        "within": "Count",
         "type": "range",
         "min": 1,
         "max": 12,
@@ -36823,8 +36863,9 @@
       },
       {
         "prop": "position",
-        "label": "Place",
+        "label": "Position",
         "group": "Position",
+        "within": "Place",
         "type": "point",
         "default": {
           "x": 0.5,
@@ -37686,8 +37727,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "circleSDF",
@@ -40965,8 +41007,9 @@
       },
       {
         "prop": "lighting",
-        "label": "Amount",
+        "label": "Lighting",
         "group": "Lighting",
+        "within": "Amount",
         "type": "range",
         "min": 0,
         "max": 100,
@@ -41773,8 +41816,9 @@
     "controls": [
       {
         "prop": "text",
-        "label": "Words",
+        "label": "Text",
         "group": "Text",
+        "within": "Words",
         "type": "text",
         "default": "Stay\ngolden"
       },
@@ -42350,8 +42394,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "blob3D",
@@ -45671,8 +45716,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "torus3D",
@@ -46184,8 +46230,9 @@
       },
       {
         "prop": "shape",
-        "label": "Kind",
+        "label": "Shape",
         "group": "Shape",
+        "within": "Kind",
         "type": "shape",
         "default": {
           "type": "sphere3D",
@@ -46752,8 +46799,9 @@
     "controls": [
       {
         "prop": "style",
-        "label": "Kind",
+        "label": "Style",
         "group": "Style",
+        "within": "Kind",
         "type": "select",
         "options": [
           "bars",

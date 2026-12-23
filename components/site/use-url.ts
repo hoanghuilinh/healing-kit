@@ -35,20 +35,21 @@ function write() {
 export function useUrl() {
   const search = React.useSyncExternalStore(subscribe, current, () => "");
   const params = React.useMemo(() => new URLSearchParams(search), [search]);
-  const patch = React.useCallback((changes: Record<string, string | null | undefined>) => {
-    const next = new URLSearchParams(current());
-    for (const [key, value] of Object.entries(changes)) {
-      if (value === null || value === undefined) next.delete(key);
-      else next.set(key, value);
-    }
-    const text = next.toString();
-    draft = { path: location.pathname, search: text ? `?${text}` : "" };
-    const wait = last + PACE - performance.now();
-    if (wait <= 0) write();
-    else timer ??= setTimeout(write, wait);
-    window.dispatchEvent(new Event(EVENT));
-  }, []);
   return [params, patch] as const;
+}
+/** Sửa vài mục trong địa chỉ, những mục khác giữ nguyên. */
+export function patch(changes: Record<string, string | null | undefined>) {
+  const next = new URLSearchParams(current());
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === null || value === undefined) next.delete(key);
+    else next.set(key, value);
+  }
+  const text = next.toString();
+  draft = { path: location.pathname, search: text ? `?${text}` : "" };
+  const wait = last + PACE - performance.now();
+  if (wait <= 0) write();
+  else timer ??= setTimeout(write, wait);
+  window.dispatchEvent(new Event(EVENT));
 }
 
 /** Giá trị nhớ trong trình duyệt, đồng bộ giữa các phần của trang. */

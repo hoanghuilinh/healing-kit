@@ -30,8 +30,10 @@ export default function ChangelogPage() {
                 <ul className="max-w-2xl space-y-2 text-body">
                   {fixed.map((note) => (
                     <li key={note.text}>
-                      {(note.href || note.slug) && <Link href={note.href ?? `/components/${note.slug}`} className="font-medium underline underline-offset-4">{note.name ?? catalog.find((e) => e.slug === note.slug)?.title}</Link>}{(note.href || note.slug) && ": "}
-                      {note.text}
+                      <p>
+                        {(note.href || note.slug) && <Link href={note.href ?? `/components/${note.slug}`} className="font-medium underline underline-offset-4">{note.name ?? catalog.find((e) => e.slug === note.slug)?.title}</Link>}{(note.href || note.slug) && ": "}
+                        {note.text}
+                      </p>
                     </li>
                   ))}
                 </ul>

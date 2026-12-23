@@ -76,6 +76,7 @@ export default {
     kind: "cycling gradient",
     about: "Colors that follow each other across the screen forever. All of the rainbow, or three of your own.",
     tags: ["rainbow", "gradient", "spectrum", "color"],
+    labels: { mode: "Colors" },
     layers: `<ColorWheel mode="custom" colorA="#ff6f4e" colorB="#ffd37a" colorC="#2bb3a3" scale={1.7} angle={28} speed={0.06} {...look} />`,
   },
   ConicGradient: {

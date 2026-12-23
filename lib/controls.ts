@@ -1,4 +1,5 @@
 import { attribute, literal, openTag } from "./jsx.mjs";
+import { pictureOnline, pictureSrc, SAMPLES } from "./pictures";
 import { readShape, SVG_SHAPES, writeShape } from "./shapes";
 
 export interface Point {
@@ -21,6 +22,8 @@ interface Common {
   /** Tên trên trang. Không có thì viết lại từ tên prop. */
   label?: string;
   group?: string;
+  /** Tên ngắn khi núm nằm ngay dưới tiêu đề nhóm cùng tên với nó. */
+  within?: string;
   /** Chỉ có tác dụng khi thông số khác đang mang một trong các giá trị này. */
   when?: Record<string, Value[]>;
   /** Mặc định là tự chạy hoặc đi theo con trỏ, `default` khi đó là null. */
@@ -38,6 +41,8 @@ export type Control = Common &
     | { type: "point"; default: Point | null }
     | { type: "stops"; default: Stop[] | null }
     | { type: "shape" | "form"; default: Shape }
+    /** Tên một ảnh mẫu, hoặc "own" là ảnh của người dùng. */
+    | { type: "picture"; default: string }
   );
 export type Values = Record<string, Value>;
 
@@ -73,6 +78,8 @@ export function parse(control: Control, raw: string | null): Value {
     case "shape":
     case "form":
       return readShape(control.default, raw);
+    case "picture":
+      return raw === "own" || Object.hasOwn(SAMPLES, raw) ? raw : control.default;
     default:
       return raw;
   }
@@ -99,12 +106,18 @@ export function encode(control: Control, value: Value): string {
 export const same = (control: Control, value: Value) => encode(control, value) === encode(control, control.default);
 /** Thông số này có đang tác dụng không, hay thông số khác đã tắt nó đi. */
 export const applies = (control: Control, values: Values) => Object.entries(control.when ?? {}).every(([prop, list]) => list.includes(values[prop]));
+/** Những thông số đang có tác dụng. Dải nhiều màu thì thay chỗ cho hai màu lẻ. */
+export function inPlay(controls: Control[], values: Values) {
+  const listed = controls.some((c) => c.type === "stops" && values[c.prop]);
+  return controls.filter((c) => applies(c, values) && !(listed && ["colorA", "colorB"].includes(c.prop)));
+}
 
 /** Giá trị thật truyền vào component. */
-export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : value);
+export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : control.type === "picture" ? pictureSrc(value as string) : value);
 /** Giá trị để viết thành code: file SVG của người dùng chỉ có ở trình duyệt của họ, trong code là chỗ để điền. */
 export function written(control: Control, value: Value) {
   const real = resolve(control, value);
+  if (control.type === "picture") return pictureOnline(value as string);
   return control.type === "shape" && SVG_SHAPES.includes((value as Shape).type) ? { ...(value as Shape), svgUrl: "/your-logo.svg" } : real;
 }
 

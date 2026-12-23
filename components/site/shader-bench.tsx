@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { EyeIcon, ImagePlusIcon } from "@healing-icons/react";
+import { EyeIcon } from "@healing-icons/react";
 
 import { tuneSource, tuneTag, written, type Control, type Point, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
 import { literal } from "@/lib/jsx.mjs";
+import { pictureSrc, SAMPLES } from "@/lib/pictures";
 import type { ShaderEntry } from "@/lib/shader-groups";
 import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
-import { cn } from "@/lib/utils";
 
 import { CopyBar, CopyCode, Heading, Needs } from "./bench";
 import { CodeTabs, CodeView } from "./code-view";
@@ -15,6 +15,7 @@ import { InstallLine } from "./install-line";
 import type { OwnFile } from "./knobs";
 import { shaderPicture } from "./load";
 import { useDrop, useOwnPicture } from "./own-files";
+import { Pictures } from "./pictures";
 import { Stage, tool } from "./stage";
 import { Tune, useTuning } from "./tune";
 import { useTaken } from "./use-url";
@@ -38,9 +39,6 @@ export interface ShaderBenchData {
   parts: { slug: string; title: string }[];
 }
 
-const SAMPLES = { corner: "Reading corner", petals: "Petals", cup: "Coffee cup", dunes: "Dunes", tide: "Tide", night: "City at night", stones: "Stones", arches: "Arch", ridges: "Mountains", blocks: "Blocks", vase: "Vase", shakshuka: "Shakshuka" };
-/** These only join the row of a shader that starts with one of them. */
-const OTHERS: Record<string, string> = { lamp: "Desk lamp", meadow: "Meadow", radio: "Radio", silk: "Silk" };
 const nameOf = (src: string) => /([\w-]+)\.webp$/.exec(src)?.[1] ?? "";
 
 /** Everything you do with one shader: watch it on any picture, tune it, take it. */
@@ -56,7 +54,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
   const [still, setStill] = React.useState(false);
 
   const asked = params.get("picture") ?? "";
-  const sample = asked in SAMPLES ? `/art/${asked}.webp` : src;
+  const sample = asked in SAMPLES ? pictureSrc(asked) : src;
   const picture = own.on && own.picture ? own.picture.url : sample;
   const shape = controls.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
   const kind = shape && (values[shape.prop] as Shape).type;
@@ -110,7 +108,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           }
           left={
             src ? (
-              <Pictures first={nameOf(src)} sample={own.on && own.picture ? "" : nameOf(sample!)} own={own.picture} onOwn={(file) => (file ? own.bring(file) : own.show(true))} usesOwn={own.on} onSample={(name) => (own.show(false), patch({ picture: `/art/${name}.webp` === src ? null : name }))} />
+              <Pictures first={nameOf(src)} value={own.on && own.picture ? "own" : nameOf(sample!)} onPick={(name) => (own.show(name === "own"), name !== "own" && patch({ picture: name === nameOf(src) ? null : name }))} className="max-lg:-ml-1 lg:px-2" />
             ) : (
               data.pointer && <p className="px-3 text-label text-muted-foreground max-lg:hidden">Move your pointer over it.</p>
             )
@@ -145,29 +143,5 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
       />
       <CopyBar><CopyCode text={source} tuned={any} onCopy={got} /></CopyBar>
     </>
-  );
-}
-
-/** Pictures to try it on, the visitor's own one first. */
-function Pictures({ first, sample, own, usesOwn, onOwn, onSample }: { first: string; sample: string; own: OwnFile | null; usesOwn: boolean; onOwn: (file?: File) => void; onSample: (name: string) => void }) {
-  const samples = first in OTHERS ? { [first]: OTHERS[first], ...SAMPLES } : SAMPLES;
-  const frame = (on: boolean) => cn("block size-9 rounded-[3px] bg-secondary object-cover outline-offset-2", on && "outline-2 outline-foreground");
-  return (
-    <div role="group" aria-label="Picture" className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] max-lg:-ml-1 lg:px-2">
-      <label title="Use your own picture" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground outline-offset-[-3px] outline-ring hover:bg-secondary hover:text-foreground has-focus-visible:outline-2">
-        <ImagePlusIcon size={19} />
-        <input type="file" accept="image/*" aria-label="Use your own picture" className="sr-only" onChange={(event) => event.target.files?.[0] && onOwn(event.target.files[0])} />
-      </label>
-      {own && (
-        <button type="button" title={own.name} aria-label={`Your picture, ${own.name}`} aria-pressed={usesOwn} onClick={() => onOwn()} className="grid size-11 shrink-0 place-items-center">
-          <img src={own.url} alt="" className={frame(usesOwn)} />
-        </button>
-      )}
-      {Object.entries(samples).map(([name, title]) => (
-        <button key={name} type="button" title={title} aria-label={title} aria-pressed={sample === name} onClick={() => onSample(name)} className="grid size-11 shrink-0 place-items-center">
-          <img src={`/art/small/${name}.webp`} alt="" width={36} height={36} loading="lazy" className={frame(sample === name)} />
-        </button>
-      ))}
-    </div>
   );
 }

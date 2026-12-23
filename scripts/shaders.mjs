@@ -18,6 +18,10 @@ const FRAME = ["ref", "className", "children", "paused"];
 const ECHO = ["shapeSdfUrl", "shapeType", "shape3dType"];
 /** Kiểu thông số chỉ sửa được trong code: tên của lớp khác, danh sách đèn. */
 const CODE_ONLY = ["layer", "list"];
+/** Không làm lớp được trong Shader Mixer: cái cần HTML thật, cái phải xin camera, cái đọc một lớp khác theo tên, cái chỉ để gom nhóm. */
+const NO_LAYER = ["HTMLInCanvas", "WebcamTexture", "VideoTexture", "DisplacementMap", "Group"];
+/** Thông số chung mà một lớp được mang theo từ bố cục mẫu. */
+const LAID = ["opacity", "blendMode"];
 export const GROUPS = { Textures: "textures", Shapes: "shapes", "Shape Effects": "materials", Blurs: "blurs", Distortions: "distortions", Adjustments: "color", Stylize: "stylize", Interactive: "pointer", Transitions: "transitions", Utilities: "utilities" };
 const TITLES = { CRTScreen: "CRT Screen", VHS: "VHS", HTMLInCanvas: "HTML in Canvas", Form3D: "Form 3D", Surface3D: "Surface 3D" };
 
@@ -73,7 +77,7 @@ function readLayers(text, name) {
   return { code: single ? body : `        <>\n${body}\n        </>`, used, main };
 }
 
-/** Núm trùng tên với nhóm của nó (Shape trong Shape) thì gọi theo việc nó làm. */
+/** Núm trùng tên với nhóm của nó (Shape trong Shape): tên ngắn để dùng khi nằm ngay dưới tiêu đề nhóm. */
 function again(prop, kinds) {
   if (/count$/i.test(prop)) return "Count";
   if (prop === "preset") return "Preset";
@@ -86,7 +90,9 @@ function readControl(prop, { ui }, value, named) {
   const kinds = [ui.type].flat();
   const group = sentence(ui.group ?? "Options");
   const own = named ?? sentence(ui.label ?? prop);
-  const base = { prop, label: own === group ? again(prop, kinds) : own, group, ...(ui.condition ? { when: Object.fromEntries(Object.entries(ui.condition).map(([key, v]) => [key, [v].flat()])) } : {}) };
+  const short = own === group && again(prop, kinds);
+  const blend = kinds.includes("gradient-stops");
+  const base = { prop, label: short && blend ? short : own, group, ...(short && !blend ? { within: short } : {}), ...(ui.condition ? { when: Object.fromEntries(Object.entries(ui.condition).map(([key, v]) => [key, [v].flat()])) } : {}) };
   // Giá trị đang tự chạy hoặc theo chuột: kéo núm là thành số cố định.
   const moving = driven(value) ? { default: null, moving: true } : { default: plainValue(value) };
   const pick = (options) => ({ ...base, type: "select", options: options.map((o) => o.value ?? o), labels: options.map((o) => (/font/i.test(prop) ? (o.label ?? String(o)) : sentence(o.label ?? String(o)))), default: options.map((o) => o.value ?? o).find((o) => String(o).toLowerCase() === String(value).toLowerCase()) ?? value });
@@ -171,6 +177,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
   const sample = usage({ own, slug, look });
+  const layer = NO_LAYER.includes(name) ? null : readLayer({ name, definition, look, written: { ...written, ...(look.idle ? params : {}) } });
 
   return {
     name,
@@ -199,6 +206,24 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     }),
     usage: sample,
     usageTag: readTag(sample, own).tag,
+    layer,
+  };
+}
+
+/** Shader này khi là một lớp trong Shader Mixer: đứng một mình, không kèm ảnh nền hay lớp phụ của bố cục mẫu. */
+function readLayer({ name, definition, look, written }) {
+  const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
+  const controls = Object.entries(definition.props)
+    .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
+    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, look.labels?.[prop])))
+    .filter(Boolean);
+  return {
+    name,
+    ...(definition.requiresChild ? { needs: true } : {}),
+    ...(look.scene === "pointer" ? { pointer: true } : {}),
+    ...(look.warmup ? { warmup: look.warmup } : {}),
+    start,
+    controls,
   };
 }
 

@@ -4,28 +4,32 @@ import * as React from "react";
 import { ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
 
 import { mix, recolor } from "@/lib/colors";
-import { applies, encode, parse, same, type Control, type Values } from "@/lib/controls";
+import { encode, inPlay, parse, same, type Control, type Values } from "@/lib/controls";
 import { cn } from "@/lib/utils";
 
 import { Knob, type KnobProps } from "./knobs";
 import { useUrl } from "./use-url";
 
-/** The settings of one piece, kept in the address of the page. */
-export function useTuning(controls: Control[]) {
-  const [params, patch] = useUrl();
-  const values: Values = React.useMemo(() => Object.fromEntries(controls.map((c) => [c.prop, parse(c, params.get(c.prop))])), [controls, params]);
-  // A list of colors takes the place of the two single ones.
-  const listed = controls.some((c) => c.type === "stops" && values[c.prop]);
-  const shown = controls.filter((c) => applies(c, values) && !(listed && ["colorA", "colorB"].includes(c.prop)));
+type Patch = (changes: Record<string, string | null>) => void;
+export type Tuning = ReturnType<typeof tuningOf>;
+export const readValues = (controls: Control[], read: (prop: string) => string | null): Values => Object.fromEntries(controls.map((c) => [c.prop, parse(c, read(c.prop))]));
+/** What is set, what has changed, and how to change more. Where it is kept is up to `patch`. */
+export function tuningOf(controls: Control[], values: Values, patch: Patch) {
+  const shown = inPlay(controls, values);
   return {
-    params,
-    patch,
     values,
     shown,
     changed: shown.filter((c) => !same(c, values[c.prop])),
     set: (next: Values) => patch(Object.fromEntries(controls.filter((c) => c.prop in next).map((c) => [c.prop, same(c, next[c.prop]) ? null : encode(c, next[c.prop])]))),
     reset: () => patch(Object.fromEntries(controls.map((c) => [c.prop, null]))),
   };
+}
+
+/** The settings of one piece, kept in the address of the page. */
+export function useTuning(controls: Control[]) {
+  const [params, patch] = useUrl();
+  const values = React.useMemo(() => readValues(controls, (prop) => params.get(prop)), [controls, params]);
+  return { params, patch, ...tuningOf(controls, values, patch) };
 }
 
 // Groups people reach for first, and the ones that are rarely needed.
@@ -35,7 +39,7 @@ const button = "flex h-11 items-center gap-1.5 rounded-full px-2 text-label hove
 
 interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo"> {
   controls: Control[];
-  tuning: ReturnType<typeof useTuning>;
+  tuning: Tuning;
 }
 
 export function Tune({ controls, tuning, ...rest }: TuneProps) {
@@ -46,6 +50,8 @@ export function Tune({ controls, tuning, ...rest }: TuneProps) {
 
   const sorted = [...controls].sort((a, b) => rank(a.group) - rank(b.group));
   const names = [...new Set(sorted.map((c) => c.group ?? ""))];
+  // A short panel goes without headings, so each setting has to say its full name.
+  const flat = controls.length < 9 || names.length < 2;
   const knob = (control: Control) =>
     !shown.includes(control) ? null : control.type === "stops" && !values[control.prop] ? (
       <button key={control.prop} type="button" onClick={() => set({ [control.prop]: [0, 0.5, 1].map((position) => ({ color: mix(String(values.colorA), String(values.colorB), position), position })) })} className="-ml-2 flex h-11 items-center gap-2 rounded-full px-2 text-label hover:text-foreground">
@@ -53,7 +59,7 @@ export function Tune({ controls, tuning, ...rest }: TuneProps) {
         Blend more than two colors
       </button>
     ) : (
-      <Knob key={control.prop} control={control} value={values[control.prop]} onChange={(value) => set({ [control.prop]: value })} {...rest} />
+      <Knob key={control.prop} control={!flat && control.within ? { ...control, label: control.within } : control} value={values[control.prop]} onChange={(value) => set({ [control.prop]: value })} {...rest} />
     );
   const sections = names.map((name) => ({ name, list: sorted.filter((c) => (c.group ?? "") === name), open: sorted.findIndex((c) => (c.group ?? "") === name) < 7 }));
 
@@ -81,7 +87,7 @@ export function Tune({ controls, tuning, ...rest }: TuneProps) {
           </button>
         )}
       </div>
-      {controls.length < 9 || names.length < 2 ? (
+      {flat ? (
         <div className="mt-2 space-y-1">{sorted.map(knob)}</div>
       ) : (
         <div className="mt-2">
