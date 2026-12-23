@@ -276,3 +276,27 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Hiệu ứng WebGL thay ảnh thật: giữ `<img>` trong trang (trong suốt) cho trình đọc màn hình, link và chuột phải; chỉ đổi sang canvas khi mọi ảnh trong tầm mắt đã lên hình, không thì loé trắng.
 - Ảnh `loading="lazy"` nằm trong khung `overflow: hidden` thì không tải cho tới lúc trượt vào. Khung đã hiện thì đổi các ảnh còn lại sang `eager`.
 - Test: `getByRole` tính cả phần tử `inert`; `tune` thay toàn bộ props nên phải gửi lại đủ; chạm giả lập phải nhả tay trước khi thử lại; vị trí trên màn hình thì đo từ khung của component, đừng viết số cứng.
+
+## Từ lô 27
+
+- Vật 3D luồn qua chữ thật: hai canvas kẹp chữ ở giữa (một sau, một trước), không cần biến chữ thành hình. Điểm xuyên đặt đúng khe giữa hai chữ cái, đo bằng `Range.getBoundingClientRect()`. Lớp sau vẽ lấn thêm 2px, không thì hở một vệt trắng ở chỗ hai lớp gặp nhau.
+- Bóng của một vật tự chồng lên mình: vẽ từng mảnh với blend `MAX`, không cộng dồn, nên chỗ gấp không bị đen hơn.
+- Ý tưởng hình khối thì dựng thử bằng một file HTML tĩnh trước. Sửa đường cong mười lần ở đó nhanh hơn sửa trong component.
+- WebGL phải tự đo tốc độ vài khung đầu (`registry/lib/shader.ts` làm sẵn). Máy yếu thì đứng yên ở một hình đẹp, chỉ chạy khi có người chạm. Ngưỡng "khung chậm" phải trên 0,04 giây, không thì máy bình thường đang bận cũng bị coi là yếu.
+- Mô phỏng khi khung hình thưa: bước theo giờ thật và cho đuổi kịp tới khoảng 0,3 giây. Bước cố định mỗi khung thì ở máy chậm mọi thứ chạy như quay chậm.
+- Cú hất tay: vận tốc tính trên quãng đường 0,1 giây cuối, không lấy hai sự kiện cuối cùng (chúng có thể cách nhau 1ms). Test cũng phải hất dứt khoát, đi hai bước dài.
+- `position: sticky` theo cấp (như mục trong cây) chỉ đúng khi DOM lồng đúng cấp: con dính trong khung của cha thì cha đi, con cũng đi.
+- Khung gập bằng `grid-template-rows: 0fr` thì bên trong dùng `min-h-0 overflow-clip`. Với `overflow-hidden`, trình duyệt vẫn cuộn nó khi tìm chữ hoặc khi focus nhảy vào.
+- `useDeferredValue` cho ô tìm: người gõ nhanh rồi bấm Enter thì danh sách còn là của chữ cũ. Lúc bấm Enter phải tính lại từ chữ đang có.
+- So hai bản code: tìm mảng lớn giống nhau trước rồi mới so từng dòng. So thẳng từng dòng thì đoạn dời chỗ bị báo là xoá một nơi, thêm một nơi.
+- In từ theme tối: nền giấy vẫn trắng nhưng biến màu vẫn là bản tối. Ghi đè cả `--background` và `--card-foreground` ở `print:`, không chỉ đổi `bg`.
+- Tờ giấy xé: mảnh rời quay quanh góc còn dính, không quay quanh tâm.
+- Một trang chỉ dùng một múi giờ, kể cả component con. Thiếu một chỗ là cùng một sự cố mà hai nơi ghi hai giờ.
+- Tiêu đề đổi nội dung khi có tin mới thì giữ chỗ đúng số dòng, không thì cả trang nhảy đúng lúc người ta đang đọc.
+- `tabular-nums` của Mona Sans đổi hẳn dáng số 1 và số 0 (0 có gạch chéo). Dùng cho cột số, đừng dùng cho số lớn.
+- La bàn trên điện thoại: chữ cong quanh vành thì đọc được ở mọi góc xoay, chữ thẳng thì lộn ngược. Góc kim phải chuẩn hoá để đi đường ngắn, không thì từ 350 độ sang 10 độ nó quay nguyên một vòng.
+- `z-index: -1` bên trong thẻ có nền thì chui ra sau cả thẻ đó. Thêm `isolate` ở thẻ.
+- Tailwind v4: `in-data-[...]:` yếu hơn `group-hover:`, cần `!` nếu muốn thắng. `::after` có viền phải tự đặt `after:border-border`.
+- Component chỉ dùng JavaScript tới ES2023. `Map.groupBy` chạy trên máy mình nhưng gãy ở dự án của người khác.
+- `tune` của trang thử không gửi được hàm. Muốn test đổi thời gian giả của demo thì ghi đè `window.setTimeout` trước khi trang chạy.
+- Server dev cũ còn sót thì trả lại bản cũ, và mọi ảnh chụp đều sai mà không báo gì. Ghi pid thật lúc bật, và báo khi cổng đã có người dùng.

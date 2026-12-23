@@ -237,7 +237,7 @@ export function InvoicePage({
               off && "absolute hidden w-full -translate-y-6 rotate-3 opacity-0 lg:static lg:translate-x-10 lg:translate-y-24 lg:rotate-8",
             )}
           >
-            <div className="h-full rounded-t-2xl bg-card p-5 text-card-foreground [mask:radial-gradient(circle_at_50%_100%,transparent_2.5px,#000_3px)_50%_0/10px_100%] sm:p-8 sm:max-lg:grid sm:max-lg:grid-cols-[14rem_minmax(0,1fr)] sm:max-lg:grid-rows-[auto_auto_1fr] sm:max-lg:gap-x-10 lg:rounded-l-none lg:rounded-r-2xl lg:[mask:radial-gradient(circle_at_0_50%,transparent_2.5px,#000_3px)_0_50%/100%_10px] print:grid print:grid-cols-[42mm_minmax(0,1fr)] print:grid-rows-[auto_auto_1fr] print:gap-x-[10mm] print:rounded-none print:border-t print:border-dashed print:border-[#999] print:px-[18mm] print:py-[8mm] print:[mask:none]">
+            <div className="h-full rounded-t-2xl bg-card p-5 text-card-foreground [mask:radial-gradient(circle_at_50%_100%,transparent_2.5px,#000_3px)_50%_0/10px_100%] sm:p-10 sm:max-lg:grid sm:max-lg:grid-cols-[14rem_minmax(0,1fr)] sm:max-lg:grid-rows-[auto_auto_1fr] sm:max-lg:gap-x-10 lg:rounded-l-none lg:p-8 lg:rounded-r-2xl lg:[mask:radial-gradient(circle_at_0_50%,transparent_2.5px,#000_3px)_0_50%/100%_10px] print:grid print:grid-cols-[42mm_minmax(0,1fr)] print:grid-rows-[auto_auto_1fr] print:gap-x-[10mm] print:rounded-none print:border-t print:border-dashed print:border-[#999] print:px-[18mm] print:py-[8mm] print:[mask:none]">
               <h2 id={`${id}pay`} className="text-lg font-semibold tracking-tight sm:max-lg:col-start-2 print:col-start-2">
                 {payee ? "Pay it from your bank" : "Pay it"}
               </h2>
@@ -312,7 +312,7 @@ export function InvoicePage({
                     className="block h-7 w-full rounded-none border-b border-dashed border-foreground/40 bg-transparent text-base font-medium outline-none placeholder:font-normal placeholder:text-foreground/60 focus-visible:border-solid focus-visible:border-foreground sm:text-sm print:border-0"
                   />
                   <p id={`${id}why`} className="mt-1 text-xs text-foreground/70 print:hidden">
-                    Goes on the sheet when you print it.
+                    Prints on the sheet.
                   </p>
                 </div>
               </div>
