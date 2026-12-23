@@ -5525,3 +5525,65 @@ test("round-here: trên điện thoại thì mặt la bàn xoay theo người, c
   await expect(page.getByText("2 min, east").first()).toBeVisible();
   await context.close();
 });
+
+test("status-page: nói ngay cái gì hỏng, giờ theo máy người xem, nhận thư khi xong", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "Asia/Ho_Chi_Minh", viewport: { width: 1000, height: 900 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/status-page");
+  await expect(page.locator("main h1")).toHaveText(/Uploads are slow\.\s*Everything else works\./);
+  await expect(page.getByText(/^Since 2:40\sPM, so 1 h 52 min now\.$/)).toBeVisible();
+  // Phần 90 ngày ở dưới dùng chung một múi giờ với phần trên.
+  await expect(page.getByText(/^Checked Dec 10, 4:30\sPM GMT\+7$/)).toBeVisible();
+  await expect(page.getByText(/^Uploads slow since Dec 10, 2:40\sPM$/)).toBeVisible();
+  await expect(page.getByText("You hear from us again by then, even if nothing has changed. That is in 43 min.")).toBeVisible();
+  // Trễ hẹn thì tự nhận.
+  await expect(async () => {
+    await tune(page, { moment: Date.parse("2026-12-10T10:32Z") });
+    await expect(page.getByText("We promised word by now. We are 17 min late, and sorry.")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  const email = page.getByLabel("Write to me once, when it is over");
+  await email.fill("mo");
+  await email.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: "That address is missing something" })).toBeVisible();
+  await email.fill("mo@example.com");
+  await email.press("Enter");
+  await expect(page.getByText("One email when it is over. You will not get any others.")).toBeFocused();
+  await tune(page, { incidents: [{ title: "Nothing would load", services: ["site"], from: "2026-11-24T14:05Z", to: "2026-11-24T16:20Z", kind: "down", what: "We shipped a mistake." }] });
+  await expect(page.locator("main h1")).toHaveText("Everything works.");
+  await expect(page.getByText("The last trouble was 15 days ago. It took 2 h 15 min.")).toBeVisible();
+  await context.close();
+});
+
+test("status-page: một nút trả lời là do bạn hay do họ", async ({ page, context }) => {
+  // Email không bao giờ trả lời, còn 8 giây chờ thì rút lại cho nhanh.
+  await page.addInitScript(() => {
+    const real = window.setTimeout;
+    window.setTimeout = ((run: () => void, ms?: number) => real(run, ms === 112 && window.name === "mute" ? 1e6 : ms === 8000 ? 1500 : ms === 3900 ? 1200 : ms)) as typeof setTimeout;
+  });
+  await open(page, "status-page", 1000);
+  const status = page.locator("[role=status]").first();
+  const check = page.getByRole("button", { name: /^Check/ });
+  await expect(async () => {
+    await check.click({ timeout: 300 });
+    await expect(status).toContainText("Asking around.", { timeout: 300 });
+  }).toPass();
+  await expect(status).toContainText(/It is us, not you\.\s*Uploads took 1\.2 s just now\. The rest answered right away\./);
+  await expect(page.getByText(/^Answered in \d+ ms$/)).toHaveCount(3);
+
+  await page.evaluate(() => (window.name = "mute"));
+  await check.click();
+  await expect(status).toContainText(/We did not know about this\.\s*Email did not answer, and nobody has told us yet\./);
+  const note = new URL((await page.getByRole("link", { name: "Tell us" }).getAttribute("href"))!);
+  expect(note.pathname).toBe("help@example.com");
+  expect(note.searchParams.get("subject")).toBe("Trouble with Email");
+  expect(note.searchParams.get("body")).toMatch(/Internet: \d+ ms\nWebsite: \d+ ms\nUploads: 1\.2 s\nPrints: \d+ ms\nEmail: No answer$/);
+
+  await page.evaluate(() => (window.name = ""));
+  await tune(page, { patience: 5000 });
+  await check.click();
+  await expect(status).toContainText("From where you are, it works.");
+  await context.setOffline(true);
+  await check.click();
+  await expect(status).toContainText("It is your connection.");
+  await expect(page.getByText("Out of reach")).toHaveCount(4);
+});

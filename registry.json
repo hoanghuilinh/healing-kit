@@ -2928,6 +2928,27 @@
       ]
     },
     {
+      "name": "status-page",
+      "type": "registry:ui",
+      "title": "Status Page",
+      "description": "A whole page for when something does not work. The answer comes first, a wire shows where the trouble sits, and one button finds out whether it is you or them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/still-up"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/status-page/status-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "stay-picker",
       "type": "registry:ui",
       "title": "Stay Picker",

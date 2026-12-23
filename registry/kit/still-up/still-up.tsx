@@ -31,6 +31,10 @@ export interface StillUpProps extends Omit<React.ComponentProps<"section">, "chi
   days?: number;
   /** How many incidents to tell about before the rest folds away. */
   tell?: number;
+  /** Said on top. Left out, it says how things are right now. */
+  heading?: string;
+  /** Where the days begin and what the clock says, such as "Europe/Paris". */
+  timeZone?: string;
   locale?: string;
 }
 
@@ -44,8 +48,19 @@ const long = (ms: number) => {
   return [d && `${d} ${d === 1 ? "day" : "days"}`, h && `${h} h`, m && !d && `${m} min`].filter(Boolean).slice(0, 2).join(" ");
 };
 
+/** The first moment of each of the last days, and of the one after them. */
+const midnights = (now: number, days: number, timeZone: string) => {
+  const clock = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  const ahead = (at: number) => {
+    const part = Object.fromEntries(clock.formatToParts(at).map(({ type, value }) => [type, Number(value)]));
+    return Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute) - Math.floor(at / 60000) * 60000;
+  };
+  const first = Math.floor((now + ahead(now)) / DAY) - days + 1;
+  return Array.from({ length: days + 1 }, (_, i) => (first + i) * DAY).map((at) => at - ahead(at - ahead(at)));
+};
+
 /** How things have been lately, one stripe for each day. Trouble sits at the hour it happened, and says what it was. */
-export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2, locale = "en", className, ...props }: StillUpProps) {
+export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2, heading, timeZone = "UTC", locale = "en", className, ...props }: StillUpProps) {
   const root = React.useRef<HTMLElement>(null);
   React.useImperativeHandle(ref, () => root.current!);
   const input = React.useRef<HTMLInputElement>(null);
@@ -55,8 +70,11 @@ export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2
   const [all, setAll] = React.useState(false);
 
   const now = Date.parse(checked);
-  const start = Math.floor(now / DAY) * DAY - (days - 1) * DAY;
-  const write = (at: number, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...how, timeZone: "UTC" }).format(at).replace(/\s(?=[AP]M)/, "\u00a0");
+  const edges = React.useMemo(() => midnights(now, days, timeZone), [now, days, timeZone]);
+  const start = edges[0];
+  const dayOf = (at: number) => edges.findLastIndex((edge) => edge <= at);
+  const through = (at: number, on: number) => (Math.min(Math.max(at, edges[on]), edges[on + 1]) - edges[on]) / (edges[on + 1] - edges[on]);
+  const write = (at: number, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...how, timeZone }).format(at).replace(/\s(?=[AP]M)/, "\u00a0");
   const past = incidents
     .map((one) => ({ ...one, start: Date.parse(one.from), end: one.to ? Date.parse(one.to) : now, open: !one.to }))
     .filter((one) => one.end > start && one.start < now)
@@ -65,7 +83,7 @@ export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2
   /** The hours of trouble a service had on a day. */
   const trouble = (service: string, at: number) =>
     past.flatMap((one) => {
-      const [from, to] = [Math.max(one.start, start + at * DAY), Math.min(one.end, start + (at + 1) * DAY, now)];
+      const [from, to] = [Math.max(one.start, edges[at]), Math.min(one.end, edges[at + 1], now)];
       return one.services.includes(service) && to > from ? [{ ...one, from, to }] : [];
     });
   const sum = (list: { from: number; to: number }[]) => list.reduce((total, one) => total + one.to - one.from, 0);
@@ -83,24 +101,24 @@ export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2
 
   const open = (kind: "down" | "slow") => services.filter((service) => past.some((one) => one.open && one.kind === kind && one.services.includes(service.id))).map((service) => service.name);
   const [down, slow] = [open("down"), open("slow").filter((name) => !open("down").includes(name))];
-  const heading = [down.length && `Down right now: ${down.join(", ")}`, slow.length && `Slow right now: ${slow.join(", ")}`].filter(Boolean).join(". ") || "Everything is working";
+  const state = [down.length && `Down right now: ${down.join(", ")}`, slow.length && `Slow right now: ${slow.join(", ")}`].filter(Boolean).join(". ") || "Everything is working";
 
   const spot = (at: number) => ({ left: `calc((100% + var(--gap)) * ${at / days})`, width: `calc((100% + var(--gap)) / ${days} - var(--gap))` });
   const point = (event: React.PointerEvent) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     setDay(Math.max(0, Math.min(days - 1, Math.floor(((event.clientX - left) / width) * days))));
   };
-  const date = (at: number, weekday?: "long") => (at === days - 1 ? "Today" : write(start + at * DAY, { weekday, month: weekday ?? "short", day: "numeric" }));
+  const date = (at: number, weekday?: "long") => (at === days - 1 ? "Today" : write(edges[at] + DAY / 2, { weekday, month: weekday ?? "short", day: "numeric" }));
   const seen = day ?? days - 1;
   const bad = services.filter((service) => trouble(service.id, seen).length);
 
   return (
     <section ref={root} aria-labelledby={id} className={cn("@container w-full text-foreground", className)} {...props}>
       <h2 id={id} className="text-2xl leading-tight font-semibold tracking-tight text-balance">
-        {heading}
+        {heading ?? state}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Checked <time dateTime={checked}>{write(now, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time>, UTC
+        Checked <time dateTime={checked}>{write(now, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}</time>
       </p>
 
       <div
@@ -137,17 +155,17 @@ export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2
                 <div role="img" aria-label={`${uptime(service.id)} up over ${days} days, ${count || "no"} ${count === 1 ? "incident" : "incidents"}`} className="relative mt-2 h-10 transition-[clip-path] duration-900 ease-out motion-reduce:transition-none motion-safe:starting:[clip-path:inset(0_100%_0_0)] [clip-path:inset(0_-4px_0_0)]">
                   <div className="flex h-full gap-(--gap)">
                     {Array.from({ length: days }, (_, i) => (
-                      <span key={i} className={cn("flex-1 rounded-[2px]", kinds[i] ? tint[kinds[i]] : "bg-foreground/12")} style={i === days - 1 ? { flexShrink: 0, clipPath: `inset(0 0 ${100 - (((now % DAY) || DAY) / DAY) * 100}% 0)` } : undefined} />
+                      <span key={i} className={cn("flex-1 rounded-[2px]", kinds[i] ? tint[kinds[i]] : "bg-foreground/12")} style={i === days - 1 ? { flexShrink: 0, clipPath: `inset(0 0 ${(100 - (through(now, i) || 1) * 100).toFixed(2)}% 0)` } : undefined} />
                     ))}
                   </div>
                   {day !== null && <span className="absolute inset-y-0 rounded-[2px] bg-foreground/40" style={spot(day)} />}
                   {past
                     .filter((one) => one.services.includes(service.id))
                     .flatMap((one) => {
-                      const first = Math.max(0, Math.floor((one.start - start) / DAY));
-                      return Array.from({ length: Math.ceil((one.end - start) / DAY) - first }, (_, i) => first + i).map((at) => {
-                        const [from, to] = [Math.max(one.start - start - at * DAY, 0) / DAY, Math.min(one.end - start - at * DAY, DAY) / DAY];
-                        return <span key={`${one.from}${at}`} className={cn("absolute min-h-1.5 rounded-[2px]", color[one.kind])} style={{ ...spot(at), top: `min(${from * 100}%, 100% - 0.375rem)`, height: `${(to - from) * 100}%` }} />;
+                      const first = Math.max(0, dayOf(one.start));
+                      return Array.from({ length: dayOf(one.end - 1) - first + 1 }, (_, i) => first + i).map((at) => {
+                        const [from, to] = [through(one.start, at), through(one.end, at)];
+                        return <span key={`${one.from}${at}`} className={cn("absolute min-h-1.5 rounded-[2px]", color[one.kind])} style={{ ...spot(at), top: `min(${(from * 100).toFixed(2)}%, 100% - 0.375rem)`, height: `${((to - from) * 100).toFixed(2)}%` }} />;
                       });
                     })}
                 </div>
@@ -183,7 +201,7 @@ export function StillUp({ ref, services, incidents, checked, days = 90, tell = 2
       {past.length ? (
         <ol className="mt-4 divide-y border-t text-sm">
           {past.slice(0, all ? undefined : tell).map((one) => {
-            const [first, last] = [one.start, one.end - 1].map((at) => Math.floor((at - start) / DAY));
+            const [first, last] = [one.start, one.end - 1].map(dayOf);
             const off = day !== null && (day < first || day > last);
             return (
               <li key={one.from + one.what} className="flex gap-3 py-3.5" onPointerEnter={(event) => event.pointerType === "mouse" && setDay(Math.max(0, first))} onPointerLeave={() => setDay(null)}>

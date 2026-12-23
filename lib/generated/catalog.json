@@ -3579,6 +3579,28 @@
     "tile": 660
   },
   {
+    "slug": "status-page",
+    "title": "Status Page",
+    "kind": "status page template",
+    "description": "A whole page for when something does not work. The answer comes first, a wire shows where the trouble sits, and one button finds out whether it is you or them.",
+    "category": "pages",
+    "tags": [
+      "status page",
+      "uptime",
+      "incident",
+      "outage",
+      "is it down",
+      "connection check",
+      "health",
+      "subscribe"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 1200
+  },
+  {
     "slug": "stay-picker",
     "title": "Stay Picker",
     "kind": "date range picker",

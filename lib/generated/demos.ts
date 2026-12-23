@@ -171,6 +171,7 @@ export const demos = {
   "split-action": dynamic(() => import("@/registry/kit/split-action/demo")),
   "spot-tour": dynamic(() => import("@/registry/kit/spot-tour/demo")),
   "stack-deck": dynamic(() => import("@/registry/kit/stack-deck/demo")),
+  "status-page": dynamic(() => import("@/registry/kit/status-page/demo")),
   "stay-picker": dynamic(() => import("@/registry/kit/stay-picker/demo")),
   "steady-stream": dynamic(() => import("@/registry/kit/steady-stream/demo")),
   "step-back": dynamic(() => import("@/registry/kit/step-back/demo")),
