@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
@@ -319,6 +319,32 @@ test("mixer: từ trang một shader sang thì giữ nguyên hình, thông số 
   await page.goto("/shaders/webcam-texture");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(over).toHaveCount(0);
+});
+
+test("mixer: ngón tay kéo tay nắm thì lớp đổi chỗ, vuốt trên tên lớp thì trang cuộn", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/shaders/mix?mix=hex-grid.spherize.reflective-plane");
+  const rows = page.locator("[data-row]");
+  await expect(rows).toContainText(["Reflective Plane", "Spherize", "Hex Grid"]);
+  // Khung xem dính ở mép trên, nên đưa danh sách xuống nửa dưới màn hình.
+  await rows.first().evaluate((row) => window.scrollTo({ top: scrollY + row.getBoundingClientRect().top - 440, behavior: "instant" }));
+  const finger = await context.newCDPSession(page);
+  const swipe = async (from: Locator, by: number) => {
+    const box = (await from.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await finger.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (by * i) / 10 }] });
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const top = await page.evaluate(() => scrollY);
+  await swipe(page.getByRole("button", { name: "Move Reflective Plane" }), 100);
+  await expect(rows).toContainText(["Spherize", "Hex Grid", "Reflective Plane"]);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+  await swipe(rows.first(), -120);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 40);
+  await expect(rows).toContainText(["Spherize", "Hex Grid", "Reflective Plane"]);
+  await context.close();
 });
 
 test("mixer: không có WebGPU thì nói rõ, vẫn chọn lớp và lấy code được", async ({ page }) => {

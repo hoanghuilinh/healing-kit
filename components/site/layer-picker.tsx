@@ -56,7 +56,7 @@ export function LayerPicker({ title, onTry, onPick, onClose }: LayerPickerProps)
           <XmarkIcon size={18} />
         </button>
       </div>
-      <div className="z-20 flex gap-2 bg-background py-2 max-lg:sticky max-lg:top-[max(36svh,11rem)]">
+      <div className="z-20 flex gap-2 py-2 max-lg:sticky max-lg:top-[max(36svh,11rem)] max-lg:bg-background">
         <div className="min-w-0 flex-1"><SearchField query={query} onQuery={(q) => setQuery(q ?? "")} label="Search layers by name or purpose" /></div>
         <span className="relative shrink-0">
           <select aria-label="Group" value={group} onChange={(event) => setGroup(event.target.value as ShaderGroup | "")} className="h-11 w-28 appearance-none truncate rounded-full bg-secondary pr-8 pl-4 text-base lg:text-label [&_option]:bg-popover">

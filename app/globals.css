@@ -220,6 +220,18 @@
   &:active::-webkit-slider-thumb {
     scale: 1.2;
   }
+  /* Vòng focus ôm núm kéo. Ôm cả vùng chạm cao 44px thì nó cắt ngang dòng tên ở trên. */
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
 }
 
 .shiki,

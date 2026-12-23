@@ -33,6 +33,7 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Nhiều thông số (tới 29) thì chia nhóm đóng mở, mở sẵn nhóm đầu. Dưới 9 thông số thì trải phẳng.
 - Trên điện thoại khung xem dính ở mép trên, để kéo núm là thấy đổi liền.
 - Kéo một núm thì chỉ dòng code của núm đó được tô, để biết mình vừa đổi gì.
+- Vòng focus ôm đúng thứ đang cầm (núm kéo), không ôm cả vùng chạm 44px: vùng ấy đè lên dòng tên.
 - Hai núm không được trùng tên trong cùng một nhóm, và núm không có tác dụng thì bỏ (`idle` trong `data/shaders/`).
 
 ## Lưới
