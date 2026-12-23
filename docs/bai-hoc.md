@@ -221,3 +221,18 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Trang hứa ngày giao phải biết cuối tuần và ngày nghỉ. Bản đầu của Product Page hứa giao đúng Giáng sinh.
 - Số năm kinh nghiệm thì làm tròn xuống.
 - Đặt biến đường dẫn trước khi ghi file trong script. Biến rỗng thì ảnh rơi vào thư mục gốc.
+
+## Từ lô 24
+
+- Chuyển động kiểu "bay từ chỗ cũ sang chỗ mới" đo vị trí trong layout effect. StrictMode chạy effect hai lần, lần hai đo đúng lúc chuyển động đầu đang chạy nên ra quãng dời bằng 0. Trả về hàm dọn có `animation.cancel()`.
+- Popup của Base UI phải còn ít nhất một `transition` khi đóng. Bỏ hết thì Base UI gỡ cả lớp phủ ngay lập tức, màn hình tối biến mất đột ngột. Muốn popup tự ẩn sớm thì thêm `invisible`, giữ nguyên transition.
+- Đếm ngược để hoàn tác: rê chuột hay focus vào thì dừng đồng hồ, tab bị ẩn thì không trừ giờ. Trừ giờ và chốt ngay trong `setInterval`, đừng chốt bằng effect.
+- Phần tử lớn hơn khung (ảnh vuông phủ khung dọc) thì đừng canh giữa bằng `grid place-items-center`: cột phình theo phần tử nên ảnh lệch sang phải. Dùng `absolute top-1/2 left-1/2 -translate-1/2`.
+- Số tính bằng `Math.sin`, `Math.cos` mà ghi vào `style` thì phải làm tròn (`toFixed(2)`). Máy chủ và trình duyệt in ra số lẻ khác nhau ở chữ số cuối là lỗi hydration.
+- `aria-live` hay `role="status"` phải nằm trên phần tử có mặt từ đầu và ở lại. Đặt trên phần tử có `key` đổi theo bước, hay nằm trong nút, thì trình đọc màn hình không đọc hoặc đọc hai lần.
+- Test tìm nút theo tên mà nút có `role="status"` bên trong: chữ nằm trong vùng đó vẫn tính vào tên nút, nhưng cả hai cùng đổi chữ thì tìm theo chữ ra hai chỗ. Tách câu báo ra ngoài nút, để `sr-only`.
+- Vẽ đồ ăn bằng shader: dựng bản đồ độ cao rồi tính sáng từ đó, thêm hạt dầu bóng và bóng đổ ngắn. Vật có số lượng thay đổi (trứng) thì vẽ rời, nền trong suốt, rồi xếp bằng CSS.
+- `generate` chỉ kèm `hexToRgb` khi component có gọi. Shader không nhận màu thì file dán về gọn hơn, và ESLint của người dùng không báo hàm thừa.
+- Vạch dày đặc (90 ngày) ở 375px: khe giữa các vạch xuống 1px, ngày có chuyện thì tô thêm nền nhạt cùng màu, không thì vạch đỏ mảnh quá mắt không thấy.
+- Đếm bằng vạch tay: từ 2000 vạch trở lên thì mỗi vạch tính cho nhiều đơn vị, và nói rõ một vạch là bao nhiêu.
+- Ô `palette` trong `controls` cần `options` dạng `{"Tên": "#mã"}` và `default` là tên.

@@ -99,12 +99,10 @@ function Row({ stat, each, id, color, locale }: { stat: KeepCountStat; each: num
   // A long count is written faster, but still takes longer than a short one.
   const time = 500 + 330 * Math.log2(groups + 1);
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 border-t py-7 @3xl:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="flex flex-col-reverse justify-end gap-2">
-        <dt className="text-base leading-snug text-pretty text-muted-foreground">{label}</dt>
-        <dd className="text-5xl leading-none font-semibold tracking-[-0.04em]">{value.toLocaleString(locale)}</dd>
-      </div>
-      <dd className="min-w-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-2 border-t py-7 @3xl:grid-cols-[13rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr]">
+      <dt className="row-start-2 text-base leading-snug text-pretty text-muted-foreground">{label}</dt>
+      <dd className="row-start-1 text-5xl leading-none font-semibold tracking-[-0.04em]">{value.toLocaleString(locale)}</dd>
+      <dd className="mt-2 min-w-0 @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @3xl:mt-0">
         <div
           ref={wall}
           aria-hidden

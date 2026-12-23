@@ -23,19 +23,20 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio).
 - Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách).
 - Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng).
-- Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ). Tổng 184 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 17 bộ theo việc đang làm (mới: màn hình đầu tiên), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ).
+- Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn). Tổng 192 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 20 bộ theo việc đang làm (mới: blog đồ ăn, màn hình lỗi và chờ, cộng đồng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 154 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 162 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 24: nền ánh nước hồ bơi, so hai câu trả lời của AI, trang trạng thái dịch vụ, hộp xác nhận xoá, khối số liệu, trang công thức nấu ăn, màn chờ mở trang, cùng các ý mới.
+3. Lô 25: bộ chọn kiểu bánh xe, khung chia đôi kéo được, ô số kéo ngang, thư viện ảnh kéo vô tận, biểu đồ gantt, bình luận theo luồng, cửa sổ hỗ trợ, trang trạng thái, cùng các ý mới.
 
 ## Chờ Linh
 
@@ -51,6 +52,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
+| `node scripts/make-film.mjs pan --still=1280x1920 --K=0 --as=shakshuka 0` | Ví dụ ảnh món ăn; `--K=1 --V=0` ra một quả trứng rời, nền trong suốt |
 | `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
 | `npm run test:install` | Cài mọi component vào dự án trống rồi build |
 
@@ -135,4 +137,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Show Of Hands giấu kết quả tới khi trả lời xong | Thấy trước đám đông thì người ta hùa theo; `closed` để chỉ xem kết quả |
 | 23/12/2026 | Loose Letters tự viết bộ vật lý hộp (khoảng 180 dòng), không dùng matter.js | Một file dán vào là chạy, nhẹ hơn khoảng 80 KB. Thử 60 lượt rơi ngoài trình duyệt, lượt nào cũng nằm yên |
 | 23/12/2026 | Product Page mở giỏ hàng nổi trong góc, không khoá trang | Bỏ hàng vào giỏ không phải là muốn trả tiền ngay; người mua ở lại đúng chỗ đang đọc |
+| 23/12/2026 | Think Twice: đồng ý xoá rồi vẫn còn vài giây để hoàn tác, lệnh xoá thật chỉ chạy khi hết giờ | Hộp hỏi "Are you sure?" ai cũng bấm qua. Đánh đổi: đóng trang trong mấy giây đó thì chưa xoá gì, an toàn hơn là xoá nhầm |
+| 23/12/2026 | Two Minds gộp hai câu trả lời theo từng ý, người dùng nhặt ý hay của mỗi bên | Bắt chọn một trong hai là bỏ phí nửa còn lại; đánh đổi: ứng dụng phải chia câu trả lời thành từng ý |
+| 23/12/2026 | Still Up đặt sự cố đúng giờ xảy ra trong ngày, không tô cả ngày một màu | Hỏng 20 phút lúc nửa đêm khác hẳn hỏng cả buổi chiều; tiêu đề tự viết theo sự cố đang diễn ra |
+| 23/12/2026 | Bỏ ý To Scale (số liệu thành chấm tròn), làm Keep Count (vạch đếm tay) | Show Of Hands đã dùng chấm tròn; vạch đếm đọc được bằng mắt và có câu chuyện cho từng vạch |
+| 23/12/2026 | Recipe Page: hình món ăn là hàm nhận số người và bước đang đọc | Đổi số người thì số trứng trong chảo đổi theo. Người dùng thường chỉ có một tấm ảnh thì trả về đúng tấm đó, không phải làm gì thêm |
 | 23/12/2026 | Resume Page in từ một bản dàn riêng, tự tìm cỡ chữ lớn nhất còn vừa một tờ | In thẳng trang web thì gãy trang và phí mực. `@page` nằm trong component nên rời trang là hết tác dụng |
