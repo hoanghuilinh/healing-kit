@@ -25,19 +25,20 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng).
 - Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ).
 - Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn).
-- Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn). Tổng 200 component `stable`.
+- Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn).
+- Lô 26 xong: Fine Tune (ô số kéo để chỉnh, gõ được phép tính), Wander Off (bức tường ảnh không có mép), Some Slack (biểu đồ gantt có khoảng nghỉ như lò xo), Lend an Ear (cửa sổ hỗ trợ biết ai đang ngồi ở bàn), Side Talk (bình luận mở nhánh sang cột bên), Fresh Catch (kéo để tải lại, phao câu), Slow Fade (chọn gradient trên bản đồ màu), Fresh Linen (ảnh in trên khăn vải phơi dây). Tổng 208 component `stable`.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 21 bộ theo việc đang làm (mới: blog đồ ăn, màn hình lỗi và chờ, cộng đồng, công cụ sáng tác), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 162 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 178 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 26: thư viện ảnh kéo vô tận, biểu đồ gantt, cửa sổ hỗ trợ, ô số kéo ngang, bình luận theo luồng, kéo để tải lại, chọn gradient, trang trạng thái dịch vụ. Lô 27 trở đi: radar, xem JSON, vuốt để thao tác, tìm cửa hàng gần đây, so hai bản code, trang hoá đơn, màn hình chờ mở trang.
+3. Lô 27: trang trạng thái dịch vụ, biểu đồ radar, xem JSON, vuốt để thao tác, tìm cửa hàng gần đây, so hai bản code, trang hoá đơn, màn hình chờ mở trang. Sau đó: giới thiệu đội ngũ, lịch làm việc nhóm, ô tìm kiếm có gợi ý, chữ chạy theo đường cong.
 
 ## Chờ Linh
 
@@ -144,3 +145,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Bỏ ý To Scale (số liệu thành chấm tròn), làm Keep Count (vạch đếm tay) | Show Of Hands đã dùng chấm tròn; vạch đếm đọc được bằng mắt và có câu chuyện cho từng vạch |
 | 23/12/2026 | Recipe Page: hình món ăn là hàm nhận số người và bước đang đọc | Đổi số người thì số trứng trong chảo đổi theo. Người dùng thường chỉ có một tấm ảnh thì trả về đúng tấm đó, không phải làm gì thêm |
 | 23/12/2026 | Resume Page in từ một bản dàn riêng, tự tìm cỡ chữ lớn nhất còn vừa một tờ | In thẳng trang web thì gãy trang và phí mực. `@page` nằm trong component nên rời trang là hết tác dụng |
+| 23/12/2026 | Some Slack: kéo một việc trễ thì ăn vào khoảng nghỉ trước, hết khoảng nghỉ mới đẩy việc sau | Biểu đồ gantt thường đẩy cả chuỗi ngay nên ai cũng sợ chạm vào. Khoảng nghỉ vẽ thành lò xo để thấy còn bao nhiêu |
+| 23/12/2026 | Side Talk mở mỗi nhánh thành một cột ngang hàng câu nó trả lời, không thụt lề | Thụt lề tới tầng thứ ba là hết chỗ trên điện thoại. Đánh đổi: mỗi lần đọc một nhánh; nút "Next new" đi qua mọi bình luận mới dù nằm ở nhánh nào |
+| 23/12/2026 | Lend an Ear nói thật ai đang có mặt và khi nào có trả lời, tính theo giờ của người trả lời | Cửa sổ chat ghi "Online" lúc nửa đêm là lời hứa sai đầu tiên với khách |
+| 23/12/2026 | Fresh Catch kéo được cả bằng chuột, và luôn có nút tải lại | Kéo để tải lại vốn chỉ có trên cảm ứng, người dùng bàn phím và chuột không có đường nào |
+| 23/12/2026 | Slow Fade chép ra mã hex từng bước, không dùng `linear-gradient(in oklab)` | Đường cong vòng qua vùng xám không viết được bằng CSS gradient thường, và trình duyệt cũ không hiểu `in oklab`. Đánh đổi: chuỗi CSS dài hơn, khoảng 10 đến 30 mốc |
+| 23/12/2026 | Fresh Linen tự viết mô phỏng vải và vẽ bằng WebGL2 thuần, không dùng three.js | Một file dán vào là chạy, khoảng 2,5 ms mỗi khung hình trên màn rộng (đo ở máy cloud). Đánh đổi: ảnh từ trang khác phải cho phép CORS, không thì về ảnh phẳng |

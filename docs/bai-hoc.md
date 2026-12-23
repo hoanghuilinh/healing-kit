@@ -255,3 +255,24 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Test đo toạ độ của thứ vừa đổi chỗ thì chờ nó đứng yên trước (`getAnimations().length === 0`). Máy tải nặng thì chuột tới nơi sau khi hàng đã trượt đi, và nhấc nhầm hàng khác.
 - Kéo rồi bấm Esc để huỷ: nút chuột vẫn đang giữ, nên cú thả sau đó vẫn sinh ra `click`. Giữ trạng thái "đã huỷ" tới lúc thả rồi mới quên.
 - Tên của nút (aria-label) phải chứa chữ đang hiện trên nút, vì người điều khiển bằng giọng nói đọc chữ họ thấy. axe báo `label-content-name-mismatch`.
+
+## Từ lô 26
+
+- Tailwind v4: `-translate-1/2` ghi vào thuộc tính `translate`, không phải `transform`. Tự viết thêm `translate(-50%)` trong `transform` là dịch hai lần.
+- Biến thể giới hạn trên của container query viết là `@max-2xl:`, không phải `max-@2xl:` (viết sai thì im lặng, không báo gì). Phần tử mang `@container` không tự hỏi được bề rộng của chính nó: biến CSS đổi theo `@2xl:` phải nằm ở phần tử con.
+- `text-muted-foreground` trên `bg-muted` chỉ đạt 4,34:1. Dùng `text-foreground/70`.
+- `starting:` cũng là chuyển động: phải kèm `motion-reduce:transition-none` hoặc đặt dưới `motion-safe:`. Test "đứng yên" chụp ở 700ms và 1200ms bắt được đúng lỗi này.
+- `dialog.showModal()` giành focus cho nút đầu tiên. Khung đứng cạnh trang thì đặt `dialog.open = true`; chỉ dùng `showModal()` khi nó che cả màn hình.
+- `clip-path` đang nở thì bóng của lớp chưa cắt lộ ra ngoài. Cho bóng hiện dần sau, hoặc đặt bóng ở lớp ngoài.
+- Nhiều đường nối chung một lối đi: vẽ đường đang được hỏi sau cùng, bằng màu đặc. Đường xám đè lên đường xanh thì người ta đọc nhầm.
+- Hàm của người dùng trả Promise xong chưa có nghĩa là React đã vẽ dữ liệu mới. Muốn đếm "có mấy dòng mới" thì gọi thêm một lượt render rồi đếm trong layout effect. Máy nhanh không bao giờ lộ lỗi này.
+- Bản đồ màu OKLab: ở mỗi độ sáng, vùng màu hiện được có hình khác nhau. Vẽ cả đường biên lớn nhất thật mờ phía sau thì người dùng hiểu kéo ra đó vẫn được, chỉ là phải đổi độ sáng.
+- Đường biên của sRGB tính bằng sáu cạnh đỏ, vàng, lục, lam ngọc, lam, tím hồng: chính xác tuyệt đối và nhanh hơn dò từng độ sáng. Dò thì mép răng cưa.
+- Kéo một thứ ra để bỏ: qua ngưỡng thì mọi thứ khác đổi theo ngay như đã bỏ, thả tay mới bỏ thật. Người ta thấy hậu quả trước khi quyết.
+- Mô phỏng vải bằng verlet: bước nhỏ 1/480 giây, mỗi bước giải ràng buộc một lần, tốt hơn bước lớn giải nhiều lần. Thứ tự ràng buộc đi từ trên xuống thì vải không giãn.
+- Vải không có va chạm với chính nó nên sau khi rối thì kẹt nếp. Một lực rất nhẹ kéo về dáng phẳng lúc không ai cầm là đủ gỡ, mắt không nhận ra.
+- Thứ treo trên dây mà dây chạy nhanh thì hất tung. Giới hạn cả tốc độ lẫn gia tốc của dây khi bấm nút, chỉ để lò xo khi người dùng tự vẩy.
+- Vòng lặp chạy hàng chục nghìn lần mỗi khung hình: đừng gán kiểu `const [a, b] = [...]`. Đổi sang từng `const` riêng thì nhanh gấp đôi.
+- Hiệu ứng WebGL thay ảnh thật: giữ `<img>` trong trang (trong suốt) cho trình đọc màn hình, link và chuột phải; chỉ đổi sang canvas khi mọi ảnh trong tầm mắt đã lên hình, không thì loé trắng.
+- Ảnh `loading="lazy"` nằm trong khung `overflow: hidden` thì không tải cho tới lúc trượt vào. Khung đã hiện thì đổi các ảnh còn lại sang `eager`.
+- Test: `getByRole` tính cả phần tử `inert`; `tune` thay toàn bộ props nên phải gửi lại đủ; chạm giả lập phải nhả tay trước khi thử lại; vị trí trên màn hình thì đo từ khung của component, đừng viết số cứng.
