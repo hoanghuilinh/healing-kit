@@ -924,6 +924,21 @@
       ]
     },
     {
+      "name": "keep-count",
+      "type": "registry:ui",
+      "title": "Keep Count",
+      "description": "Every number is written on the wall as tally marks, one by one. Point at a mark to see how far you have counted.",
+      "files": [
+        {
+          "path": "registry/kit/keep-count/keep-count.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "lamp-lit",
       "type": "registry:ui",
       "title": "Lamp Lit",

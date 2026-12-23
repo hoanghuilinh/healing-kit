@@ -1100,6 +1100,27 @@
     "tile": 1200
   },
   {
+    "slug": "keep-count",
+    "title": "Keep Count",
+    "kind": "stats section",
+    "description": "Every number is written on the wall as tally marks, one by one. Point at a mark to see how far you have counted.",
+    "category": "blocks",
+    "tags": [
+      "statistics",
+      "numbers",
+      "metrics",
+      "tally",
+      "counter",
+      "about page",
+      "social proof"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 1280
+  },
+  {
     "slug": "lamp-lit",
     "title": "Lamp Lit",
     "kind": "glowing border cards",

@@ -54,6 +54,7 @@ export const demos = {
   "hold-to-confirm": dynamic(() => import("@/registry/kit/hold-to-confirm/demo")),
   "image-accordion": dynamic(() => import("@/registry/kit/image-accordion/demo")),
   "inbox-page": dynamic(() => import("@/registry/kit/inbox-page/demo")),
+  "keep-count": dynamic(() => import("@/registry/kit/keep-count/demo")),
   "lamp-lit": dynamic(() => import("@/registry/kit/lamp-lit/demo")),
   "landing-page": dynamic(() => import("@/registry/kit/landing-page/demo")),
   "lane-board": dynamic(() => import("@/registry/kit/lane-board/demo")),

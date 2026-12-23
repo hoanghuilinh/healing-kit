@@ -3752,3 +3752,27 @@ test("think-twice: hỏi rõ mất gì, còn gì; xoá rồi vẫn hoàn tác đ
   await expect(page.getByRole("alertdialog")).toBeHidden();
   await expect(page.getByRole("button", { name: "Put the albums back" })).toBeVisible();
 });
+
+test("keep-count: mỗi vạch là một, trỏ vào đâu đếm tới đó, số quá lớn thì một vạch là nhiều", async ({ page }) => {
+  await open(page, "keep-count", 1200);
+  const rows = page.locator("dl > div");
+  await expect(rows.first()).toContainText("1,248");
+  const drawn = () => rows.evaluateAll((all) => all.map((row) => [...row.querySelectorAll("[data-group]")].reduce((sum, group) => sum + (group.querySelector("use") ? 5 : group.querySelectorAll("path").length), 0)));
+  expect(await drawn()).toEqual([1248, 312, 46, 3]);
+  await expect(page.getByText("Every mark is one.")).toBeVisible();
+  const badge = rows.first().locator("span");
+  await expect(async () => {
+    await page.mouse.move(5, 5);
+    await rows.first().locator('[data-group="146"]').hover();
+    await expect(badge).toHaveText("735", { timeout: 500 });
+  }).toPass();
+  await page.getByText("Number 1,000 was a unicycle.").hover();
+  await expect(badge).toHaveText("1,000");
+  await page.mouse.move(5, 5);
+  await expect(badge).toHaveCount(0);
+  await tune(page, { stats: [{ value: 48250, label: "steps" }, { value: 30, label: "stairs" }] });
+  await expect(page.getByText("Every mark is 50.")).toBeVisible();
+  expect(await drawn()).toEqual([965, 1]);
+  // 30 trên 50: vạch chỉ dài bằng 6 phần 10.
+  await expect(rows.last().locator("[data-group] path")).toHaveAttribute("stroke-dasharray", "0.6 2");
+});
