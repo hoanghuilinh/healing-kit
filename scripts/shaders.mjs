@@ -6,7 +6,7 @@ import ts from "typescript";
 import { shaderRegistry } from "shaders/registry";
 
 import { attribute, literal, openTag } from "../lib/jsx.mjs";
-import { plainFile } from "./shader-files.mjs";
+import { online, plainFile } from "./shader-files.mjs";
 import "./ts.mjs";
 
 const { encode, parse } = await import("../lib/controls.ts");
@@ -336,20 +336,20 @@ function readFile(source, name) {
   return { spots, params, tag };
 }
 
-/** Đoạn mẫu để dán vào trang. Engine nặng khoảng 300 KB nên nạp sau. */
+/** Đoạn mẫu để dán vào trang: dán xong là thấy ngay, nên dùng ảnh mẫu, không trỏ tới file người dùng chưa có. Engine nặng khoảng 300 KB nên nạp sau. */
 function usage({ own, slug, look }) {
   const cut = look.scene === "cut";
   const file = look.sample ?? (look.src ? "/your-photo.jpg" : null);
   const inside = look.inside ?? (look.words === false || look.src ? "" : `<h1 className="text-5xl font-medium ${look.dark === false ? "text-black" : "text-white"}">Your words here</h1>`);
   const box = file || look.wide ? "aspect-video w-full" : "h-svh";
-  const src = cut ? " src={photos[index % photos.length]}" : file ? ` src="${file}"` : "";
-  const open = `<${own}${src} className="${inside && !look.inside ? "grid h-svh place-items-center" : box}"`;
+  const note = file && !cut ? `{/* ${look.sample ? "Plays" : "Shows"} a sample until you add yours: src="${file}" */}\n      ` : "";
+  const open = `${note}<${own}${cut ? " src={photos[index % photos.length]}" : ""} className="${inside && !look.inside ? "grid h-svh place-items-center" : box}"`;
   const body = inside ? `${open}>\n${inside.trim().replace(/^/gm, "        ")}\n      </${own}>` : `${open} />`;
   return `import { lazy, Suspense${cut ? ", useState" : ""} } from "react";
 
 // The shader engine is about 300 KB, so it loads after the rest of the page.
 const ${own} = lazy(() => import("@/components/ui/${slug}"));
-${cut ? '\nconst photos = ["/first-photo.jpg", "/second-photo.jpg"];\n' : ""}
+${cut ? `\n// Samples. Put your own pictures here.\nconst photos = [\n  "${online(look.src)}",\n  "${online(look.to)}",\n];\n` : ""}
 export default function Example() {
 ${cut ? "  const [index, setIndex] = useState(0);\n" : ""}  return (
     <Suspense fallback={<div className="${box}" />}>

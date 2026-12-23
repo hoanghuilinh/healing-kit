@@ -54,6 +54,7 @@ registry/kit/<slug>/
 - `dependencies` khác các gói thật sự được import.
 - Thẻ vừa có `ref` riêng vừa nhận `{...props}` mà không tách `ref` ra: người dùng truyền `ref` là component mất chỗ bám. Dùng `React.useImperativeHandle(ref, () => root.current!)`.
 - Trong effect mà đọc `ref.current!` của phần tử DOM bên trong một hàm chạy sau (rAF, timer, observer): ESLint báo (`kit/late-ref`). Giữ phần tử vào một biến ở đầu effect.
+- Đoạn Usage trỏ tới file nằm trong dự án của người dùng (`/your-photo.jpg`): họ dán vào chỉ thấy khung trống. Dùng ảnh mẫu trên mạng, ghi chú chỗ đặt ảnh của họ.
 - Demo không có dạng `export default function XDemo(props: Partial<XProps>)` với đúng một `{...props}` trên component.
 
 `kind` là tên người ta gõ vào Google khi cần loại này, viết thường trừ tên viết tắt, tối đa 34 ký tự. Component `stable` cần ảnh ở `public/og/`: chạy `npm run thumbs <slug>` rồi `npm run og <slug>`.

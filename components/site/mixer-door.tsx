@@ -4,6 +4,7 @@ import { ArrowRightIcon, PlusIcon } from "@healing-icons/react";
 import { mixImage } from "@/lib/mixes";
 import { cn } from "@/lib/utils";
 
+import { EagerImage } from "./eager-image";
 import { shaderPicture } from "./load";
 
 /** The mix that is there when the Mixer opens, one layer after the other. */
@@ -15,11 +16,12 @@ const STEPS = [
 
 /** Shows in three pictures what stacking shaders does. */
 export function MixSteps({ sizes, eager, className }: { sizes: string; eager?: boolean; className?: string }) {
+  const Image = eager ? EagerImage : "img";
   return (
     <ol className={cn("grid grid-cols-3", className)}>
       {STEPS.map(([id, layer], i) => (
         <li key={id} className="min-w-0 text-label text-muted-foreground">
-          <img {...shaderPicture(mixImage(id))} sizes={sizes} alt="" width={800} height={600} loading={eager ? "eager" : "lazy"} decoding="async" className="aspect-4/3 w-full rounded-[3px] bg-card object-cover shadow-work" />
+          <Image {...shaderPicture(mixImage(id))} sizes={sizes} alt="" width={800} height={600} loading={eager ? "eager" : "lazy"} decoding="async" className="aspect-4/3 w-full rounded-[3px] bg-card object-cover shadow-work" />
           <p className="mt-3 flex gap-1">
             {i > 0 && <PlusIcon size={13} className="mt-[0.2em] shrink-0" />}
             {layer}

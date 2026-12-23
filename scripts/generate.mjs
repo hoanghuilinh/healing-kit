@@ -136,6 +136,12 @@ for (const [where, mix] of [...mixes.start.map(({ id, mix }) => [id, mix]), ...m
 }
 for (const { id } of mixes.start) if (!existsSync(path.join(ROOT, `public/shaders/small/mix-${id}.webp`))) problems.push(`data/mixes.json, ${id}: thiếu ảnh, chạy node scripts/shader-shots.mjs mix-${id}`);
 
+// Đoạn Usage dán vào là phải thấy ngay. Trỏ tới file người dùng chưa có thì họ chỉ thấy khung trống.
+for (const [name, text] of [...catalog.map((c) => [c.slug, usage(c.demo)]), ...shaders.map((s) => [s.slug, s.usage])]) {
+  const lost = /["'`](\/[^"'`\s]+\.(?:jpe?g|png|webp|avif|svg|gif|mp4|webm|mp3|wav|json))["'`]/.exec(text.replace(/\/\*.*?\*\//gs, ""));
+  if (lost) problems.push(`${name}: đoạn Usage trỏ tới ${lost[1]}, file mà người dùng chưa có. Dùng ảnh mẫu trên mạng, ghi chú chỗ đặt ảnh của họ`);
+}
+
 if (problems.length) {
   console.error("generate: " + problems.length + " lỗi\n" + problems.map((p) => "- " + p).join("\n"));
   process.exit(1);

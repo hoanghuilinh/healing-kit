@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { sets } from "@/lib/sets";
 
+import { EagerImage } from "./eager-image";
 import { picture } from "./load";
 
 // Ba khung treo chồng mép, khung đầu lớn nhất. Hai kiểu xếp thay phiên để dãy không đều tăm tắp.
@@ -21,7 +22,8 @@ export function SetGrid({ heading: Tag = "h3", limit = sets.length, first = fals
               <span key={place} className={`absolute block overflow-hidden rounded-[3px] shadow-work transition-transform duration-300 ease-out motion-reduce:transition-none ${place} ${["group-hover:-translate-y-1", "group-hover:-translate-y-2.5", "group-hover:-translate-y-1.5"][at]}`}>
                 {(["light", "dark"] as const).map((theme) => {
                   const now = first && !i && !at && theme === "light";
-                  return <img key={theme} {...picture("/thumbs", set.cover[at], theme)} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 36vw, 74vw" alt="" width={480} height={360} loading={now ? "eager" : "lazy"} fetchPriority={now ? "high" : undefined} decoding="async" className={`aspect-[4/3] w-full object-cover ${theme === "light" ? "dark:hidden" : "not-dark:hidden"}`} />;
+                  const Image = now ? EagerImage : "img";
+                  return <Image key={theme} {...picture("/thumbs", set.cover[at], theme)} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 36vw, 74vw" alt="" width={480} height={360} loading={now ? "eager" : "lazy"} fetchPriority={now ? "high" : undefined} decoding="async" className={`aspect-[4/3] w-full object-cover ${theme === "light" ? "dark:hidden" : "not-dark:hidden"}`} />;
                 })}
               </span>
             ))}
