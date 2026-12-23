@@ -1097,6 +1097,29 @@
     "tile": 560
   },
   {
+    "slug": "getting-warmer",
+    "title": "Getting Warmer",
+    "kind": "search that narrows down",
+    "description": "A search field that cannot run into a dead end. Its underline is the whole collection, one line for each thing in it, and it glows warmer as fewer are left. It offers the next word, reads past typos, and says which two words do not go together.",
+    "category": "navigation",
+    "tags": [
+      "search",
+      "search bar",
+      "autocomplete",
+      "combobox",
+      "facets",
+      "filter",
+      "suggestions",
+      "typo",
+      "no results"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "glide-tooltip",
     "title": "Glide Tooltip",
     "kind": "animated tooltip for toolbars",

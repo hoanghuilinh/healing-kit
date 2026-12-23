@@ -53,6 +53,7 @@ export const demos = {
   "fresh-linen": dynamic(() => import("@/registry/kit/fresh-linen/demo")),
   "full-circle": dynamic(() => import("@/registry/kit/full-circle/demo")),
   "full-plate": dynamic(() => import("@/registry/kit/full-plate/demo")),
+  "getting-warmer": dynamic(() => import("@/registry/kit/getting-warmer/demo")),
   "glide-tooltip": dynamic(() => import("@/registry/kit/glide-tooltip/demo")),
   "good-company": dynamic(() => import("@/registry/kit/good-company/demo")),
   "good-seats": dynamic(() => import("@/registry/kit/good-seats/demo")),

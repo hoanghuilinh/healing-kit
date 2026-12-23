@@ -5869,3 +5869,76 @@ test("rise-and-shine: tự đếm ảnh và phông; không có JavaScript thì m
   await expect(bare.getByRole("button", { name: "Load it again" })).toBeVisible();
   await plain.close();
 });
+
+test("getting-warmer: chữ gợi ý luôn dẫn tới đúng số món đã ghi, không bao giờ về 0", async ({ page }) => {
+  await open(page, "getting-warmer");
+  const field = page.getByRole("combobox", { name: "What is for dinner?" });
+  const left = page.locator("#" + (await field.getAttribute("aria-describedby"))!.replaceAll(":", "\\:"));
+  const next = page.getByRole("group", { name: "Next word" }).getByRole("button");
+  // Chữ đệm không tính: "something with chicken" chính là "chicken".
+  await expect(left).toHaveText("7 left, getting warmer");
+  await expect(async () => {
+    await field.fill("");
+    await expect(left).toHaveText("40 to choose from", { timeout: 1000 });
+  }).toPass();
+  for (let step = 0; step < 8 && (await left.textContent()) !== "Found it"; step++) {
+    const [, word, many] = /^(.+?)\s+(\d+)$/.exec((await next.first().innerText()).trim())!;
+    expect(Number(many)).toBeGreaterThan(0);
+    await next.first().click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(new RegExp(`${word} $`));
+    await expect(left).toHaveText(many === "1" ? "Found it" : new RegExp(`^${many} left`));
+    await expect(page.getByRole("option")).toHaveCount(Math.min(5, Number(many)));
+  }
+  await expect(left).toHaveText("Found it");
+});
+
+test("getting-warmer: gõ sai vẫn hiểu; hai chữ chọi nhau thì nói rõ và chỉ lối ra", async ({ page }) => {
+  await open(page, "getting-warmer");
+  const field = page.getByRole("combobox");
+  await expect(async () => {
+    await field.fill("Chikcen soup");
+    await expect(page.getByText("Read as chicken")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(page.getByText("Found it")).toBeVisible();
+  await expect(page.getByRole("option", { name: /Chicken noodle soup/ })).toHaveAttribute("aria-selected", "true");
+
+  await field.fill("vegan beef");
+  await expect(page.getByText("Nothing is both vegan and beef")).toBeVisible();
+  await expect(page.getByRole("option")).toHaveText(["Without beef8 left", "Without vegan5 left"]);
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(field).toHaveValue("beef ");
+  await expect(field).toBeFocused();
+  await expect(page.getByText("5 left, getting warmer")).toBeVisible();
+
+  await field.fill("beef xylophone");
+  await expect(page.getByText("Nothing here knows xylophone")).toBeVisible();
+  await page.getByRole("option", { name: /Without xylophone/ }).click();
+  await expect(field).toHaveValue("beef ");
+  await field.press("Escape");
+  await expect(field).toHaveValue("");
+});
+
+test("getting-warmer: mỗi vạch là một món; rê vào chữ gợi ý thì thấy trước còn gì; Enter là chọn", async ({ page }) => {
+  await open(page, "getting-warmer");
+  const lines = page.locator("[aria-hidden] > span[style*=height]");
+  await expect(lines).toHaveCount(40);
+  const tall = () => lines.evaluateAll((all) => all.filter((one) => parseFloat((one as HTMLElement).style.height) > 12).length);
+  await expect.poll(tall).toBe(7);
+  await expect(async () => {
+    await page.mouse.move(5, 5);
+    await page.getByRole("button", { name: /^rice/ }).hover();
+    expect(await tall()).toBe(3);
+  }).toPass();
+  await page.mouse.move(5, 5);
+  await expect.poll(tall).toBe(7);
+  const field = page.getByRole("combobox");
+  await field.focus();
+  await field.press("ArrowDown");
+  const second = page.getByRole("option").nth(1);
+  await expect(second).toHaveAttribute("aria-selected", "true");
+  await expect(field).toHaveAttribute("aria-activedescendant", (await second.getAttribute("id"))!);
+  await field.press("Enter");
+  await expect(page.getByText("Tonight: Lemon roast chicken.")).toBeVisible();
+});

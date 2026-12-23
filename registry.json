@@ -899,6 +899,24 @@
       ]
     },
     {
+      "name": "getting-warmer",
+      "type": "registry:ui",
+      "title": "Getting Warmer",
+      "description": "A search field that cannot run into a dead end. Its underline is the whole collection, one line for each thing in it, and it glows warmer as fewer are left. It offers the next word, reads past typos, and says which two words do not go together.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/getting-warmer/getting-warmer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "glide-tooltip",
       "type": "registry:ui",
       "title": "Glide Tooltip",
