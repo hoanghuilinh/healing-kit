@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bar-shift-shader",
+  "type": "registry:ui",
+  "title": "Bar Shift Shader",
+  "description": "Cuts the picture into bars and slides each one its own way, like a poster torn and glued back badly.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/bar-shift-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BarShift, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\";\n\ntype Look = Omit<ComponentProps<typeof BarShift>, \"ref\" | \"children\">;\n\nexport interface BarShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Cuts the picture into bars and slides each one its own way, like a poster torn and glued back badly. */\nexport function BarShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: BarShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n          <ImageTexture url={src} objectFit=\"cover\" transform={{ scale: 1.002 }} />\n          <BarShift count={11} angle={0} intensity={0.16} seed={4} speed={0.3} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BarShiftShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

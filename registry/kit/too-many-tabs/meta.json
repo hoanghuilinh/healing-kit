@@ -1,0 +1,16 @@
+{
+  "slug": "too-many-tabs",
+  "title": "Too Many Tabs",
+  "kind": "closable tabs",
+  "description": "Tabs for work that piles up. The ones in use stay wide enough to read, the forgotten ones shrink and sink into the folder, and what no longer fits waits in a pile at the end. Close several without moving the pointer, drag them around, and bring back what you closed.",
+  "category": "navigation",
+  "tags": ["tabs", "closable tabs", "browser tabs", "tab strip", "tab bar", "documents", "editor", "drag to reorder", "overflow", "undo"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 28,
+  "tile": 900,
+  "controls": [{ "prop": "wide", "type": "range", "min": 120, "max": 260, "step": 4, "default": 184, "unit": "px" }],
+  "source": { "id": "original" }
+}

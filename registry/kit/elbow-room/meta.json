@@ -1,0 +1,16 @@
+{
+  "slug": "elbow-room",
+  "title": "Elbow Room",
+  "kind": "resizable panels",
+  "description": "Panels that push each other around. Squeeze one too far and it folds into a spine with its name on it. Click the spine, and it is back.",
+  "category": "navigation",
+  "tags": ["resizable", "split view", "panels", "layout", "sidebar", "splitter", "ide", "workspace", "collapsible"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 1100,
+  "controls": [],
+  "source": { "id": "original" }
+}

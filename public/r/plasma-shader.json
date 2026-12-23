@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plasma-shader",
+  "type": "registry:ui",
+  "title": "Plasma Shader",
+  "description": "Folds of light that fold again, like embers under a thin crust.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/plasma-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Plasma } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBQCdASoYABIAPrVOokwnJCMiKAqo4BaJQBYj7QwAAME79QBeaTphBCjvzNairEGgAP7krj8P690pqnXF+vozxnfP7PXalwZ/if691Z7EExPx1V75SZq8LHdCRAVPwpv22ISV2tzq/DzL9ROOAw6Mam2RPwNhy7PA5dzIEJEPBCQ70nSaz5aAwAAAAA==\";\n\ntype Look = Omit<ComponentProps<typeof Plasma>, \"ref\" | \"children\">;\n\nexport interface PlasmaShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Folds of light that fold again, like embers under a thin crust. */\nexport function PlasmaShader({ ref, className, children, paused, ...look }: PlasmaShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Plasma density={1.4} speed={1} intensity={2} warp={0.5} balance={56} colorA=\"#ff6a24\" colorB=\"#14030a\" {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PlasmaShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

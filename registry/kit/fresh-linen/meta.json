@@ -1,0 +1,20 @@
+{
+  "slug": "fresh-linen",
+  "title": "Fresh Linen",
+  "kind": "cloth image gallery",
+  "description": "A gallery that hangs out to dry. The pictures are printed on real cloth, pegged to a line that runs over pulleys. Grab one and it folds in your hand. Pull too hard and a peg lets go.",
+  "category": "media",
+  "tags": ["cloth", "fabric", "image effect", "gallery", "carousel", "physics", "wind", "webgl", "drag"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 26,
+  "tile": 800,
+  "controls": [
+    { "prop": "wind", "type": "range", "min": 0, "max": 3, "step": 0.25, "default": 1 },
+    { "prop": "size", "type": "range", "min": 160, "max": 320, "step": 10, "default": 240, "unit": "px" },
+    { "prop": "peg", "type": "palette", "default": "Beech", "options": { "Beech": "#d9b384", "Brick": "#c4543a", "Sea": "#3f7f8c", "Butter": "#e9c04f" } }
+  ],
+  "source": { "id": "original" }
+}

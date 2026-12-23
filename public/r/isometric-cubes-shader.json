@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "isometric-cubes-shader",
+  "type": "registry:ui",
+  "title": "Isometric Cubes Shader",
+  "description": "Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/isometric-cubes-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { IsometricCubes } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAADwBQCdASoYABIAPrVUpE0nJKOiKAgA4BaJQBOmY2XZoqtsAA+YKcAdw3zTZ35gWwZT1SZRGpSngAD+sCNfYbLF9thDNbQ/o904AWGPckMbKJnE21Jng1g2gbudeFlmjYXM8j3xCrfMv61EVzU9NYeAKWiMoKnFPPYUSKEI1HNxTETiOjpCBJi0M4ka1m55wSY3aGMMsmlKB7XQjIjSHYJxPizJOkSR/KDNnOP1tbptyCBlh6nsGwNOwBErK4Qnbnh1UYsbVGLRcy8/OL+FJL3gflSSIi1G8HEtwkjUUAAAAA==\";\n\ntype Look = Omit<ComponentProps<typeof IsometricCubes>, \"ref\" | \"children\">;\n\nexport interface IsometricCubesShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind. */\nexport function IsometricCubesShader({ ref, className, children, paused, ...look }: IsometricCubesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <IsometricCubes\n          colorA=\"#f2a65a\"\n          colorB=\"#2c7a7b\"\n          lineColor=\"#fdf3e1\"\n          cells={6}\n          thickness={2}\n          colorVariation={0.7}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default IsometricCubesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

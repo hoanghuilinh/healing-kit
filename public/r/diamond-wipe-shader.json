@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diamond-wipe-shader",
+  "type": "registry:ui",
+  "title": "Diamond Wipe Shader",
+  "description": "A net of diamonds that open until nothing is left between them.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/diamond-wipe-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { DiamondWipe } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/vase.webp\";\n\ntype Look = Omit<ComponentProps<typeof DiamondWipe>, \"ref\" | \"children\" | \"progress\" | \"invert\">;\n\nexport interface DiamondWipeShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n  /** Runs the change the other way round. */\n  invert?: boolean;\n}\n\n/** A net of diamonds that open until nothing is left between them. */\nexport function DiamondWipeShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, invert = false, ...look }: DiamondWipeShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone, back) => (\n        <DiamondWipe size={0.12} feather={0.1} {...look} progress={gone} invert={back !== invert}>\n          {top}\n        </DiamondWipe>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default DiamondWipeShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

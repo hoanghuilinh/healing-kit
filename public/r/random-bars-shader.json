@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "random-bars-shader",
+  "type": "registry:ui",
+  "title": "Random Bars Shader",
+  "description": "Bars drop out one after another in no order at all.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/random-bars-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { RandomBars } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\";\n\ntype Look = Omit<ComponentProps<typeof RandomBars>, \"ref\" | \"children\" | \"progress\" | \"invert\">;\n\nexport interface RandomBarsShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n  /** Runs the change the other way round. */\n  invert?: boolean;\n}\n\n/** Bars drop out one after another in no order at all. */\nexport function RandomBarsShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, invert = false, ...look }: RandomBarsShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone, back) => (\n        <RandomBars barCount={26} angle={0} softness={0.3} {...look} progress={gone} invert={back !== invert}>\n          {top}\n        </RandomBars>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RandomBarsShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kaleidoscope-shader",
+  "type": "registry:ui",
+  "title": "Kaleidoscope Shader",
+  "description": "Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/kaleidoscope-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ImageTexture, Kaleidoscope } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof Kaleidoscope>, \"ref\" | \"children\">;\n\nexport interface KaleidoscopeShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike. */\nexport function KaleidoscopeShader({ ref, className, children, paused, src = photo, alt, ...look }: KaleidoscopeShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n          <ImageTexture url={src} objectFit=\"cover\" transform={{ scale: 1.002 }} />\n          <Kaleidoscope\n            segments={10}\n            center={{ x: 0.42, y: 0.4 }}\n            angle={{ type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.08, easing: \"linear\" }}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default KaleidoscopeShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "nebula-shader",
+  "type": "registry:ui",
+  "title": "Nebula Shader",
+  "description": "Clouds of gas and a few stars, sealed inside polished glass.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/nebula-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Nebula } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYABIAPrVQnkqnJSKhsBgIAOAWiWUAwoAQ3k3Z8EcNypqgAAD++REON32L8LXQEqZkBVtfav0QP6un3XO6cv/ThHvF2tExOH4zZzRxcPmaZUqyg6cFDehkDGwdt9WYGeMdZFRln4j5uzzb5Q0AAA==\";\n\ntype Look = Omit<ComponentProps<typeof Nebula>, \"ref\" | \"children\">;\n\nexport interface NebulaShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Clouds of gas and a few stars, sealed inside polished glass. */\nexport function NebulaShader({ ref, className, children, paused, ...look }: NebulaShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#05060d]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Nebula\n          coreColor=\"#ffd9a0\"\n          gasColor=\"#e2543f\"\n          veilColor=\"#14506b\"\n          stars={0.35}\n          glow={0.2}\n          cavity={0.45}\n          dust={0.7}\n          gasScale={0.45}\n          shape={{ type: \"sphere3D\", radius: 0.38 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default NebulaShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "drum-roll",
+  "title": "Drum Roll",
+  "kind": "wheel date picker",
+  "description": "Pick by rolling. Flick a wheel, press what you see further round, or start typing. Works for dates, sizes, or any list.",
+  "category": "forms",
+  "tags": ["date picker", "wheel picker", "birthday", "scroll picker", "ios picker", "time picker", "select", "touch"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 800,
+  "controls": [
+    { "prop": "row", "type": "range", "min": 36, "max": 72, "step": 2, "default": 56, "unit": "px" },
+    { "prop": "ticks", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

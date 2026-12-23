@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "brushed-metal-shader",
+  "type": "registry:ui",
+  "title": "Brushed Metal Shader",
+  "description": "Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/brushed-metal-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BrushedMetal } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoYABIAPrVMnUmnJCKhMBgMAOAWiWUAwoGLaG+3lwYPlJAXbTMSKYAA/vVvmnbzLqNdWuWuw+A4trso0QfzP0NVyb7Lz2CnkG5pmx+onucfPlkIF6ncIkP9U+nLL04r4bQ+34f0+mPneZb3knznIZDyDLgfMLL5T4wsZR30fbE4AAAA\";\n\ntype Look = Omit<ComponentProps<typeof BrushedMetal>, \"ref\" | \"children\">;\n\nexport interface BrushedMetalShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed. */\nexport function BrushedMetalShader({ ref, className, children, paused, ...look }: BrushedMetalShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#1a1c20]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <BrushedMetal\n          lightColor=\"#f2dcc0\"\n          darkColor=\"#3a2415\"\n          brushAngle={90}\n          anisotropy={0.6}\n          environment={1.5}\n          shape={{\n            type: \"torus3D\",\n            radius: 0.27,\n            tube: 0.12,\n            rotX: 58,\n            rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -24, outputMax: 24, speed: 0.3 },\n          }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BrushedMetalShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

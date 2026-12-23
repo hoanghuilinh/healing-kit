@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checker-wipe-shader",
+  "type": "registry:ui",
+  "title": "Checker Wipe Shader",
+  "description": "Half of the squares go first and the other half follow.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/checker-wipe-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CheckerWipe } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\";\n\ntype Look = Omit<ComponentProps<typeof CheckerWipe>, \"ref\" | \"children\" | \"progress\" | \"invert\">;\n\nexport interface CheckerWipeShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n  /** Runs the change the other way round. */\n  invert?: boolean;\n}\n\n/** Half of the squares go first and the other half follow. */\nexport function CheckerWipeShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, invert = false, ...look }: CheckerWipeShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone, back) => (\n        <CheckerWipe blockSize={0.12} softness={0.2} {...look} progress={gone} invert={back !== invert}>\n          {top}\n        </CheckerWipe>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CheckerWipeShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

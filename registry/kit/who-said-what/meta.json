@@ -1,0 +1,18 @@
+{
+  "slug": "who-said-what",
+  "title": "Who Said What",
+  "kind": "meeting transcript",
+  "description": "A recorded meeting you can read like a score: a line for every person, a bar for every word. Click a word to hear it, jump to a decision, or pick one person and listen to nothing but them.",
+  "category": "ai",
+  "tags": ["transcript", "meeting notes", "recording", "speech to text", "audio", "speakers", "summary", "call"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 1000,
+  "controls": [
+    { "prop": "marksLabel", "type": "text", "default": "What came out of it" }
+  ],
+  "source": { "id": "original" }
+}

@@ -204,3 +204,141 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Nút thu còn mỗi icon trên điện thoại: giấu chữ bằng `max-lg:sr-only`, đừng dùng `hidden` kèm `aria-label`. Trên màn rộng axe so chữ nhìn thấy với `aria-label`, thừa một phím tắt "⌘K" cũng là lệch.
 - `text-muted-foreground` trên `bg-muted` hay `bg-accent` chỉ được 4,34:1. Trên nền xám dùng `text-foreground/70`; dòng đang được chọn trong danh sách thì cho cả chữ phụ về màu chữ chính.
 - Test "đứng yên" so hai ảnh chụp: để Playwright giấu con trỏ chữ lúc chụp thì Chrome vẽ lại ô nhập và góc bo lệch vài điểm màu. Tự chèn `caret-color: transparent` từ đầu rồi chụp với `caret: "initial"`.
+
+## Từ lô 23
+
+- Đơn vị `cqw` đặt trên chính phần tử `@container` thì tính theo khung cha. `perspective` theo `cqw` phải nằm ở phần tử con.
+- Thuộc tính `scale` nhân luôn cả quãng dời của `transform`. Vừa dời vừa phóng thì dùng `translate`, `rotate`, `scale` riêng, đừng trộn với `transform`.
+- `transform-style: preserve-3d` để Chrome tự sắp lớp thì mặt phẳng lớn bị cắt hoặc biến mất. Cảnh vài mặt phẳng: mỗi mặt tự mang camera trong `transform` của nó và đặt thứ tự từ xa tới gần trong HTML.
+- `container-type` ở gốc biến gốc thành khung neo của mọi phần tử `fixed` bên trong. Trang mẫu dùng `md:`, `lg:`, không đặt `@container` ở gốc.
+- Khối `sticky` chỉ dính trong khung cha của nó. Giỏ hàng nằm trong phần đầu trang thì trôi mất khi cuộn qua phần đó.
+- Vật lý hộp chồng nhau: tính độ nảy của mọi điểm chạm trước, rồi mới cộng lại lực đỡ của bước trước. Làm ngược thì đống vật tự sinh năng lượng và rung mãi.
+- Hàm `useEffectEvent` gọi từ `requestAnimationFrame` có thể chạy sau khi component đã gỡ. Truyền phần tử vào, đừng đọc `ref.current!` trong đó; ESLint (`kit/late-ref`) giờ bắt cả lỗi này.
+- Người dùng dừng tay rồi mới thả thì không phải là ném. Vận tốc chỉ tính từ chuyển động trong 90 mili giây cuối trước lúc thả.
+- `listbox` luôn phải có ít nhất một `option`. Bản đồ trăm ghế chỉ đưa ra một lựa chọn là nhóm đang trỏ, còn lúc chưa trỏ thì là nhóm tốt nhất.
+- `<style>` có `precedence` ở lại trang sau khi component đã gỡ. `@page` thì đừng dùng `precedence`, nếu không mọi trang khác của website cũng in không có lề.
+- In một trang: đo bằng bản dàn ẩn ở sự kiện `beforeprint`, tìm `zoom` lớn nhất còn vừa. Kiểm bằng `page.pdf()` rồi đếm số tờ.
+- Trang hứa ngày giao phải biết cuối tuần và ngày nghỉ. Bản đầu của Product Page hứa giao đúng Giáng sinh.
+- Số năm kinh nghiệm thì làm tròn xuống.
+- Đặt biến đường dẫn trước khi ghi file trong script. Biến rỗng thì ảnh rơi vào thư mục gốc.
+
+## Từ lô 24
+
+- Chuyển động kiểu "bay từ chỗ cũ sang chỗ mới" đo vị trí trong layout effect. StrictMode chạy effect hai lần, lần hai đo đúng lúc chuyển động đầu đang chạy nên ra quãng dời bằng 0. Trả về hàm dọn có `animation.cancel()`.
+- Popup của Base UI phải còn ít nhất một `transition` khi đóng. Bỏ hết thì Base UI gỡ cả lớp phủ ngay lập tức, màn hình tối biến mất đột ngột. Muốn popup tự ẩn sớm thì thêm `invisible`, giữ nguyên transition.
+- Đếm ngược để hoàn tác: rê chuột hay focus vào thì dừng đồng hồ, tab bị ẩn thì không trừ giờ. Trừ giờ và chốt ngay trong `setInterval`, đừng chốt bằng effect.
+- Phần tử lớn hơn khung (ảnh vuông phủ khung dọc) thì đừng canh giữa bằng `grid place-items-center`: cột phình theo phần tử nên ảnh lệch sang phải. Dùng `absolute top-1/2 left-1/2 -translate-1/2`.
+- Số tính bằng `Math.sin`, `Math.cos` mà ghi vào `style` thì phải làm tròn (`toFixed(2)`). Máy chủ và trình duyệt in ra số lẻ khác nhau ở chữ số cuối là lỗi hydration.
+- `aria-live` hay `role="status"` phải nằm trên phần tử có mặt từ đầu và ở lại. Đặt trên phần tử có `key` đổi theo bước, hay nằm trong nút, thì trình đọc màn hình không đọc hoặc đọc hai lần.
+- Test tìm nút theo tên mà nút có `role="status"` bên trong: chữ nằm trong vùng đó vẫn tính vào tên nút, nhưng cả hai cùng đổi chữ thì tìm theo chữ ra hai chỗ. Tách câu báo ra ngoài nút, để `sr-only`.
+- Vẽ đồ ăn bằng shader: dựng bản đồ độ cao rồi tính sáng từ đó, thêm hạt dầu bóng và bóng đổ ngắn. Vật có số lượng thay đổi (trứng) thì vẽ rời, nền trong suốt, rồi xếp bằng CSS.
+- `generate` chỉ kèm `hexToRgb` khi component có gọi. Shader không nhận màu thì file dán về gọn hơn, và ESLint của người dùng không báo hàm thừa.
+- Bản đầu của việc trên tìm chữ `hexToRgb(` nên bỏ sót chỗ viết `flatMap(hexToRgb)`, ba nền cũ hỏng. `tsc` ở máy im lặng vì `registry/lib/shader.ts` không có `export`: TypeScript coi hàm trong đó là hàm chung của cả dự án. Đã thêm `export` để từ nay `tsc` báo ngay. Bài học: sửa script sinh file thì chạy test của mọi component dùng nó, không chỉ món đang làm.
+- Đưa focus tới phần tử vừa hiện: `setState` trong `setTimeout` hay sau `await` thì React vẽ trễ hơn một khung hình trên máy chậm, nên `requestAnimationFrame(() => ref.current?.focus())` trượt mất. Dùng effect theo state. Trong sự kiện bấm thì `requestAnimationFrame` vẫn đúng.
+- Vạch dày đặc (90 ngày) ở 375px: khe giữa các vạch xuống 1px, ngày có chuyện thì tô thêm nền nhạt cùng màu, không thì vạch đỏ mảnh quá mắt không thấy.
+- Đếm bằng vạch tay: từ 2000 vạch trở lên thì mỗi vạch tính cho nhiều đơn vị, và nói rõ một vạch là bao nhiêu.
+- Ô `palette` trong `controls` cần `options` dạng `{"Tên": "#mã"}` và `default` là tên.
+- `onPointerEnter` của React không chạy khi phần tử che bên trên bị gỡ ngay dưới con trỏ (lớp nền hộp thoại vừa đóng). Thứ hiện ra ngay sau một lớp phủ thì dùng `onPointerOver`. Lỗi này chỉ hiện 1 lần trong 6, test chập chờn ở CI mới lộ ra: test chập chờn thì tìm nguyên nhân, đừng chỉ chạy lại.
+
+## Từ lô 25
+
+- `mask-image` cắt cả bóng đổ. Muốn bóng tràn ra ngoài thì `mask-clip: no-clip`, kèm `mask-size: 200%` và `mask-position: center`, không thì mặt nạ lặp lại ở phần tràn ra và hiện thành các cung lạ.
+- Phần tử sẽ bị phóng to nhiều lần (máy quay bay tới một bức tranh): dàn ở cỡ gấp 4 rồi `scale: 1/4`. Trình duyệt làm tròn vị trí theo pixel của cỡ dàn, nên dàn nhỏ rồi phóng to thì khung lệch vài pixel. Vị trí thì đo bằng `getBoundingClientRect`, vì `offsetLeft` cũng bị làm tròn.
+- Chữ "in ra giấy" bằng SVG filter: độ loang vừa phải thôi. Bản đầu của Rubber Stamp ăn mất nét, chữ APPROVED thành "AI PROVED".
+- Hai trạng thái của một hàng (dòng gợi ý, rồi nút Undo) phải cùng chiều cao, không thì trang nhảy đúng lúc người ta vừa bấm.
+- Chữ tự viết lại: giữ `key` của từ cũ bằng dãy con chung dài nhất (LCS), từ dài đổi chỗ thì ghép thêm. Từ giữ nguyên trượt bằng `element.animate`, từ mới tô nền. Dấu cách nằm trong cùng khối với từ (`white-space: pre`) để vệt tô liền mạch.
+- Bảng hai chiều (XY pad) với trình đọc màn hình là hai `input type="range"`. Mũi tên nào thì focus sang thanh của chiều đó, người nhìn vẫn chỉ thấy một chấm.
+- Giá trị `borderRadius` và `borderBottomLeftRadius` cùng lúc trong `style` thì React cảnh báo khi đổi. Viết đủ bốn góc trong một chuỗi.
+- Nội dung chạy liên tục (đồng hồ hẹn giờ) nằm trong vùng `aria-live` thì bị đọc mỗi giây. Bọc nó bằng `aria-live="off"`.
+- Sửa gì sau lần `generate` cuối cũng phải chạy lại, kể cả đổi một dòng class: CI so file sinh từng byte.
+- Luật `kit/late-ref` giờ bắt cả đường vòng: hàm phụ của component đọc `ref.current!` mà được gọi từ observer, rAF hay `useEffectEvent`. Hàm phụ kiểu đó nhận phần tử làm tham số. Lần đầu bật đã tìm ra 5 chỗ ở các món cũ.
+- Test đo toạ độ của thứ vừa đổi chỗ thì chờ nó đứng yên trước (`getAnimations().length === 0`). Máy tải nặng thì chuột tới nơi sau khi hàng đã trượt đi, và nhấc nhầm hàng khác.
+- Kéo rồi bấm Esc để huỷ: nút chuột vẫn đang giữ, nên cú thả sau đó vẫn sinh ra `click`. Giữ trạng thái "đã huỷ" tới lúc thả rồi mới quên.
+- Tên của nút (aria-label) phải chứa chữ đang hiện trên nút, vì người điều khiển bằng giọng nói đọc chữ họ thấy. axe báo `label-content-name-mismatch`.
+
+## Từ lô 26
+
+- Tailwind v4: `-translate-1/2` ghi vào thuộc tính `translate`, không phải `transform`. Tự viết thêm `translate(-50%)` trong `transform` là dịch hai lần.
+- Biến thể giới hạn trên của container query viết là `@max-2xl:`, không phải `max-@2xl:` (viết sai thì im lặng, không báo gì). Phần tử mang `@container` không tự hỏi được bề rộng của chính nó: biến CSS đổi theo `@2xl:` phải nằm ở phần tử con.
+- `text-muted-foreground` trên `bg-muted` chỉ đạt 4,34:1. Dùng `text-foreground/70`.
+- `starting:` cũng là chuyển động: phải kèm `motion-reduce:transition-none` hoặc đặt dưới `motion-safe:`. Test "đứng yên" chụp ở 700ms và 1200ms bắt được đúng lỗi này.
+- `dialog.showModal()` giành focus cho nút đầu tiên. Khung đứng cạnh trang thì đặt `dialog.open = true`; chỉ dùng `showModal()` khi nó che cả màn hình.
+- `clip-path` đang nở thì bóng của lớp chưa cắt lộ ra ngoài. Cho bóng hiện dần sau, hoặc đặt bóng ở lớp ngoài.
+- Nhiều đường nối chung một lối đi: vẽ đường đang được hỏi sau cùng, bằng màu đặc. Đường xám đè lên đường xanh thì người ta đọc nhầm.
+- Hàm của người dùng trả Promise xong chưa có nghĩa là React đã vẽ dữ liệu mới. Muốn đếm "có mấy dòng mới" thì gọi thêm một lượt render rồi đếm trong layout effect. Máy nhanh không bao giờ lộ lỗi này.
+- Bản đồ màu OKLab: ở mỗi độ sáng, vùng màu hiện được có hình khác nhau. Vẽ cả đường biên lớn nhất thật mờ phía sau thì người dùng hiểu kéo ra đó vẫn được, chỉ là phải đổi độ sáng.
+- Đường biên của sRGB tính bằng sáu cạnh đỏ, vàng, lục, lam ngọc, lam, tím hồng: chính xác tuyệt đối và nhanh hơn dò từng độ sáng. Dò thì mép răng cưa.
+- Kéo một thứ ra để bỏ: qua ngưỡng thì mọi thứ khác đổi theo ngay như đã bỏ, thả tay mới bỏ thật. Người ta thấy hậu quả trước khi quyết.
+- Mô phỏng vải bằng verlet: bước nhỏ 1/480 giây, mỗi bước giải ràng buộc một lần, tốt hơn bước lớn giải nhiều lần. Thứ tự ràng buộc đi từ trên xuống thì vải không giãn.
+- Vải không có va chạm với chính nó nên sau khi rối thì kẹt nếp. Một lực rất nhẹ kéo về dáng phẳng lúc không ai cầm là đủ gỡ, mắt không nhận ra.
+- Thứ treo trên dây mà dây chạy nhanh thì hất tung. Giới hạn cả tốc độ lẫn gia tốc của dây khi bấm nút, chỉ để lò xo khi người dùng tự vẩy.
+- Vòng lặp chạy hàng chục nghìn lần mỗi khung hình: đừng gán kiểu `const [a, b] = [...]`. Đổi sang từng `const` riêng thì nhanh gấp đôi.
+- Hiệu ứng WebGL thay ảnh thật: giữ `<img>` trong trang (trong suốt) cho trình đọc màn hình, link và chuột phải; chỉ đổi sang canvas khi mọi ảnh trong tầm mắt đã lên hình, không thì loé trắng.
+- Ảnh `loading="lazy"` nằm trong khung `overflow: hidden` thì không tải cho tới lúc trượt vào. Khung đã hiện thì đổi các ảnh còn lại sang `eager`.
+- Test: `getByRole` tính cả phần tử `inert`; `tune` thay toàn bộ props nên phải gửi lại đủ; chạm giả lập phải nhả tay trước khi thử lại; vị trí trên màn hình thì đo từ khung của component, đừng viết số cứng.
+
+## Từ lô 27
+
+- Vật 3D luồn qua chữ thật: hai canvas kẹp chữ ở giữa (một sau, một trước), không cần biến chữ thành hình. Điểm xuyên đặt đúng khe giữa hai chữ cái, đo bằng `Range.getBoundingClientRect()`. Lớp sau vẽ lấn thêm 2px, không thì hở một vệt trắng ở chỗ hai lớp gặp nhau.
+- Bóng của một vật tự chồng lên mình: vẽ từng mảnh với blend `MAX`, không cộng dồn, nên chỗ gấp không bị đen hơn.
+- Ý tưởng hình khối thì dựng thử bằng một file HTML tĩnh trước. Sửa đường cong mười lần ở đó nhanh hơn sửa trong component.
+- WebGL phải tự đo tốc độ vài khung đầu (`registry/lib/shader.ts` làm sẵn). Máy yếu thì đứng yên ở một hình đẹp, chỉ chạy khi có người chạm. Ngưỡng "khung chậm" phải trên 0,04 giây, không thì máy bình thường đang bận cũng bị coi là yếu.
+- Mô phỏng khi khung hình thưa: bước theo giờ thật và cho đuổi kịp tới khoảng 0,3 giây. Bước cố định mỗi khung thì ở máy chậm mọi thứ chạy như quay chậm.
+- Cú hất tay: vận tốc tính trên quãng đường 0,1 giây cuối, không lấy hai sự kiện cuối cùng (chúng có thể cách nhau 1ms). Test cũng phải hất dứt khoát, đi hai bước dài.
+- `position: sticky` theo cấp (như mục trong cây) chỉ đúng khi DOM lồng đúng cấp: con dính trong khung của cha thì cha đi, con cũng đi.
+- Khung gập bằng `grid-template-rows: 0fr` thì bên trong dùng `min-h-0 overflow-clip`. Với `overflow-hidden`, trình duyệt vẫn cuộn nó khi tìm chữ hoặc khi focus nhảy vào.
+- `useDeferredValue` cho ô tìm: người gõ nhanh rồi bấm Enter thì danh sách còn là của chữ cũ. Lúc bấm Enter phải tính lại từ chữ đang có.
+- So hai bản code: tìm mảng lớn giống nhau trước rồi mới so từng dòng. So thẳng từng dòng thì đoạn dời chỗ bị báo là xoá một nơi, thêm một nơi.
+- In từ theme tối: nền giấy vẫn trắng nhưng biến màu vẫn là bản tối. Ghi đè cả `--background` và `--card-foreground` ở `print:`, không chỉ đổi `bg`.
+- Tờ giấy xé: mảnh rời quay quanh góc còn dính, không quay quanh tâm.
+- Một trang chỉ dùng một múi giờ, kể cả component con. Thiếu một chỗ là cùng một sự cố mà hai nơi ghi hai giờ.
+- Tiêu đề đổi nội dung khi có tin mới thì giữ chỗ đúng số dòng, không thì cả trang nhảy đúng lúc người ta đang đọc.
+- `tabular-nums` của Mona Sans đổi hẳn dáng số 1 và số 0 (0 có gạch chéo). Dùng cho cột số, đừng dùng cho số lớn.
+- La bàn trên điện thoại: chữ cong quanh vành thì đọc được ở mọi góc xoay, chữ thẳng thì lộn ngược. Góc kim phải chuẩn hoá để đi đường ngắn, không thì từ 350 độ sang 10 độ nó quay nguyên một vòng.
+- `z-index: -1` bên trong thẻ có nền thì chui ra sau cả thẻ đó. Thêm `isolate` ở thẻ.
+- Tailwind v4: `in-data-[...]:` yếu hơn `group-hover:`, cần `!` nếu muốn thắng. `::after` có viền phải tự đặt `after:border-border`.
+- Component chỉ dùng JavaScript tới ES2023. `Map.groupBy` chạy trên máy mình nhưng gãy ở dự án của người khác.
+- `tune` của trang thử không gửi được hàm. Muốn test đổi thời gian giả của demo thì ghi đè `window.setTimeout` trước khi trang chạy.
+- Server dev cũ còn sót thì trả lại bản cũ, và mọi ảnh chụp đều sai mà không báo gì. Ghi pid thật lúc bật, và báo khi cổng đã có người dùng.
+
+## Từ lô 28
+
+- `setState((cũ) => ...)` chạy trễ. Đọc `ref.current` bên trong hàm đó là đọc giá trị sau khi đã đổi, nên Undo không về được bước trước. Đọc ra biến trước, rồi mới đưa vào.
+- Máy không có card đồ hoạ vẽ WebGL bằng CPU: nhận ra qua tên card (`WEBGL_debug_renderer_info` có "swiftshader" hay "llvmpipe") rồi đứng yên. Đứng yên vẫn phải cho thấy kết quả của thao tác: thả mồi thì nhảy thẳng tới lúc cá đang ăn.
+- Chữ trên nền chuyển động: đo tương phản bằng test ở lúc xấu nhất (con cá to nhất đang nằm dưới chữ), không đo ở một ảnh đẹp. Vật thể nhìn trước đường đi 0,3 giây thì kịp tránh chữ.
+- Hình vẽ bằng dải lưới dọc sống lưng (cá, vải) tự gấp khi uốn gắt: giới hạn góc ở từng khớp, và cho dải hẹp dần về đuôi.
+- Demo ngoài nhóm `pages` không dùng `<main>`: khung xem trước đã là `<main>`, axe báo hai mốc chính. `check:rules` giờ chặn từ lúc commit. Món mới thì chạy `components.spec` cho nó trước khi push.
+- `generate` lỗi thì server dev không bật, và ảnh trên đĩa vẫn là ảnh cũ. Nhìn dòng `generate` trước khi nhìn ảnh.
+- Tailwind v4: `translate-[a_b]` với hai giá trị không chạy, mỗi trục nhận cả cặp. Đặt thẳng `style={{ translate: "x y" }}`.
+- ESLint không cho gọi `performance.now()` lúc render, kể cả trong hàm truyền xuống. Trong hàm xử lý sự kiện dùng `event.timeStamp`.
+- Chrome bắn `pointerenter` cho phần tử vừa hiện ra dưới con trỏ đứng yên. "Rê để xem trước" phải nghe `pointermove`, và chờ chừng 80ms để trang không nhấp nháy khi con trỏ lướt qua.
+- Kéo rồi thả vẫn sinh ra `click`. Nút nằm trong vật kéo được phải phân biệt hai việc này.
+- Thẻ chữ kéo được bằng chuột thì cần `select-none`, không thì chữ bị bôi đen theo tay.
+- Lớp nổi trong Portal không thừa kế `dir`: đọc `getComputedStyle(nút).direction` lúc mở.
+- `Intl.DisplayNames` cho tên của mọi ngôn ngữ bằng mọi ngôn ngữ: ô tìm ngôn ngữ nhận cả "German", "Deutsch" lẫn "Tiếng Đức" mà không cần bảng dịch.
+- Điền ô nhập trước khi React sẵn sàng rồi điền lại đúng chữ đó thì không có sự kiện nào. Trong `toPass` phải xoá trắng trước.
+- Hai thứ trùng giờ, trùng chỗ thì đổi nút thành "đổi chỗ" và cho hoàn tác. Không có thông báo lỗi nào tốt bằng việc lỗi không xảy ra được.
+- Trong danh sách gợi ý, món vừa bị từ chối thì ở nguyên chỗ và mờ đi. Dời nó xuống cuối là nút khác nhảy vào dưới con trỏ đúng lúc người ta bấm.
+- Trên điện thoại, chỗ bấm và chỗ thấy kết quả phải nằm trong cùng một màn hình. Bố cục hai cột trên máy tính xếp dọc lại thì hay tách hai thứ đó ra xa nhau.
+- Lịch theo giờ bằng CSS grid: mỗi hàng 15 phút với `minmax(cao, auto)` thì chữ dài làm hàng cao lên và vạch giờ bên cạnh dời theo, không cần đo. Giờ sau nửa đêm viết 24,5 thay vì 0,5 để phép so sánh vẫn đúng.
+
+## Từ khu Shaders
+
+- Lỗi chỉ hiện ở một số cỡ khung thì ảnh chụp một cỡ không bao giờ thấy. Hiệu ứng nào đọc màu ở mép ảnh phải thử nhiều cỡ; đếm điểm ảnh trống trên nền hồng nhanh và chắc hơn nhìn bằng mắt.
+- Turbopack không tỉa được `import("shaders/react")` viết thẳng trong `lazy`: cả engine nặng gấp nhiều lần. Phải có một file nhỏ `import` tĩnh đúng thứ cần, rồi `lazy` cái file nhỏ đó.
+- Ảnh tĩnh chỉ được gỡ khi thứ thay nó đã vẽ xong, không gỡ theo đồng hồ. Mốc "6 giây là chắc chạy rồi" từng làm người dùng mạng chậm nhìn khung trống 3 giây. Thử bằng cách giữ riêng file engine lại, không cần làm chậm cả trang.
+- Hỏi `navigator.gpu.requestAdapter()` trước khi tải engine (`components/site/use-gpu.ts`). Có `navigator.gpu` chưa chắc chạy được, và tải 300 KB chỉ để biết là không vẽ được thì kéo trang shader trên điện thoại từ 95 điểm Lighthouse xuống 80.
+- `convert` của ImageMagick 6 bỏ qua `-quality` với webp mà không báo. Nén webp thì dùng `sharp` (có sẵn nhờ Next).
+- WebGPU chạy được trên máy không có card đồ hoạ nhờ các cờ trong `scripts/gpu.mjs`, nhưng chậm và ăn hết CPU: test shader đứng riêng một `project` của Playwright, và một máy riêng trên CI.
+- Kiểm tra màu thì đo: vẽ một mảng một màu rồi đọc mã của điểm ảnh. Test đếm số màu đã lộ ra Solid Color không phải màu mình chọn, trong khi nhìn 201 ảnh bằng mắt thì không ai thấy.
+- Engine shader tự dừng khi khung của nó ra khỏi màn hình. Muốn giữ yên một hình thì dời cái khung ra ngoài, còn canvas bên trong ở lại.
+- Code tô sáng cả khối thì phần thụt đầu dòng thành mảng đen. Tô từng dòng, bỏ khoảng trắng đầu dòng.
+- File chưa commit thì không dùng `git checkout` để thử lại bản cũ: mất luôn phần đang viết. Commit trước, rồi muốn thử gì thì thử.
+- Vặn thử từng núm bằng máy: đặt núm ở hai đầu, chụp hai ảnh, ảnh giống nhau là núm chết. Phần lớn núm chết chỉ là phụ thuộc núm khác (màu viền khi viền bằng 0) nên ẩn đi là đúng, không phải xoá.
+- Engine shader ngủ khi hình không đổi: đọc canvas lúc đó chỉ ra ảnh trống. Muốn lưu PNG phải làm nó vẽ lại một khung, ví dụ đổi opacity từ 0,99999 sang 0,99998. Đổi từ đúng 1 thì không được, vì nó phải dựng lại cả pipeline.
+- Đổi màu chữ trong khung code (`data-tuned`) phải soát lại ở nền tối: quy tắc `.dark .shiki span` mạnh hơn nên chữ thành trắng trên nền gần trắng, và lỗi này đã lên bản thật. axe chỉ bắt được khi test có chỉnh thử một thông số.
+- Test WebGPU trên CI cần đủ hai cờ vẽ bằng CPU (`--use-vulkan=swiftshader` và `--use-angle=swiftshader`), thiếu một cờ là khung trống mà không báo lỗi. Mở vài trang shader cùng lúc thì trang đầu giành hết máy, trang sau đứng chờ: chụp xong trang nào đóng trang đó.
+- Danh sách mẫu viết bằng tay (`data/mixes.json`) mà sai tên thì trang lặng lẽ bỏ qua. `npm run generate` soát tên lớp, thông số và ảnh của từng chồng.
+- `node` 22 chạy thẳng file TypeScript, chỉ thiếu đuôi file và kiểu của JSON. `registerHooks` thêm vài dòng là script dùng lại được hàm của website (`scripts/ts.mjs`), khỏi viết bản thứ hai.
+- Test chờ bằng một câu mà trang vốn đã có sẵn thì coi như không chờ. `lend-an-ear` chờ "Marta and Jonah are here", đúng lúc chiều ngày thường thì giờ thật cũng ra câu đó, nên CI đỏ theo giờ trong ngày. Chờ thứ chỉ có sau khi trang nhận dữ liệu thử.
+- Test lúc đỏ lúc xanh hay chỉ ra lỗi thật ở máy chậm: `fresh-catch` tính "đã kéo đủ xa" theo lúc phao chạm nước, nên ai kéo nhanh rồi thả ngay thì bị bỏ qua. Việc có xảy ra hay không phải tính theo tay người, còn chuyển động chỉ kể lại.

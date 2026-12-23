@@ -48,7 +48,7 @@ for (const { slug, engine } of catalog) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: 800, height: 600 });
       // Mấy món này nói giờ thật, đúng lúc sang số thì ảnh đổi. Giữ nguyên giờ để chỉ đo chuyển động.
-      if (["small-world", "small-island", "open-hours", "long-distance"].includes(slug)) await page.clock.setFixedTime(new Date());
+      if (["round-here", "small-world", "small-island", "open-hours", "long-distance", "product-page", "lend-an-ear"].includes(slug)) await page.clock.setFixedTime(new Date());
       await page.goto(`/preview/${slug}`);
       // Con trỏ chữ nhấp nháy thì không tính. Tự giấu ngay từ đầu: để Playwright giấu lúc chụp thì Chrome vẽ lại ô nhập, góc bo lệch vài điểm màu.
       await page.addStyleTag({ content: "* { caret-color: transparent !important }" });

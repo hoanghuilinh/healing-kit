@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "irradiance-shader",
+  "type": "registry:ui",
+  "title": "Irradiance Shader",
+  "description": "Colored lamps behind a dark shape. The light catches the edges and spills across the wall.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/irradiance-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Irradiance, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACQBACdASoYABIAPrVGnkonI6KhsBgMAOAWiUAVgAGHFrlzYT3rxfwiVz6shQAA/oCAXWyCsZTHAQ4j99/8b0mp81jFLUSh/D8QsuWv4ssGh6mMGb1zwfJOamhJUQiZmuI0VJDZHcXJ/b9suNod5OERjIV7x7rW4qBZpBavEAA=\";\n\ntype Look = Omit<ComponentProps<typeof Irradiance>, \"ref\" | \"children\">;\n\nexport interface IrradianceShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Colored lamps behind a dark shape. The light catches the edges and spills across the wall. */\nexport function IrradianceShader({ ref, className, children, paused, ...look }: IrradianceShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#0d0c12\" />\n          <Irradiance\n            lights={[\n              { position: { x: 0.24, y: 0.2 }, color: \"#ff8a3c\", intensity: 4 },\n              { position: { x: 0.8, y: 0.8 }, color: \"#19c2ae\", intensity: 4 },\n            ]}\n            reach={5}\n            lightRange={2}\n            core={1.4}\n            shape={{ type: \"ringSDF\", radius: 0.26, innerRatio: 0.12 }}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default IrradianceShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

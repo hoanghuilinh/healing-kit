@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "worley-noise-shader",
+  "type": "registry:ui",
+  "title": "Worley Noise Shader",
+  "description": "Distance to the nearest point, drawn as light. These settings give the bright net on the floor of a pool.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/worley-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { WorleyNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRnYBAABXRUJQVlA4IGoBAACQBwCdASoYABIAPrVQoEwnJKMiKAqo4BaJbACxHzLlxSP6AJZjjUvPtW7vOk9MhQstkDeHZ4AQbsOxCRMeKt84WLjg86QA/spetLrbGKDYHTLwOEJK2u8c4iErbL3qe4L+IUqCuUprgigdJjpbc1Hsm/13KXct836s9N7LlZN+ESYx85S/ZfOIGCGdpmhLkohm7q9Uu+HR6hXAV65poG54OXXfYs7Y6+2S1RurQdaMWnTyW/4xrEFg0NdfJyDRntVjYkuTjwcptkD7MPp/Qn3oKAGPntx/ea02adOHiU2BNueXc/G3vcgqZUvx6JcVIJsuW8iCVzZgdx+5i55JhExj0UGXL3xpBRPR3iJFRq8wg9gHtKRjTiu01g8huFEjzM37PZV1ee9OhBa3tJz90uf74Al5W+7o9gQAbnhNZeqQaesXkwYL+tj2F6Lw+zJQp9whluq3OO5FIJIeCsDmMjhFSMAB0S1DXAAAAA==\";\n\ntype Look = Omit<ComponentProps<typeof WorleyNoise>, \"ref\" | \"children\">;\n\nexport interface WorleyNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Distance to the nearest point, drawn as light. These settings give the bright net on the floor of a pool. */\nexport function WorleyNoiseShader({ ref, className, children, paused, ...look }: WorleyNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <WorleyNoise\n          colorA=\"#e6fff8\"\n          colorB=\"#0f7f97\"\n          scale={4}\n          mode=\"f2MinusF1\"\n          contrast={1.8}\n          balance={0.2}\n          speed={0.6}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default WorleyNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

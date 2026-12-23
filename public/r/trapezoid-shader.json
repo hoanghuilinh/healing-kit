@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trapezoid-shader",
+  "type": "registry:ui",
+  "title": "Trapezoid Shader",
+  "description": "Wide at one end, narrow at the other: a lampshade, a bucket, a road going away.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/trapezoid-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { FilmGrain, SolidColor, Trapezoid } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoYABIAPrVInkmnJCKhMAgA4BaJYgCdMswDTqQBnSNmVisBwAD+8cTpiyZHW986XajMkatdvQZUCjgOuJ4G4ubZyK2Usch2wt/rFUuAZUdJQuiRDUJju0rP8w6SospUseo84pISrMUAAA==\";\n\ntype Look = Omit<ComponentProps<typeof Trapezoid>, \"ref\" | \"children\">;\n\nexport interface TrapezoidShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Wide at one end, narrow at the other: a lampshade, a bucket, a road going away. */\nexport function TrapezoidShader({ ref, className, children, paused, ...look }: TrapezoidShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#efd9b4\" />\n          <Trapezoid color=\"#b5452c\" bottomWidth={0.42} topWidth={0.22} height={0.27} {...look} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default TrapezoidShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "shapes"
+  ]
+}

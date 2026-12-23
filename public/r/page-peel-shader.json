@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-peel-shader",
+  "type": "registry:ui",
+  "title": "Page Peel Shader",
+  "description": "Lifts the picture by one corner and rolls it away, with the shadow it would cast on the next one.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/page-peel-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { PagePeel } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/stones.webp\";\n\ntype Look = Omit<ComponentProps<typeof PagePeel>, \"ref\" | \"children\" | \"amount\">;\n\nexport interface PagePeelShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n}\n\n/** Lifts the picture by one corner and rolls it away, with the shadow it would cast on the next one. */\nexport function PagePeelShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, ...look }: PagePeelShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone) => (\n        <PagePeel corner=\"bottom-right\" radius={0.16} shading={0.6} {...look} amount={gone}>\n          {top}\n        </PagePeel>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PagePeelShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

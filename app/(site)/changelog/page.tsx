@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const format = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
 
 export default function ChangelogPage() {
-  const notes = changes as { date: string; slug?: string; text: string }[];
+  const notes = changes as { date: string; slug?: string; href?: string; name?: string; text: string }[];
   const days = [...new Set([...catalog.map((e) => e.addedAt), ...notes.map((c) => c.date)])].sort().reverse();
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 md:px-10 md:pt-8">
@@ -30,8 +30,10 @@ export default function ChangelogPage() {
                 <ul className="max-w-2xl space-y-2 text-body">
                   {fixed.map((note) => (
                     <li key={note.text}>
-                      {note.slug && <Link href={`/components/${note.slug}`} className="font-medium underline-offset-4 hover:underline">{catalog.find((e) => e.slug === note.slug)?.title}: </Link>}
-                      {note.text}
+                      <p>
+                        {(note.href || note.slug) && <Link href={note.href ?? `/components/${note.slug}`} className="font-medium underline underline-offset-4">{note.name ?? catalog.find((e) => e.slug === note.slug)?.title}</Link>}{(note.href || note.slug) && ": "}
+                        {note.text}
+                      </p>
                     </li>
                   ))}
                 </ul>

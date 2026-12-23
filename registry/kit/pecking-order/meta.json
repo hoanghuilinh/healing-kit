@@ -1,0 +1,21 @@
+{
+  "slug": "pecking-order",
+  "title": "Pecking Order",
+  "kind": "drag and drop sortable list",
+  "description": "A list you put in order, with a line where the time runs out. Drag something up, and see right away what has to wait.",
+  "category": "data",
+  "tags": ["reorder", "priority", "backlog", "sortable", "dnd", "drag", "to-do list", "keyboard", "capacity"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 24,
+  "tile": 720,
+  "controls": [
+    { "prop": "limit", "type": "range", "min": 2, "max": 20, "step": 1, "default": 8, "unit": "h" },
+    { "prop": "heading", "type": "text", "default": "In this order" },
+    { "prop": "end", "type": "text", "default": "Time runs out here" },
+    { "prop": "duration", "type": "range", "min": 0, "max": 800, "step": 20, "default": 280, "unit": "ms" }
+  ],
+  "source": { "id": "original" }
+}

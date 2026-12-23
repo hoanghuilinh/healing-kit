@@ -46,8 +46,7 @@ export function LongTalk({ messages, busy = false, children, marks = true, label
     node.scrollTo({ top: node.scrollHeight, behavior: smooth && !calm() ? "smooth" : "instant" });
   };
 
-  const scrolled = () => {
-    const node = view.current!;
+  const scrolled = (node: HTMLElement) => {
     const left = node.scrollHeight - node.scrollTop - node.clientHeight;
     const end = left < 40;
     // Only the reader lets go of the end. Text that arrives between two frames does not count.
@@ -59,7 +58,7 @@ export function LongTalk({ messages, busy = false, children, marks = true, label
     setAt(end ? spots.length - 1 : Math.max(0, spots.findLastIndex((spot) => spot.getBoundingClientRect().top < line)));
   };
 
-  const look = React.useEffectEvent(() => scrolled());
+  const look = React.useEffectEvent((node: HTMLElement) => scrolled(node));
   React.useEffect(() => {
     const [node, box] = [view.current!, inner.current!];
     let height = 0;
@@ -69,7 +68,7 @@ export function LongTalk({ messages, busy = false, children, marks = true, label
       if (follow.current) node.scrollTop = node.scrollHeight;
       else if (next > height + 1) setFresh(true);
       height = next;
-      look();
+      look(node);
     });
     grow.observe(box);
     grow.observe(node);
@@ -104,7 +103,7 @@ export function LongTalk({ messages, busy = false, children, marks = true, label
           aria-label={label}
           aria-busy={busy}
           tabIndex={0}
-          onScroll={scrolled}
+          onScroll={(event) => scrolled(event.currentTarget)}
           onWheel={(event) => event.deltaY < 0 && letGo()}
           onTouchMove={letGo}
           onKeyDown={(event) => ["ArrowUp", "PageUp", "Home"].includes(event.key) && letGo()}

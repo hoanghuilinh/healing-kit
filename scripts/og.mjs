@@ -1,9 +1,10 @@
-// Vẽ ảnh chia sẻ 1200x630 cho trang chủ và từng component, kèm favicon. Cần server đang chạy và ảnh lưới đã chụp.
-// node scripts/og.mjs [slug...]   (BASE=http://localhost:3100). "site" là ảnh trang chủ, "icon" là favicon.
+// Vẽ ảnh chia sẻ 1200x630 cho trang chủ, từng component và từng shader, kèm favicon. Cần server đang chạy và ảnh lưới đã chụp.
+// node scripts/og.mjs [tên...]   (BASE=http://localhost:3100). "site" là trang chủ, "set-<slug>" là bộ sưu tập, "shader-<id>" là shader, "shaders" là trang Shaders, "mixer" là Shader Mixer, "icon" là favicon.
 import { mkdirSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
+import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import wall from "../data/wall.json" with { type: "json" };
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
@@ -25,6 +26,18 @@ const pages = catalog.filter((c) => c.status === "stable" && wanted(c.slug)).map
 for (const set of JSON.parse(readFileSync("data/sets.json", "utf8")).filter((s) => wanted(`set-${s.slug}`))) {
   const at = ["right:200px;top:60px;width:470px;height:352px", "right:56px;top:300px;width:330px;height:247px", "right:440px;top:386px;width:240px;height:180px"];
   pages.push({ name: `set-${set.slug}`, html: words(set.title, `${set.items.length} React components, one command`, 66) + set.cover.map((slug, i) => frame(`/thumbs/${slug}-light.webp`, at[i])).join("") + brand });
+}
+for (const { id, title, kind } of shaders.filter((s) => wanted(`shader-${s.id}`)))
+  pages.push({ name: `shader-${id}`, quality: 78, html: words(title, up(kind), 72) + frame(`/shaders/${id}.webp`, "right:64px;top:75px;width:640px;height:480px") + brand });
+if (wanted("shaders")) {
+  const at = { crystal: [500, 96, 430], prism: [962, -16, 290], satin: [500, -262, 430], halftone: [962, 234, 290], "ink-flow": [500, 452, 430], water: [962, 484, 290] };
+  const frames = Object.entries(at).map(([id, [left, top, width]]) => frame(`/shaders/${id}.webp`, `left:${left}px;top:${top}px;width:${width}px;height:${width * 0.75}px`));
+  pages.push({ name: "shaders", html: words(`${shaders.length} shaders for React`, "Free, with every setting and all the code", 66) + frames.join("") + brand });
+}
+if (wanted("mixer")) {
+  const steps = { "honey-1": [452, 44], "honey-2": [576, 144], honey: [700, 244] };
+  const frames = Object.entries(steps).map(([id, [left, top]]) => frame(`/shaders/mix-${id}.webp`, `left:${left}px;top:${top}px;width:436px;height:327px`));
+  pages.push({ name: "mixer", html: words("Shader Mixer", "Stack shaders like layers, take home one component", 72) + frames.join("") + brand });
 }
 if (wanted("site")) {
   const at = { "dither-sky": [500, -12, 430], "tear-ticket": [962, -58, 290], "image-accordion": [500, 298, 430], "stack-deck": [962, 328, 290], "studio-dashboard": [500, 582, 430] };
@@ -53,7 +66,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   const page = await open(1200, 630);
   for (let job; (job = pages.shift()); ) {
     await show(page, job.html);
-    await page.screenshot({ path: `public/og/${job.name}.jpg`, type: "jpeg", quality: 84 });
+    await page.screenshot({ path: `public/og/${job.name}.jpg`, type: "jpeg", quality: job.quality ?? 84 });
   }
   await page.close();
 }));

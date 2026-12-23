@@ -1,0 +1,21 @@
+{
+  "slug": "step-back",
+  "title": "Step Back",
+  "kind": "zoom out gallery",
+  "description": "You start with your nose to one picture. Scroll to step back until you see the whole wall, then walk up to any picture you like.",
+  "category": "scroll",
+  "tags": ["scroll zoom", "zoom out", "hero section", "image gallery", "exhibition", "museum", "portfolio", "picture wall", "camera"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 1200,
+  "controls": [
+    { "prop": "length", "type": "range", "min": 0.8, "max": 3, "step": 0.1, "default": 1.6, "unit": "screens" },
+    { "prop": "shade", "type": "range", "min": 0, "max": 0.7, "step": 0.05, "default": 0.35 },
+    { "prop": "mat", "type": "switch", "default": true },
+    { "prop": "room", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "heatmap-shader",
+  "type": "registry:ui",
+  "title": "Heatmap Shader",
+  "description": "Heat moving through a shape, as a thermal camera would see it.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/heatmap-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Heatmap } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBACdASoYABIAPrVOoEsnJCMhsBgIAOAWiWUAwoPwBj2hvtncGmpvMwSx0AD++RDvXDfim0gP5SzjuZnjdP/pid3OEY8WA2gpVBsA3PB6qMjzTfEbt3LcEIiYXbvXJIcXONsTl9lqBjFSY8nppsXxaAqZQ9R6EETsLik5Vbff/hr/IVo6l9jfeeolbqBOZ9XoX50pArpOWYAA\";\n\ntype Look = Omit<ComponentProps<typeof Heatmap>, \"ref\" | \"children\">;\n\nexport interface HeatmapShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Heat moving through a shape, as a thermal camera would see it. */\nexport function HeatmapShader({ ref, className, children, paused, ...look }: HeatmapShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#02010f]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Heatmap\n          innerGlow={0.6}\n          outerGlow={0.35}\n          contour={0.6}\n          shape={{ type: \"flowerSDF\", radius: 0.36, sides: 6, innerRatio: 0.5 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HeatmapShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "short-work",
+  "title": "Short Work",
+  "kind": "swipe actions",
+  "description": "Pull a row to the side to deal with it, and the further you pull, the longer it goes away. What you did stays in its place for a moment, with the way back in it.",
+  "category": "buttons",
+  "tags": ["swipe to delete", "swipeable list", "snooze", "archive", "undo", "touch", "mobile", "to-do list"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 27,
+  "tile": 480,
+  "controls": [
+    { "prop": "reach", "type": "range", "min": 40, "max": 110, "step": 2, "default": 64, "unit": "px" },
+    { "prop": "stay", "type": "range", "min": 2, "max": 12, "step": 1, "default": 5, "unit": "s" }
+  ],
+  "source": { "id": "original" }
+}

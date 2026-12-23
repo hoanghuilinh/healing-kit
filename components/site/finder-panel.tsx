@@ -7,12 +7,16 @@ import { useRouter } from "next/navigation";
 
 import sets from "@/data/sets.json";
 import { catalog, categories } from "@/lib/catalog";
+import effects from "@/lib/generated/shader-names.json";
 import { search } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
-const parts = catalog.map((entry) => ({ ...entry, href: `/components/${entry.slug}`, picture: entry.slug, side: categories[entry.category] }));
-const kits = sets.map(({ slug, title, line, also, cover, items }) => ({ title, kind: `Set of ${items.length} components`, description: line, tags: also, href: `/sets/${slug}`, picture: cover[0], side: "Sets" }));
-const things = [...parts, ...kits];
+const parts = catalog.map((entry) => ({ ...entry, href: `/components/${entry.slug}`, picture: `/thumbs/small/${entry.slug}-light.webp`, side: categories[entry.category] }));
+const kits = sets.map(({ slug, title, line, also, cover, items }) => ({ title, kind: `Set of ${items.length} components`, description: line, tags: also, href: `/sets/${slug}`, picture: `/thumbs/small/${cover[0]}-light.webp`, side: "Sets" }));
+const wall = { title: "Shaders", kind: `All ${effects.length} effects for WebGPU`, tags: ["webgl", "gpu", "canvas", "animated background"], href: "/shaders", picture: "/shaders/small/crystal.webp", side: "Shaders" };
+const mixer = { title: "Shader Mixer", kind: "Stack shaders like layers", tags: ["layers", "blend", "combine", "compose", "playground"], href: "/shaders/mix", picture: "/shaders/small/mix-honey.webp", side: "Shaders" };
+const shaders = effects.map(({ id, title, kind, tags }) => ({ title, kind, tags: [...tags, "shader"], href: `/shaders/${id}`, picture: `/shaders/small/${id}.webp`, side: "Shaders" }));
+const things = [...parts, ...kits, wall, mixer, ...shaders];
 
 export function FinderPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
@@ -47,12 +51,12 @@ export function FinderPanel({ open, onOpenChange }: { open: boolean; onOpenChang
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-background/80 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup className="fixed inset-x-4 top-[10vh] z-50 mx-auto flex max-h-[min(34rem,75vh)] max-w-xl flex-col overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-work outline-none transition-[opacity,translate] duration-150 data-ending-style:-translate-y-2 data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0">
-          <Dialog.Title className="sr-only">Search components</Dialog.Title>
+          <Dialog.Title className="sr-only">Search components and shaders</Dialog.Title>
           <div className="flex items-center gap-3 border-b px-5">
             <MagnifierIcon size={18} className="text-muted-foreground" />
             <input
               role="combobox"
-              aria-label="Search components"
+              aria-label="Search components and shaders"
               aria-expanded
               aria-controls={`${id}list`}
               aria-activedescendant={found.entries[at] ? `${id}${at}` : undefined}
@@ -73,7 +77,7 @@ export function FinderPanel({ open, onOpenChange }: { open: boolean; onOpenChang
             </Dialog.Close>
           </div>
           {!found.exact && <p className="px-5 pt-4 text-label text-muted-foreground">Nothing is called “{query}”. The closest ones:</p>}
-          <ul ref={list} id={`${id}list`} role="listbox" aria-label="Components" className="overflow-y-auto overscroll-contain p-2">
+          <ul ref={list} id={`${id}list`} role="listbox" aria-label="Found" className="overflow-y-auto overscroll-contain p-2">
             {found.entries.map((one, i) => (
               <li
                 key={one.href}
@@ -84,7 +88,7 @@ export function FinderPanel({ open, onOpenChange }: { open: boolean; onOpenChang
                 onClick={() => go(one.href)}
                 className={cn("flex cursor-pointer items-center gap-4 rounded-lg p-2.5", i === at && "bg-secondary")}
               >
-                <img src={`/thumbs/small/${one.picture}-light.webp`} alt="" loading="lazy" className="h-10 w-13 shrink-0 rounded-[3px] object-cover" />
+                <img src={one.picture} alt="" loading="lazy" className="h-10 w-13 shrink-0 rounded-[3px] object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-body font-medium">{one.title}</span>
                   <span className="block truncate text-label text-muted-foreground first-letter:uppercase">{one.kind}</span>

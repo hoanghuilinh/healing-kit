@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "vignette-shader",
+  "type": "registry:ui",
+  "title": "Vignette Shader",
+  "description": "Dims the corners so the eye goes where you want it.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/vignette-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ImageTexture, Vignette } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/corner.webp\";\n\ntype Look = Omit<ComponentProps<typeof Vignette>, \"ref\" | \"children\">;\n\nexport interface VignetteShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Dims the corners so the eye goes where you want it. */\nexport function VignetteShader({ ref, className, children, paused, src = photo, alt, ...look }: VignetteShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <Vignette radius={0.42} falloff={0.6} intensity={0.9} center={{ x: 0.5, y: 0.55 }} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default VignetteShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "stylize"
+  ]
+}

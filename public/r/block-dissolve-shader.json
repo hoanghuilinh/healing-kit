@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "block-dissolve-shader",
+  "type": "registry:ui",
+  "title": "Block Dissolve Shader",
+  "description": "The picture goes away a block at a time, in no particular order.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/block-dissolve-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BlockDissolve } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\";\n\ntype Look = Omit<ComponentProps<typeof BlockDissolve>, \"ref\" | \"children\" | \"progress\" | \"invert\">;\n\nexport interface BlockDissolveShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n  /** Runs the change the other way round. */\n  invert?: boolean;\n}\n\n/** The picture goes away a block at a time, in no particular order. */\nexport function BlockDissolveShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, invert = false, ...look }: BlockDissolveShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone, back) => (\n        <BlockDissolve blockSize={0.07} softness={0.2} {...look} progress={gone} invert={back !== invert}>\n          {top}\n        </BlockDissolve>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BlockDissolveShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

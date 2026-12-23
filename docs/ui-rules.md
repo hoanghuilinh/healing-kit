@@ -15,7 +15,10 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 | `/` | Một câu nói rõ kho có gì, component nổi bật chạy thật, danh mục, mới thêm |
 | `/components` | Lưới, tìm kiếm, lọc theo danh mục và engine. Bộ lọc nằm trên URL |
 | `/components/<slug>` | Xem trước lớn, bảng chỉnh thông số, tab Code và CLI, props, nguồn, component liên quan |
-| `/docs` | Cài đặt, cách dùng, license |
+| `/shaders` | 201 shader theo nhóm, tìm kiếm. Rê chuột là chạy ngay trong ô |
+| `/shaders/<id>` | Như trang component, thêm: ảnh mẫu, ảnh và logo của người xem, nhìn ảnh gốc, chấm trắng chỉ chỗ đang kéo |
+| `/sets`, `/sets/<slug>` | Bộ component theo việc đang làm, một lệnh cài cả bộ |
+| `/docs` | Cài đặt, cách dùng, shader, license |
 | `/changelog` | Mới thêm, đã sửa |
 
 ## Trang component
@@ -24,6 +27,14 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Bảng chỉnh thông số sinh từ `controls`. Chỉnh xong thì code để copy phải theo đúng giá trị đang chọn.
 - Nút Copy là hành động chính. Copy xong có phản hồi tại chỗ.
 - Trên điện thoại: xem trước ở trên, thông số ở dưới, nút Copy dính đáy.
+
+## Trang shader
+
+- Nhiều thông số (tới 29) thì chia nhóm đóng mở, mở sẵn nhóm đầu. Dưới 9 thông số thì trải phẳng.
+- Trên điện thoại khung xem dính ở mép trên, để kéo núm là thấy đổi liền.
+- Kéo một núm thì chỉ dòng code của núm đó được tô, để biết mình vừa đổi gì.
+- Vòng focus ôm đúng thứ đang cầm (núm kéo), không ôm cả vùng chạm 44px: vùng ấy đè lên dòng tên.
+- Hai núm không được trùng tên trong cùng một nhóm, và núm không có tác dụng thì bỏ (`idle` trong `data/shaders/`).
 
 ## Lưới
 

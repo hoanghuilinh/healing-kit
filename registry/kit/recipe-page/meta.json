@@ -1,0 +1,19 @@
+{
+  "slug": "recipe-page",
+  "title": "Recipe Page",
+  "kind": "recipe page template",
+  "description": "Does the arithmetic for as many as eat, and the pan fills up along. Press Start cooking for big letters, timers, and a screen that stays on.",
+  "category": "pages",
+  "tags": ["food", "cooking", "recipe", "servings", "timer", "blog", "restaurant", "steps"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 24,
+  "tile": 1440,
+  "controls": [
+    { "prop": "most", "type": "range", "min": 1, "max": 4, "step": 1, "default": 4 },
+    { "prop": "us", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

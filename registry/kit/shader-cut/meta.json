@@ -1,0 +1,18 @@
+{
+  "slug": "shader-cut",
+  "title": "Shader Cut",
+  "kind": "slideshow with shader transitions",
+  "description": "Pictures that change with a wipe, a page turn or a dissolve. Give it a new picture and it does the rest: loads it first, then runs the change.",
+  "category": "media",
+  "tags": ["slideshow", "transition", "image", "gallery", "webgpu", "shader", "wipe", "before and after"],
+  "dependencies": ["shaders"],
+  "engine": "webgpu",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 29,
+  "tile": 900,
+  "controls": [
+    { "prop": "duration", "type": "range", "min": 200, "max": 4000, "step": 100, "default": 1200, "unit": "ms" }
+  ],
+  "source": { "id": "shaders", "url": "https://github.com/shader-effects-inc/shaders", "author": "Shader Effects Inc." }
+}

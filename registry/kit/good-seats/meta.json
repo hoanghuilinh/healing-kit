@@ -1,0 +1,19 @@
+{
+  "slug": "good-seats",
+  "title": "Good Seats",
+  "kind": "seat picker",
+  "description": "Seats for a theatre, a cinema or a talk. Say how many you are, move over the map, and see the stage from right there before you choose.",
+  "category": "forms",
+  "tags": ["seat map", "seat selection", "booking", "theatre", "cinema", "tickets", "event", "reservation"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 1040,
+  "controls": [
+    { "prop": "people", "type": "range", "min": 1, "max": 6, "step": 1, "default": 2 },
+    { "prop": "most", "type": "range", "min": 2, "max": 8, "step": 1, "default": 6 }
+  ],
+  "source": { "id": "original" }
+}

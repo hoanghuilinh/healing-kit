@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "arc-shader",
+  "type": "registry:ui",
+  "title": "Arc Shader",
+  "description": "A slice of a circle. Open it, close it, and it is a pie, a fan or a half moon.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/arc-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Arc, FilmGrain, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBACdASoYABIAPqVEmkmmJCKhN/qoAMAUiWYArDM0NbAqXtKW6GcofTpugPAA/vYK4Wot/e5eaqfV73ABimB9yX11ee7X169ntWFzRMtbJiwk6jxTsxK7L7KMcVW5Mp8LsQ8nAa2dC2UX7ME6DelzSPLqz4gIOFycJQ3gJkIvq+lCoq9sx1J1neAh+gAA\";\n\ntype Look = Omit<ComponentProps<typeof Arc>, \"ref\" | \"children\">;\n\nexport interface ArcShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A slice of a circle. Open it, close it, and it is a pie, a fan or a half moon. */\nexport function ArcShader({ ref, className, children, paused, ...look }: ArcShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f3dfc1\" />\n          <Arc color=\"#2c6e6b\" radius={0.4} aperture={262} rotation={128} {...look} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ArcShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "shapes"
+  ]
+}

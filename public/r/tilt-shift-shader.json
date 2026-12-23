@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tilt-shift-shader",
+  "type": "registry:ui",
+  "title": "Tilt Shift Shader",
+  "description": "Keeps one band in focus and lets the rest go, until a real room looks like a dollhouse.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/tilt-shift-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ImageTexture, TiltShift } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/corner.webp\";\n\ntype Look = Omit<ComponentProps<typeof TiltShift>, \"ref\" | \"children\">;\n\nexport interface TiltShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Keeps one band in focus and lets the rest go, until a real room looks like a dollhouse. */\nexport function TiltShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: TiltShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <TiltShift intensity={62} width={0.2} falloff={0.4} center={{ x: 0.5, y: 0.6 }} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default TiltShiftShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "blurs"
+  ]
+}

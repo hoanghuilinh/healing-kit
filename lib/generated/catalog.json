@@ -1,5 +1,26 @@
 [
   {
+    "slug": "all-around",
+    "title": "All Around",
+    "kind": "360 product viewer",
+    "description": "A thing you can turn with your hand. Drag or throw it, or press the side you came for and it comes to the front by the short way.",
+    "category": "media",
+    "tags": [
+      "360 viewer",
+      "product viewer",
+      "rotate",
+      "turntable",
+      "spin",
+      "product photo",
+      "ecommerce"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1000
+  },
+  {
     "slug": "answer-list",
     "title": "Answer List",
     "kind": "FAQ accordion with search",
@@ -18,6 +39,28 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 960
+  },
+  {
+    "slug": "any-time-but-monday",
+    "title": "Any Time but Monday",
+    "kind": "group availability picker",
+    "description": "Finds an hour for a whole group. Everybody has a lane in every day, you paint your own, and the times that suit you all come forward by themselves, with the name of whoever could not make it.",
+    "category": "forms",
+    "tags": [
+      "meeting",
+      "schedule",
+      "poll",
+      "calendar",
+      "time slots",
+      "availability",
+      "team",
+      "drag to select"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 940
   },
   {
     "slug": "arms-reach",
@@ -83,6 +126,29 @@
     "tile": 560
   },
   {
+    "slug": "before-i-begin",
+    "title": "Before I Begin",
+    "kind": "AI clarifying questions",
+    "description": "Before a long job, the assistant says what it understood in one sentence and marks what it guessed. Click a guess to put it right, or write your own words in the middle of the sentence. Or just start: the button tells how many guesses it is about to run with.",
+    "category": "ai",
+    "tags": [
+      "assistant",
+      "agent",
+      "assumptions",
+      "confirm",
+      "plan",
+      "questions",
+      "prompt",
+      "form",
+      "mad libs"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 780
+  },
+  {
     "slug": "bento-wall",
     "title": "Bento Wall",
     "kind": "bento grid section",
@@ -122,6 +188,76 @@
     "addedAt": "2026-12-22",
     "batch": 10,
     "tile": 420
+  },
+  {
+    "slug": "by-candlelight",
+    "title": "By Candlelight",
+    "kind": "text shadow effect",
+    "description": "A headline on a dark wall and a candle in your hand. Every letter throws its own shadow away from the flame, and a click blows it out.",
+    "category": "text",
+    "tags": [
+      "text shadow",
+      "candle",
+      "flashlight",
+      "light follows cursor",
+      "headline",
+      "hero",
+      "warm",
+      "restaurant",
+      "flame"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
+  },
+  {
+    "slug": "by-heart",
+    "title": "By Heart",
+    "kind": "flashcards",
+    "description": "A deck of cards to learn from. A card you miss goes back in a few cards down, with a tab sticking out that counts how soon it returns. What you know piles up next to it. Works by click, by swipe and by keyboard, and it can say the words out loud.",
+    "category": "cards",
+    "tags": [
+      "flashcards",
+      "study",
+      "learning",
+      "spaced repetition",
+      "quiz",
+      "language",
+      "swipe",
+      "deck",
+      "education",
+      "text to speech"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
+    "slug": "by-the-yard",
+    "title": "By the Yard",
+    "kind": "ribbon through a headline",
+    "description": "A silk ribbon, printed with your words, that threads itself through a headline: over one letter, under the next. Pull it and the loops run tight on one side and pile up on the other.",
+    "category": "text",
+    "tags": [
+      "ribbon",
+      "marquee",
+      "3d text",
+      "headline",
+      "hero",
+      "webgl",
+      "weave",
+      "drag",
+      "announcement"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 900
   },
   {
     "slug": "call-by-name",
@@ -414,6 +550,30 @@
     "tile": 520
   },
   {
+    "slug": "cover-for-me",
+    "title": "Cover for Me",
+    "kind": "shift planner",
+    "description": "A day of shifts, with the hours that are short of people marked on top. Pick a hole and it tells you who could fill it: who can stay longer, come in earlier or come in at all, and what that does to their week. Drag the end of a shift and the hole closes while you drag.",
+    "category": "data",
+    "tags": [
+      "schedule",
+      "shifts",
+      "staffing",
+      "rota",
+      "timeline",
+      "calendar",
+      "planner",
+      "team",
+      "coverage",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "curtain-call",
     "title": "Curtain Call",
     "kind": "aurora background",
@@ -474,6 +634,29 @@
     "addedAt": "2026-12-22",
     "batch": 16,
     "tile": 920
+  },
+  {
+    "slug": "deep-end",
+    "title": "Deep End",
+    "kind": "scroll storytelling section",
+    "description": "A story told on the way down through the sea. The water darkens the way real water does, a color card loses red first and blue last, and in the dark whatever you stir lights up.",
+    "category": "scroll",
+    "tags": [
+      "scrollytelling",
+      "scroll counter",
+      "depth",
+      "ocean",
+      "background color on scroll",
+      "sticky",
+      "canvas",
+      "timeline",
+      "story"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
   },
   {
     "slug": "dither-sky",
@@ -602,6 +785,28 @@
     "tile": 560
   },
   {
+    "slug": "drum-roll",
+    "title": "Drum Roll",
+    "kind": "wheel date picker",
+    "description": "Pick by rolling. Flick a wheel, press what you see further round, or start typing. Works for dates, sizes, or any list.",
+    "category": "forms",
+    "tags": [
+      "date picker",
+      "wheel picker",
+      "birthday",
+      "scroll picker",
+      "ios picker",
+      "time picker",
+      "select",
+      "touch"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 800
+  },
+  {
     "slug": "dry-run",
     "title": "Dry Run",
     "kind": "animated terminal",
@@ -622,6 +827,53 @@
     "addedAt": "2026-12-22",
     "batch": 20,
     "tile": 820
+  },
+  {
+    "slug": "elbow-room",
+    "title": "Elbow Room",
+    "kind": "resizable panels",
+    "description": "Panels that push each other around. Squeeze one too far and it folds into a spine with its name on it. Click the spine, and it is back.",
+    "category": "navigation",
+    "tags": [
+      "resizable",
+      "split view",
+      "panels",
+      "layout",
+      "sidebar",
+      "splitter",
+      "ide",
+      "workspace",
+      "collapsible"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1100
+  },
+  {
+    "slug": "event-page",
+    "title": "Event Page",
+    "kind": "event page with a schedule",
+    "description": "A page for one day or one night with a lot going on. The schedule is drawn on a sky that goes dark with the hours, and whatever you pick lights up. Two things at the same time never clash: the button swaps them. Your picks leave as one calendar file.",
+    "category": "pages",
+    "tags": [
+      "event",
+      "schedule",
+      "conference",
+      "festival",
+      "agenda",
+      "sessions",
+      "calendar",
+      "ics",
+      "tickets",
+      "timetable"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 1200
   },
   {
     "slug": "face-stack",
@@ -686,6 +938,30 @@
     "tile": 1080
   },
   {
+    "slug": "feeding-time",
+    "title": "Feeding Time",
+    "kind": "koi pond background",
+    "description": "A pond with koi in it. They come over when the pointer rests on the water, race for what you drop, and dive deeper where they pass below your words, so the text stays easy to read. No two fish have the same markings.",
+    "category": "backgrounds",
+    "tags": [
+      "koi",
+      "fish",
+      "pond",
+      "water",
+      "ripples",
+      "lily pads",
+      "interactive background",
+      "hero background",
+      "webgl",
+      "nature"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "file-drop",
     "title": "File Drop",
     "kind": "file upload dropzone",
@@ -727,6 +1003,31 @@
     "tile": 1100
   },
   {
+    "slug": "fine-tune",
+    "title": "Fine Tune",
+    "kind": "scrubbable number input",
+    "description": "A number you set by dragging. A ruler comes out under your hand, and moving away from it brings the marks further apart. Or type a sum.",
+    "category": "forms",
+    "tags": [
+      "number",
+      "input",
+      "slider",
+      "scrub",
+      "drag",
+      "stepper",
+      "property panel",
+      "inspector",
+      "ruler",
+      "figma",
+      "calculator"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 800
+  },
+  {
     "slug": "finish-my-line",
     "title": "Finish My Line",
     "kind": "AI autocomplete textarea",
@@ -746,6 +1047,28 @@
     "addedAt": "2026-12-22",
     "batch": 19,
     "tile": 720
+  },
+  {
+    "slug": "first-snow",
+    "title": "First Snow",
+    "kind": "snow effect",
+    "description": "Snow that stays where it lands: on your letters, your buttons, your pictures. Brush it off with the pointer, or press something and it comes down.",
+    "category": "backgrounds",
+    "tags": [
+      "snow",
+      "winter",
+      "weather",
+      "falling snow",
+      "christmas",
+      "particles",
+      "animated background",
+      "hero"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1100
   },
   {
     "slug": "first-steps",
@@ -874,6 +1197,51 @@
     "tile": 1100
   },
   {
+    "slug": "fresh-catch",
+    "title": "Fresh Catch",
+    "kind": "pull to refresh",
+    "description": "Pull a list down and a float goes down on its line. When it touches the water you can let go. A bite means news, and the new rows come up out of the water.",
+    "category": "feedback",
+    "tags": [
+      "pull to refresh",
+      "swipe to refresh",
+      "mobile",
+      "feed",
+      "list",
+      "loading",
+      "gesture",
+      "touch"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 640
+  },
+  {
+    "slug": "fresh-linen",
+    "title": "Fresh Linen",
+    "kind": "cloth image gallery",
+    "description": "A gallery that hangs out to dry. The pictures are printed on real cloth, pegged to a line that runs over pulleys. Grab one and it folds in your hand. Pull too hard and a peg lets go.",
+    "category": "media",
+    "tags": [
+      "cloth",
+      "fabric",
+      "image effect",
+      "gallery",
+      "carousel",
+      "physics",
+      "wind",
+      "webgl",
+      "drag"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 800
+  },
+  {
     "slug": "full-circle",
     "title": "Full Circle",
     "kind": "rotating circular text",
@@ -916,6 +1284,52 @@
     "tile": 560
   },
   {
+    "slug": "getting-warmer",
+    "title": "Getting Warmer",
+    "kind": "search that narrows down",
+    "description": "A search field that cannot run into a dead end. Its underline is the whole collection, one line for each thing in it, and it glows warmer as fewer are left. It offers the next word, reads past typos, and says which two words do not go together.",
+    "category": "navigation",
+    "tags": [
+      "search",
+      "search bar",
+      "autocomplete",
+      "combobox",
+      "facets",
+      "filter",
+      "suggestions",
+      "typo",
+      "no results"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
+    "slug": "give-and-take",
+    "title": "Give and Take",
+    "kind": "percentage split input",
+    "description": "Percentages that cannot help but add up to 100. Drag an edge, type a number or split it evenly: whatever one part gains, the others give, and the type grows with the share. Hold a part and it stays out of it. The money comes out right to the last cent.",
+    "category": "forms",
+    "tags": [
+      "allocation",
+      "budget",
+      "split",
+      "slider",
+      "percent",
+      "portfolio",
+      "revenue share",
+      "weights",
+      "lock"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 860
+  },
+  {
     "slug": "glide-tooltip",
     "title": "Glide Tooltip",
     "kind": "animated tooltip for toolbars",
@@ -956,6 +1370,28 @@
     "addedAt": "2026-12-22",
     "batch": 21,
     "tile": 960
+  },
+  {
+    "slug": "good-seats",
+    "title": "Good Seats",
+    "kind": "seat picker",
+    "description": "Seats for a theatre, a cinema or a talk. Say how many you are, move over the map, and see the stage from right there before you choose.",
+    "category": "forms",
+    "tags": [
+      "seat map",
+      "seat selection",
+      "booking",
+      "theatre",
+      "cinema",
+      "tickets",
+      "event",
+      "reservation"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1040
   },
   {
     "slug": "heads-up",
@@ -1037,6 +1473,29 @@
     "tile": 860
   },
   {
+    "slug": "in-other-words",
+    "title": "In Other Words",
+    "kind": "tone pad",
+    "description": "A pad for the tone of a text. Drag toward warm or formal, short or long. Words that stay slide to their new place, so you see what changed.",
+    "category": "ai",
+    "tags": [
+      "tone",
+      "rewrite",
+      "writing assistant",
+      "xy pad",
+      "2d slider",
+      "text morph",
+      "word diff",
+      "email",
+      "copywriting"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1000
+  },
+  {
     "slug": "inbox-page",
     "title": "Inbox Page",
     "kind": "email inbox template",
@@ -1055,6 +1514,72 @@
     "addedAt": "2026-12-22",
     "batch": 16,
     "tile": 1200
+  },
+  {
+    "slug": "invoice-page",
+    "title": "Invoice Page",
+    "kind": "invoice template",
+    "description": "A bill that is easy to pay. Bank apps scan it, and the slip comes off once the money is sent, so nobody pays twice. When it arrives, the sheet gets its stamp.",
+    "category": "pages",
+    "tags": [
+      "invoice",
+      "bill",
+      "payment",
+      "bank transfer",
+      "sepa qr",
+      "iban",
+      "print",
+      "pdf",
+      "freelance"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 1200
+  },
+  {
+    "slug": "keep-count",
+    "title": "Keep Count",
+    "kind": "stats section",
+    "description": "Every number is written on the wall as tally marks, one by one. Point at a mark to see how far you have counted.",
+    "category": "blocks",
+    "tags": [
+      "statistics",
+      "numbers",
+      "metrics",
+      "tally",
+      "counter",
+      "about page",
+      "social proof"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 1280
+  },
+  {
+    "slug": "keep-the-receipt",
+    "title": "Keep the Receipt",
+    "kind": "printed receipt",
+    "description": "The end of a checkout: a receipt that prints out of the slot line by line, with a loose end that bobs at every line. Pull it up, or press the button, and it tears off. The total adds itself up, and the bar code is a real one.",
+    "category": "feedback",
+    "tags": [
+      "receipt",
+      "order confirmation",
+      "payment",
+      "success",
+      "checkout",
+      "barcode",
+      "print",
+      "invoice"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 840
   },
   {
     "slug": "lamp-lit",
@@ -1143,6 +1668,30 @@
     "tile": 800
   },
   {
+    "slug": "lend-an-ear",
+    "title": "Lend an Ear",
+    "kind": "support chat widget",
+    "description": "Help that says who is at their desk right now, by their own clock, and when an answer comes. The button you press grows into the box you write in.",
+    "category": "overlays",
+    "tags": [
+      "chat widget",
+      "support",
+      "help",
+      "live chat",
+      "messenger",
+      "contact",
+      "faq",
+      "floating button",
+      "time zone",
+      "customer service"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 820
+  },
+  {
     "slug": "lens-zoom",
     "title": "Lens Zoom",
     "kind": "image magnifier",
@@ -1179,6 +1728,28 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 660
+  },
+  {
+    "slug": "life-size",
+    "title": "Life Size",
+    "kind": "actual size viewer",
+    "description": "Shows a thing as big as it really is. Hold a bank card against the screen once and it is exact from then on, with a ruler under it and known things to compare.",
+    "category": "media",
+    "tags": [
+      "actual size",
+      "real size",
+      "true to scale",
+      "ruler",
+      "dimensions",
+      "product photo",
+      "size comparison",
+      "ecommerce"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1040
   },
   {
     "slug": "line-by-line",
@@ -1307,6 +1878,28 @@
     "tile": 1000
   },
   {
+    "slug": "look-outside",
+    "title": "Look Outside",
+    "kind": "weather widget",
+    "description": "The next 24 hours as one landscape. The hills are the temperature and the sky is the weather. Move along the day, and the sun comes with you.",
+    "category": "cards",
+    "tags": [
+      "forecast",
+      "weather card",
+      "hourly",
+      "temperature",
+      "rain",
+      "sunset",
+      "slider",
+      "webgl"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 720
+  },
+  {
     "slug": "loose-ink",
     "title": "Loose Ink",
     "kind": "fluid simulation background",
@@ -1327,6 +1920,28 @@
     "addedAt": "2026-12-22",
     "batch": 19,
     "tile": 900
+  },
+  {
+    "slug": "loose-letters",
+    "title": "Loose Letters",
+    "kind": "physics text effect",
+    "description": "Words that are only just holding on. Touch a letter and it falls, takes others with it, and lies there to be picked up and thrown.",
+    "category": "text",
+    "tags": [
+      "physics",
+      "falling text",
+      "gravity",
+      "draggable",
+      "playful",
+      "heading",
+      "hero",
+      "animation"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 980
   },
   {
     "slug": "loose-prints",
@@ -1537,6 +2152,29 @@
     "tile": 800
   },
   {
+    "slug": "mother-tongue",
+    "title": "Mother Tongue",
+    "kind": "language switcher",
+    "description": "A language switcher for people who cannot read the page yet. Every language goes by its own name and a letter of its own, no flags. You can look for it in any language, the page tries it on while you hover, and the way back stays in the words you came from.",
+    "category": "navigation",
+    "tags": [
+      "language switcher",
+      "language picker",
+      "locale",
+      "i18n",
+      "translation",
+      "rtl",
+      "internationalization",
+      "popover",
+      "listbox"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "moving-boxes",
     "title": "Moving Boxes",
     "kind": "treemap",
@@ -1684,6 +2322,28 @@
     "tile": 1100
   },
   {
+    "slug": "one-of-those-weeks",
+    "title": "One of Those Weeks",
+    "kind": "month calendar",
+    "description": "A month calendar in which a full week is a tall week, so nothing hides behind \"3 more\". Weeks that are over fold thin, events drag to another day, and a click on a day writes a new one right there, time included.",
+    "category": "data",
+    "tags": [
+      "calendar",
+      "month view",
+      "schedule",
+      "events",
+      "planner",
+      "drag and drop",
+      "date",
+      "agenda"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
+  },
+  {
     "slug": "one-question",
     "title": "One Question",
     "kind": "multi step form",
@@ -1703,6 +2363,28 @@
     "addedAt": "2026-12-22",
     "batch": 17,
     "tile": 720
+  },
+  {
+    "slug": "open-book",
+    "title": "Open Book",
+    "kind": "JSON viewer",
+    "description": "Data you can read. Lists of things that look alike turn into a table, a closed branch says what is in it, the branch you are in stays in sight as you scroll, and whatever you point at tells its path, ready to copy.",
+    "category": "data",
+    "tags": [
+      "json",
+      "tree",
+      "object inspector",
+      "api response",
+      "developer",
+      "table",
+      "search",
+      "debug"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 760
   },
   {
     "slug": "open-frame",
@@ -1767,6 +2449,28 @@
     "addedAt": "2026-12-22",
     "batch": 22,
     "tile": 960
+  },
+  {
+    "slug": "open-late",
+    "title": "Open Late",
+    "kind": "neon sign text effect",
+    "description": "Your words, bent from glass tube, on a wall they really light. One letter has a loose wire, and there is a chain to switch it off.",
+    "category": "text",
+    "tags": [
+      "neon",
+      "sign",
+      "glow",
+      "flicker",
+      "retro",
+      "bar",
+      "night",
+      "headline"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1100
   },
   {
     "slug": "open-wide",
@@ -1916,6 +2620,29 @@
     "tile": 860
   },
   {
+    "slug": "pecking-order",
+    "title": "Pecking Order",
+    "kind": "drag and drop sortable list",
+    "description": "A list you put in order, with a line where the time runs out. Drag something up, and see right away what has to wait.",
+    "category": "data",
+    "tags": [
+      "reorder",
+      "priority",
+      "backlog",
+      "sortable",
+      "dnd",
+      "drag",
+      "to-do list",
+      "keyboard",
+      "capacity"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 720
+  },
+  {
     "slug": "peek-sheet",
     "title": "Peek Sheet",
     "kind": "bottom sheet with snap points",
@@ -1977,6 +2704,27 @@
     "addedAt": "2026-12-22",
     "batch": 18,
     "tile": 860
+  },
+  {
+    "slug": "pool-light",
+    "title": "Pool Light",
+    "kind": "water caustics background",
+    "description": "Sunlight on the floor of a swimming pool. Every touch bends the net of light, and a ring drifts out of your way.",
+    "category": "backgrounds",
+    "tags": [
+      "caustics",
+      "water",
+      "swimming pool",
+      "summer",
+      "shader",
+      "hero",
+      "interactive background"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 1200
   },
   {
     "slug": "portfolio-page",
@@ -2041,6 +2789,29 @@
     "tile": 1080
   },
   {
+    "slug": "product-page",
+    "title": "Product Page",
+    "kind": "product page template",
+    "description": "A whole page for one thing you sell. People turn it around, see it in its real size, and watch it jump into the bag. A sold out color offers to write when it is back.",
+    "category": "pages",
+    "tags": [
+      "shop",
+      "store",
+      "ecommerce",
+      "gallery",
+      "reviews",
+      "add to cart",
+      "buy",
+      "color swatches",
+      "template"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1200
+  },
+  {
     "slug": "prompt-box",
     "title": "Prompt Box",
     "kind": "AI chat input",
@@ -2079,6 +2850,28 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 720
+  },
+  {
+    "slug": "quick-flick",
+    "title": "Quick Flick",
+    "kind": "radial menu",
+    "description": "A ring of commands around your pointer. Hold to open it, and once your hand knows the way, one flick does it without the menu.",
+    "category": "overlays",
+    "tags": [
+      "radial menu",
+      "pie menu",
+      "marking menu",
+      "context menu",
+      "right click",
+      "long press",
+      "gesture",
+      "shortcuts"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 900
   },
   {
     "slug": "quick-word",
@@ -2245,6 +3038,72 @@
     "tile": 760
   },
   {
+    "slug": "recipe-page",
+    "title": "Recipe Page",
+    "kind": "recipe page template",
+    "description": "Does the arithmetic for as many as eat, and the pan fills up along. Press Start cooking for big letters, timers, and a screen that stays on.",
+    "category": "pages",
+    "tags": [
+      "food",
+      "cooking",
+      "recipe",
+      "servings",
+      "timer",
+      "blog",
+      "restaurant",
+      "steps"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 1440
+  },
+  {
+    "slug": "red-line",
+    "title": "Red Line",
+    "kind": "code diff review",
+    "description": "What changed in a file, and why, one change at a time. Keep it or undo it, and the rest closes up around it. Lines that only moved say so, instead of posing as new ones.",
+    "category": "ai",
+    "tags": [
+      "diff viewer",
+      "code review",
+      "ai code",
+      "agent",
+      "pull request",
+      "accept",
+      "reject",
+      "compare"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 820
+  },
+  {
+    "slug": "resume-page",
+    "title": "Resume Page",
+    "kind": "resume template",
+    "description": "A resume where every year has the same width. Press a skill and the places it was used light up, with the years added up for you. It always prints on one sheet.",
+    "category": "pages",
+    "tags": [
+      "cv",
+      "curriculum vitae",
+      "portfolio",
+      "timeline",
+      "print",
+      "job application",
+      "template",
+      "skills"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 1200
+  },
+  {
     "slug": "right-size",
     "title": "Right Size",
     "kind": "AI model picker",
@@ -2285,6 +3144,29 @@
     "addedAt": "2026-12-22",
     "batch": 9,
     "tile": 1000
+  },
+  {
+    "slug": "rise-and-shine",
+    "title": "Rise and Shine",
+    "kind": "preloader",
+    "description": "A preloader nobody has to wait for. The page wakes up behind a window blind that opens a little further with every picture that is ready, and a pull on the cord lets you in at once.",
+    "category": "feedback",
+    "tags": [
+      "preloader",
+      "loading screen",
+      "splash screen",
+      "intro",
+      "page transition",
+      "blind",
+      "progress",
+      "reveal",
+      "loader"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
   },
   {
     "slug": "river-delta",
@@ -2329,6 +3211,30 @@
     "tile": 720
   },
   {
+    "slug": "round-here",
+    "title": "Round Here",
+    "kind": "store locator without a map",
+    "description": "Finds a shop with a needle instead of a map: how many minutes on foot, which way, and whether the door is open. No map service, no key, and on a phone the dial turns with you.",
+    "category": "blocks",
+    "tags": [
+      "store locator",
+      "find a store",
+      "locations",
+      "nearby",
+      "compass",
+      "geolocation",
+      "directions",
+      "distance",
+      "opening hours",
+      "branches"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 1040
+  },
+  {
     "slug": "route-line",
     "title": "Route Line",
     "kind": "scroll animated timeline",
@@ -2348,6 +3254,29 @@
     "addedAt": "2026-12-22",
     "batch": 6,
     "tile": 1000
+  },
+  {
+    "slug": "rubber-stamp",
+    "title": "Rubber Stamp",
+    "kind": "approve button",
+    "description": "A wooden stamp on its ink pad. Press it and it lands on the page with a thump, or drag it to the spot you like. Every mark is a little different.",
+    "category": "buttons",
+    "tags": [
+      "approve",
+      "stamp",
+      "sign off",
+      "confirm",
+      "drag and drop",
+      "document",
+      "invoice",
+      "ink",
+      "undo"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 760
   },
   {
     "slug": "save-status",
@@ -2371,6 +3300,28 @@
     "addedAt": "2026-12-22",
     "batch": 6,
     "tile": 560
+  },
+  {
+    "slug": "save-the-date",
+    "title": "Save The Date",
+    "kind": "add to calendar button",
+    "description": "Puts something in anyone's calendar: Apple, Google, Outlook or a file. The pages turn to the day, and it says what time that is where you are.",
+    "category": "buttons",
+    "tags": [
+      "add to calendar",
+      "calendar button",
+      "event",
+      "ics",
+      "invitation",
+      "wedding",
+      "google calendar",
+      "outlook"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 900
   },
   {
     "slug": "scrub-chart",
@@ -2435,6 +3386,50 @@
     "tile": 1100
   },
   {
+    "slug": "shader-cut",
+    "title": "Shader Cut",
+    "kind": "slideshow with shader transitions",
+    "description": "Pictures that change with a wipe, a page turn or a dissolve. Give it a new picture and it does the rest: loads it first, then runs the change.",
+    "category": "media",
+    "tags": [
+      "slideshow",
+      "transition",
+      "image",
+      "gallery",
+      "webgpu",
+      "shader",
+      "wipe",
+      "before and after"
+    ],
+    "engine": "webgpu",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 29,
+    "tile": 900
+  },
+  {
+    "slug": "shader-stage",
+    "title": "Shader Stage",
+    "kind": "frame for WebGPU shaders",
+    "description": "A frame for any shader from the shaders package. A blurred poster until it draws, a still picture for people who want less motion, and nothing broken where WebGPU is missing.",
+    "category": "backgrounds",
+    "tags": [
+      "shader",
+      "webgpu",
+      "gradient",
+      "animated background",
+      "hero",
+      "canvas",
+      "film grain",
+      "poster"
+    ],
+    "engine": "webgpu",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 29,
+    "tile": 1100
+  },
+  {
     "slug": "shelf-card",
     "title": "Shelf Card",
     "kind": "product card",
@@ -2454,6 +3449,49 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 860
+  },
+  {
+    "slug": "short-work",
+    "title": "Short Work",
+    "kind": "swipe actions",
+    "description": "Pull a row to the side to deal with it, and the further you pull, the longer it goes away. What you did stays in its place for a moment, with the way back in it.",
+    "category": "buttons",
+    "tags": [
+      "swipe to delete",
+      "swipeable list",
+      "snooze",
+      "archive",
+      "undo",
+      "touch",
+      "mobile",
+      "to-do list"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 480
+  },
+  {
+    "slug": "show-of-hands",
+    "title": "Show Of Hands",
+    "kind": "poll",
+    "description": "A poll where every dot is a person. Give your answer and the crowd walks over to where it stands, with you in it. Change your mind and you walk across.",
+    "category": "feedback",
+    "tags": [
+      "poll",
+      "vote",
+      "survey",
+      "results",
+      "quiz",
+      "dot plot",
+      "community"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 23,
+    "tile": 760
   },
   {
     "slug": "side-by-side",
@@ -2494,6 +3532,29 @@
     "addedAt": "2026-12-22",
     "batch": 6,
     "tile": 1100
+  },
+  {
+    "slug": "side-talk",
+    "title": "Side Talk",
+    "kind": "comment section",
+    "description": "Comments where every branch opens next to the comment it answers, at full width. One button walks through everything new, wherever it is.",
+    "category": "blocks",
+    "tags": [
+      "comments",
+      "thread",
+      "nested replies",
+      "discussion",
+      "forum",
+      "replies",
+      "conversation",
+      "unread",
+      "likes"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 1040
   },
   {
     "slug": "sift-through",
@@ -2679,6 +3740,27 @@
     "tile": 640
   },
   {
+    "slug": "slow-fade",
+    "title": "Slow Fade",
+    "kind": "gradient picker",
+    "description": "Gradient picker with a map of the way the colors take. Where a fade would turn gray in the middle, pull it around, and copy CSS that works in every browser.",
+    "category": "forms",
+    "tags": [
+      "gradient generator",
+      "css gradient",
+      "color picker",
+      "color stops",
+      "oklab",
+      "palette",
+      "design tool"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 820
+  },
+  {
     "slug": "small-cheer",
     "title": "Small Cheer",
     "kind": "like button animation",
@@ -2805,6 +3887,30 @@
     "tile": 900
   },
   {
+    "slug": "some-slack",
+    "title": "Some Slack",
+    "kind": "gantt chart",
+    "description": "A plan you can push around. The room each task has is a spring: push it together, and only then the next one has to move.",
+    "category": "data",
+    "tags": [
+      "gantt",
+      "timeline",
+      "project plan",
+      "schedule",
+      "roadmap",
+      "dependencies",
+      "critical path",
+      "drag",
+      "tasks",
+      "deadline"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 1040
+  },
+  {
     "slug": "source-notes",
     "title": "Source Notes",
     "kind": "AI citations and sources",
@@ -2886,6 +3992,28 @@
     "tile": 660
   },
   {
+    "slug": "status-page",
+    "title": "Status Page",
+    "kind": "status page template",
+    "description": "A whole page for when something does not work. The answer comes first, a wire shows where the trouble sits, and one button finds out whether it is you or them.",
+    "category": "pages",
+    "tags": [
+      "status page",
+      "uptime",
+      "incident",
+      "outage",
+      "is it down",
+      "connection check",
+      "health",
+      "subscribe"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 1200
+  },
+  {
     "slug": "stay-picker",
     "title": "Stay Picker",
     "kind": "date range picker",
@@ -2925,6 +4053,29 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 640
+  },
+  {
+    "slug": "step-back",
+    "title": "Step Back",
+    "kind": "zoom out gallery",
+    "description": "You start with your nose to one picture. Scroll to step back until you see the whole wall, then walk up to any picture you like.",
+    "category": "scroll",
+    "tags": [
+      "scroll zoom",
+      "zoom out",
+      "hero section",
+      "image gallery",
+      "exhibition",
+      "museum",
+      "portfolio",
+      "picture wall",
+      "camera"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1200
   },
   {
     "slug": "step-inside",
@@ -2985,6 +4136,28 @@
     "tile": 1000
   },
   {
+    "slug": "still-up",
+    "title": "Still Up",
+    "kind": "status page with uptime bars",
+    "description": "How your services have been lately, one stripe for each day. Trouble sits at the hour it happened, and is told in plain words.",
+    "category": "feedback",
+    "tags": [
+      "uptime",
+      "incident",
+      "status page",
+      "monitoring",
+      "outage",
+      "timeline",
+      "health",
+      "sla"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "still-water",
     "title": "Still Water",
     "kind": "water ripple background",
@@ -3026,6 +4199,28 @@
     "addedAt": "2026-12-22",
     "batch": 20,
     "tile": 1040
+  },
+  {
+    "slug": "strong-suit",
+    "title": "Strong Suit",
+    "kind": "radar chart",
+    "description": "A radar chart that opens up. As a shape it shows what something is like, and one press unrolls the same rings into straight bars, for when you want to know exactly.",
+    "category": "data",
+    "tags": [
+      "spider chart",
+      "compare",
+      "skills",
+      "profile",
+      "bar chart",
+      "tasting notes",
+      "morph",
+      "rating"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 720
   },
   {
     "slug": "strong-word",
@@ -3149,6 +4344,28 @@
     "tile": 640
   },
   {
+    "slug": "think-twice",
+    "title": "Think Twice",
+    "kind": "delete confirmation dialog",
+    "description": "Says what will be gone and what stays, on a button named after what it does. Say yes, and there are still a few seconds to undo.",
+    "category": "overlays",
+    "tags": [
+      "confirm",
+      "alert dialog",
+      "delete",
+      "undo",
+      "destructive",
+      "modal",
+      "danger",
+      "type to confirm"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "thinking-steps",
     "title": "Thinking Steps",
     "kind": "AI reasoning steps",
@@ -3248,6 +4465,30 @@
     "tile": 600
   },
   {
+    "slug": "too-many-tabs",
+    "title": "Too Many Tabs",
+    "kind": "closable tabs",
+    "description": "Tabs for work that piles up. The ones in use stay wide enough to read, the forgotten ones shrink and sink into the folder, and what no longer fits waits in a pile at the end. Close several without moving the pointer, drag them around, and bring back what you closed.",
+    "category": "navigation",
+    "tags": [
+      "tabs",
+      "closable tabs",
+      "browser tabs",
+      "tab strip",
+      "tab bar",
+      "documents",
+      "editor",
+      "drag to reorder",
+      "overflow",
+      "undo"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "true-crop",
     "title": "True Crop",
     "kind": "image cropper",
@@ -3311,6 +4552,28 @@
     "tile": 640
   },
   {
+    "slug": "two-minds",
+    "title": "Two Minds",
+    "kind": "AI response comparison",
+    "description": "Two answers to one question, part by part, with the numbers they do not agree on marked. Keep one whole, or take the best of both.",
+    "category": "ai",
+    "tags": [
+      "compare",
+      "a/b",
+      "side by side",
+      "model comparison",
+      "pick",
+      "merge",
+      "diff",
+      "llm"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "unfold-card",
     "title": "Unfold Card",
     "kind": "expandable card",
@@ -3372,6 +4635,30 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 1200
+  },
+  {
+    "slug": "wander-off",
+    "title": "Wander Off",
+    "kind": "infinite canvas gallery",
+    "description": "Pictures in every direction, without an edge. Drag to walk among them, let go and it keeps strolling. A button always knows the way back.",
+    "category": "media",
+    "tags": [
+      "gallery",
+      "infinite canvas",
+      "pan",
+      "drag",
+      "parallax",
+      "depth",
+      "portfolio",
+      "images",
+      "explore",
+      "wall"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 1000
   },
   {
     "slug": "wave-player",
@@ -3454,6 +4741,28 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "batch": 10,
+    "tile": 1000
+  },
+  {
+    "slug": "who-said-what",
+    "title": "Who Said What",
+    "kind": "meeting transcript",
+    "description": "A recorded meeting you can read like a score: a line for every person, a bar for every word. Click a word to hear it, jump to a decision, or pick one person and listen to nothing but them.",
+    "category": "ai",
+    "tags": [
+      "transcript",
+      "meeting notes",
+      "recording",
+      "speech to text",
+      "audio",
+      "speakers",
+      "summary",
+      "call"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
     "tile": 1000
   },
   {

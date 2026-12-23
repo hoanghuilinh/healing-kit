@@ -1,0 +1,19 @@
+{
+  "slug": "deep-end",
+  "title": "Deep End",
+  "kind": "scroll storytelling section",
+  "description": "A story told on the way down through the sea. The water darkens the way real water does, a color card loses red first and blue last, and in the dark whatever you stir lights up.",
+  "category": "scroll",
+  "tags": ["scrollytelling", "scroll counter", "depth", "ocean", "background color on scroll", "sticky", "canvas", "timeline", "story"],
+  "dependencies": [],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 1000,
+  "controls": [
+    { "prop": "unit", "type": "select", "options": ["meters", "feet"], "default": "meters" },
+    { "prop": "pace", "type": "range", "min": 1, "max": 2.4, "step": 0.1, "default": 1.3 }
+  ],
+  "source": { "id": "original" }
+}

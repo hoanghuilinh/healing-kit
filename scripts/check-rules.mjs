@@ -9,7 +9,7 @@ const TEXT = /\.(tsx?|jsx?|mjs|cjs|css|json|md|mdx|html|ya?ml)$/;
 const LONG_DASH = String.fromCharCode(0x2014);
 const BANNED_ICONS = /["'](lucide-react|lucide|@heroicons\/[^"']*|@fortawesome\/[^"']*|react-icons(\/[^"']*)?|@mui\/icons-material[^"']*|@tabler\/icons[^"']*|@phosphor-icons\/[^"']*|@radix-ui\/react-icons|@hugeicons\/[^"']*)["']/;
 const CATEGORIES = ["backgrounds", "text", "buttons", "cards", "forms", "navigation", "overlays", "scroll", "media", "feedback", "data", "ai", "blocks", "pages"];
-const ENGINES = ["css", "motion", "webgl", "canvas"];
+const ENGINES = ["css", "motion", "webgl", "webgpu", "canvas"];
 const errors = [];
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join("/");
 const err = (f, m) => errors.push(`${rel(f)}: ${m}`);
@@ -57,6 +57,8 @@ for (const slug of dirs) {
     continue;
   }
   if (meta.slug !== slug) err(file, `slug "${meta.slug}" khác tên thư mục`);
+  // Trang xem trước đã có thẻ main, chỉ trang mẫu mới tự mang theo.
+  if (meta.category !== "pages") for (const name of [`${slug}.tsx`, "demo.tsx"]) if (existsSync(path.join(dir, name)) && /<main\b/.test(readFileSync(path.join(dir, name), "utf8"))) err(path.join(dir, name), "không dùng thẻ main ngoài nhóm pages");
   for (const k of ["title", "description", "addedAt", "batch"]) if (!meta[k]) err(file, `thiếu ${k}`);
   if (!meta.kind || meta.kind.length > 34) err(file, "cần kind: tên người ta hay gõ khi tìm loại này (ví dụ OTP input), tối đa 34 ký tự");
   if (meta.status === "stable" && !existsSync(path.join(ROOT, `public/og/${slug}.jpg`))) err(file, "thiếu ảnh chia sẻ, chạy npm run og");

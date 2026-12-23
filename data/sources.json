@@ -11,6 +11,7 @@
     "ui-fx-kit": { "name": "ui-fx-kit", "level": "adapt", "license": "MIT", "url": "https://github.com/pptt3300/ui-fx-kit" },
     "shadcn-ui": { "name": "shadcn/ui", "level": "adapt", "license": "MIT", "url": "https://github.com/shadcn-ui/ui" },
     "codepen-public": { "name": "CodePen (Pen công khai)", "level": "adapt", "license": "MIT", "url": "https://blog.codepen.io/documentation/licensing/" },
+    "shaders": { "name": "Shaders (Shader Effects Inc.)", "level": "adapt", "license": "MIT", "url": "https://github.com/shader-effects-inc/shaders" },
     "paper-shaders": { "name": "Paper Shaders", "level": "adapt", "license": "Apache-2.0", "url": "https://github.com/paper-design/shaders" },
     "react-bits": { "name": "React Bits", "level": "learn", "license": "MIT + Commons Clause", "url": "https://github.com/DavidHDev/react-bits" },
     "animate-ui": { "name": "Animate UI", "level": "learn", "license": "MIT + Commons Clause", "url": "https://github.com/imskyleen/animate-ui" },

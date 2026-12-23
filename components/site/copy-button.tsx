@@ -6,7 +6,7 @@ import { CheckIcon, CopyIcon } from "@healing-icons/react";
 import { cn } from "@/lib/utils";
 
 /** Copies text and answers in place. Falls back to selecting the text when the browser refuses. */
-export function CopyButton({ text, label, done = "Copied", onCopy, iconOnly = false, className, ...props }: { text: string | (() => string); label: string; done?: string; onCopy?: () => void; iconOnly?: boolean } & Omit<React.ComponentProps<"button">, "onCopy">) {
+export function CopyButton({ text, label, done = "Copied", onCopy, iconOnly = false, icon: Icon = CopyIcon, size = 18, className, ...props }: { text: string | (() => string); label: string; done?: string; onCopy?: () => void; iconOnly?: boolean; icon?: typeof CopyIcon; size?: number } & Omit<React.ComponentProps<"button">, "onCopy">) {
   const [state, setState] = React.useState<"idle" | "copied" | "failed">("idle");
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const said = state === "copied" ? done : state === "failed" ? "Copy was blocked, select the text instead" : label;
@@ -28,7 +28,7 @@ export function CopyButton({ text, label, done = "Copied", onCopy, iconOnly = fa
       }}
       {...props}
     >
-      {state === "copied" ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
+      {state === "copied" ? <CheckIcon size={size} /> : <Icon size={size} />}
       {!iconOnly && <span>{said}</span>}
       <span role="status" className="sr-only">
         {state === "idle" ? "" : said}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hologram-shader",
+  "type": "registry:ui",
+  "title": "Hologram Shader",
+  "description": "A projection that hums, flickers and never quite holds still. Any shape, or your logo.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/hologram-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Hologram } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACwBACdASoYABIAPrVKoUunJCMhsBgIAOAWiWUAwN2LDm/vnohk094tELkQJ6nAAP75EE9L2t9i0iBputiEXp6Vvnv3l9DozYWR5rkVK0RZ+yKwy3evi7owRkGa38Z2QjhiBVthdYtHpAAnE1s8daPB+6avM54s+a/D0XUL2+iCjQBVJqZyfnHnAAA=\";\n\ntype Look = Omit<ComponentProps<typeof Hologram>, \"ref\" | \"children\">;\n\nexport interface HologramShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A projection that hums, flickers and never quite holds still. Any shape, or your logo. */\nexport function HologramShader({ ref, className, children, paused, ...look }: HologramShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#02090c]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Hologram\n          color=\"#6ff2d8\"\n          brightness={2.2}\n          depthLines={0.7}\n          scanlines={0.6}\n          shape={{ type: \"gyroscope3D\", radius: 0.36, speed: 0.6, rotX: 18 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HologramShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

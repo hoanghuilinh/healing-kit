@@ -1,0 +1,30 @@
+{
+  "slug": "show-of-hands",
+  "title": "Show Of Hands",
+  "kind": "poll",
+  "description": "A poll where every dot is a person. Give your answer and the crowd walks over to where it stands, with you in it. Change your mind and you walk across.",
+  "category": "feedback",
+  "tags": ["poll", "vote", "survey", "results", "quiz", "dot plot", "community"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 760,
+  "controls": [
+    { "prop": "high", "type": "range", "min": 2, "max": 5, "step": 1, "default": 3 },
+    { "prop": "closed", "type": "switch", "default": false },
+    {
+      "prop": "color",
+      "type": "palette",
+      "default": "Sea",
+      "options": {
+        "Sea": "#00958c",
+        "Ember": "#ee6832",
+        "Sky": "#4f74d9",
+        "Plum": "#b4508e"
+      }
+    }
+  ],
+  "source": { "id": "original" }
+}

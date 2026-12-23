@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chevron-shader",
+  "type": "registry:ui",
+  "title": "Chevron Shader",
+  "description": "Zigzag stripes that march slowly upward, or stand still if you ask them to.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/chevron-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Chevron } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRhYBAABXRUJQVlA4IAoBAABwCACdASoYABIAPrVOoUwnJCMiKAqo4BaJQAlwB/2u67KoP0fuWf+Z9q7+X8V/9v6WfnM+qv9M/Yd/UAJ4YAkSWm+i4yMqffwZN5oAAP1Rt0ZxOUTY3vNRQI9c3zyzLwxY0rI0uINjuYbZWfETLQLOFhLCHvg1CoX/hwRKG5pTFvyHMphZ5oYlOh8e2//rG65OuNKP41FV4QyP3tEazN20DCa+hLSFBJGDl99vP3o+Mq8PtXu3y/9mYnQ57qlGVPO9dFyQKZG0yfNVbeveHS46AmuAFLvp0afalDEWVt3KwUo7EdpArpNFA9mBfE4iYg6n3DdEmnZWg8m/wyIfi15d29GWLkFxgcgAAA==\";\n\ntype Look = Omit<ComponentProps<typeof Chevron>, \"ref\" | \"children\">;\n\nexport interface ChevronShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Zigzag stripes that march slowly upward, or stand still if you ask them to. */\nexport function ChevronShader({ ref, className, children, paused, ...look }: ChevronShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Chevron colorA=\"#1d2f4f\" colorB=\"#f2b23e\" count={7} balance={0.42} speed={0.12} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ChevronShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

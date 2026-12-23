@@ -50,10 +50,34 @@ jobs:
         with:
           name: out
           path: out
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test -- --shard=${{ matrix.shard }}/4
+      # Máy của GitHub có sẵn thư viện cho Chromium. Thêm --with-deps thì mỗi lần tải 22 MB font từ kho Ubuntu, có hôm kho chậm tới mức hết 15 phút.
+      - run: npx playwright install chromium
+      - run: npm run test -- --project=kit --shard=${{ matrix.shard }}/4
 
-  # Cài mọi component bằng shadcn CLI vào một dự án trống rồi build, đúng như người dùng làm.
+  # Chạy thật từng shader. Máy không có card đồ hoạ nên WebGPU vẽ bằng CPU: để riêng máy cho khỏi lỡ nhịp các test khác.
+  shaders:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with:
+          name: out
+          path: out
+      - run: npx playwright install chromium
+      - run: npm run test -- --project=shaders --shard=${{ matrix.shard }}/2
+
+  # Cài mọi component và mọi shader bằng shadcn CLI vào một dự án trống rồi build, đúng như người dùng làm.
   install:
     needs: check
     runs-on: ubuntu-latest

@@ -1,0 +1,19 @@
+{
+  "slug": "open-book",
+  "title": "Open Book",
+  "kind": "JSON viewer",
+  "description": "Data you can read. Lists of things that look alike turn into a table, a closed branch says what is in it, the branch you are in stays in sight as you scroll, and whatever you point at tells its path, ready to copy.",
+  "category": "data",
+  "tags": ["json", "tree", "object inspector", "api response", "developer", "table", "search", "debug"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 27,
+  "tile": 760,
+  "controls": [
+    { "prop": "depth", "type": "range", "min": 0, "max": 4, "step": 1, "default": 2 },
+    { "prop": "tables", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

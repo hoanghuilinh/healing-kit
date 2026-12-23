@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rectangular-coordinates-shader",
+  "type": "registry:ui",
+  "title": "Rectangular Coordinates Shader",
+  "description": "Cuts a round picture open and rolls it out flat, like peeling an orange in one strip.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/rectangular-coordinates-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ImageTexture, RectangularCoordinates } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof RectangularCoordinates>, \"ref\" | \"children\">;\n\nexport interface RectangularCoordinatesShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Cuts a round picture open and rolls it out flat, like peeling an orange in one strip. */\nexport function RectangularCoordinatesShader({ ref, className, children, paused, src = photo, alt, ...look }: RectangularCoordinatesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n          <ImageTexture url={src} objectFit=\"cover\" transform={{ scale: 1.002 }} />\n          <RectangularCoordinates scale={0.9} edges=\"mirror\" {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RectangularCoordinatesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plastic-shader",
+  "type": "registry:ui",
+  "title": "Plastic Shader",
+  "description": "Molded plastic with soft studio light on it. Toys, buttons, things you want to press.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/plastic-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Plastic } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQBACdASoYABIAPrVIoEunI6MhsBgIAOAWiWQAdwX2bhAAXITz8fIy+34AAP7nHrn5NcT/AznMeTtHptKFu6wX///FnzdtD0QYuthPJ/6jtpoeVS2U16liPST79GrlLW8BAAAA\";\n\ntype Look = Omit<ComponentProps<typeof Plastic>, \"ref\" | \"children\">;\n\nexport interface PlasticShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Molded plastic with soft studio light on it. Toys, buttons, things you want to press. */\nexport function PlasticShader({ ref, className, children, paused, ...look }: PlasticShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f2c14e]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Plastic\n          colorA=\"#ff6b57\"\n          colorB=\"#c92a3a\"\n          roughness={0.1}\n          crumple={0}\n          shading={0.5}\n          shape={{\n            type: \"link3D\",\n            radius: 0.17,\n            length: 0.13,\n            tube: 0.085,\n            rotX: 24,\n            rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -50, outputMax: 50, speed: 0.24 },\n            rotZ: 32,\n          }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PlasticShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

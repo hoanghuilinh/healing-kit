@@ -1,0 +1,18 @@
+{
+  "slug": "shader-stage",
+  "title": "Shader Stage",
+  "kind": "frame for WebGPU shaders",
+  "description": "A frame for any shader from the shaders package. A blurred poster until it draws, a still picture for people who want less motion, and nothing broken where WebGPU is missing.",
+  "category": "backgrounds",
+  "tags": ["shader", "webgpu", "gradient", "animated background", "hero", "canvas", "film grain", "poster"],
+  "dependencies": ["shaders"],
+  "engine": "webgpu",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 29,
+  "tile": 1100,
+  "controls": [
+    { "prop": "paused", "type": "switch", "default": false }
+  ],
+  "source": { "id": "shaders", "url": "https://github.com/shader-effects-inc/shaders", "author": "Shader Effects Inc." }
+}

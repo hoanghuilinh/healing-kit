@@ -60,6 +60,16 @@ registry/kit/<slug>/
 
 Component chỉ import `react`, `@/lib/utils`, gói npm, hoặc component khác của kho qua `@/components/ui/<slug>`. Component WebGL dùng `registry/lib/shader.ts`, script tự chèn nguyên văn vào cuối file để người dùng vẫn chỉ nhận một file. Ảnh trong demo lấy từ `public/art/` (tự vẽ bằng `scripts/make-art.mjs`); bản Usage để copy tự đổi sang link ảnh trên GitHub.
 
+## Shader
+
+Shader thuộc khu `/shaders`, không phải component thường: không viết tay file trong `registry/shaders/`.
+
+1. Sửa bố cục, màu, lời giới thiệu ở `data/shaders/<nhóm>.mjs`. Lớp có `{...look}` là lớp mà núm chỉnh tác động lên. `idle`: núm không có tác dụng trong bố cục này; `labels`: đổi tên núm trùng tên. Bố cục được tự tách thành từng lớp cho Shader Mixer; chỗ nào không tách được (lớp lồng nhau, lớp phụ tự chạy) thì `generate` báo, và viết thêm một bố cục phẳng ở `mixer`.
+2. `npm run generate`, rồi `node scripts/shader-shots.mjs <id>`, rồi `npm run generate` lần nữa (ảnh chờ nằm trong file), rồi `npm run og shader-<id>`.
+3. `npm run test -- --project=shaders -g "<id>:"`.
+
+Component trong kho muốn dùng shader thì bọc `ShaderStage` (`registry/kit/shader-stage`): có ảnh chờ, đứng yên khi giảm chuyển động, tắt khi ra khỏi màn hình, và không gửi số liệu đi đâu.
+
 ## Tự xem
 
 - `node scripts/shots.mjs <thư mục ra> [slug...]`: 375 và 1280, sáng và tối. Thêm `--frames` để tách khung hình.

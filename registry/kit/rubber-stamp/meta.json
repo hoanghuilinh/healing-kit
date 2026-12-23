@@ -1,0 +1,31 @@
+{
+  "slug": "rubber-stamp",
+  "title": "Rubber Stamp",
+  "kind": "approve button",
+  "description": "A wooden stamp on its ink pad. Press it and it lands on the page with a thump, or drag it to the spot you like. Every mark is a little different.",
+  "category": "buttons",
+  "tags": ["approve", "stamp", "sign off", "confirm", "drag and drop", "document", "invoice", "ink", "undo"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 760,
+  "controls": [
+    { "prop": "label", "type": "text", "default": "Approved" },
+    {
+      "prop": "ink",
+      "type": "palette",
+      "default": "Red",
+      "options": {
+        "Red": "#c8321f",
+        "Blue": "#2350b5",
+        "Green": "#1c7a4a",
+        "Black": "#2b2b2b"
+      }
+    },
+    { "prop": "dry", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 0.3 },
+    { "prop": "sound", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

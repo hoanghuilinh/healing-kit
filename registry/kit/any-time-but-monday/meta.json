@@ -1,0 +1,20 @@
+{
+  "slug": "any-time-but-monday",
+  "title": "Any Time but Monday",
+  "kind": "group availability picker",
+  "description": "Finds an hour for a whole group. Everybody has a lane in every day, you paint your own, and the times that suit you all come forward by themselves, with the name of whoever could not make it.",
+  "category": "forms",
+  "tags": ["meeting", "schedule", "poll", "calendar", "time slots", "availability", "team", "drag to select"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 940,
+  "controls": [
+    { "prop": "length", "type": "range", "min": 0.5, "max": 3, "step": 0.5, "default": 1, "unit": "h" },
+    { "prop": "from", "type": "range", "min": 6, "max": 12, "step": 1, "default": 9 },
+    { "prop": "to", "type": "range", "min": 14, "max": 22, "step": 1, "default": 18 }
+  ],
+  "source": { "id": "original" }
+}

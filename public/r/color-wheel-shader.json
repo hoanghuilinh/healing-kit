@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-wheel-shader",
+  "type": "registry:ui",
+  "title": "Color Wheel Shader",
+  "description": "Colors that follow each other across the screen forever. All of the rainbow, or three of your own.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/color-wheel-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ColorWheel } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwBACdASoYABIAPqlEnUm/o6MhMAwD8BUJZgCsMyX86CWi2tTkWeipOepMrk8pq9AA/o07ToEltFf/sW9nvZxb/+CuPSKY8gElJNEC3VS3vElBitZyZMoDggAwecWosB+9qquYfXeAAA==\";\n\ntype Look = Omit<ComponentProps<typeof ColorWheel>, \"ref\" | \"children\">;\n\nexport interface ColorWheelShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Colors that follow each other across the screen forever. All of the rainbow, or three of your own. */\nexport function ColorWheelShader({ ref, className, children, paused, ...look }: ColorWheelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <ColorWheel\n          mode=\"custom\"\n          colorA=\"#ff6f4e\"\n          colorB=\"#ffd37a\"\n          colorC=\"#2bb3a3\"\n          scale={1.7}\n          angle={28}\n          speed={0.06}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ColorWheelShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

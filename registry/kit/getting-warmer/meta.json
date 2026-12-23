@@ -1,0 +1,19 @@
+{
+  "slug": "getting-warmer",
+  "title": "Getting Warmer",
+  "kind": "search that narrows down",
+  "description": "A search field that cannot run into a dead end. Its underline is the whole collection, one line for each thing in it, and it glows warmer as fewer are left. It offers the next word, reads past typos, and says which two words do not go together.",
+  "category": "navigation",
+  "tags": ["search", "search bar", "autocomplete", "combobox", "facets", "filter", "suggestions", "typo", "no results"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 28,
+  "tile": 900,
+  "controls": [
+    { "prop": "hints", "type": "range", "min": 0, "max": 8, "step": 1, "default": 6 },
+    { "prop": "rows", "type": "range", "min": 1, "max": 8, "step": 1, "default": 5 }
+  ],
+  "source": { "id": "original" }
+}

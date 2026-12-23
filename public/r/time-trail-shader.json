@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "time-trail-shader",
+  "type": "registry:ui",
+  "title": "Time Trail Shader",
+  "description": "Whatever moves leaves a glow behind that fades slowly, like headlights in a long exposure.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/time-trail-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Arc, SolidColor, TimeTrail } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwAwCdASoYABIAPqVEmkmmJCKhN/qoAMAUiWMAxkAh37q3AWksgAD++b0SckBPg8XP8DoEvyMOn+taxDXN8AzH3zWrHNC/VVGa7KwDYYsrGOumPM+0HuavZQwcwWAA\";\n\ntype Look = Omit<ComponentProps<typeof TimeTrail>, \"ref\" | \"children\">;\n\nexport interface TimeTrailShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Whatever moves leaves a glow behind that fades slowly, like headlights in a long exposure. */\nexport function TimeTrailShader({ ref, className, children, paused, ...look }: TimeTrailShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0b0a12]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#0b0a12\" />\n          <Arc\n            color=\"#ffb35c\"\n            radius={0.34}\n            aperture={14}\n            rotation={{ type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 1, easing: \"linear\" }}\n          />\n          <Arc\n            color=\"#ff5e4d\"\n            radius={0.22}\n            aperture={18}\n            rotation={{ type: \"auto-animate\", mode: \"loop\", outputMin: 360, outputMax: 0, speed: 1.4, easing: \"linear\" }}\n          />\n          <TimeTrail trailLength={1.6} diffusion={0.6} zoom={1.006} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default TimeTrailShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "stylize"
+  ]
+}

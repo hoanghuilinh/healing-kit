@@ -1,0 +1,7 @@
+{
+  "chroma-flow": { "wait": 7000 },
+  "pixel-sort": { "wait": 4500 },
+  "smoke": { "wait": 9000 },
+  "smoke-fill": { "wait": 6000 },
+  "webcam-texture": { "wait": 2500 }
+}

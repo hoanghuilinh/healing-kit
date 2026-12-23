@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from "node:path";
 import ts from "typescript";
 
+import { buildShaders } from "./shaders.mjs";
+
 const ROOT = path.join(import.meta.dirname, "..");
 const KIT = path.join(ROOT, "registry/kit");
 const CHECK = process.argv.includes("--check");
@@ -22,7 +24,7 @@ function write(file, content) {
 }
 const json = (value) => JSON.stringify(value, null, 2) + "\n";
 
-const helper = read("registry/lib/shader.ts").trimEnd();
+const helper = read("registry/lib/shader.ts").split("\n\n// Dòng này không theo")[0].trimEnd();
 const slugs = readdirSync(KIT).filter((d) => existsSync(path.join(KIT, d, "meta.json"))).sort();
 
 /** Giá trị mặc định nằm ở đâu trong code, để website đổi đúng chỗ khi người dùng chỉnh thông số. */
@@ -85,7 +87,9 @@ const catalog = slugs.map((slug) => {
   let source = read(file);
   const at = source.indexOf(HELPER_MARK);
   if (at >= 0) {
-    source = `${source.slice(0, at)}${HELPER_MARK}\n${helper}\n`;
+    const own = source.slice(0, at);
+    // Component không đổi màu hex thì không mang theo hàm thừa.
+    source = `${own}${HELPER_MARK}\n${/\bhexToRgb\b/.test(own) ? helper : helper.slice(0, helper.indexOf("\n\nfunction hexToRgb"))}\n`;
     write(file, source);
   }
   const demo = read(`registry/kit/${slug}/demo.tsx`);
@@ -116,25 +120,56 @@ const catalog = slugs.map((slug) => {
   return { ...meta, file, source, demo, spots, groups, kitUses };
 });
 
+const shaders = await buildShaders(problems);
+/** Shader Mixer: mỗi shader một lớp, tải riêng khi có người chọn. */
+const layers = shaders.filter((s) => s.layer);
+
+// Chồng mẫu viết sai tên lớp hay thông số thì trang lặng lẽ bỏ qua, nên phải bắt ở đây.
+const mixes = JSON.parse(read("data/mixes.json"));
+for (const [where, mix] of [...mixes.start.map(({ id, mix }) => [id, mix]), ...mixes.surprise.map((mix, i) => [`surprise ${i + 1}`, mix])]) {
+  const params = new URLSearchParams(mix);
+  const stack = (params.get("mix") ?? "").split(".").map((id) => layers.find((s) => s.id === id)?.layer ?? void problems.push(`data/mixes.json, ${where}: không có lớp "${id}"`));
+  for (const key of params.keys()) {
+    const [, at, prop] = /^(\d+)\.(\w+)$/.exec(key) ?? [];
+    if (key !== "mix" && key !== "bg" && !(at && ["opacity", "blendMode", "off", ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
+  }
+}
+for (const { id } of mixes.start) if (!existsSync(path.join(ROOT, `public/shaders/small/mix-${id}.webp`))) problems.push(`data/mixes.json, ${id}: thiếu ảnh, chạy node scripts/shader-shots.mjs mix-${id}`);
+
 if (problems.length) {
   console.error("generate: " + problems.length + " lỗi\n" + problems.map((p) => "- " + p).join("\n"));
   process.exit(1);
 }
+for (const s of shaders) write(s.file, s.source);
 
 const stable = catalog.filter((c) => c.status === "stable");
+/** Gói ghim theo bản lớn: bản lớn mới của shaders có thể đổi tên thông số. */
+const PINNED = { shaders: "shaders@5" };
+const sources = new Map([...stable, ...shaders].map((c) => [c.slug, c.source]));
 const items = stable.map((c) => ({
   name: c.slug,
   type: "registry:ui",
   title: c.title,
   description: c.description,
-  ...(c.dependencies?.length ? { dependencies: c.dependencies } : {}),
+  ...(c.dependencies?.length ? { dependencies: c.dependencies.map((d) => PINNED[d] ?? d) } : {}),
   ...(c.kitUses.length ? { registryDependencies: c.kitUses.map((s) => `${REPO}/${s}`) } : {}),
   files: [{ path: c.file, type: "registry:ui" }],
   categories: [c.category],
 }));
+for (const s of shaders)
+  items.push({
+    name: s.slug,
+    type: "registry:ui",
+    title: `${s.title} Shader`,
+    description: s.description,
+    dependencies: [PINNED.shaders],
+    registryDependencies: s.uses.map((part) => `${REPO}/${part}`),
+    files: [{ path: s.file, type: "registry:ui" }],
+    categories: ["shaders", s.group],
+  });
 write("registry.json", json({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "healing-kit", homepage: `https://github.com/${REPO}`, items }));
 for (const item of items)
-  write(`public/r/${item.name}.json`, json({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item, files: item.files.map((f) => ({ ...f, content: stable.find((c) => c.slug === item.name).source })) }));
+  write(`public/r/${item.name}.json`, json({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item, files: item.files.map((f) => ({ ...f, content: sources.get(item.name) })) }));
 
 for (const c of catalog) write(`components/ui/${c.slug}.tsx`, `export * from "@/${c.file.replace(".tsx", "")}";\n`);
 write(
@@ -144,8 +179,21 @@ write(
 write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, kind: c.kind, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, batch: c.batch, tile: c.tile ?? 800 }))));
 write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
+/** Thứ mỗi shader cần để được nhìn thấy trên trang: ảnh, ảnh thứ hai, con trỏ. Ảnh lấy ngay trên trang này, không qua GitHub. */
+const scenes = shaders.map(({ id, slug, src, to, scene, show }) => `  ${JSON.stringify(id)}: { View: dynamic(() => import("@/registry/shaders/${slug}"))${Object.entries({ src, to, scene, show }).filter(([, value]) => value).map(([key, value]) => `, ${key}: ${JSON.stringify(value)}`).join("")} },`);
+write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${scenes.join("\n")}\n};\n`);
+write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
+const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
+write("lib/generated/shaders.json", json(shaders.map(brief)));
+write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix }]))));
+
+write("lib/generated/layers.json", json(Object.fromEntries(layers.map(({ id, title, kind, group, tags, layer }) => [id, { title, kind, group, tags, ...layer }]))));
+// Mỗi lớp một file nhỏ: `import()` thẳng gói shaders thì Turbopack đưa về cả 201 shader dù chồng chỉ có một lớp.
+for (const { id, layer } of layers) write(`lib/generated/layers/${id}.ts`, `import { ${layer.name} } from "shaders/react";\n\nexport default ${layer.name};\n`);
+write("lib/generated/layer-views.ts", `export const layerViews = {\n${layers.map(({ id }) => `  ${JSON.stringify(id)}: () => import("./layers/${id}"),`).join("\n")}\n};\n`);
+
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
-for (const [dir, ext, keep] of [["public/r", ".json", stable], ["components/ui", ".tsx", catalog]])
+for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders], ["lib/generated/layers", ".ts", layers.map(({ id }) => ({ slug: id }))]])
   for (const f of existsSync(path.join(ROOT, dir)) ? readdirSync(path.join(ROOT, dir)) : [])
     if (f.endsWith(ext) && !keep.some((c) => c.slug + ext === f)) {
       if (CHECK) stale.push(`${dir}/${f}`);
@@ -156,4 +204,4 @@ if (stale.length) {
   console.error("generate --check: chạy `npm run generate` rồi commit lại\n" + stale.map((f) => "- " + f).join("\n"));
   process.exit(1);
 }
-console.log(`generate: ${stable.length} stable, ${catalog.length - stable.length} draft`);
+console.log(`generate: ${stable.length} stable, ${catalog.length - stable.length} draft, ${shaders.length} shader`);

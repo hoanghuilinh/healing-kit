@@ -4,6 +4,21 @@
   "homepage": "https://github.com/hoanghuilinh/healing-kit",
   "items": [
     {
+      "name": "all-around",
+      "type": "registry:ui",
+      "title": "All Around",
+      "description": "A thing you can turn with your hand. Drag or throw it, or press the side you came for and it comes to the front by the short way.",
+      "files": [
+        {
+          "path": "registry/kit/all-around/all-around.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "answer-list",
       "type": "registry:ui",
       "title": "Answer List",
@@ -19,6 +34,21 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "any-time-but-monday",
+      "type": "registry:ui",
+      "title": "Any Time but Monday",
+      "description": "Finds an hour for a whole group. Everybody has a lane in every day, you paint your own, and the times that suit you all come forward by themselves, with the name of whoever could not make it.",
+      "files": [
+        {
+          "path": "registry/kit/any-time-but-monday/any-time-but-monday.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
@@ -78,6 +108,25 @@
       ]
     },
     {
+      "name": "before-i-begin",
+      "type": "registry:ui",
+      "title": "Before I Begin",
+      "description": "Before a long job, the assistant says what it understood in one sentence and marks what it guessed. Click a guess to put it right, or write your own words in the middle of the sentence. Or just start: the button tells how many guesses it is about to run with.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/before-i-begin/before-i-begin.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "bento-wall",
       "type": "registry:ui",
       "title": "Bento Wall",
@@ -108,6 +157,54 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "by-candlelight",
+      "type": "registry:ui",
+      "title": "By Candlelight",
+      "description": "A headline on a dark wall and a candle in your hand. Every letter throws its own shadow away from the flame, and a click blows it out.",
+      "files": [
+        {
+          "path": "registry/kit/by-candlelight/by-candlelight.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "by-heart",
+      "type": "registry:ui",
+      "title": "By Heart",
+      "description": "A deck of cards to learn from. A card you miss goes back in a few cards down, with a tab sticking out that counts how soon it returns. What you know piles up next to it. Works by click, by swipe and by keyboard, and it can say the words out loud.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/by-heart/by-heart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "by-the-yard",
+      "type": "registry:ui",
+      "title": "By the Yard",
+      "description": "A silk ribbon, printed with your words, that threads itself through a headline: over one letter, under the next. Pull it and the loops run tight on one side and pile up on the other.",
+      "files": [
+        {
+          "path": "registry/kit/by-the-yard/by-the-yard.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -366,6 +463,24 @@
       ]
     },
     {
+      "name": "cover-for-me",
+      "type": "registry:ui",
+      "title": "Cover for Me",
+      "description": "A day of shifts, with the hours that are short of people marked on top. Pick a hole and it tells you who could fill it: who can stay longer, come in earlier or come in at all, and what that does to their week. Drag the end of a shift and the hole closes while you drag.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/cover-for-me/cover-for-me.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "curtain-call",
       "type": "registry:ui",
       "title": "Curtain Call",
@@ -411,6 +526,21 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "deep-end",
+      "type": "registry:ui",
+      "title": "Deep End",
+      "description": "A story told on the way down through the sea. The water darkens the way real water does, a color card loses red first and blue last, and in the dark whatever you stir lights up.",
+      "files": [
+        {
+          "path": "registry/kit/deep-end/deep-end.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {
@@ -516,6 +646,21 @@
       ]
     },
     {
+      "name": "drum-roll",
+      "type": "registry:ui",
+      "title": "Drum Roll",
+      "description": "Pick by rolling. Flick a wheel, press what you see further round, or start typing. Works for dates, sizes, or any list.",
+      "files": [
+        {
+          "path": "registry/kit/drum-roll/drum-roll.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "dry-run",
       "type": "registry:ui",
       "title": "Dry Run",
@@ -531,6 +676,39 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "elbow-room",
+      "type": "registry:ui",
+      "title": "Elbow Room",
+      "description": "Panels that push each other around. Squeeze one too far and it folds into a spine with its name on it. Click the spine, and it is back.",
+      "files": [
+        {
+          "path": "registry/kit/elbow-room/elbow-room.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "event-page",
+      "type": "registry:ui",
+      "title": "Event Page",
+      "description": "A page for one day or one night with a lot going on. The schedule is drawn on a sky that goes dark with the hours, and whatever you pick lights up. Two things at the same time never clash: the button swaps them. Your picks leave as one calendar file.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/event-page/event-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
       ]
     },
     {
@@ -585,6 +763,21 @@
       ]
     },
     {
+      "name": "feeding-time",
+      "type": "registry:ui",
+      "title": "Feeding Time",
+      "description": "A pond with koi in it. They come over when the pointer rests on the water, race for what you drop, and dive deeper where they pass below your words, so the text stays easy to read. No two fish have the same markings.",
+      "files": [
+        {
+          "path": "registry/kit/feeding-time/feeding-time.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "file-drop",
       "type": "registry:ui",
       "title": "File Drop",
@@ -618,6 +811,21 @@
       ]
     },
     {
+      "name": "fine-tune",
+      "type": "registry:ui",
+      "title": "Fine Tune",
+      "description": "A number you set by dragging. A ruler comes out under your hand, and moving away from it brings the marks further apart. Or type a sum.",
+      "files": [
+        {
+          "path": "registry/kit/fine-tune/fine-tune.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "finish-my-line",
       "type": "registry:ui",
       "title": "Finish My Line",
@@ -633,6 +841,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "first-snow",
+      "type": "registry:ui",
+      "title": "First Snow",
+      "description": "Snow that stays where it lands: on your letters, your buttons, your pictures. Brush it off with the pointer, or press something and it comes down.",
+      "files": [
+        {
+          "path": "registry/kit/first-snow/first-snow.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {
@@ -739,6 +962,42 @@
       ]
     },
     {
+      "name": "fresh-catch",
+      "type": "registry:ui",
+      "title": "Fresh Catch",
+      "description": "Pull a list down and a float goes down on its line. When it touches the water you can let go. A bite means news, and the new rows come up out of the water.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fresh-catch/fresh-catch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
+      "name": "fresh-linen",
+      "type": "registry:ui",
+      "title": "Fresh Linen",
+      "description": "A gallery that hangs out to dry. The pictures are printed on real cloth, pegged to a line that runs over pulleys. Grab one and it folds in your hand. Pull too hard and a peg lets go.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fresh-linen/fresh-linen.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "full-circle",
       "type": "registry:ui",
       "title": "Full Circle",
@@ -765,6 +1024,42 @@
       "files": [
         {
           "path": "registry/kit/full-plate/full-plate.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "getting-warmer",
+      "type": "registry:ui",
+      "title": "Getting Warmer",
+      "description": "A search field that cannot run into a dead end. Its underline is the whole collection, one line for each thing in it, and it glows warmer as fewer are left. It offers the next word, reads past typos, and says which two words do not go together.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/getting-warmer/getting-warmer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
+      "name": "give-and-take",
+      "type": "registry:ui",
+      "title": "Give and Take",
+      "description": "Percentages that cannot help but add up to 100. Drag an edge, type a number or split it evenly: whatever one part gains, the others give, and the type grows with the share. Hold a part and it stays out of it. The money comes out right to the last cent.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/give-and-take/give-and-take.tsx",
           "type": "registry:ui"
         }
       ],
@@ -807,6 +1102,21 @@
       ],
       "categories": [
         "blocks"
+      ]
+    },
+    {
+      "name": "good-seats",
+      "type": "registry:ui",
+      "title": "Good Seats",
+      "description": "Seats for a theatre, a cinema or a talk. Say how many you are, move over the map, and see the stage from right there before you choose.",
+      "files": [
+        {
+          "path": "registry/kit/good-seats/good-seats.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {
@@ -876,6 +1186,21 @@
       ]
     },
     {
+      "name": "in-other-words",
+      "type": "registry:ui",
+      "title": "In Other Words",
+      "description": "A pad for the tone of a text. Drag toward warm or formal, short or long. Words that stay slide to their new place, so you see what changed.",
+      "files": [
+        {
+          "path": "registry/kit/in-other-words/in-other-words.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "inbox-page",
       "type": "registry:ui",
       "title": "Inbox Page",
@@ -891,6 +1216,58 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "invoice-page",
+      "type": "registry:ui",
+      "title": "Invoice Page",
+      "description": "A bill that is easy to pay. Bank apps scan it, and the slip comes off once the money is sent, so nobody pays twice. When it arrives, the sheet gets its stamp.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/point-here",
+        "hoanghuilinh/healing-kit/rubber-stamp"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/invoice-page/invoice-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "keep-count",
+      "type": "registry:ui",
+      "title": "Keep Count",
+      "description": "Every number is written on the wall as tally marks, one by one. Point at a mark to see how far you have counted.",
+      "files": [
+        {
+          "path": "registry/kit/keep-count/keep-count.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
+      "name": "keep-the-receipt",
+      "type": "registry:ui",
+      "title": "Keep the Receipt",
+      "description": "The end of a checkout: a receipt that prints out of the slot line by line, with a loose end that bobs at every line. Pull it up, or press the button, and it tears off. The total adds itself up, and the bar code is a real one.",
+      "files": [
+        {
+          "path": "registry/kit/keep-the-receipt/keep-the-receipt.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -969,6 +1346,24 @@
       ]
     },
     {
+      "name": "lend-an-ear",
+      "type": "registry:ui",
+      "title": "Lend an Ear",
+      "description": "Help that says who is at their desk right now, by their own clock, and when an answer comes. The button you press grows into the box you write in.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/lend-an-ear/lend-an-ear.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "lens-zoom",
       "type": "registry:ui",
       "title": "Lens Zoom",
@@ -996,6 +1391,24 @@
       ],
       "categories": [
         "text"
+      ]
+    },
+    {
+      "name": "life-size",
+      "type": "registry:ui",
+      "title": "Life Size",
+      "description": "Shows a thing as big as it really is. Hold a bank card against the screen once and it is exact from then on, with a ruler under it and known things to compare.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/life-size/life-size.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
@@ -1106,6 +1519,21 @@
       ]
     },
     {
+      "name": "look-outside",
+      "type": "registry:ui",
+      "title": "Look Outside",
+      "description": "The next 24 hours as one landscape. The hills are the temperature and the sky is the weather. Move along the day, and the sun comes with you.",
+      "files": [
+        {
+          "path": "registry/kit/look-outside/look-outside.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
       "name": "loose-ink",
       "type": "registry:ui",
       "title": "Loose Ink",
@@ -1118,6 +1546,21 @@
       ],
       "categories": [
         "backgrounds"
+      ]
+    },
+    {
+      "name": "loose-letters",
+      "type": "registry:ui",
+      "title": "Loose Letters",
+      "description": "Words that are only just holding on. Touch a letter and it falls, takes others with it, and lies there to be picked up and thrown.",
+      "files": [
+        {
+          "path": "registry/kit/loose-letters/loose-letters.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1288,6 +1731,25 @@
       ]
     },
     {
+      "name": "mother-tongue",
+      "type": "registry:ui",
+      "title": "Mother Tongue",
+      "description": "A language switcher for people who cannot read the page yet. Every language goes by its own name and a letter of its own, no flags. You can look for it in any language, the page tries it on while you hover, and the way back stays in the words you came from.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/mother-tongue/mother-tongue.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "moving-boxes",
       "type": "registry:ui",
       "title": "Moving Boxes",
@@ -1411,6 +1873,24 @@
       ]
     },
     {
+      "name": "one-of-those-weeks",
+      "type": "registry:ui",
+      "title": "One of Those Weeks",
+      "description": "A month calendar in which a full week is a tall week, so nothing hides behind \"3 more\". Weeks that are over fold thin, events drag to another day, and a click on a day writes a new one right there, time included.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-of-those-weeks/one-of-those-weeks.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "one-question",
       "type": "registry:ui",
       "title": "One Question",
@@ -1426,6 +1906,24 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "open-book",
+      "type": "registry:ui",
+      "title": "Open Book",
+      "description": "Data you can read. Lists of things that look alike turn into a table, a closed branch says what is in it, the branch you are in stays in sight as you scroll, and whatever you point at tells its path, ready to copy.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/open-book/open-book.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1475,6 +1973,21 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "open-late",
+      "type": "registry:ui",
+      "title": "Open Late",
+      "description": "Your words, bent from glass tube, on a wall they really light. One letter has a loose wire, and there is a chain to switch it off.",
+      "files": [
+        {
+          "path": "registry/kit/open-late/open-late.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
@@ -1596,6 +2109,25 @@
       ]
     },
     {
+      "name": "pecking-order",
+      "type": "registry:ui",
+      "title": "Pecking Order",
+      "description": "A list you put in order, with a line where the time runs out. Drag something up, and see right away what has to wait.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/pecking-order/pecking-order.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "peek-sheet",
       "type": "registry:ui",
       "title": "Peek Sheet",
@@ -1642,6 +2174,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "pool-light",
+      "type": "registry:ui",
+      "title": "Pool Light",
+      "description": "Sunlight on the floor of a swimming pool. Every touch bends the net of light, and a ring drifts out of your way.",
+      "files": [
+        {
+          "path": "registry/kit/pool-light/pool-light.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {
@@ -1705,6 +2252,30 @@
       ]
     },
     {
+      "name": "product-page",
+      "type": "registry:ui",
+      "title": "Product Page",
+      "description": "A whole page for one thing you sell. People turn it around, see it in its real size, and watch it jump into the bag. A sold out color offers to write when it is back.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/all-around",
+        "hoanghuilinh/healing-kit/life-size",
+        "hoanghuilinh/healing-kit/number-roll"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/product-page/product-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "prompt-box",
       "type": "registry:ui",
       "title": "Prompt Box",
@@ -1735,6 +2306,24 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "quick-flick",
+      "type": "registry:ui",
+      "title": "Quick Flick",
+      "description": "A ring of commands around your pointer. Hold to open it, and once your hand knows the way, one flick does it without the menu.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/quick-flick/quick-flick.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {
@@ -1865,6 +2454,61 @@
       ]
     },
     {
+      "name": "recipe-page",
+      "type": "registry:ui",
+      "title": "Recipe Page",
+      "description": "Does the arithmetic for as many as eat, and the pan fills up along. Press Start cooking for big letters, timers, and a screen that stays on.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/recipe-page/recipe-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "red-line",
+      "type": "registry:ui",
+      "title": "Red Line",
+      "description": "What changed in a file, and why, one change at a time. Keep it or undo it, and the rest closes up around it. Lines that only moved say so, instead of posing as new ones.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/red-line/red-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "resume-page",
+      "type": "registry:ui",
+      "title": "Resume Page",
+      "description": "A resume where every year has the same width. Press a skill and the places it was used light up, with the years added up for you. It always prints on one sheet.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/resume-page/resume-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "right-size",
       "type": "registry:ui",
       "title": "Right Size",
@@ -1902,6 +2546,21 @@
       ]
     },
     {
+      "name": "rise-and-shine",
+      "type": "registry:ui",
+      "title": "Rise and Shine",
+      "description": "A preloader nobody has to wait for. The page wakes up behind a window blind that opens a little further with every picture that is ready, and a pull on the cord lets you in at once.",
+      "files": [
+        {
+          "path": "registry/kit/rise-and-shine/rise-and-shine.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "river-delta",
       "type": "registry:ui",
       "title": "River Delta",
@@ -1935,6 +2594,24 @@
       ]
     },
     {
+      "name": "round-here",
+      "type": "registry:ui",
+      "title": "Round Here",
+      "description": "Finds a shop with a needle instead of a map: how many minutes on foot, which way, and whether the door is open. No map service, no key, and on a phone the dial turns with you.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/round-here/round-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "route-line",
       "type": "registry:ui",
       "title": "Route Line",
@@ -1947,6 +2624,21 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "rubber-stamp",
+      "type": "registry:ui",
+      "title": "Rubber Stamp",
+      "description": "A wooden stamp on its ink pad. Press it and it lands on the page with a thump, or drag it to the spot you like. Every mark is a little different.",
+      "files": [
+        {
+          "path": "registry/kit/rubber-stamp/rubber-stamp.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -1965,6 +2657,25 @@
       ],
       "categories": [
         "feedback"
+      ]
+    },
+    {
+      "name": "save-the-date",
+      "type": "registry:ui",
+      "title": "Save The Date",
+      "description": "Puts something in anyone's calendar: Apple, Google, Outlook or a file. The pages turn to the day, and it says what time that is where you are.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/save-the-date/save-the-date.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -2020,6 +2731,45 @@
       ]
     },
     {
+      "name": "shader-cut",
+      "type": "registry:ui",
+      "title": "Shader Cut",
+      "description": "Pictures that change with a wipe, a page turn or a dissolve. Give it a new picture and it does the rest: loads it first, then runs the change.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/shader-cut/shader-cut.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
+      "name": "shader-stage",
+      "type": "registry:ui",
+      "title": "Shader Stage",
+      "description": "A frame for any shader from the shaders package. A blurred poster until it draws, a still picture for people who want less motion, and nothing broken where WebGPU is missing.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/shader-stage/shader-stage.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "shelf-card",
       "type": "registry:ui",
       "title": "Shelf Card",
@@ -2035,6 +2785,39 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "short-work",
+      "type": "registry:ui",
+      "title": "Short Work",
+      "description": "Pull a row to the side to deal with it, and the further you pull, the longer it goes away. What you did stays in its place for a moment, with the way back in it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/short-work/short-work.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "show-of-hands",
+      "type": "registry:ui",
+      "title": "Show Of Hands",
+      "description": "A poll where every dot is a person. Give your answer and the crowd walks over to where it stands, with you in it. Change your mind and you walk across.",
+      "files": [
+        {
+          "path": "registry/kit/show-of-hands/show-of-hands.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
       ]
     },
     {
@@ -2068,6 +2851,24 @@
       ],
       "categories": [
         "scroll"
+      ]
+    },
+    {
+      "name": "side-talk",
+      "type": "registry:ui",
+      "title": "Side Talk",
+      "description": "Comments where every branch opens next to the comment it answers, at full width. One button walks through everything new, wherever it is.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/side-talk/side-talk.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
       ]
     },
     {
@@ -2230,6 +3031,24 @@
       ]
     },
     {
+      "name": "slow-fade",
+      "type": "registry:ui",
+      "title": "Slow Fade",
+      "description": "Gradient picker with a map of the way the colors take. Where a fade would turn gray in the middle, pull it around, and copy CSS that works in every browser.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/slow-fade/slow-fade.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "small-cheer",
       "type": "registry:ui",
       "title": "Small Cheer",
@@ -2329,6 +3148,24 @@
       ]
     },
     {
+      "name": "some-slack",
+      "type": "registry:ui",
+      "title": "Some Slack",
+      "description": "A plan you can push around. The room each task has is a spring: push it together, and only then the next one has to move.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/some-slack/some-slack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "source-notes",
       "type": "registry:ui",
       "title": "Source Notes",
@@ -2403,6 +3240,27 @@
       ]
     },
     {
+      "name": "status-page",
+      "type": "registry:ui",
+      "title": "Status Page",
+      "description": "A whole page for when something does not work. The answer comes first, a wire shows where the trouble sits, and one button finds out whether it is you or them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/still-up"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/status-page/status-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "stay-picker",
       "type": "registry:ui",
       "title": "Stay Picker",
@@ -2433,6 +3291,24 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "step-back",
+      "type": "registry:ui",
+      "title": "Step Back",
+      "description": "You start with your nose to one picture. Scroll to step back until you see the whole wall, then walk up to any picture you like.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/step-back/step-back.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
       ]
     },
     {
@@ -2484,6 +3360,21 @@
       ]
     },
     {
+      "name": "still-up",
+      "type": "registry:ui",
+      "title": "Still Up",
+      "description": "How your services have been lately, one stripe for each day. Trouble sits at the hour it happened, and is told in plain words.",
+      "files": [
+        {
+          "path": "registry/kit/still-up/still-up.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "still-water",
       "type": "registry:ui",
       "title": "Still Water",
@@ -2514,6 +3405,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "strong-suit",
+      "type": "registry:ui",
+      "title": "Strong Suit",
+      "description": "A radar chart that opens up. As a shape it shows what something is like, and one press unrolls the same rings into straight bars, for when you want to know exactly.",
+      "files": [
+        {
+          "path": "registry/kit/strong-suit/strong-suit.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -2625,6 +3531,25 @@
       ]
     },
     {
+      "name": "think-twice",
+      "type": "registry:ui",
+      "title": "Think Twice",
+      "description": "Says what will be gone and what stays, on a button named after what it does. Say yes, and there are still a few seconds to undo.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/think-twice/think-twice.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "thinking-steps",
       "type": "registry:ui",
       "title": "Thinking Steps",
@@ -2707,6 +3632,25 @@
       ]
     },
     {
+      "name": "too-many-tabs",
+      "type": "registry:ui",
+      "title": "Too Many Tabs",
+      "description": "Tabs for work that piles up. The ones in use stay wide enough to read, the forgotten ones shrink and sink into the folder, and what no longer fits waits in a pile at the end. Close several without moving the pointer, drag them around, and bring back what you closed.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/too-many-tabs/too-many-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "true-crop",
       "type": "registry:ui",
       "title": "True Crop",
@@ -2755,6 +3699,24 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "two-minds",
+      "type": "registry:ui",
+      "title": "Two Minds",
+      "description": "Two answers to one question, part by part, with the numbers they do not agree on marked. Keep one whole, or take the best of both.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/two-minds/two-minds.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {
@@ -2814,6 +3776,24 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "wander-off",
+      "type": "registry:ui",
+      "title": "Wander Off",
+      "description": "Pictures in every direction, without an edge. Drag to walk among them, let go and it keeps strolling. A button always knows the way back.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wander-off/wander-off.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
       ]
     },
     {
@@ -2884,6 +3864,24 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "who-said-what",
+      "type": "registry:ui",
+      "title": "Who Said What",
+      "description": "A recorded meeting you can read like a score: a line for every person, a bar for every word. Click a word to hear it, jump to a decision, or pick one person and listen to nothing but them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/who-said-what/who-said-what.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {
@@ -3033,6 +4031,4426 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "angular-blur-shader",
+      "type": "registry:ui",
+      "title": "Angular Blur Shader",
+      "description": "Spins the picture around a point, sharp in the middle and smeared toward the edges, like a wheel at speed.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/angular-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "arc-shader",
+      "type": "registry:ui",
+      "title": "Arc Shader",
+      "description": "A slice of a circle. Open it, close it, and it is a pie, a fan or a half moon.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/arc-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "ascii-shader",
+      "type": "registry:ui",
+      "title": "Ascii Shader",
+      "description": "Draws the picture out of letters, dense ones for the bright parts and dots for the dark.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ascii-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "aurora-shader",
+      "type": "registry:ui",
+      "title": "Aurora Shader",
+      "description": "Curtains of light that fold and drift across a night sky, with a few stars behind them.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/aurora-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "bar-shift-shader",
+      "type": "registry:ui",
+      "title": "Bar Shift Shader",
+      "description": "Cuts the picture into bars and slides each one its own way, like a poster torn and glued back badly.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/bar-shift-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "barn-doors-shader",
+      "type": "registry:ui",
+      "title": "Barn Doors Shader",
+      "description": "Splits the picture down the middle and pulls both halves aside, like opening curtains.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/barn-doors-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "beam-shader",
+      "type": "registry:ui",
+      "title": "Beam Shader",
+      "description": "One soft beam between two points. Give each end its own width and softness.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/beam-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "bend-shader",
+      "type": "registry:ui",
+      "title": "Bend Shader",
+      "description": "Bends the picture like a wide curved screen, with the ends coming toward you.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/bend-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "blob-shader",
+      "type": "registry:ui",
+      "title": "Blob Shader",
+      "description": "A rounded shape that keeps changing its mind, lit from one side like a lozenge.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/blob-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "block-dissolve-shader",
+      "type": "registry:ui",
+      "title": "Block Dissolve Shader",
+      "description": "The picture goes away a block at a time, in no particular order.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/block-dissolve-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "block-noise-shader",
+      "type": "registry:ui",
+      "title": "Block Noise Shader",
+      "description": "Soft squares that melt into each other, like camouflage that will not sit still.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/block-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "blue-noise-shader",
+      "type": "registry:ui",
+      "title": "Blue Noise Shader",
+      "description": "Even, sandy speckle with no clumps and no gaps. Laid over a gradient, it looks printed.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/blue-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "blur-shader",
+      "type": "registry:ui",
+      "title": "Blur Shader",
+      "description": "A plain, even blur. Turns any picture into a calm backdrop for the words on top of it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "boids-shader",
+      "type": "registry:ui",
+      "title": "Boids Shader",
+      "description": "Two thousand birds at dusk, each one only watching its neighbors. Scare them with the pointer.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/boids-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "bokeh-blur-shader",
+      "type": "registry:ui",
+      "title": "Bokeh Blur Shader",
+      "description": "The blur of a fast lens. Every bright spot opens into a disc, a heart or a star.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/bokeh-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "brick-pattern-shader",
+      "type": "registry:ui",
+      "title": "Brick Pattern Shader",
+      "description": "A brick wall with uneven clay and pale mortar. Rows can slide past each other.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/brick-pattern-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "brightness-contrast-shader",
+      "type": "registry:ui",
+      "title": "Brightness Contrast Shader",
+      "description": "The two sliders everyone reaches for first.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/brightness-contrast-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "brushed-metal-shader",
+      "type": "registry:ui",
+      "title": "Brushed Metal Shader",
+      "description": "Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/brushed-metal-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "bulge-shader",
+      "type": "registry:ui",
+      "title": "Bulge Shader",
+      "description": "A round swelling that follows the pointer, as if something were pushing from behind the picture.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/bulge-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "carbon-fiber-shader",
+      "type": "registry:ui",
+      "title": "Carbon Fiber Shader",
+      "description": "Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/carbon-fiber-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "chalkboard-shader",
+      "type": "registry:ui",
+      "title": "Chalkboard Shader",
+      "description": "Redraws the picture in chalk on a school blackboard, edges first and then some hatching.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/chalkboard-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "channel-blur-shader",
+      "type": "registry:ui",
+      "title": "Channel Blur Shader",
+      "description": "Blurs red, green and blue by different amounts, so a sharp white line grows a colored glow.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/channel-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "checker-wipe-shader",
+      "type": "registry:ui",
+      "title": "Checker Wipe Shader",
+      "description": "Half of the squares go first and the other half follow.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/checker-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "checkerboard-shader",
+      "type": "registry:ui",
+      "title": "Checkerboard Shader",
+      "description": "Two colors, taking turns. From kitchen floor to racing flag, depending on the colors.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/checkerboard-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "chevron-shader",
+      "type": "registry:ui",
+      "title": "Chevron Shader",
+      "description": "Zigzag stripes that march slowly upward, or stand still if you ask them to.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/chevron-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "chroma-flow-shader",
+      "type": "registry:ui",
+      "title": "Chroma Flow Shader",
+      "description": "Liquid color that runs after the pointer, a different one for each direction.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/chroma-flow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "chromatic-aberration-shader",
+      "type": "registry:ui",
+      "title": "Chromatic Aberration Shader",
+      "description": "Pulls red and blue apart, the way a cheap lens or 3D glasses do.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/chromatic-aberration-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "chrome-shader",
+      "type": "registry:ui",
+      "title": "Chrome Shader",
+      "description": "Polished chrome in a photo studio, with a hint of amber and ice where the reflections break.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/chrome-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "circle-shader",
+      "type": "registry:ui",
+      "title": "Circle Shader",
+      "description": "A circle, sharp or soft, filled or outlined. Soft and large, it is a glow. Used as a mask, it is a porthole.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/circle-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "color-wheel-shader",
+      "type": "registry:ui",
+      "title": "Color Wheel Shader",
+      "description": "Colors that follow each other across the screen forever. All of the rainbow, or three of your own.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/color-wheel-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "compression-artifacts-shader",
+      "type": "registry:ui",
+      "title": "Compression Artifacts Shader",
+      "description": "The look of a picture that has been saved, sent and saved again forty times.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/compression-artifacts-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "concentric-spin-shader",
+      "type": "registry:ui",
+      "title": "Concentric Spin Shader",
+      "description": "Cuts the picture into rings and turns each one at its own speed.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/concentric-spin-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "conic-gradient-shader",
+      "type": "registry:ui",
+      "title": "Conic Gradient Shader",
+      "description": "Color that turns around a point, from dawn to dusk and back again without a seam.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/conic-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "contour-lines-shader",
+      "type": "registry:ui",
+      "title": "Contour Lines Shader",
+      "description": "Draws a line wherever the light changes level. Over noise, it is a hiking map.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/contour-lines-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "corner-pin-shader",
+      "type": "registry:ui",
+      "title": "Corner Pin Shader",
+      "description": "Pins each corner of the picture wherever you like: on a billboard, a phone at an angle, the side of a box.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/corner-pin-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "crescent-shader",
+      "type": "registry:ui",
+      "title": "Crescent Shader",
+      "description": "A circle with a bite taken out of it. Move the bite and the moon wanes.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/crescent-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "cross-shader",
+      "type": "registry:ui",
+      "title": "Cross Shader",
+      "description": "A plus with arms as long, thick and round as you want them.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/cross-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "crt-screen-shader",
+      "type": "registry:ui",
+      "title": "CRT Screen Shader",
+      "description": "Glowing red, green and blue dots, scanlines and dark corners. Your picture, on channel three.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/crt-screen-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "crystal-shader",
+      "type": "registry:ui",
+      "title": "Crystal Shader",
+      "description": "A cut stone that breaks up whatever is behind it. Lay it over a picture or a gradient.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/crystal-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "curl-noise-shader",
+      "type": "registry:ui",
+      "title": "Curl Noise Shader",
+      "description": "Currents that never cross, like cream turning in coffee.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/curl-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "cursor-ripples-shader",
+      "type": "registry:ui",
+      "title": "Cursor Ripples Shader",
+      "description": "The picture lies under a few inches of water, and the pointer is your finger.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/cursor-ripples-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "cursor-trail-shader",
+      "type": "registry:ui",
+      "title": "Cursor Trail Shader",
+      "description": "A ribbon of color that chases the pointer and narrows as it falls behind.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/cursor-trail-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "data-mosh-shader",
+      "type": "registry:ui",
+      "title": "Data Mosh Shader",
+      "description": "Blocks of the picture get stuck and drag their color behind them, like a video that lost its place.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/data-mosh-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "diamond-gradient-shader",
+      "type": "registry:ui",
+      "title": "Diamond Gradient Shader",
+      "description": "A gradient that grows outward in diamonds. Repeat it and it becomes a tile.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/diamond-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "diamond-wipe-shader",
+      "type": "registry:ui",
+      "title": "Diamond Wipe Shader",
+      "description": "A net of diamonds that open until nothing is left between them.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/diamond-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "diffuse-blur-shader",
+      "type": "registry:ui",
+      "title": "Diffuse Blur Shader",
+      "description": "Scatters every pixel a little way from home. Softer than grain, rougher than blur.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/diffuse-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "displacement-map-shader",
+      "type": "registry:ui",
+      "title": "Displacement Map Shader",
+      "description": "Uses one layer to push another around. Here noise you cannot see makes the picture look like it is behind bathroom glass.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/displacement-map-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "dither-shader",
+      "type": "registry:ui",
+      "title": "Dither Shader",
+      "description": "Two colors and a lot of dots, the way old computers showed photographs.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/dither-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "dot-grid-shader",
+      "type": "registry:ui",
+      "title": "Dot Grid Shader",
+      "description": "A quiet grid of dots. Some of them blink, and never the same ones twice in a row.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/dot-grid-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "drop-shadow-shader",
+      "type": "registry:ui",
+      "title": "Drop Shadow Shader",
+      "description": "A soft shadow that follows the outline of whatever is inside it, holes and all.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/drop-shadow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "duotone-shader",
+      "type": "registry:ui",
+      "title": "Duotone Shader",
+      "description": "Prints the picture in two inks, one for the shadows and one for the light.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/duotone-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "ellipse-shader",
+      "type": "registry:ui",
+      "title": "Ellipse Shader",
+      "description": "A circle that leans. Two radii and an angle.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ellipse-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "emboss-shader",
+      "type": "registry:ui",
+      "title": "Emboss Shader",
+      "description": "Presses a shape into whatever is under it, or lifts it out. Paper, leather, a wall.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/emboss-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "engraving-shader",
+      "type": "registry:ui",
+      "title": "Engraving Shader",
+      "description": "Redraws the picture as engraved lines that swell in the shadows, like the portrait on a banknote.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/engraving-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "erosion-noise-shader",
+      "type": "registry:ui",
+      "title": "Erosion Noise Shader",
+      "description": "Ridges and branching valleys, like land seen from a plane after a thousand years of rain.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/erosion-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "exposure-shader",
+      "type": "registry:ui",
+      "title": "Exposure Shader",
+      "description": "Lets in more light, or less. Blacks stay black while the highlights open up.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/exposure-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "falling-lines-shader",
+      "type": "registry:ui",
+      "title": "Falling Lines Shader",
+      "description": "Thin streaks that fall at their own pace and fade behind themselves, like rain past a streetlight.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/falling-lines-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "film-grain-shader",
+      "type": "registry:ui",
+      "title": "Film Grain Shader",
+      "description": "The fine noise of real film, heavier in the shadows. It also hides the bands in a gradient.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/film-grain-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "film-stock-shader",
+      "type": "registry:ui",
+      "title": "Film Stock Shader",
+      "description": "Ten kinds of film, measured from the real thing, with the red glow that light leaves around bright edges.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/film-stock-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "flip-shader",
+      "type": "registry:ui",
+      "title": "Flip Shader",
+      "description": "Turns a layer upside down or left to right. Turn only the lower half and there is a lake.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/flip-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "floating-particles-shader",
+      "type": "registry:ui",
+      "title": "Floating Particles Shader",
+      "description": "Small lights that wander in roughly the same direction and scatter when the pointer comes near.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/floating-particles-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "flow-field-shader",
+      "type": "registry:ui",
+      "title": "Flow Field Shader",
+      "description": "The picture turns to liquid and drifts, without ever spilling out of its frame.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/flow-field-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "flower-shader",
+      "type": "registry:ui",
+      "title": "Flower Shader",
+      "description": "Petals around a middle. Three for a clover, twelve for a daisy.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/flower-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "flowing-gradient-shader",
+      "type": "registry:ui",
+      "title": "Flowing Gradient Shader",
+      "description": "Wide bands of color that slide over each other like heavy silk.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/flowing-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "fluted-glass-shader",
+      "type": "registry:ui",
+      "title": "Fluted Glass Shader",
+      "description": "Ribbed glass, the kind in old office doors, standing in front of your picture.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/fluted-glass-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "fog-shader",
+      "type": "registry:ui",
+      "title": "Fog Shader",
+      "description": "Fog that fills the frame and parts for the pointer. It closes again behind you.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/fog-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "form-3d-shader",
+      "type": "registry:ui",
+      "title": "Form 3D Shader",
+      "description": "Wraps the picture around a twisting ribbon, a ring, a box or a ball, with light on it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/form-3d-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "fractal-noise-shader",
+      "type": "registry:ui",
+      "title": "Fractal Noise Shader",
+      "description": "Noise with finer noise inside it. With these colors it is a sky with slow clouds.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/fractal-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "frost-shader",
+      "type": "registry:ui",
+      "title": "Frost Shader",
+      "description": "Clear ice, deep blue where it is thick, with frost creeping in from the edges.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/frost-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "gabor-noise-shader",
+      "type": "registry:ui",
+      "title": "Gabor Noise Shader",
+      "description": "Stripes that keep bending to follow each other, like a fingerprint or a zebra.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/gabor-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "glass-shader",
+      "type": "registry:ui",
+      "title": "Glass Shader",
+      "description": "A piece of clear glass, lying on your picture and bending it the way glass does.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/glass-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "glass-tiles-shader",
+      "type": "registry:ui",
+      "title": "Glass Tiles Shader",
+      "description": "A wall of glass blocks. Each one bends its own small piece of the view.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/glass-tiles-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "glitch-shader",
+      "type": "registry:ui",
+      "title": "Glitch Shader",
+      "description": "Tears, color bars and slipping lines, in bursts. Best kept short.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/glitch-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "glow-shader",
+      "type": "registry:ui",
+      "title": "Glow Shader",
+      "description": "Lets the bright parts spill over their edges, like lights through a misty window.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/glow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "godrays-shader",
+      "type": "registry:ui",
+      "title": "Godrays Shader",
+      "description": "Light that falls through a gap somewhere above, with dust moving in it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/godrays-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "goo-shader",
+      "type": "registry:ui",
+      "title": "Goo Shader",
+      "description": "Blobs of something wet that stick together and more or less hold a shape.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/goo-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "gradient-map-shader",
+      "type": "registry:ui",
+      "title": "Gradient Map Shader",
+      "description": "Reads how light each part is and gives it a new color. The gradient keeps sliding through.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/gradient-map-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "grayscale-shader",
+      "type": "registry:ui",
+      "title": "Grayscale Shader",
+      "description": "Takes the color out and leaves the light.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/grayscale-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "grid-shader",
+      "type": "registry:ui",
+      "title": "Grid Shader",
+      "description": "Thin ruled lines, like graph paper or a blueprint. Lay it over anything.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/grid-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "grid-distortion-shader",
+      "type": "registry:ui",
+      "title": "Grid Distortion Shader",
+      "description": "The picture is printed on a rubber sheet, divided into squares. Drag the pointer and the squares give way.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/grid-distortion-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "group-shader",
+      "type": "registry:ui",
+      "title": "Group Shader",
+      "description": "Holds several layers and treats them as one: line them up, move them together, mask them all at once.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/group-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "utilities"
+      ]
+    },
+    {
+      "name": "halftone-shader",
+      "type": "registry:ui",
+      "title": "Halftone Shader",
+      "description": "Four inks in tilted rows of dots, as in a Sunday newspaper. Or one ink, if money is tight.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/halftone-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "heart-shader",
+      "type": "registry:ui",
+      "title": "Heart Shader",
+      "description": "A heart. Turn it a little and it looks hand cut.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/heart-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "heatmap-shader",
+      "type": "registry:ui",
+      "title": "Heatmap Shader",
+      "description": "Heat moving through a shape, as a thermal camera would see it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/heatmap-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "hex-grid-shader",
+      "type": "registry:ui",
+      "title": "Hex Grid Shader",
+      "description": "A honeycomb, each cell a slightly different amber.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/hex-grid-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "hologram-shader",
+      "type": "registry:ui",
+      "title": "Hologram Shader",
+      "description": "A projection that hums, flickers and never quite holds still. Any shape, or your logo.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/hologram-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "holographic-shader",
+      "type": "registry:ui",
+      "title": "Holographic Shader",
+      "description": "Foil that throws a different color from every angle, with a little glitter in it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/holographic-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "html-in-canvas-shader",
+      "type": "registry:ui",
+      "title": "HTML in Canvas Shader",
+      "description": "Real buttons and text under a shader, and they still work. Where the browser cannot do that yet, they show as plain HTML.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/shaders/html-in-canvas-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "hue-shift-shader",
+      "type": "registry:ui",
+      "title": "Hue Shift Shader",
+      "description": "Turns the color wheel under the picture. Here it never stops turning.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/hue-shift-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "image-texture-shader",
+      "type": "registry:ui",
+      "title": "Image Texture Shader",
+      "description": "A picture as a layer. Put any effect after it and the picture is what it works on.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/image-texture-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "ink-flow-shader",
+      "type": "registry:ui",
+      "title": "Ink Flow Shader",
+      "description": "Draw with the pointer and the ink curls away on its own after you let go.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ink-flow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "invert-shader",
+      "type": "registry:ui",
+      "title": "Invert Shader",
+      "description": "The picture as a film negative: night turns to day and red turns to cyan.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/invert-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "iris-wipe-shader",
+      "type": "registry:ui",
+      "title": "Iris Wipe Shader",
+      "description": "A circle that opens on the next picture, as at the start of an old cartoon.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/iris-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "irradiance-shader",
+      "type": "registry:ui",
+      "title": "Irradiance Shader",
+      "description": "Colored lamps behind a dark shape. The light catches the edges and spills across the wall.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/irradiance-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "isometric-cubes-shader",
+      "type": "registry:ui",
+      "title": "Isometric Cubes Shader",
+      "description": "Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/isometric-cubes-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "kaleidoscope-shader",
+      "type": "registry:ui",
+      "title": "Kaleidoscope Shader",
+      "description": "Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/kaleidoscope-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "key-frames-shader",
+      "type": "registry:ui",
+      "title": "Key Frames Shader",
+      "description": "Little trackers lock on to whatever moves and leave a trail of keyframes, like a video editor at work.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/key-frames-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "lens-distortion-shader",
+      "type": "registry:ui",
+      "title": "Lens Distortion Shader",
+      "description": "Splits the picture into dozens of colored copies and fans them out, like looking through the edge of a prism.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/lens-distortion-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "lens-flare-shader",
+      "type": "registry:ui",
+      "title": "Lens Flare Shader",
+      "description": "What a real lens does when the sun gets in: a star, a halo and a row of ghosts.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/lens-flare-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "light-edge-shader",
+      "type": "registry:ui",
+      "title": "Light Edge Shader",
+      "description": "Light that runs around the outline of a shape. Around a card, it says: this one.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/light-edge-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "light-leak-shader",
+      "type": "registry:ui",
+      "title": "Light Leak Shader",
+      "description": "Warm light that got into the camera and burned one side of the frame. It breathes a little.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/light-leak-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "line-shader",
+      "type": "registry:ui",
+      "title": "Line Shader",
+      "description": "A straight line between two points: solid, dashed or dotted, with round or square ends.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/line-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "linear-blur-shader",
+      "type": "registry:ui",
+      "title": "Linear Blur Shader",
+      "description": "Drags the picture along one line. A sunset becomes a few long strokes of color.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/linear-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "linear-gradient-shader",
+      "type": "registry:ui",
+      "title": "Linear Gradient Shader",
+      "description": "A straight gradient with as many stops as you like, mixed in a color space that keeps the middle bright.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/linear-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "linear-wipe-shader",
+      "type": "registry:ui",
+      "title": "Linear Wipe Shader",
+      "description": "One edge crosses the frame, at any angle and as soft as you like.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/linear-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "liquid-metal-shader",
+      "type": "registry:ui",
+      "title": "Liquid Metal Shader",
+      "description": "Molten chrome that keeps flowing while it holds the shape you gave it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/liquid-metal-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "liquify-shader",
+      "type": "registry:ui",
+      "title": "Liquify Shader",
+      "description": "The picture behaves like pudding. Push it and it wobbles back into place.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/liquify-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "magnetic-filings-shader",
+      "type": "registry:ui",
+      "title": "Magnetic Filings Shader",
+      "description": "The school experiment: iron filings on paper, and the pointer is the magnet.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/magnetic-filings-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "marble-shader",
+      "type": "registry:ui",
+      "title": "Marble Shader",
+      "description": "Dark green stone with pale veins, the kind old banks are made of. The veins shift if you watch long enough.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/marble-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "mesh-gradient-shader",
+      "type": "registry:ui",
+      "title": "Mesh Gradient Shader",
+      "description": "Soft swaths of color that drift past each other and never quite repeat.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/mesh-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "mirror-shader",
+      "type": "registry:ui",
+      "title": "Mirror Shader",
+      "description": "Folds the picture along a line. Lay the line flat and the mountains stand over a lake.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/mirror-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "multi-point-gradient-shader",
+      "type": "registry:ui",
+      "title": "Multi Point Gradient Shader",
+      "description": "Five colors, five places. Move a point and everything around it follows.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/multi-point-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "nebula-shader",
+      "type": "registry:ui",
+      "title": "Nebula Shader",
+      "description": "Clouds of gas and a few stars, sealed inside polished glass.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/nebula-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "neon-shader",
+      "type": "registry:ui",
+      "title": "Neon Shader",
+      "description": "A bent glass tube with gas in it, and its glow on the bricks behind.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/neon-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "noise-dissolve-shader",
+      "type": "registry:ui",
+      "title": "Noise Dissolve Shader",
+      "description": "Holes open and grow together, like paper burning or snow melting.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/noise-dissolve-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "object-tracker-shader",
+      "type": "registry:ui",
+      "title": "Object Tracker Shader",
+      "description": "Boxes around whatever stands out, with a number on each. It looks clever and knows nothing.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/object-tracker-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "obsidian-shader",
+      "type": "registry:ui",
+      "title": "Obsidian Shader",
+      "description": "Glass that is nearly black until a side turns away from you. Then it burns with color.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/obsidian-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "page-peel-shader",
+      "type": "registry:ui",
+      "title": "Page Peel Shader",
+      "description": "Lifts the picture by one corner and rolls it away, with the shadow it would cast on the next one.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/page-peel-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "paper-shader",
+      "type": "registry:ui",
+      "title": "Paper Shader",
+      "description": "Gives flat color the tooth of real paper. Works best on large, quiet areas.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/paper-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "parallelogram-shader",
+      "type": "registry:ui",
+      "title": "Parallelogram Shader",
+      "description": "A box in a hurry. Set the width, the height and how far it leans.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/parallelogram-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "particle-field-shader",
+      "type": "registry:ui",
+      "title": "Particle Field Shader",
+      "description": "Breaks the picture into thousands of points with depth. Push through them with the pointer and they find their way back.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/particle-field-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "particle-flow-shader",
+      "type": "registry:ui",
+      "title": "Particle Flow Shader",
+      "description": "Dust drifting in sunlight. Wave the pointer through it and the eddies carry on for a while.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/particle-flow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "particles-shader",
+      "type": "registry:ui",
+      "title": "Particles Shader",
+      "description": "Thousands of points that settle into a shape, scatter from the pointer and drift back home.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/particles-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "perlin-noise-shader",
+      "type": "registry:ui",
+      "title": "Perlin Noise Shader",
+      "description": "The classic smooth noise. In these colors it reads as a weather map.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/perlin-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "perspective-shader",
+      "type": "registry:ui",
+      "title": "Perspective Shader",
+      "description": "Lays whatever is below it flat and tilts it away, all the way to the horizon.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/perspective-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "pixel-sort-shader",
+      "type": "registry:ui",
+      "title": "Pixel Sort Shader",
+      "description": "Pixels near the pointer line up by brightness and stay that way for a while.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/pixel-sort-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "pixel-throw-shader",
+      "type": "registry:ui",
+      "title": "Pixel Throw Shader",
+      "description": "Flick the pointer and the bright pixels fly off with it, then slide home.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/pixel-throw-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "pixelate-shader",
+      "type": "registry:ui",
+      "title": "Pixelate Shader",
+      "description": "Big square pixels. Round them off and leave a gap, and you get a peg board.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/pixelate-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "plasma-shader",
+      "type": "registry:ui",
+      "title": "Plasma Shader",
+      "description": "Folds of light that fold again, like embers under a thin crust.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/plasma-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "plastic-shader",
+      "type": "registry:ui",
+      "title": "Plastic Shader",
+      "description": "Molded plastic with soft studio light on it. Toys, buttons, things you want to press.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/plastic-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "polar-coordinates-shader",
+      "type": "registry:ui",
+      "title": "Polar Coordinates Shader",
+      "description": "Curls a wide picture around a point until its horizon closes into a tiny planet.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/polar-coordinates-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "polygon-shader",
+      "type": "registry:ui",
+      "title": "Polygon Shader",
+      "description": "Three sides to twelve, with corners as round as you like.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/polygon-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "posterize-shader",
+      "type": "registry:ui",
+      "title": "Posterize Shader",
+      "description": "Leaves only a handful of tones, so the picture reads like a screen print.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/posterize-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "prism-shader",
+      "type": "registry:ui",
+      "title": "Prism Shader",
+      "description": "White light goes in, every color comes out. The fan turns slowly as you watch.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/prism-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "prismatic-glass-shader",
+      "type": "registry:ui",
+      "title": "Prismatic Glass Shader",
+      "description": "Heavy glass where every color takes its own way through, and some light never gets out.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/prismatic-glass-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "progressive-blur-shader",
+      "type": "registry:ui",
+      "title": "Progressive Blur Shader",
+      "description": "Sharp at one end, melting at the other. Made for captions at the bottom of a photo.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/progressive-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "radial-gradient-shader",
+      "type": "registry:ui",
+      "title": "Radial Gradient Shader",
+      "description": "A gradient that spreads from a point. Low on the screen, it is a sun going down.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/radial-gradient-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "radial-wipe-shader",
+      "type": "registry:ui",
+      "title": "Radial Wipe Shader",
+      "description": "A hand sweeps around the clock and takes the picture with it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/radial-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "random-bars-shader",
+      "type": "registry:ui",
+      "title": "Random Bars Shader",
+      "description": "Bars drop out one after another in no order at all.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/random-bars-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "reaction-diffusion-shader",
+      "type": "registry:ui",
+      "title": "Reaction Diffusion Shader",
+      "description": "The chemistry behind zebra stripes and coral. It keeps growing, and grows faster where you draw.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/reaction-diffusion-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "rectangular-coordinates-shader",
+      "type": "registry:ui",
+      "title": "Rectangular Coordinates Shader",
+      "description": "Cuts a round picture open and rolls it out flat, like peeling an orange in one strip.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/rectangular-coordinates-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "reflective-plane-shader",
+      "type": "registry:ui",
+      "title": "Reflective Plane Shader",
+      "description": "A polished floor under whatever is above it, blurrier the further down you look.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/reflective-plane-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "repeater-shader",
+      "type": "registry:ui",
+      "title": "Repeater Shader",
+      "description": "Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/repeater-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "ring-shader",
+      "type": "registry:ui",
+      "title": "Ring Shader",
+      "description": "A ring with a band as thin as a wire or as thick as a tire.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ring-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "ripple-wipe-shader",
+      "type": "registry:ui",
+      "title": "Ripple Wipe Shader",
+      "description": "Rings spread from a point, and each one uncovers a little more.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ripple-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "ripples-shader",
+      "type": "registry:ui",
+      "title": "Ripples Shader",
+      "description": "Rings that spread from a point, raked softly like sand in a stone garden.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ripples-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "rounded-rect-shader",
+      "type": "registry:ui",
+      "title": "Rounded Rect Shader",
+      "description": "A box with round corners. As a mask, it cuts any other layer into a card.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/rounded-rect-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "satin-shader",
+      "type": "registry:ui",
+      "title": "Satin Shader",
+      "description": "A hanging cloth that breathes in a light wind, with the shine running along the folds.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/satin-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "saturation-shader",
+      "type": "registry:ui",
+      "title": "Saturation Shader",
+      "description": "From almost gray to far too much.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/saturation-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "scratches-shader",
+      "type": "registry:ui",
+      "title": "Scratches Shader",
+      "description": "Fine scratches at every angle, like the back of an old watch.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/scratches-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "sharpness-shader",
+      "type": "registry:ui",
+      "title": "Sharpness Shader",
+      "description": "Finds the edges and makes them crisper.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/sharpness-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "shatter-shader",
+      "type": "registry:ui",
+      "title": "Shatter Shader",
+      "description": "Your picture behind broken glass. The pieces near the pointer shift and catch the light.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/shatter-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "simplex-noise-shader",
+      "type": "registry:ui",
+      "title": "Simplex Noise Shader",
+      "description": "Smooth noise pushed hard until it turns into slow liquid shapes.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/simplex-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "sine-wave-shader",
+      "type": "registry:ui",
+      "title": "Sine Wave Shader",
+      "description": "Three soft waves, one behind the other. The settings move the one in front.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/sine-wave-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "slice-wipe-shader",
+      "type": "registry:ui",
+      "title": "Slice Wipe Shader",
+      "description": "Cuts the picture into strips that slide out left and right in turn.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/slice-wipe-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "smoke-shader",
+      "type": "registry:ui",
+      "title": "Smoke Shader",
+      "description": "Smoke from somewhere below the frame, curling as it climbs. Wave it away with the pointer.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/smoke-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "smoke-fill-shader",
+      "type": "registry:ui",
+      "title": "Smoke Fill Shader",
+      "description": "Smoke that curls inside a shape and cannot get out. Stir it with the pointer.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/smoke-fill-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "smoke-flow-shader",
+      "type": "registry:ui",
+      "title": "Smoke Flow Shader",
+      "description": "The pointer is a stick of incense. Move it slowly.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/smoke-flow-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "pointer"
+      ]
+    },
+    {
+      "name": "solarize-shader",
+      "type": "registry:ui",
+      "title": "Solarize Shader",
+      "description": "Turns the bright parts negative and leaves the dark ones alone, as if someone opened the darkroom door.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/solarize-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "solid-color-shader",
+      "type": "registry:ui",
+      "title": "Solid Color Shader",
+      "description": "One flat color. It is the floor that every other layer stands on.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/solid-color-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "sparkle-shader",
+      "type": "registry:ui",
+      "title": "Sparkle Shader",
+      "description": "Star shaped glints that come and go on the brightest parts of the picture.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/sparkle-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "spherize-shader",
+      "type": "registry:ui",
+      "title": "Spherize Shader",
+      "description": "Wraps the picture around a ball and puts a lamp beside it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/spherize-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "spiral-shader",
+      "type": "registry:ui",
+      "title": "Spiral Shader",
+      "description": "A spiral that turns without getting anywhere. Slow it down before you stare at it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/spiral-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "star-shader",
+      "type": "registry:ui",
+      "title": "Star Shader",
+      "description": "Three points to twelve, fat or thin. Ten fat ones make a price tag.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/star-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "stone-shader",
+      "type": "registry:ui",
+      "title": "Stone Shader",
+      "description": "Presses the picture into rough stone, veins and all.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/stone-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "strands-shader",
+      "type": "registry:ui",
+      "title": "Strands Shader",
+      "description": "Fine threads of light, plucked like strings between two points.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/strands-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "stretch-shader",
+      "type": "registry:ui",
+      "title": "Stretch Shader",
+      "description": "Takes the last row of pixels and pulls it like taffy, all the way to the edge.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/stretch-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "stripes-shader",
+      "type": "registry:ui",
+      "title": "Stripes Shader",
+      "description": "Even stripes at any angle, still or on the move. These belong over a cafe door.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/stripes-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "studio-background-shader",
+      "type": "registry:ui",
+      "title": "Studio Background Shader",
+      "description": "The curved paper wall behind a product photo, with three lamps you can move and tint.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/studio-background-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "sun-burst-shader",
+      "type": "registry:ui",
+      "title": "Sun Burst Shader",
+      "description": "Rays from behind the horizon, turning slowly. Straight off an old matchbox.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/sun-burst-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "surface-3d-shader",
+      "type": "registry:ui",
+      "title": "Surface 3D Shader",
+      "description": "Lays whatever is below it over a moving surface, with light on the slopes. Stripes make a flag.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/surface-3d-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "swirl-shader",
+      "type": "registry:ui",
+      "title": "Swirl Shader",
+      "description": "Two paints that have been stirred once and are still deciding.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/swirl-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "teardrop-shader",
+      "type": "registry:ui",
+      "title": "Teardrop Shader",
+      "description": "Round at the bottom, sharp at the top. Turn it over and it is a map pin.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/teardrop-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "text-shader",
+      "type": "registry:ui",
+      "title": "Text Shader",
+      "description": "Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/text-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "thin-film-shader",
+      "type": "registry:ui",
+      "title": "Thin Film Shader",
+      "description": "Only the edge catches the light, in the colors of oil on water.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/thin-film-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "tilt-shift-shader",
+      "type": "registry:ui",
+      "title": "Tilt Shift Shader",
+      "description": "Keeps one band in focus and lets the rest go, until a real room looks like a dollhouse.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/tilt-shift-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
+      ]
+    },
+    {
+      "name": "time-trail-shader",
+      "type": "registry:ui",
+      "title": "Time Trail Shader",
+      "description": "Whatever moves leaves a glow behind that fades slowly, like headlights in a long exposure.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/time-trail-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "tint-shader",
+      "type": "registry:ui",
+      "title": "Tint Shader",
+      "description": "Lays one color over the whole picture and keeps its light and dark.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/tint-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "trapezoid-shader",
+      "type": "registry:ui",
+      "title": "Trapezoid Shader",
+      "description": "Wide at one end, narrow at the other: a lampshade, a bucket, a road going away.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/trapezoid-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "triangular-grid-shader",
+      "type": "registry:ui",
+      "title": "Triangular Grid Shader",
+      "description": "Triangles set edge to edge, each a shade apart, like folded paper seen from above.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/triangular-grid-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "tritone-shader",
+      "type": "registry:ui",
+      "title": "Tritone Shader",
+      "description": "One color for the shadows, one for the middle, one for the light.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/tritone-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "truchet-shader",
+      "type": "registry:ui",
+      "title": "Truchet Shader",
+      "description": "Quarter circles dropped at random that still join up into one long wandering line.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/truchet-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "twirl-shader",
+      "type": "registry:ui",
+      "title": "Twirl Shader",
+      "description": "Winds the picture around a point, and slowly lets it unwind again.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/twirl-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "venetian-blinds-shader",
+      "type": "registry:ui",
+      "title": "Venetian Blinds Shader",
+      "description": "Slats close over the picture and the next one is already behind them.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-cut"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/venetian-blinds-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "transitions"
+      ]
+    },
+    {
+      "name": "vesica-shader",
+      "type": "registry:ui",
+      "title": "Vesica Shader",
+      "description": "Where two circles overlap. Upright it is a leaf, on its side an eye.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/vesica-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "shapes"
+      ]
+    },
+    {
+      "name": "vhs-shader",
+      "type": "registry:ui",
+      "title": "VHS Shader",
+      "description": "A tape that has been watched too often: noise, bleeding color and a line that will not stay down.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/vhs-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "vibrance-shader",
+      "type": "registry:ui",
+      "title": "Vibrance Shader",
+      "description": "Lifts the quiet colors and leaves the loud ones where they are.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/vibrance-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "color"
+      ]
+    },
+    {
+      "name": "video-texture-shader",
+      "type": "registry:ui",
+      "title": "Video Texture Shader",
+      "description": "A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/video-texture-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "vignette-shader",
+      "type": "registry:ui",
+      "title": "Vignette Shader",
+      "description": "Dims the corners so the eye goes where you want it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/vignette-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "voronoi-shader",
+      "type": "registry:ui",
+      "title": "Voronoi Shader",
+      "description": "Cells that jostle for room. In these colors, the side of a giraffe.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/voronoi-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "voxels-shader",
+      "type": "registry:ui",
+      "title": "Voxels Shader",
+      "description": "Any shape, rebuilt from little lit cubes. A flat shape turns into pixel art.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/voxels-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "water-shader",
+      "type": "registry:ui",
+      "title": "Water Shader",
+      "description": "Water with weight to it: deeper color where it is thick, foam where the waves break.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/water-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "materials"
+      ]
+    },
+    {
+      "name": "watercolor-shader",
+      "type": "registry:ui",
+      "title": "Watercolor Shader",
+      "description": "Lets the colors pool and dry with a darker edge, on paper you can almost feel.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/watercolor-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "wave-distortion-shader",
+      "type": "registry:ui",
+      "title": "Wave Distortion Shader",
+      "description": "Sends waves through the picture, from a slow swell to a hard zigzag.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/wave-distortion-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "distortions"
+      ]
+    },
+    {
+      "name": "waveform-shader",
+      "type": "registry:ui",
+      "title": "Waveform Shader",
+      "description": "Bars that move the way a voice does. Drive the height from a real sound, or let it hum on its own.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/waveform-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "wavelet-noise-shader",
+      "type": "registry:ui",
+      "title": "Wavelet Noise Shader",
+      "description": "Overlapping ripples that look combed, somewhere between fur and wind on water.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/wavelet-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "weave-shader",
+      "type": "registry:ui",
+      "title": "Weave Shader",
+      "description": "Over, under, over, under. Two threads, with the shadow where they cross.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/weave-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "webcam-texture-shader",
+      "type": "registry:ui",
+      "title": "Webcam Texture Shader",
+      "description": "The visitor's camera as a layer, once they have said yes. Here it comes out in two colors of dots.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/webcam-texture-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "wool-shader",
+      "type": "registry:ui",
+      "title": "Wool Shader",
+      "description": "Your picture, as if someone had knitted it over a long winter.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/wool-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "stylize"
+      ]
+    },
+    {
+      "name": "worley-noise-shader",
+      "type": "registry:ui",
+      "title": "Worley Noise Shader",
+      "description": "Distance to the nearest point, drawn as light. These settings give the bright net on the floor of a pool.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/worley-noise-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "textures"
+      ]
+    },
+    {
+      "name": "zoom-blur-shader",
+      "type": "registry:ui",
+      "title": "Zoom Blur Shader",
+      "description": "Everything rushes away from one point, the way it looks when you twist the lens during the shot.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/zoom-blur-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "blurs"
       ]
     }
   ]

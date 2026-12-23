@@ -1,0 +1,19 @@
+{
+  "slug": "loose-letters",
+  "title": "Loose Letters",
+  "kind": "physics text effect",
+  "description": "Words that are only just holding on. Touch a letter and it falls, takes others with it, and lies there to be picked up and thrown.",
+  "category": "text",
+  "tags": ["physics", "falling text", "gravity", "draggable", "playful", "heading", "hero", "animation"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 980,
+  "controls": [
+    { "prop": "gravity", "type": "range", "min": 0.1, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "bounce", "type": "range", "min": 0, "max": 0.8, "step": 0.05, "default": 0.25 }
+  ],
+  "source": { "id": "original" }
+}

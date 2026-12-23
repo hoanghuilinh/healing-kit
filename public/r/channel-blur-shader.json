@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "channel-blur-shader",
+  "type": "registry:ui",
+  "title": "Channel Blur Shader",
+  "description": "Blurs red, green and blue by different amounts, so a sharp white line grows a colored glow.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/channel-blur-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ChannelBlur, Flower, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABwBQCdASoYABIAPrVQn0ynJKKiKAqo4BaJZwDHMYxEcGRszexoeMUtKeSjjQT9XFNYL0YAAP74VPcKpWeMevuVQSLqLYM/IIGQ6dJesnsonxUojPcixVg/D/jTetmttn9nckpbbosE+Bskna2ZZT4SA3DAQkTz8ZwdnFdNjXpcBGqsz+udoEDhKK6zG9bReK0Fry5jPxpedOsG9VP5z97lM7V4/gM5joKGQRMjgAA=\";\n\ntype Look = Omit<ComponentProps<typeof ChannelBlur>, \"ref\" | \"children\">;\n\nexport interface ChannelBlurShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Blurs red, green and blue by different amounts, so a sharp white line grows a colored glow. */\nexport function ChannelBlurShader({ ref, className, children, paused, ...look }: ChannelBlurShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#0b0b0d\" />\n          <Flower color=\"#0b0b0d\" strokeColor=\"#ffffff\" strokeThickness={0.02} radius={0.62} sides={9} innerRatio={0.5} />\n          <ChannelBlur redIntensity={0} greenIntensity={30} blueIntensity={80} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ChannelBlurShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "blurs"
+  ]
+}

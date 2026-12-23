@@ -1,0 +1,19 @@
+{
+  "slug": "fresh-catch",
+  "title": "Fresh Catch",
+  "kind": "pull to refresh",
+  "description": "Pull a list down and a float goes down on its line. When it touches the water you can let go. A bite means news, and the new rows come up out of the water.",
+  "category": "feedback",
+  "tags": ["pull to refresh", "swipe to refresh", "mobile", "feed", "list", "loading", "gesture", "touch"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "canvas",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 26,
+  "tile": 640,
+  "controls": [
+    { "prop": "reach", "type": "range", "min": 60, "max": 140, "step": 4, "default": 88, "unit": "px" },
+    { "prop": "colors", "type": "palette", "default": "Harbor", "options": { "Harbor": ["#1d6478", "#e4572e"], "Pond": ["#3f6b4c", "#e8a317"], "Fjord": ["#27477a", "#e2504c"], "Dusk": ["#84485a", "#e9b44c"] } }
+  ],
+  "source": { "id": "original" }
+}

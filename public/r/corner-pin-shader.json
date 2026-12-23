@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "corner-pin-shader",
+  "type": "registry:ui",
+  "title": "Corner Pin Shader",
+  "description": "Pins each corner of the picture wherever you like: on a billboard, a phone at an angle, the side of a box.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/corner-pin-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CornerPin, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/dunes.webp\";\n\ntype Look = Omit<ComponentProps<typeof CornerPin>, \"ref\" | \"children\">;\n\nexport interface CornerPinShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Pins each corner of the picture wherever you like: on a billboard, a phone at an angle, the side of a box. */\nexport function CornerPinShader({ ref, className, children, paused, src = photo, alt, ...look }: CornerPinShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#e9dfce]\", className)}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n          <ImageTexture url={src} objectFit=\"cover\" transform={{ scale: 1.002 }} />\n          <CornerPin\n            topLeft={{ x: 0.2, y: 0.24 }}\n            topRight={{ x: 0.8, y: 0.1 }}\n            bottomLeft={{ x: 0.2, y: 0.72 }}\n            bottomRight={{ x: 0.8, y: 0.9 }}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CornerPinShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

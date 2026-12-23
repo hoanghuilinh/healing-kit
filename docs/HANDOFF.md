@@ -4,6 +4,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
+- Địa chỉ thật: https://healing-kit.vercel.app. Merge vào `main` là tự lên bản mới. Đang có ba dự án Vercel cùng nối vào repo này (`healing-kit`, `healing-kit-x42f`, `healing-kit-h7l6`), nội dung giống hệt nhau.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
@@ -22,23 +23,35 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 19 xong: Loose Ink (nền mực loang), Quicksilver (nút kim loại lỏng), Radio Check (chữ nhiễu rồi rõ), Out of Step (lưới ảnh lệch nhịp), Heads Up (băng thông báo bóc được), Small Island (đảo nhỏ trên đầu màn hình), Finish My Line (AI viết nối câu), River Delta (biểu đồ dòng chảy).
 - Lô 20 xong: Full Circle (chữ vòng tròn lăn theo trang), Pass It On (nút chia sẻ, kéo thẻ đi được), Card on File (điền thẻ ngay trên mặt thẻ), Story Time (story), Moving Boxes (treemap), Curtain Call (nền cực quang), Dry Run (terminal gõ phím nào cũng ra đúng lệnh), One Link Page (link in bio).
 - Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách).
-- Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng). Tổng 176 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 16 bộ theo việc đang làm (mới: trang tài liệu, câu chuyện cuộn, nơi để ghé, công cụ cho nhóm), một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng).
+- Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ).
+- Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn).
+- Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn).
+- Lô 26 xong: Fine Tune (ô số kéo để chỉnh, gõ được phép tính), Wander Off (bức tường ảnh không có mép), Some Slack (biểu đồ gantt có khoảng nghỉ như lò xo), Lend an Ear (cửa sổ hỗ trợ biết ai đang ngồi ở bàn), Side Talk (bình luận mở nhánh sang cột bên), Fresh Catch (kéo để tải lại, phao câu), Slow Fade (chọn gradient trên bản đồ màu), Fresh Linen (ảnh in trên khăn vải phơi dây).
+- Lô 27 xong: Open Book (xem JSON), Red Line (so code, giữ hoặc bỏ từng chỗ), Short Work (vuốt để thao tác), Strong Suit (biểu đồ radar mở ra thành thanh), Round Here (tìm cửa hàng bằng kim la bàn, không cần bản đồ), Status Page (trang trạng thái dịch vụ), Invoice Page (hoá đơn có phiếu chuyển khoản), By the Yard (dải lụa in chữ luồn qua tiêu đề).
+- Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần).
+- Lô 29 xong: Shader Stage và Shader Cut, hai khung để dùng 201 shader của Shader Effects Inc. (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
+- Lô 30 xong: Give and Take (chia phần trăm, tổng luôn đủ 100), Before I Begin (AI nói ra chỗ nó đang đoán trước khi làm), Any Time but Monday (tô giờ rảnh của cả nhóm), One of Those Weeks (lịch tháng, tuần bận thì cao hơn), Keep the Receipt (hoá đơn in ra từ khe, xé được), Who Said What (bản ghi cuộc họp, bấm chữ là nghe từ chữ đó), Deep End (trang cuộn xuống 11 km dưới biển, màu mất dần theo độ sâu), By Candlelight (tiêu đề đổ bóng theo ngọn nến cầm trên tay). Tổng 234 component `stable`.
+- Khu Shaders xong: 201 shader của Shader Effects Inc., đủ mọi shader trong repo mở của họ. Trang `/shaders` (nhóm, tìm theo việc, rê là chạy) và trang riêng từng shader: thử trên ảnh mẫu, ảnh của mình hoặc logo SVG của mình, chỉnh khoảng 1.870 thông số, code copy đúng theo thứ đang xem, một lệnh cài. Có trong menu, tìm nhanh, trang chủ, docs, changelog, `llms.txt`, sitemap, ảnh chia sẻ.
+- Shader Mixer xong (`/shaders/mix`): chồng tới 12 trong 196 shader như các lớp trong Figma, kéo để đổi thứ tự, blend mode và opacity từng lớp, mọi núm của từng lớp, undo, 12 chồng mẫu, 42 chồng cho nút Surprise me, lưu PNG, link giữ nguyên cả chồng, code ra một component. Trang từng shader có đường sang Mixer mang theo thông số và ảnh đang chỉnh.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 146 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
-1. Sửa theo phản hồi của Linh ở trang xem lại.
-2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 23: trang CV (in ra đúng một trang A4), cùng các ý mới.
+1. Linh xem bản có khu Shaders trên địa chỉ thật, sửa theo phản hồi. Linh đã duyệt lô 24 đến 30 (23/12).
+2. Đo Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
+3. Mở khu Shaders trên máy có card đồ hoạ thật (Chrome, Safari 26, Android): mọi ảnh và bài thử tới giờ đều vẽ bằng CPU.
+4. Lô component tiếp theo chỉ mở khi Linh bảo làm.
 
 ## Chờ Linh
 
-- Nối Vercel: https://vercel.com/new (chọn repo `healing-kit`, giữ nguyên mọi mặc định). `vercel.json` đã tắt deploy cho nhánh `claude/**`.
+- Xoá hai dự án Vercel thừa, giữ `healing-kit` vì địa chỉ gọn. Ba bản giống nhau tranh thứ hạng tìm kiếm của nhau, và mỗi lần merge phải dựng ba lần. Mở Settings của [healing-kit-x42f](https://vercel.com/hoanghuilinhs-projects/healing-kit-x42f/settings) và [healing-kit-h7l6](https://vercel.com/hoanghuilinhs-projects/healing-kit-h7l6/settings), kéo xuống cuối, Delete Project.
+- Ảnh mẫu tham khảo ở repo private: https://github.com/hoanghuilinh/healing-references/pull/1 (không chặn việc gì).
 
 ## Lệnh
 
@@ -47,11 +60,14 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run dev` | Website ở http://localhost:3100 |
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
-| `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
+| `npm run og [tên]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `set-<slug>`: bộ sưu tập, `shaders`, `shader-<id>`, `mixer`, `icon`: favicon) |
+| `node scripts/shader-shots.mjs [id]` | Chụp lại ảnh tĩnh của shader (cần `dev` đang chạy), xong thì `npm run generate`. `mix-<id>` là một chồng mẫu của Shader Mixer, `mixes` là cả 12 |
+| `npm run test -- --project=shaders -g "twirl:"` | Chạy thật một shader bằng WebGPU vẽ trên CPU. Bỏ `-g` là cả 201, khoảng 4 phút |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
+| `node scripts/make-film.mjs pan --still=1280x1920 --K=0 --as=shakshuka 0` | Ví dụ ảnh món ăn; `--K=1 --V=0` ra một quả trứng rời, nền trong suốt |
 | `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
-| `npm run test:install` | Cài mọi component vào dự án trống rồi build |
+| `npm run test:install` | Cài mọi component và shader vào dự án trống rồi build |
 
 ## Quyết định đã chốt
 
@@ -128,3 +144,43 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Your Name Here: còn chỗ trống thì nút Copy không chép mà dẫn tới chỗ trống | Lệnh thủng một lỗ dán vào terminal là lỗi khó hiểu nhất với người mới |
 | 23/12/2026 | Ảnh demo tĩnh dựng từ shader bằng cùng công cụ làm phim | Bộ ảnh cùng một giọng, không mượn ảnh ai, và sửa được từng vật trong cảnh |
 | 23/12/2026 | Trang CV dời sang lô 23, thay bằng Your Name Here | Trang tài liệu cần khối code điền được tên, và khối đó đáng đứng riêng |
+| 23/12/2026 | All Around dùng một đoạn phim quay một vòng, không dùng bộ 36 ảnh | Người dùng chỉ cần điện thoại và một cái bàn xoay; một file nhẹ hơn bộ ảnh nhiều lần và xoay mịn từng độ |
+| 23/12/2026 | Life Size lấy thẻ ngân hàng làm thước | Trình duyệt không cho biết một milimét bằng bao nhiêu điểm. Thẻ nào trên thế giới cũng 85,6 mm. Chưa so thẻ thì nói rõ là "about" |
+| 23/12/2026 | Good Seats chọn cả nhóm ghế liền nhau, không chọn từng ghế | Người ta đi hai người thì cần hai ghế cạnh nhau; đánh đổi: không chọn được ghế rời |
+| 23/12/2026 | Show Of Hands giấu kết quả tới khi trả lời xong | Thấy trước đám đông thì người ta hùa theo; `closed` để chỉ xem kết quả |
+| 23/12/2026 | Loose Letters tự viết bộ vật lý hộp (khoảng 180 dòng), không dùng matter.js | Một file dán vào là chạy, nhẹ hơn khoảng 80 KB. Thử 60 lượt rơi ngoài trình duyệt, lượt nào cũng nằm yên |
+| 23/12/2026 | Product Page mở giỏ hàng nổi trong góc, không khoá trang | Bỏ hàng vào giỏ không phải là muốn trả tiền ngay; người mua ở lại đúng chỗ đang đọc |
+| 23/12/2026 | Think Twice: đồng ý xoá rồi vẫn còn vài giây để hoàn tác, lệnh xoá thật chỉ chạy khi hết giờ | Hộp hỏi "Are you sure?" ai cũng bấm qua. Đánh đổi: đóng trang trong mấy giây đó thì chưa xoá gì, an toàn hơn là xoá nhầm |
+| 23/12/2026 | Two Minds gộp hai câu trả lời theo từng ý, người dùng nhặt ý hay của mỗi bên | Bắt chọn một trong hai là bỏ phí nửa còn lại; đánh đổi: ứng dụng phải chia câu trả lời thành từng ý |
+| 23/12/2026 | Still Up đặt sự cố đúng giờ xảy ra trong ngày, không tô cả ngày một màu | Hỏng 20 phút lúc nửa đêm khác hẳn hỏng cả buổi chiều; tiêu đề tự viết theo sự cố đang diễn ra |
+| 23/12/2026 | Bỏ ý To Scale (số liệu thành chấm tròn), làm Keep Count (vạch đếm tay) | Show Of Hands đã dùng chấm tròn; vạch đếm đọc được bằng mắt và có câu chuyện cho từng vạch |
+| 23/12/2026 | Recipe Page: hình món ăn là hàm nhận số người và bước đang đọc | Đổi số người thì số trứng trong chảo đổi theo. Người dùng thường chỉ có một tấm ảnh thì trả về đúng tấm đó, không phải làm gì thêm |
+| 23/12/2026 | Resume Page in từ một bản dàn riêng, tự tìm cỡ chữ lớn nhất còn vừa một tờ | In thẳng trang web thì gãy trang và phí mực. `@page` nằm trong component nên rời trang là hết tác dụng |
+| 23/12/2026 | Some Slack: kéo một việc trễ thì ăn vào khoảng nghỉ trước, hết khoảng nghỉ mới đẩy việc sau | Biểu đồ gantt thường đẩy cả chuỗi ngay nên ai cũng sợ chạm vào. Khoảng nghỉ vẽ thành lò xo để thấy còn bao nhiêu |
+| 23/12/2026 | Side Talk mở mỗi nhánh thành một cột ngang hàng câu nó trả lời, không thụt lề | Thụt lề tới tầng thứ ba là hết chỗ trên điện thoại. Đánh đổi: mỗi lần đọc một nhánh; nút "Next new" đi qua mọi bình luận mới dù nằm ở nhánh nào |
+| 23/12/2026 | Lend an Ear nói thật ai đang có mặt và khi nào có trả lời, tính theo giờ của người trả lời | Cửa sổ chat ghi "Online" lúc nửa đêm là lời hứa sai đầu tiên với khách |
+| 23/12/2026 | Fresh Catch kéo được cả bằng chuột, và luôn có nút tải lại | Kéo để tải lại vốn chỉ có trên cảm ứng, người dùng bàn phím và chuột không có đường nào |
+| 23/12/2026 | Slow Fade chép ra mã hex từng bước, không dùng `linear-gradient(in oklab)` | Đường cong vòng qua vùng xám không viết được bằng CSS gradient thường, và trình duyệt cũ không hiểu `in oklab`. Đánh đổi: chuỗi CSS dài hơn, khoảng 10 đến 30 mốc |
+| 23/12/2026 | Fresh Linen tự viết mô phỏng vải và vẽ bằng WebGL2 thuần, không dùng three.js | Một file dán vào là chạy, khoảng 2,5 ms mỗi khung hình trên màn rộng (đo ở máy cloud). Đánh đổi: ảnh từ trang khác phải cho phép CORS, không thì về ảnh phẳng |
+| 23/12/2026 | Before I Begin làm luôn với chỗ đoán được tô vàng, không hỏi từng câu | Hỏi năm câu trước khi làm là bắt người dùng làm thay. Đánh đổi: AI phải trả về bản tóm tắt có đánh dấu chỗ đoán |
+| 23/12/2026 | Any Time but Monday chỉ đề nghị khung giờ đủ dài, và luôn nói ai vắng | Lưới màu đậm nhạt bắt người dùng tự dò; ba lựa chọn có tên người thì quyết được ngay |
+| 23/12/2026 | Give and Take: phần nào tăng thì phần kế bên nhường, khoá phần nào thì phần đó đứng yên | Ô nhập riêng lẻ luôn dẫn tới "còn thiếu 3%". Đánh đổi: đổi một số là số khác đổi theo, nên có nút Undo |
+| 23/12/2026 | Keep the Receipt tự vẽ mã vạch Code 39 | Quét được thật (đã đọc lại bằng `zxing`), không thêm thư viện; đánh đổi: mã dài hơn Code 128 |
+| 23/12/2026 | Tiếng demo của Who Said What là giọng ngân nga tổng hợp (`scripts/make-voices.mjs`), không phải giọng người | Không mượn giọng ai; dòng thời gian khớp từng chữ với lời |
+| 23/12/2026 | Số trong Deep End tra từ NOAA, WHOI, PADI và Guinness | Nguồn ghi ở `docs/nguon-tham-khao.md`. Tốc độ mất màu của nước là số gần đúng |
+| 23/12/2026 | Thêm gói `shaders` (MIT, Shader Effects Inc.) | Linh yêu cầu đưa toàn bộ vào kho. Viết lại 201 shader bằng WebGL2 vừa phí công vừa kém bản gốc. Đánh đổi: engine khoảng 300 KB và cần WebGPU, nên mọi đoạn Usage đều nạp trễ, và luôn có ảnh chờ |
+| 23/12/2026 | Khung Shader Stage tắt số liệu sử dụng mà gói này tự gửi về shaders.com | Người dán component về không biết trang của họ đang gửi gì đi. Muốn bật thì sửa một chữ trong file |
+| 23/12/2026 | File, thông số và núm chỉnh của shader do script sinh từ gói đang cài; bố cục, màu và lời giới thiệu viết tay ở `data/shaders/` | Nâng gói là thấy ngay thông số nào đổi, không phải sửa 201 file |
+| 23/12/2026 | Shader có khu riêng, không trộn vào 14 danh mục | 201 món cùng một kiểu sẽ lấn hết 234 component; số đếm cũng để riêng để không ai hiểu nhầm |
+| 23/12/2026 | Ô shader trong lưới chạy ngay trong trang, không qua iframe như component | Shader không có lớp nổi hay breakpoint cần cô lập, và cả lưới dùng chung một engine nên rê là chạy |
+| 23/12/2026 | Shader nào kéo giãn mép thì ảnh nền phóng lên 1,002 lần | Gói gốc làm tròn số lệch ra ngoài ảnh ở khoảng một phần tư số cỡ khung, có lúc trống gần nửa khung. Đánh đổi: mất một điểm ảnh ở mép |
+| 23/12/2026 | Không có WebGPU thì trang shader giữ ảnh tĩnh đã có hiệu ứng và nói rõ lý do; núm chỉnh vẫn đổi code | Khung trống thì người xem tưởng trang hỏng |
+| 23/12/2026 | Ảnh và logo của người xem chỉ nằm trong trình duyệt của họ, không tải lên đâu cả | Người ta sẽ thử bằng ảnh sản phẩm chưa ra mắt |
+| 23/12/2026 | Khung Shader Stage đặt `colorSpace="srgb"` | Mặc định của gói làm màu nhạt đi (chọn `#e4572e` thì ra `#d4613c`). Giờ chọn mã nào ra đúng mã đó, khớp màu thương hiệu và khớp với CSS quanh nó |
+| 23/12/2026 | Cả chồng của Shader Mixer nằm trong địa chỉ trang, không lưu ở đâu khác | Gửi link là gửi cả tác phẩm, và nút Back của trình duyệt hoạt động đúng. Đánh đổi: ảnh riêng của người xem không đi theo link, trang nói rõ điều đó |
+| 23/12/2026 | Bố cục của từng shader được script tách thành chồng lớp (`mix` trong `shader-details.json`), viết tay ở `mixer` khi không tách được | Từ trang một shader sang Mixer phải thấy đúng hình đang xem, tách sẵn từng lớp để chỉnh tiếp, không phải dựng lại từ đầu |
+| 23/12/2026 | Địa chỉ chính là healing-kit.vercel.app | Trong ba dự án Vercel đang nối vào repo, đây là địa chỉ gọn nhất và có trước |
+| 23/12/2026 | Shader Mixer tối đa 12 lớp | Mỗi lớp là một lượt vẽ cả khung; nhiều hơn thì điện thoại không theo kịp |
+| 23/12/2026 | Surprise me rút từ 42 chồng đã nhìn bằng mắt, không ghép ngẫu nhiên | Ghép ngẫu nhiên thì phần lớn ra hình bẩn hoặc trống. Đánh đổi: có hạn, nhưng lần nào bấm cũng ra thứ đáng xem |
+| 23/12/2026 | Hiệu ứng nằm dưới cùng thì không vẽ và không vào code | Nó chưa có gì để biến đổi, gói gốc còn báo lỗi. Hàng lớp ghi rõ "Needs a layer below it" |
+| 23/12/2026 | Núm nào không đổi được gì ở cấu hình hiện tại thì ẩn (`NEEDS` trong `scripts/shaders.mjs`, `idle` trong `data/shaders/`) | Kéo một núm mà hình đứng yên thì người dùng tưởng trang hỏng |

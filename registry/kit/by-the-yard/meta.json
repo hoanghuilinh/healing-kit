@@ -1,0 +1,21 @@
+{
+  "slug": "by-the-yard",
+  "title": "By the Yard",
+  "kind": "ribbon through a headline",
+  "description": "A silk ribbon, printed with your words, that threads itself through a headline: over one letter, under the next. Pull it and the loops run tight on one side and pile up on the other.",
+  "category": "text",
+  "tags": ["ribbon", "marquee", "3d text", "headline", "hero", "webgl", "weave", "drag", "announcement"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 27,
+  "tile": 900,
+  "controls": [
+    { "prop": "colors", "type": "palette", "default": "Garden", "options": { "Garden": ["#2f6b4f", "#f1c6d0", "#fdf6ec"], "Post": ["#e2482b", "#f7c9b4", "#fff6ea"], "Honey": ["#f2b632", "#7a3e12", "#2b1605"], "Harbor": ["#123c69", "#9fc5e8", "#f4f1e8"], "Linen": ["#f6efe2", "#d9583b", "#1c1a17"] } },
+    { "prop": "slack", "type": "range", "min": 0, "max": 1, "step": 0.05, "default": 1 },
+    { "prop": "size", "type": "range", "min": 30, "max": 100, "step": 2, "default": 64, "unit": "px" },
+    { "prop": "speed", "type": "range", "min": -120, "max": 120, "step": 10, "default": 40, "unit": "px/s" }
+  ],
+  "source": { "id": "original" }
+}

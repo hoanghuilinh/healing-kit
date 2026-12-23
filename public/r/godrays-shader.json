@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "godrays-shader",
+  "type": "registry:ui",
+  "title": "Godrays Shader",
+  "description": "Light that falls through a gap somewhere above, with dust moving in it.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/godrays-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Godrays, LinearGradient } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAABwBQCdASoYABIAPrVGnEqnI6KhsBgMAOAWiWUAsR9MQQA8vXlP0vcJV+O7rCAkLGbLb8/MAP4eV2z/NEayiDShpiXtIA5ypXEyPzoG8VW+1cLj9KYnorDYPXoQ7bfaGATwF6OFZDSkOwBlyXtR5lhoabcpmPZrE57uQ8rqOGaZqqC5cu1r3I/sN4CUMwAA\";\n\ntype Look = Omit<ComponentProps<typeof Godrays>, \"ref\" | \"children\">;\n\nexport interface GodraysShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Light that falls through a gap somewhere above, with dust moving in it. */\nexport function GodraysShader({ ref, className, children, paused, ...look }: GodraysShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#04222b]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <LinearGradient colorA=\"#0f6570\" colorB=\"#031a24\" start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} />\n          <Godrays\n            center={{ x: 0.36, y: -0.25 }}\n            density={0.24}\n            intensity={0.75}\n            spotty={0.8}\n            speed={0.4}\n            rayColor=\"#bff5e4\"\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GodraysShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

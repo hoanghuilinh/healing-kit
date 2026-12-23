@@ -1,0 +1,18 @@
+{
+  "slug": "one-of-those-weeks",
+  "title": "One of Those Weeks",
+  "kind": "month calendar",
+  "description": "A month calendar in which a full week is a tall week, so nothing hides behind \"3 more\". Weeks that are over fold thin, events drag to another day, and a click on a day writes a new one right there, time included.",
+  "category": "data",
+  "tags": ["calendar", "month view", "schedule", "events", "planner", "drag and drop", "date", "agenda"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 1000,
+  "controls": [
+    { "prop": "startOn", "type": "range", "min": 0, "max": 6, "step": 1, "default": 0 }
+  ],
+  "source": { "id": "original" }
+}

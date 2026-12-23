@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "perspective-shader",
+  "type": "registry:ui",
+  "title": "Perspective Shader",
+  "description": "Lays whatever is below it flat and tilts it away, all the way to the horizon.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/perspective-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Checkerboard, Perspective } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRgABAABXRUJQVlA4IPQAAACwBgCdASoYABIAPrVOokwnJCMiKAqo4BaJYjuCCx/NYdZ6i+Ai49tR6YAPO+zbkrvDKIjOMdkXeM9pDLx30AD+6rC+cPudcIILs5i/LLafw1KVA9NyAN5h0vZP/uevb+v513NN9VKRwLXkU/2q/97/j/+O79+Bk3I/F3Ge/JKpI7HwElPDfR6M43TPr69w7be52u9Z/0W7EB9blz+VZcWB/uiP8g7sg8t+idlfP9rZ9Rp/Sb6uE0zsK5eX6edEkuk++w+BZMyl2U8DylOdLwPKWesyf/OHaVxsdEp4lEAZ3KLifjkDhAFXpa65MogTpyahAAAA\";\n\ntype Look = Omit<ComponentProps<typeof Perspective>, \"ref\" | \"children\">;\n\nexport interface PerspectiveShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Lays whatever is below it flat and tilts it away, all the way to the horizon. */\nexport function PerspectiveShader({ ref, className, children, paused, ...look }: PerspectiveShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f3b27a]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <Checkerboard colorA=\"#f8ead2\" colorB=\"#b5452c\" cells={22} />\n          <Perspective tilt={64} pan={0} zoom={1.6} offset={{ x: 0.5, y: 0.5 }} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PerspectiveShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

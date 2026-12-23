@@ -1,0 +1,182 @@
+import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+import mixes from "../data/mixes.json" with { type: "json" };
+import shaders from "../lib/generated/shader-names.json" with { type: "json" };
+
+// Chạy với WebGPU vẽ bằng CPU (cờ ở playwright.config.ts). Phần trang web không cần WebGPU thì nằm ở site.spec.ts.
+
+/** Gom lỗi console và lỗi trang, trừ cảnh báo của chính bộ vẽ giả lập. */
+function errors(page: Page) {
+  const list: string[] = [];
+  page.on("pageerror", (error) => list.push(error.message));
+  page.on("console", (message) => message.type() === "error" && list.push(message.text()));
+  page.on("request", (request) => /shaders\.com/.test(request.url()) && list.push(`gọi ra ngoài: ${request.url()}`));
+  return list;
+}
+
+/** Các màu khác nhau trong ảnh chụp, gộp những màu gần nhau (mỗi kênh một chữ số hex). Khung trống thì chỉ có một. */
+async function colors(page: Page) {
+  const shot = (await page.screenshot()).toString("base64");
+  return page.evaluate(async (shot) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
+    const pen = new OffscreenCanvas(80, 60).getContext("2d")!;
+    pen.drawImage(image, 0, 0, 80, 60);
+    const { data } = pen.getImageData(0, 0, 80, 60);
+    const seen = new Set<number>();
+    for (let i = 0; i < data.length; i += 4) seen.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
+    return [...seen];
+  }, shot);
+}
+const order = (page: Page, message: object) => page.evaluate((message) => window.postMessage(message, location.origin), message);
+
+for (const { id } of shaders)
+  test(`${id}: chạy được, không lỗi, không trống`, async ({ page }) => {
+    const list = errors(page);
+    await page.setViewportSize({ width: 480, height: 360 });
+    await page.goto(`/preview/shader?id=${id}&theme=light`);
+    await expect(page.locator(id === "html-in-canvas" ? "canvas" : "[data-state=live]").first()).toBeAttached({ timeout: 90_000 });
+    // Ảnh tĩnh lót dưới phải nhường chỗ, nếu không thì đang đếm màu của nó chứ không phải của shader.
+    await page.addStyleTag({ content: "[data-state] > img { visibility: hidden }" });
+    // Solid Color thì đúng là chỉ có một màu, và phải là màu của nó.
+    if (id === "solid-color") await expect.poll(() => colors(page), { timeout: 20_000 }).toEqual([0xe52]);
+    else await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBeGreaterThan(2);
+    expect(list).toEqual([]);
+  });
+
+for (const [path, picture] of [["/shaders/aurora", "aurora"], ["/shaders/mix", "mix-honey"]])
+  test(`${path}: mạng chậm thì ảnh tĩnh ở lại tới khi shader vẽ được`, async ({ page }) => {
+    let arrive = () => {};
+    const engine = new Promise<void>((done) => (arrive = done));
+    await page.route(/\.js(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes("GpuUnavailableError")) await engine;
+      await route.fulfill({ response, body });
+    });
+    await page.goto(path);
+    const still = page.locator(`img[src="/shaders/${picture}.webp"][fetchpriority="high"]`);
+    await expect(page.frameLocator("iframe").locator("main")).toBeAttached();
+    await page.waitForTimeout(7000);
+    await expect(still).toBeVisible();
+    arrive();
+    await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 60_000 });
+    await expect(still).toHaveCount(0);
+    // Trang còn đang tải thêm file khi test đã xong.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  });
+
+// Khung Shader Stage lo việc đứng yên cho mọi shader, nên thử mỗi kiểu một món.
+for (const id of ["aurora", "twirl", "ink-flow", "page-peel", "video-texture"])
+  test(`${id}: giảm chuyển động thì đứng yên`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 480, height: 360 });
+    await page.goto(`/preview/shader?id=${id}`);
+    await expect(page.locator("[data-state=held]")).toBeAttached({ timeout: 90_000 });
+    await page.waitForTimeout(1200);
+    const first = await page.screenshot();
+    await page.waitForTimeout(700);
+    expect(first.equals(await page.screenshot())).toBe(true);
+    expect((await colors(page)).length).toBeGreaterThan(2);
+  });
+
+test("ảnh kéo giãn ở mép không để lộ khoảng trống", async ({ page }) => {
+  // Cỡ khung này làm gói gốc làm tròn số lệch: không có phần phóng 0,2% thì gần nửa khung là khoảng trống.
+  await page.setViewportSize({ width: 824, height: 608 });
+  await page.goto("/preview/shader?id=twirl&theme=light");
+  await page.addStyleTag({ content: "html, body, body * { background: #f0f !important } img { visibility: hidden }" });
+  await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await order(page, { kit: "props", props: { center: { x: 0.25, y: 0.3 }, intensity: 2.4 } });
+  await page.waitForTimeout(1500);
+  const shot = (await page.screenshot()).toString("base64");
+  const empty = await page.evaluate(async (shot) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
+    const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const { data } = pen.getImageData(0, 0, image.width, image.height);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 240 && data[i + 1] < 40 && data[i + 2] > 240) n++;
+    return n / (data.length / 4);
+  }, shot);
+  expect(empty).toBeLessThan(0.001);
+});
+
+test("trang shader: chỉnh màu thì hình đổi theo, xem được trên ảnh khác", async ({ page }) => {
+  const list = errors(page);
+  await page.goto("/shaders/duotone");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const canvas = frame.locator("canvas").first();
+  const before = await canvas.screenshot();
+  await page.getByRole("button", { name: "New colors" }).click();
+  await expect(async () => expect((await canvas.screenshot()).equals(before)).toBe(false)).toPass({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Petals", exact: true }).click();
+  await expect(frame.locator("img[src='/art/petals.webp']")).toBeAttached();
+  await expect(page).toHaveURL(/picture=petals/);
+  expect(list).toEqual([]);
+});
+
+test("tường shader: rê chuột vào thì chạy, rời đi thì dừng", async ({ page }) => {
+  await page.goto("/shaders?q=satin");
+  const card = page.locator("[data-work]").first();
+  await expect(card).toContainText("Satin");
+  await card.hover();
+  await expect(card.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await page.mouse.move(5, 5);
+  await expect(card.locator("canvas")).toHaveCount(0);
+});
+
+// Shader Mixer: chồng nào có sẵn cũng phải chạy, không lỗi, không trống.
+for (const { id, mix } of mixes.start)
+  test(`chồng ${id}: chạy được, không lỗi, không trống`, async ({ page }) => {
+    const list = errors(page);
+    await page.setViewportSize({ width: 480, height: 360 });
+    await page.goto(`/preview/mix?${mix}`);
+    await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+    await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBeGreaterThan(3);
+    expect(list).toEqual([]);
+  });
+
+test("mixer: thêm, đổi chỗ, ẩn lớp thì hình đổi theo; lưu được PNG, link chép đúng", async ({ page }) => {
+  const list = errors(page);
+  // Hai lớp này đứng yên, nên hình chỉ đổi khi chồng lớp đổi.
+  await page.goto("/shaders/mix?mix=stripes.twirl&2.intensity=2&bg=123456");
+  const frame = page.frameLocator("iframe");
+  const canvas = frame.locator("canvas").first();
+  await expect(frame.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  /** Hình trong khung khi đã đứng yên, và phải khác hình trước. */
+  const look = async (before?: Buffer) => {
+    let now = await canvas.screenshot();
+    await expect(async () => {
+      const last = now;
+      await page.waitForTimeout(250);
+      now = await canvas.screenshot();
+      expect(now.equals(last)).toBe(true);
+      expect(before && now.equals(before)).toBeFalsy();
+    }).toPass({ timeout: 20_000 });
+    return now;
+  };
+  const first = await look();
+  // Rê chuột trên một shader là thấy thử ngay, chưa cần chọn.
+  await page.getByRole("button", { name: "Add layer" }).click();
+  await page.getByRole("textbox", { name: "Search layers by name or purpose" }).fill("invert");
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name: "Invert", exact: true }).hover();
+  const tried = await look(first);
+  await expect(page).toHaveURL(/mix=stripes\.twirl&/);
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name: "Invert", exact: true }).click();
+  await expect(page).toHaveURL(/mix=stripes\.twirl\.invert&/);
+  await page.getByRole("button", { name: "Show Invert" }).click();
+  await look(tried);
+  // Hiệu ứng xuống dưới cùng thì không còn gì để xoáy.
+  const straight = await look();
+  await page.getByRole("button", { name: "Move Twirl, 2 of 3" }).press("ArrowDown");
+  await look(straight);
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: "Save as PNG" }).click()]);
+  expect(file.suggestedFilename()).toBe("shader-mix.png");
+  const { data, info } = await sharp(await file.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  expect(info.width).toBeGreaterThan(600);
+  expect(data[3]).toBe(255);
+  await page.getByRole("button", { name: "Copy link to this mix" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/shaders/mix?mix=twirl.stripes.invert&1.intensity=2&3.off=1&bg=123456");
+  expect(list).toEqual([]);
+});

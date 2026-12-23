@@ -1,0 +1,114 @@
+"use client";
+
+import * as React from "react";
+import { ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
+
+import { mix, recolor } from "@/lib/colors";
+import { encode, inPlay, parse, same, type Control, type Values } from "@/lib/controls";
+import { cn } from "@/lib/utils";
+
+import { Knob, type KnobProps } from "./knobs";
+import { useUrl } from "./use-url";
+
+type Patch = (changes: Record<string, string | null>) => void;
+export type Tuning = ReturnType<typeof tuningOf>;
+export const readValues = (controls: Control[], read: (prop: string) => string | null): Values => Object.fromEntries(controls.map((c) => [c.prop, parse(c, read(c.prop))]));
+/** What is set, what has changed, and how to change more. Where it is kept is up to `patch`. */
+export function tuningOf(controls: Control[], values: Values, patch: Patch) {
+  const shown = inPlay(controls, values);
+  return {
+    values,
+    shown,
+    changed: shown.filter((c) => !same(c, values[c.prop])),
+    set: (next: Values) => patch(Object.fromEntries(controls.filter((c) => c.prop in next).map((c) => [c.prop, same(c, next[c.prop]) ? null : encode(c, next[c.prop])]))),
+    reset: () => patch(Object.fromEntries(controls.map((c) => [c.prop, null]))),
+  };
+}
+
+/** The settings of one piece, kept in the address of the page. */
+export function useTuning(controls: Control[]) {
+  const [params, patch] = useUrl();
+  const values = React.useMemo(() => readValues(controls, (prop) => params.get(prop)), [controls, params]);
+  return { params, patch, ...tuningOf(controls, values, patch) };
+}
+
+// Groups people reach for first, and the ones that are rarely needed.
+const ORDER = ["Layer", "Shape", "Text", "Transition", "Colors", "Color", "Inks", "", "Stroke", "Interaction", "Animation", "Position"];
+const rank = (group = "") => (ORDER.includes(group) ? ORDER.indexOf(group) : ORDER.indexOf(""));
+const button = "flex h-11 items-center gap-1.5 rounded-full px-2 text-label hover:text-foreground";
+
+interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo"> {
+  controls: Control[];
+  tuning: Tuning;
+  className?: string;
+}
+
+export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
+  const { values, shown, changed, set, reset } = tuning;
+  const [turn, setTurn] = React.useState(0);
+  const palette = recolor(shown, turn);
+  if (!controls.length) return null;
+
+  const sorted = [...controls].sort((a, b) => rank(a.group) - rank(b.group));
+  const names = [...new Set(sorted.map((c) => c.group ?? ""))];
+  // A short panel goes without headings, so each setting has to say its full name.
+  const flat = controls.length < 9 || names.length < 2;
+  const knob = (control: Control) =>
+    !shown.includes(control) ? null : control.type === "stops" && !values[control.prop] ? (
+      <button key={control.prop} type="button" onClick={() => set({ [control.prop]: [0, 0.5, 1].map((position) => ({ color: mix(String(values.colorA), String(values.colorB), position), position })) })} className="-ml-2 flex h-11 items-center gap-2 rounded-full px-2 text-label hover:text-foreground">
+        <PlusIcon size={15} />
+        Blend more than two colors
+      </button>
+    ) : (
+      <Knob key={control.prop} control={!flat && control.within ? { ...control, label: control.within } : control} value={values[control.prop]} onChange={(value) => set({ [control.prop]: value })} {...rest} />
+    );
+  const sections = names.map((name) => ({ name, list: sorted.filter((c) => (c.group ?? "") === name), open: sorted.findIndex((c) => (c.group ?? "") === name) < 7 }));
+
+  return (
+    <section aria-label="Settings" className={cn("mt-6 border-t pt-4", className)}>
+      <div className="flex h-9 items-center">
+        <h2 className="mr-auto text-body font-medium">Tune it</h2>
+        {changed.length > 0 && (
+          <button type="button" onClick={reset} className={button}>
+            <UndoIcon size={15} />
+            Reset
+          </button>
+        )}
+        {palette && (
+          <button
+            type="button"
+            onClick={() => {
+              set(palette);
+              setTurn(turn + 1);
+            }}
+            className={cn(button, "-mr-2")}
+          >
+            <ColorPalette2Icon size={15} />
+            New colors
+          </button>
+        )}
+      </div>
+      {flat ? (
+        <div className="mt-2 space-y-1">{sorted.map(knob)}</div>
+      ) : (
+        <div className="mt-2">
+          {sections.map(({ name, list, open }) => {
+            const own = changed.filter((c) => list.includes(c)).length;
+            return (
+              list.some((c) => shown.includes(c)) && (
+                <details key={name} open={open} className="group border-b last:border-b-0">
+                  <summary className="flex h-11 cursor-pointer list-none items-center gap-2 text-label font-medium [&::-webkit-details-marker]:hidden">
+                    <span className="mr-auto">{name}</span>
+                    {own > 0 && <span className="font-normal text-muted-foreground group-open:hidden">{own} changed</span>}
+                    <ChevronDownIcon size={15} className="text-muted-foreground transition-transform duration-150 group-open:rotate-180" />
+                  </summary>
+                  <div className="space-y-1 pt-1 pb-3">{list.map(knob)}</div>
+                </details>
+              )
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

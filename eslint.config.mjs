@@ -9,6 +9,6 @@ export default defineConfig([
   ...nextTs,
   { rules: { "@next/next/no-img-element": "off" } },
   { files: ["**/*.tsx"], plugins: { kit: { rules: { "late-ref": lateRef } } }, rules: { "kit/late-ref": "error" } },
-  { files: ["*.mjs"], rules: { "import/no-anonymous-default-export": "off" } },
+  { files: ["*.mjs", "data/**/*.mjs"], rules: { "import/no-anonymous-default-export": "off" } },
   globalIgnores([".next/**", "out/**", "next-env.d.ts", "lib/generated/**", "components/ui/**", "registry/lib/**", "public/**", "test-results/**", "playwright-report/**"]),
 ]);

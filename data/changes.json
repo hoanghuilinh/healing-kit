@@ -1,1 +1,4 @@
-[]
+[
+  { "date": "2026-12-23", "href": "/shaders/mix", "name": "Shader Mixer", "text": "Stack shaders like the layers of a design tool. Drag them into order, blend and tune each one, then take the whole stack home as one component. The link keeps your mix." },
+  { "date": "2026-12-23", "href": "/shaders", "name": "Shaders", "text": "201 effects that run on the graphics card, from glass and chrome to ink, silk and film grain. Every one has its settings, its code and an install command, and works on your own picture." }
+]

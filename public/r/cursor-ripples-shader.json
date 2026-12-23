@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cursor-ripples-shader",
+  "type": "registry:ui",
+  "title": "Cursor Ripples Shader",
+  "description": "The picture lies under a few inches of water, and the pointer is your finger.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/cursor-ripples-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CursorRipples, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof CursorRipples>, \"ref\" | \"children\">;\n\nexport interface CursorRipplesShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** The picture lies under a few inches of water, and the pointer is your finger. */\nexport function CursorRipplesShader({ ref, className, children, paused, src = photo, alt, ...look }: CursorRipplesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n          <ImageTexture url={src} objectFit=\"cover\" transform={{ scale: 1.002 }} />\n          <CursorRipples intensity={13} decay={7} radius={0.5} chromaticSplit={0.8} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CursorRipplesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "pointer"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "slug": "side-talk",
+  "title": "Side Talk",
+  "kind": "comment section",
+  "description": "Comments where every branch opens next to the comment it answers, at full width. One button walks through everything new, wherever it is.",
+  "category": "blocks",
+  "tags": ["comments", "thread", "nested replies", "discussion", "forum", "replies", "conversation", "unread", "likes"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 26,
+  "tile": 1040,
+  "controls": [
+    { "prop": "placeholder", "type": "text", "default": "What do you think?" },
+    {
+      "prop": "color",
+      "type": "palette",
+      "options": {
+        "Honey": "#87590f",
+        "Lake": "#1f5f8b",
+        "Moss": "#48682d",
+        "Rose": "#a23b5a"
+      },
+      "default": "Honey"
+    }
+  ],
+  "source": { "id": "original" }
+}

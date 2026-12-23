@@ -103,12 +103,17 @@ export function StillWater({ ref, colors = DEFAULT_COLORS, rain = 3, breeze = 0.
   const shader = React.useRef<ReturnType<typeof createShader>>(null);
   const drops = React.useRef<number[]>(Array(DROPS * 3).fill(-99));
   const trail = React.useRef({ x: 0, y: 0 });
+  const clock = React.useRef([0, 0]);
 
   const look = () => ({ "uColors[0]": colors.slice(0, 3).flatMap(hexToRgb), "uDrops[0]": drops.current, uBreeze: breeze, uLight: light });
   const paint = React.useEffectEvent(() => shader.current?.set(look()));
   const add = (at?: readonly [number, number]) => {
     if (!at || !shader.current) return;
-    drops.current = [...drops.current.slice(3), ...at, shader.current.now()];
+    const [now, real] = [shader.current.now(), performance.now()];
+    // Water that is held still has a clock that stands still. A drop would only leave a dent in it.
+    if (now === clock.current[0] && real - clock.current[1] > 100) return;
+    clock.current = [now, real];
+    drops.current = [...drops.current.slice(3), ...at, now];
     shader.current.set(look());
   };
   const drop = React.useEffectEvent(add);

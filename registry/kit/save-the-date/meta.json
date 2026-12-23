@@ -1,0 +1,29 @@
+{
+  "slug": "save-the-date",
+  "title": "Save The Date",
+  "kind": "add to calendar button",
+  "description": "Puts something in anyone's calendar: Apple, Google, Outlook or a file. The pages turn to the day, and it says what time that is where you are.",
+  "category": "buttons",
+  "tags": ["add to calendar", "calendar button", "event", "ics", "invitation", "wedding", "google calendar", "outlook"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 23,
+  "tile": 900,
+  "controls": [
+    { "prop": "remind", "type": "range", "min": 0, "max": 10080, "step": 60, "default": 1440, "unit": "min" },
+    {
+      "prop": "strip",
+      "type": "palette",
+      "default": "Red",
+      "options": {
+        "Red": "#c8402c",
+        "Green": "#2f7d5b",
+        "Blue": "#2f66b5",
+        "Ink": "#22222a"
+      }
+    }
+  ],
+  "source": { "id": "original" }
+}

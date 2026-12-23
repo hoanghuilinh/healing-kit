@@ -1,0 +1,30 @@
+{
+  "slug": "some-slack",
+  "title": "Some Slack",
+  "kind": "gantt chart",
+  "description": "A plan you can push around. The room each task has is a spring: push it together, and only then the next one has to move.",
+  "category": "data",
+  "tags": ["gantt", "timeline", "project plan", "schedule", "roadmap", "dependencies", "critical path", "drag", "tasks", "deadline"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 26,
+  "tile": 1040,
+  "controls": [
+    { "prop": "weekends", "type": "switch", "default": false },
+    { "prop": "day", "type": "range", "min": 14, "max": 60, "step": 2, "default": 20, "unit": "px" },
+    {
+      "prop": "color",
+      "type": "palette",
+      "options": {
+        "Pine": "#0f766e",
+        "Rust": "#b4470f",
+        "Navy": "#1d4f91",
+        "Plum": "#8f3a70"
+      },
+      "default": "Pine"
+    }
+  ],
+  "source": { "id": "original" }
+}

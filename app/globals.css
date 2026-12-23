@@ -220,6 +220,18 @@
   &:active::-webkit-slider-thumb {
     scale: 1.2;
   }
+  /* Vòng focus ôm núm kéo. Ôm cả vùng chạm cao 44px thì nó cắt ngang dòng tên ở trên. */
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
 }
 
 .shiki,
@@ -230,11 +242,25 @@
 .dark .shiki span {
   color: var(--shiki-dark);
 }
+.shiki .line {
+  display: block;
+  min-height: 1lh;
+}
+.shiki .line[hidden] {
+  display: none;
+}
+/* .line ở đây để thắng luật tô màu cho nền tối ở trên. */
+.shiki .line [data-tuned],
+.shiki .line [data-tuned] span {
+  color: var(--background);
+}
 .shiki [data-tuned] {
   border-radius: 3px;
   background: var(--foreground);
-  color: var(--background);
   box-shadow: 0 0 0 2px var(--foreground);
+}
+.shiki [data-tuned="many"] {
+  box-shadow: 2px 0 0 var(--foreground), -2px 0 0 var(--foreground);
 }
 
 .stage[data-tile] {
