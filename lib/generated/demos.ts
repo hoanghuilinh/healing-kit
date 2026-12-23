@@ -136,6 +136,7 @@ export const demos = {
   "ring-gallery": dynamic(() => import("@/registry/kit/ring-gallery/demo")),
   "river-delta": dynamic(() => import("@/registry/kit/river-delta/demo")),
   "room-left": dynamic(() => import("@/registry/kit/room-left/demo")),
+  "round-here": dynamic(() => import("@/registry/kit/round-here/demo")),
   "route-line": dynamic(() => import("@/registry/kit/route-line/demo")),
   "rubber-stamp": dynamic(() => import("@/registry/kit/rubber-stamp/demo")),
   "save-status": dynamic(() => import("@/registry/kit/save-status/demo")),

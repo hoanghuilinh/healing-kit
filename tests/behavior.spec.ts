@@ -5443,3 +5443,85 @@ test("strong-suit: bỏ bớt một thứ thì nói điểm mạnh nhất của 
   await page.getByRole("button", { name: "Finish: Old Ferry 8" }).focus();
   await expect(page.getByText("Finish Old Ferry 8")).toBeVisible();
 });
+
+test("round-here: gần xếp trước, kim chỉ đúng hướng, chỉ hiện nơi đang mở", async ({ page }) => {
+  await open(page, "round-here", 1100);
+  const at = (time: string) => tune(page, { moment: Date.parse(time) });
+  const rows = page.getByRole("listitem").filter({ has: page.locator("button[aria-expanded]") });
+  await expect(async () => {
+    await at("2026-12-23T13:40:00Z");
+    await expect(page.getByRole("button", { name: /^Upper Market/ })).toContainText("Closes in 20 min", { timeout: 300 });
+  }).toPass();
+  expect(await rows.locator("button[aria-expanded] .font-medium").allTextContents()).toEqual(["Station Arch", "Mill Lane", "Upper Market", "Cable Street", "Quay 4", "Orchard Steps", "Tram Depot"]);
+  await expect(page.getByRole("button", { name: /^Quay 4/ })).toHaveText(/10 min, south-west\s*Opens at 5 AM tomorrow/);
+  // Chấm trên mặt la bàn nằm đúng phía so với tâm, và kim dừng ở đúng hướng đó.
+  const needle = () => page.locator("svg path[fill='#d8492b']").evaluate((one) => (parseFloat(getComputedStyle(one).rotate) + 360) % 360);
+  await page.getByRole("button", { name: /^Quay 4/ }).hover();
+  await expect.poll(needle).toBeCloseTo(203, 0);
+  const [middle, dot] = await page.evaluate(() => {
+    const circles = [...document.querySelectorAll("svg circle[r='5.5']")].map((one) => one.getBoundingClientRect());
+    const cap = document.querySelector("svg circle[r='7']")!.getBoundingClientRect();
+    return [[cap.x + cap.width / 2, cap.y + cap.height / 2], [circles[4].x + circles[4].width / 2, circles[4].y + circles[4].height / 2]];
+  });
+  expect((Math.atan2(dot[0] - middle[0], middle[1] - dot[1]) * 180) / Math.PI + 360).toBeCloseTo(203, 0);
+
+  await page.getByRole("button", { name: "Open now" }).click();
+  await expect(page.getByRole("button", { name: /^Quay 4/ })).not.toBeInViewport();
+  await expect(page.getByRole("button", { name: /^Tram Depot/ })).toBeInViewport();
+  // Nửa đêm giờ ở đó: không nơi nào mở, và nói nơi mở sớm nhất.
+  await at("2026-12-23T03:40:00Z");
+  await expect(page.getByText("Nothing is open right now. Quay 4 is first: it opens at 5 AM.")).toBeVisible();
+  // Mở qua đêm thì một giờ sáng vẫn là đang mở.
+  await tune(page, { moment: Date.parse("2026-12-23T01:00:00Z"), places: [{ name: "Night Oven", at: [41.147, -8.61], hours: ["22:00", "4:00"] }] });
+  await expect(page.getByRole("button", { name: /^Night Oven/ })).toContainText("Open until 4 AM");
+});
+
+test("round-here: lấy vị trí thì tính lại từ đó, ở quá xa hay không cho phép đều nói rõ", async ({ page, context }) => {
+  await open(page, "round-here", 1100);
+  const locate = page.getByRole("button", { name: "Use my location" });
+  await expect(async () => {
+    await locate.click({ timeout: 300 });
+    await expect(page.getByText("Your browser keeps your location to itself.")).toBeVisible({ timeout: 400 });
+  }).toPass();
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 10.77, longitude: 106.7 });
+  await locate.click();
+  await expect(page.getByText("You are 11,246 km away, so this still looks from Central Station.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Station Arch/ })).toHaveAttribute("aria-expanded", "true");
+  // Trình duyệt được dùng lại vị trí cũ trong một phút.
+  await page.evaluate(() => (navigator.geolocation.getCurrentPosition = (done) => done({ coords: { latitude: 41.1449, longitude: -8.6205 } } as GeolocationPosition)));
+  await locate.click();
+  await expect(page.getByText("From where you are.")).toBeVisible();
+  await expect(page.getByRole("listitem").first()).toContainText("Tram Depot");
+  await expect(page.getByRole("button", { name: /^Tram Depot/ })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Back to Central Station" }).click();
+  await expect(page.getByRole("listitem").first()).toContainText("Station Arch");
+});
+
+test("round-here: trên điện thoại thì mặt la bàn xoay theo người, chữ không bao giờ lộn ngược", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 }, baseURL: test.info().project.use.baseURL, permissions: ["accelerometer", "gyroscope", "magnetometer"] });
+  const page = await context.newPage();
+  await page.goto("/preview/round-here");
+  const face = (way: number) => page.evaluate((alpha) => window.dispatchEvent(Object.assign(new Event("deviceorientationabsolute"), { alpha })), 360 - way);
+  const turn = page.getByRole("button", { name: "Turn with me" });
+  await turn.tap();
+  await expect(turn).toHaveAttribute("aria-pressed", "true");
+  for (const [way, told] of [[98, "Straight ahead"], [60, "A little to the right"], [190, "To your left"], [280, "Behind you"], [0, "To your right"]] as const) {
+    await face(way);
+    await expect(page.getByText(told, { exact: true })).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<SVGTextElement>("text:has(textPath)")].filter((one) => {
+            const screen = one.getScreenCTM()!;
+            const [from, to] = [one.getStartPositionOfChar(0), one.getEndPositionOfChar(one.getNumberOfChars() - 1)].map((point) => point.matrixTransform(screen));
+            return to.x < from.x - 4;
+          }).length,
+        ),
+      )
+      .toBe(0);
+  }
+  await turn.tap();
+  await expect(page.getByText("2 min, east").first()).toBeVisible();
+  await context.close();
+});

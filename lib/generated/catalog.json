@@ -2842,6 +2842,30 @@
     "tile": 720
   },
   {
+    "slug": "round-here",
+    "title": "Round Here",
+    "kind": "store locator without a map",
+    "description": "Finds a shop with a needle instead of a map: how many minutes on foot, which way, and whether the door is open. No map service, no key, and on a phone the dial turns with you.",
+    "category": "blocks",
+    "tags": [
+      "store locator",
+      "find a store",
+      "locations",
+      "nearby",
+      "compass",
+      "geolocation",
+      "directions",
+      "distance",
+      "opening hours",
+      "branches"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 1040
+  },
+  {
     "slug": "route-line",
     "title": "Route Line",
     "kind": "scroll animated timeline",

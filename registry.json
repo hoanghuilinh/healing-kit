@@ -2321,6 +2321,24 @@
       ]
     },
     {
+      "name": "round-here",
+      "type": "registry:ui",
+      "title": "Round Here",
+      "description": "Finds a shop with a needle instead of a map: how many minutes on foot, which way, and whether the door is open. No map service, no key, and on a phone the dial turns with you.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/round-here/round-here.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "route-line",
       "type": "registry:ui",
       "title": "Route Line",
