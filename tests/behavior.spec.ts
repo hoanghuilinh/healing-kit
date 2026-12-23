@@ -4109,3 +4109,85 @@ test("quick-flick: ngón tay giữ thì vòng mở, tên lệnh hiện phía tr�
   await expect(page.locator("img")).toHaveCount(4);
   await context.close();
 });
+
+test("step-back: cuộn thì lùi ra tới khi thấy cả tường, bấm tranh nào thì bước lại gần tranh đó", async ({ page }) => {
+  await open(page, "step-back", 1280);
+  const wall = page.locator("[data-part=wall]");
+  /** Đang nhìn gần gấp mấy lần so với lúc thấy cả tường. */
+  const zoom = () => wall.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
+  await expect.poll(zoom).toBeGreaterThan(3.5);
+  const first = page.getByRole("button", { name: /^Low sun/ });
+  // Sát mặt tranh: tranh đầu phủ kín màn hình, không hở khung.
+  const close = (await first.locator("img").boundingBox())!;
+  expect(close.x).toBeLessThan(0);
+  expect(close.y).toBeLessThan(0);
+  expect(close.x + close.width).toBeGreaterThan(1280);
+  expect(close.y + close.height).toBeGreaterThan(720);
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 0.8));
+  await expect.poll(zoom).toBeLessThan(3);
+  expect(await zoom()).toBeGreaterThan(1.2);
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 1.65));
+  await expect.poll(zoom).toBe(1);
+  await expect(page.locator("[data-part=opening]")).toHaveAttribute("inert", "");
+  // Không tranh nào đè lên tranh nào.
+  const boxes = await page.locator("[data-shot]").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()));
+  for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).toBe(false);
+
+  const label = page.locator("[data-part=label]");
+  await page.getByRole("button", { name: /^Shade, finally/ }).click();
+  await expect(label.getByText("Shade, finally")).toBeVisible();
+  await expect.poll(zoom).toBeGreaterThan(2.5);
+  await page.keyboard.press("ArrowRight");
+  await expect(label.getByText("Second cup")).toBeVisible();
+  const cup = page.getByRole("button", { name: /^Second cup/ });
+  await expect.poll(async () => Math.round((await cup.boundingBox())!.x + (await cup.boundingBox())!.width / 2)).toBe(640);
+  await label.getByRole("button", { name: "Next picture" }).click();
+  await expect(cup).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await expect(label).toHaveAttribute("inert", "");
+  await expect.poll(zoom).toBe(1);
+  // Cuộn đi là rời tranh.
+  await cup.click();
+  await expect(cup).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(zoom).toBeGreaterThan(3);
+  await page.mouse.wheel(0, -500);
+  await expect(cup).toHaveAttribute("aria-pressed", "false");
+});
+
+test("step-back: phím Tab đưa máy quay theo, tới chữ trên tường thì lùi hết", async ({ page }) => {
+  await open(page, "step-back", 1280);
+  const wall = page.locator("[data-part=wall]");
+  const zoom = () => wall.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
+  await expect.poll(zoom).toBeGreaterThan(3.5);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Plan a visit" })).toBeFocused();
+  await expect.poll(zoom).toBe(1);
+  await expect(page.getByRole("link", { name: "Plan a visit" })).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("[data-part=label]").getByText("Low sun, 6:41")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("[data-part=label]").getByText("What the neighbor cut back")).toBeVisible();
+  await expect.poll(zoom).toBeGreaterThan(2);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-part=label]")).toHaveAttribute("inert", "");
+  await expect.poll(zoom).toBe(1);
+});
+
+test("step-back: vuốt ngang trên điện thoại sang tranh bên cạnh", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await open(page, "step-back", 390);
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 1.65));
+  const cup = page.getByRole("button", { name: /^Second cup/ });
+  await expect.poll(async () => Math.round((await cup.boundingBox())!.width)).toBeLessThan(120);
+  await cup.tap();
+  await expect(cup).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => Math.round((await cup.boundingBox())!.width)).toBeGreaterThan(280);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 300, y: 300 }] });
+  for (const x of [260, 200, 140]) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: 302 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(cup).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-shot][aria-pressed=true]")).toHaveCount(1);
+  await context.close();
+});

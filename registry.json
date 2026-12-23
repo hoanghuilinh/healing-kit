@@ -2736,6 +2736,24 @@
       ]
     },
     {
+      "name": "step-back",
+      "type": "registry:ui",
+      "title": "Step Back",
+      "description": "You start with your nose to one picture. Scroll to step back until you see the whole wall, then walk up to any picture you like.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/step-back/step-back.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
       "name": "step-inside",
       "type": "registry:ui",
       "title": "Step Inside",

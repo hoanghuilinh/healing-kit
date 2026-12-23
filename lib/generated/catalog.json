@@ -3322,6 +3322,29 @@
     "tile": 640
   },
   {
+    "slug": "step-back",
+    "title": "Step Back",
+    "kind": "zoom out gallery",
+    "description": "You start with your nose to one picture. Scroll to step back until you see the whole wall, then walk up to any picture you like.",
+    "category": "scroll",
+    "tags": [
+      "scroll zoom",
+      "zoom out",
+      "hero section",
+      "image gallery",
+      "exhibition",
+      "museum",
+      "portfolio",
+      "picture wall",
+      "camera"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1200
+  },
+  {
     "slug": "step-inside",
     "title": "Step Inside",
     "kind": "hero section",

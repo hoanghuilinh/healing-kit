@@ -160,6 +160,7 @@ export const demos = {
   "stack-deck": dynamic(() => import("@/registry/kit/stack-deck/demo")),
   "stay-picker": dynamic(() => import("@/registry/kit/stay-picker/demo")),
   "steady-stream": dynamic(() => import("@/registry/kit/steady-stream/demo")),
+  "step-back": dynamic(() => import("@/registry/kit/step-back/demo")),
   "step-inside": dynamic(() => import("@/registry/kit/step-inside/demo")),
   "step-progress": dynamic(() => import("@/registry/kit/step-progress/demo")),
   "sticky-steps": dynamic(() => import("@/registry/kit/sticky-steps/demo")),
