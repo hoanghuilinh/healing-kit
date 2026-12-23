@@ -1514,6 +1514,28 @@
     "tile": 1280
   },
   {
+    "slug": "keep-the-receipt",
+    "title": "Keep the Receipt",
+    "kind": "printed receipt",
+    "description": "The end of a checkout: a receipt that prints out of the slot line by line, with a loose end that bobs at every line. Pull it up, or press the button, and it tears off. The total adds itself up, and the bar code is a real one.",
+    "category": "feedback",
+    "tags": [
+      "receipt",
+      "order confirmation",
+      "payment",
+      "success",
+      "checkout",
+      "barcode",
+      "print",
+      "invoice"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 840
+  },
+  {
     "slug": "lamp-lit",
     "title": "Lamp Lit",
     "kind": "glowing border cards",
@@ -2252,6 +2274,28 @@
     "addedAt": "2026-12-22",
     "batch": 20,
     "tile": 1100
+  },
+  {
+    "slug": "one-of-those-weeks",
+    "title": "One of Those Weeks",
+    "kind": "month calendar",
+    "description": "A month calendar in which a full week is a tall week, so nothing hides behind \"3 more\". Weeks that are over fold thin, events drag to another day, and a click on a day writes a new one right there, time included.",
+    "category": "data",
+    "tags": [
+      "calendar",
+      "month view",
+      "schedule",
+      "events",
+      "planner",
+      "drag and drop",
+      "date",
+      "agenda"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 1000
   },
   {
     "slug": "one-question",
@@ -4651,6 +4695,28 @@
     "status": "stable",
     "addedAt": "2026-12-22",
     "batch": 10,
+    "tile": 1000
+  },
+  {
+    "slug": "who-said-what",
+    "title": "Who Said What",
+    "kind": "meeting transcript",
+    "description": "A recorded meeting you can read like a score: a line for every person, a bar for every word. Click a word to hear it, jump to a decision, or pick one person and listen to nothing but them.",
+    "category": "ai",
+    "tags": [
+      "transcript",
+      "meeting notes",
+      "recording",
+      "speech to text",
+      "audio",
+      "speakers",
+      "summary",
+      "call"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
     "tile": 1000
   },
   {

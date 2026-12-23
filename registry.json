@@ -1226,6 +1226,21 @@
       ]
     },
     {
+      "name": "keep-the-receipt",
+      "type": "registry:ui",
+      "title": "Keep the Receipt",
+      "description": "The end of a checkout: a receipt that prints out of the slot line by line, with a loose end that bobs at every line. Pull it up, or press the button, and it tears off. The total adds itself up, and the bar code is a real one.",
+      "files": [
+        {
+          "path": "registry/kit/keep-the-receipt/keep-the-receipt.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "lamp-lit",
       "type": "registry:ui",
       "title": "Lamp Lit",
@@ -1825,6 +1840,24 @@
       ],
       "categories": [
         "pages"
+      ]
+    },
+    {
+      "name": "one-of-those-weeks",
+      "type": "registry:ui",
+      "title": "One of Those Weeks",
+      "description": "A month calendar in which a full week is a tall week, so nothing hides behind \"3 more\". Weeks that are over fold thin, events drag to another day, and a click on a day writes a new one right there, time included.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/one-of-those-weeks/one-of-those-weeks.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -3801,6 +3834,24 @@
       ],
       "categories": [
         "data"
+      ]
+    },
+    {
+      "name": "who-said-what",
+      "type": "registry:ui",
+      "title": "Who Said What",
+      "description": "A recorded meeting you can read like a score: a line for every person, a bar for every word. Click a word to hear it, jump to a decision, or pick one person and listen to nothing but them.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/who-said-what/who-said-what.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {

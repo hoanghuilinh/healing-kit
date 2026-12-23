@@ -1,0 +1,20 @@
+{
+  "slug": "keep-the-receipt",
+  "title": "Keep the Receipt",
+  "kind": "printed receipt",
+  "description": "The end of a checkout: a receipt that prints out of the slot line by line, with a loose end that bobs at every line. Pull it up, or press the button, and it tears off. The total adds itself up, and the bar code is a real one.",
+  "category": "feedback",
+  "tags": ["receipt", "order confirmation", "payment", "success", "checkout", "barcode", "print", "invoice"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 840,
+  "controls": [
+    { "prop": "speed", "type": "range", "min": 0.5, "max": 4, "step": 0.5, "default": 1 },
+    { "prop": "tearLabel", "type": "text", "default": "Tear it off" },
+    { "prop": "againLabel", "type": "text", "default": "Print it again" }
+  ],
+  "source": { "id": "original" }
+}
