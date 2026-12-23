@@ -270,7 +270,7 @@ export function SideTalk({ comments, onSend, onLike, since, me, defaultOpen, hea
         const inside = walk(replies).filter((each) => isNew(each.one)).length;
         const line = isNew(one) && !(of[i - 1] && isNew(of[i - 1]));
         return (
-          <li key={one.id} className="transition-opacity duration-300 starting:opacity-0">
+          <li key={one.id} className={cn(room && "transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0")}>
             {line && (
               <p className="flex items-center gap-3 pt-3 pb-1 text-xs font-medium text-(--ink) @2xl:px-4">
                 New
@@ -385,7 +385,7 @@ export function SideTalk({ comments, onSend, onLike, since, me, defaultOpen, hea
           <div data-column inert={!sheet && depth > 1} className={cn("shrink-0 transition-opacity duration-300 @max-2xl:order-2 @2xl:w-(--col)", !sheet && depth > 1 && "opacity-0")}>
             {list(comments, 0, "")}
           </div>
-          <Compose label="Your comment" placeholder={placeholder} action="Post" {...draft("")} onSend={() => send(null)} className={cn("transition-[opacity,box-shadow] duration-300 @2xl:sticky @2xl:top-4 @2xl:mt-1.5 @2xl:min-w-0 @2xl:flex-1 starting:opacity-0", !sheet && path.length > 0 && "hidden")} />
+          <Compose label="Your comment" placeholder={placeholder} action="Post" {...draft("")} onSend={() => send(null)} className={cn("transition-[opacity,box-shadow] duration-300 motion-reduce:transition-none @2xl:sticky @2xl:top-4 @2xl:mt-1.5 @2xl:min-w-0 @2xl:flex-1 starting:opacity-0", !sheet && path.length > 0 && "hidden")} />
           {path.map((one, level) => {
             const { one: comment } = byId.get(one)!;
             const replies = comment.replies ?? [];

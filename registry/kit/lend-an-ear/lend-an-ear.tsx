@@ -109,7 +109,7 @@ function Pane({ person, at, here, time, slim, busy }: { person: LendAnEarPerson;
     <li className="w-min">
       <span className="sr-only">{`${person.name} is ${here ? "here" : "away"}${time ? `, it is ${time} in ${person.timeZone.split("/").at(-1)!.replaceAll("_", " ")}` : ""}.`}</span>
       <span aria-hidden className={cn("relative block overflow-hidden rounded-t-[0.625rem] rounded-b-xs border-3 border-[#f7f0e3] bg-[#1c2833] transition-[width,height] duration-300 motion-reduce:transition-none", slim ? "h-10 w-8.5" : "h-15 w-12.5")}>
-        <span className={cn("absolute inset-0 bg-linear-to-b from-[#ffe9b8] to-[#f4b257] transition-opacity duration-500 starting:opacity-0", !here && "opacity-0")} style={wait} />
+        <span className={cn("absolute inset-0 bg-linear-to-b from-[#ffe9b8] to-[#f4b257] transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0", !here && "opacity-0")} style={wait} />
         {person.photo ? (
           <img src={person.photo} alt="" className="absolute inset-0 size-full object-cover" />
         ) : (
@@ -337,8 +337,8 @@ export function LendAnEar({ team, answers = [], messages, onSend, onEmail, typin
           side === "right" ? "right-2 sm:right-4" : "left-2 sm:left-4",
         )}
       >
-        <div aria-hidden className="absolute inset-0 rounded-[1.625rem] opacity-0 shadow-2xl transition-opacity duration-100 group-open/ear:opacity-100 group-open/ear:delay-250 group-open/ear:duration-300 starting:group-open/ear:opacity-0" />
-        <div className="relative flex h-full flex-col overflow-hidden rounded-[1.625rem] border bg-background transition-[clip-path,opacity] duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)] motion-safe:[clip-path:var(--shut)] motion-safe:group-open/ear:[clip-path:inset(0_round_1.625rem)] group-open/ear:duration-450 motion-reduce:opacity-0 motion-reduce:group-open/ear:opacity-100 motion-safe:starting:group-open/ear:[clip-path:var(--shut)]">
+        <div aria-hidden className="absolute inset-0 rounded-[1.625rem] opacity-0 shadow-2xl transition-opacity duration-100 group-open/ear:opacity-100 group-open/ear:delay-250 group-open/ear:duration-300 motion-reduce:transition-none starting:group-open/ear:opacity-0" />
+        <div className="relative flex h-full flex-col overflow-hidden rounded-[1.625rem] border bg-background transition-[clip-path,opacity] duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)] motion-safe:[clip-path:var(--shut)] motion-safe:group-open/ear:[clip-path:inset(0_round_1.625rem)] group-open/ear:duration-450 motion-reduce:opacity-0 motion-reduce:duration-150 motion-reduce:group-open/ear:opacity-100 motion-safe:starting:group-open/ear:[clip-path:var(--shut)]">
           <div className="relative shrink-0 bg-(--wall) px-5 pt-5 pb-4.5 text-white">
             {/* Boards, like on a house by the sea. */}
             <div aria-hidden className="absolute inset-0 bg-[repeating-linear-gradient(transparent_0_11px,rgb(0_0_0/0.16)_11px_12px,rgb(255_255_255/0.07)_12px_13px)] mask-[linear-gradient(black_30%,transparent_75%)]" />

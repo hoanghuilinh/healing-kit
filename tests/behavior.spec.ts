@@ -4834,5 +4834,5 @@ test("side-talk trên điện thoại: nhánh che cả màn hình, chữ đang v
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "13 comments" })).toBeVisible();
   await expect(page.getByRole("button", { name: "4 new" })).toBeVisible();
-  await expect(linus).toHaveText("3 replies");
+  await expect(linus).toHaveAccessibleName("3 replies");
 });
