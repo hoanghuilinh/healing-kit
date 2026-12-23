@@ -6141,3 +6141,89 @@ test("too-many-tabs: kéo để đổi chỗ, không vô tình mở tab; phím m
   await expect(page.getByRole("tab", { name: sleep })).toHaveCount(0);
   await expect(current).toHaveText(tiles);
 });
+
+/** Từng điểm ảnh của một vùng màn hình, thành [đỏ, lục, lam] từ 0 tới 255. */
+const pixels = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
+  const shot = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+    await image.decode();
+    const board = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const pen = board.getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const all = pen.getImageData(0, 0, board.width, board.height).data;
+    return Array.from({ length: all.length / 4 }, (_, i) => [all[i * 4], all[i * 4 + 1], all[i * 4 + 2]]);
+  }, shot);
+};
+/** Bao nhiêu phần của vùng này là cá: nước thì tối và xanh, cá thì sáng hoặc đỏ. */
+const fishy = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
+  const all = await pixels(page, clip);
+  return all.filter(([r, g]) => r > 140 || r > g + 40).length / all.length;
+};
+
+test("feeding-time: thả mồi ở đâu thì cá tụ về đó, bấm link thì không rơi mồi, hình đứng yên vẫn cho ăn được", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "feeding-time", 1000);
+  await expect(page.locator("canvas")).toBeVisible();
+  const spot = { x: 560, y: 380, width: 220, height: 220 };
+  const water = { x: 450, y: 0, width: 550, height: 720 };
+  const first = await page.screenshot({ clip: water });
+  await page.getByRole("link", { name: "Book a table" }).click();
+  await page.waitForTimeout(300);
+  expect(await apart(page, first, await page.screenshot({ clip: water }))).toBe(0);
+  const before = await fishy(page, spot);
+  await page.mouse.click(670, 490);
+  await expect.poll(() => fishy(page, spot)).toBeGreaterThan(before + 0.06);
+  // Nút trong nội dung cũng cho ăn được, nên người dùng bàn phím không bị bỏ ngoài.
+  const fed = await page.screenshot({ clip: water });
+  await page.getByRole("button", { name: "Feed the fish" }).press("Enter");
+  await expect.poll(async () => apart(page, fed, await page.screenshot({ clip: water }))).toBeGreaterThan(0.01);
+});
+
+test("feeding-time: cá bơi dưới chữ thì lặn sâu, chữ trắng luôn đọc được", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "feeding-time", 1000);
+  await expect(page.locator("canvas")).toBeVisible();
+  // Trường hợp xấu nhất: nhiều cá, cá to, và mồi rơi ngay dưới chữ.
+  await tune(page, { fish: 14, size: 1.6 });
+  await page.addStyleTag({ content: "h2, p { color: transparent !important }" });
+  for (const [name, least] of [["h2", 3], ["p", 4.5]] as const) {
+    const box = (await page.locator(name).boundingBox())!;
+    for (const part of [0.2, 0.5, 0.8]) {
+      await page.mouse.click(box.x + box.width * part, box.y + box.height / 2);
+      await page.waitForTimeout(150);
+      const light = (await pixels(page, box)).map(([r, g, b]) => {
+        const [x, y, z] = [r, g, b].map((one) => (one / 255 <= 0.04045 ? one / 255 / 12.92 : ((one / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+      });
+      const brightest = light.toSorted((a, b) => b - a)[Math.floor(light.length * 0.01)];
+      expect((0.92 + 0.05) / (brightest + 0.05), `${name} ở ${part}`).toBeGreaterThan(least);
+    }
+  }
+});
+
+test("feeding-time: có card đồ hoạ thì cá bơi, ra khỏi màn hình thì nghỉ", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === "WEBGL_debug_renderer_info" ? null : real.call(this, name as "WEBGL_multi_draw");
+    } as typeof real;
+    const draw = WebGL2RenderingContext.prototype.clear;
+    Object.assign(window, { drawn: 0 });
+    WebGL2RenderingContext.prototype.clear = function (mask) {
+      (window as unknown as { drawn: number }).drawn++;
+      draw.call(this, mask);
+    };
+  });
+  await open(page, "feeding-time", 700);
+  const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
+  await expect.poll(drawn).toBeGreaterThan(4);
+  await page.evaluate(() => (document.body.style.paddingBottom = "200vh"));
+  await page.evaluate(() => window.scrollTo(0, 5000));
+  await page.waitForTimeout(400);
+  const rest = await drawn();
+  await page.waitForTimeout(500);
+  expect(await drawn()).toBeLessThanOrEqual(rest + 1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(drawn).toBeGreaterThan(rest + 3);
+});

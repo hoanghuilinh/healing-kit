@@ -38,6 +38,7 @@ export const demos = {
   "face-stack": dynamic(() => import("@/registry/kit/face-stack/demo")),
   "fair-slice": dynamic(() => import("@/registry/kit/fair-slice/demo")),
   "feature-loop": dynamic(() => import("@/registry/kit/feature-loop/demo")),
+  "feeding-time": dynamic(() => import("@/registry/kit/feeding-time/demo")),
   "file-drop": dynamic(() => import("@/registry/kit/file-drop/demo")),
   "fine-sand": dynamic(() => import("@/registry/kit/fine-sand/demo")),
   "fine-tune": dynamic(() => import("@/registry/kit/fine-tune/demo")),

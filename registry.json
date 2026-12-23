@@ -645,6 +645,21 @@
       ]
     },
     {
+      "name": "feeding-time",
+      "type": "registry:ui",
+      "title": "Feeding Time",
+      "description": "A pond with koi in it. They come over when the pointer rests on the water, race for what you drop, and dive deeper where they pass below your words, so the text stays easy to read. No two fish have the same markings.",
+      "files": [
+        {
+          "path": "registry/kit/feeding-time/feeding-time.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
+      ]
+    },
+    {
       "name": "file-drop",
       "type": "registry:ui",
       "title": "File Drop",

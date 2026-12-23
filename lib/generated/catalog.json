@@ -775,6 +775,30 @@
     "tile": 1080
   },
   {
+    "slug": "feeding-time",
+    "title": "Feeding Time",
+    "kind": "koi pond background",
+    "description": "A pond with koi in it. They come over when the pointer rests on the water, race for what you drop, and dive deeper where they pass below your words, so the text stays easy to read. No two fish have the same markings.",
+    "category": "backgrounds",
+    "tags": [
+      "koi",
+      "fish",
+      "pond",
+      "water",
+      "ripples",
+      "lily pads",
+      "interactive background",
+      "hero background",
+      "webgl",
+      "nature"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "file-drop",
     "title": "File Drop",
     "kind": "file upload dropzone",
