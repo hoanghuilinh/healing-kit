@@ -1,0 +1,19 @@
+{
+  "slug": "in-other-words",
+  "title": "In Other Words",
+  "kind": "tone pad",
+  "description": "A pad for the tone of a text. Drag toward warm or formal, short or long. Words that stay slide to their new place, so you see what changed.",
+  "category": "ai",
+  "tags": ["tone", "rewrite", "writing assistant", "xy pad", "2d slider", "text morph", "word diff", "email", "copywriting"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 1000,
+  "controls": [
+    { "prop": "marker", "type": "palette", "default": "Yellow", "options": { "Yellow": "#ffd23f", "Green": "#8edb7a", "Pink": "#ff9ec7", "Blue": "#8cc8ff" } },
+    { "prop": "pending", "type": "switch", "default": false }
+  ],
+  "source": { "id": "original" }
+}

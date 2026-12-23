@@ -951,6 +951,21 @@
       ]
     },
     {
+      "name": "in-other-words",
+      "type": "registry:ui",
+      "title": "In Other Words",
+      "description": "A pad for the tone of a text. Drag toward warm or formal, short or long. Words that stay slide to their new place, so you see what changed.",
+      "files": [
+        {
+          "path": "registry/kit/in-other-words/in-other-words.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "inbox-page",
       "type": "registry:ui",
       "title": "Inbox Page",

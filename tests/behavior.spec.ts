@@ -4254,3 +4254,53 @@ test("rubber-stamp: kéo tới đâu đóng ở đó, thả ngoài tờ giấy t
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.mouse.up();
 });
+
+test("in-other-words: kéo bong bóng thì chữ viết lại, từ giữ nguyên vẫn là từ cũ, thả tay thì về đúng ô", async ({ page }) => {
+  await open(page, "in-other-words", 1100);
+  const said = page.locator("[aria-live=polite]").first();
+  const group = (await page.getByRole("group", { name: "Formal to Warm, Short to Long" }).boundingBox())!;
+  const [x, y] = [group.x + group.width / 2, group.y + group.height / 2];
+  const first = await said.textContent();
+  const eleven = page.locator("[data-word]", { hasText: /^eleven/ });
+  const key = await eleven.getAttribute("data-word");
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 62, y - 58, { steps: 5 });
+    await expect(page.locator("[data-word]", { hasText: "trumpet" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Đang kéo thì trình đọc màn hình chưa đọc, thả ra mới đọc.
+  await expect(said).toHaveText(first!);
+  await page.mouse.up();
+  await expect(said).toContainText("I will bring you a cake.");
+  await expect(page.getByText("41 words")).toBeVisible();
+  await expect(eleven).toHaveAttribute("data-word", key!);
+  const across = page.getByRole("slider", { name: "Formal to Warm" });
+  await expect(across).toHaveValue("1");
+  await expect(across).toHaveAttribute("aria-valuetext", "Warm");
+  // Mũi tên đi bốn hướng, thanh nào được focus cũng vậy.
+  await across.focus();
+  for (const one of ["ArrowLeft", "ArrowLeft", "ArrowDown", "ArrowDown", "ArrowDown"]) await page.keyboard.press(one);
+  await expect(said).toHaveText("Please turn the music down after eleven. Thank you.");
+  await expect(page.getByRole("slider", { name: "Short to Long" })).toBeFocused();
+  await expect(eleven).toHaveAttribute("data-word", key!);
+});
+
+test("in-other-words: chữ do nơi khác viết, tới từng đoạn, thì nối tiếp chứ không vẽ lại", async ({ page }) => {
+  await open(page, "in-other-words", 1100);
+  const words = page.locator("[data-word]");
+  await expect(async () => {
+    await tune(page, { versions: undefined, text: "The boat leaves" });
+    await expect(words).toHaveCount(3, { timeout: 300 });
+  }).toPass();
+  const keys = () => words.evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.word));
+  const before = await keys();
+  await tune(page, { versions: undefined, text: "The boat leaves at noon, not at one" });
+  await expect(words).toHaveCount(8);
+  expect((await keys()).slice(0, 3)).toEqual(before);
+  // Từ đổi chỗ vẫn là từ đó.
+  await tune(page, { versions: undefined, text: "At noon the boat leaves" });
+  await expect(words).toHaveCount(5);
+  expect((await keys()).slice(3)).toEqual(before.slice(1));
+});

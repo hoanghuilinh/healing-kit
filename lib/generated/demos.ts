@@ -56,6 +56,7 @@ export const demos = {
   "heat-calendar": dynamic(() => import("@/registry/kit/heat-calendar/demo")),
   "hold-to-confirm": dynamic(() => import("@/registry/kit/hold-to-confirm/demo")),
   "image-accordion": dynamic(() => import("@/registry/kit/image-accordion/demo")),
+  "in-other-words": dynamic(() => import("@/registry/kit/in-other-words/demo")),
   "inbox-page": dynamic(() => import("@/registry/kit/inbox-page/demo")),
   "keep-count": dynamic(() => import("@/registry/kit/keep-count/demo")),
   "lamp-lit": dynamic(() => import("@/registry/kit/lamp-lit/demo")),
