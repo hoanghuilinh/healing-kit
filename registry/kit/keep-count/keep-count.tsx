@@ -56,6 +56,26 @@ function Row({ stat, each, id, color, locale }: { stat: KeepCountStat; each: num
 
   const marks = value / each;
   const groups = Math.ceil(marks / 5);
+  const write = React.useEffectEvent((node: HTMLElement) => {
+    if (!groups || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // One mask runs over the whole wall, line by line. Hundreds of marks with an animation each would keep a phone busy.
+    const box = parseFloat(getComputedStyle(node.firstElementChild!).width);
+    const wide = Math.max(1, Math.floor((node.clientWidth + 0.5) / box));
+    const lines = Array.from({ length: Math.ceil(groups / wide) }, (_, line) => {
+      const here = Math.min(wide, groups - line * wide);
+      return [0, here].map((done) => ({
+        offset: (line * wide + done) / groups,
+        maskImage: "linear-gradient(#000 0 0), linear-gradient(105deg, #000 calc(100% - 5px), transparent)",
+        maskRepeat: "no-repeat",
+        maskPosition: `0 0, 0 ${line * box}px`,
+        maskSize: `100% ${line * box}px, ${done * box}px ${box}px`,
+      }));
+    });
+    // A long count is written faster, but still takes longer than a short one.
+    const pen = node.animate(lines.flat(), 500 + 330 * Math.log2(groups + 1));
+    return () => pen.cancel();
+  });
+  React.useLayoutEffect(() => (seen ? write(wall.current!) : undefined), [seen]);
   const special = tale ? Math.ceil(tale.at / each) - 1 : -1;
   const written = React.useMemo(
     () =>
@@ -71,7 +91,7 @@ function Row({ stat, each, id, color, locale }: { stat: KeepCountStat; each: num
             stroke="currentColor"
             strokeWidth={2}
             strokeLinecap="round"
-            className="h-[calc(var(--mark)*1.25)] w-[calc(var(--mark)*1.25)] opacity-[clamp(0.22,calc(var(--at,99999)-var(--i)+1),1)] motion-safe:[clip-path:inset(0_100%_0_0)] motion-safe:in-data-seen:animate-[keep-count_var(--beat)_linear_calc(var(--i)*var(--pace))_forwards] noscript:[clip-path:none]"
+            className="h-[calc(var(--mark)*1.25)] w-[calc(var(--mark)*1.25)] opacity-[clamp(0.22,calc(var(--at,99999)-var(--i)+1),1)]"
             style={{ "--i": group, rotate: `${Math.round(luck(group * 3) * 9)}deg`, translate: `0 ${Math.round(luck(group * 13) * 3)}px` } as React.CSSProperties}
           >
             {own || left < 5 ? (
@@ -96,8 +116,6 @@ function Row({ stat, each, id, color, locale }: { stat: KeepCountStat; each: num
     setAt({ group: Number(group.getAttribute("data-group")), x: spot.x - box.x + spot.width * 0.45, y: spot.y - box.y });
   };
   const own = at?.group === Math.floor(special / 5) && tale;
-  // A long count is written faster, but still takes longer than a short one.
-  const time = 500 + 330 * Math.log2(groups + 1);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-2 border-t py-7 @3xl:grid-cols-[13rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr]">
       <dt className="row-start-2 text-base leading-snug text-pretty text-muted-foreground">{label}</dt>
@@ -107,8 +125,8 @@ function Row({ stat, each, id, color, locale }: { stat: KeepCountStat; each: num
           ref={wall}
           aria-hidden
           data-seen={seen || undefined}
-          className="relative -my-[calc(var(--mark)*0.125)] flex touch-pan-y flex-wrap"
-          style={{ "--pace": `${time / groups}ms`, "--beat": `${Math.max(60, time / groups)}ms`, "--at": at?.group } as React.CSSProperties}
+          className="relative -my-[calc(var(--mark)*0.125)] flex touch-pan-y flex-wrap motion-safe:not-data-seen:opacity-0 noscript:opacity-100"
+          style={{ "--at": at?.group } as React.CSSProperties}
           onPointerMove={(event) => point(document.elementFromPoint(event.clientX, event.clientY))}
           onPointerDown={(event) => point(event.target as Element)}
           onPointerLeave={() => setAt(undefined)}
@@ -141,7 +159,6 @@ export function KeepCount({ heading, caption, stats, each, size = 22, color = "#
   const one = each ?? [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 1e4, 1e5, 1e6].find((many) => most / many <= 2000) ?? 1e7;
   return (
     <section aria-labelledby={heading ? `${id}title` : undefined} className={cn("@container w-full text-foreground", className)} style={{ "--size": `${size}px`, ...style } as React.CSSProperties} {...props}>
-      <style href="keep-count" precedence="default">{`@keyframes keep-count { from { clip-path: polygon(-5% 0, 0 0, -20% 100%, -5% 100%) } to { clip-path: polygon(-5% 0, 125% 0, 105% 100%, -5% 100%) } }`}</style>
       <svg aria-hidden className="absolute size-0">
         {HANDS.map((strokes, i) => (
           <path key={i} id={`${id}${i}`} d={strokes.join("")} />

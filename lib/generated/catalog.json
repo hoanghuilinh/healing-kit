@@ -623,6 +623,28 @@
     "tile": 560
   },
   {
+    "slug": "drum-roll",
+    "title": "Drum Roll",
+    "kind": "wheel date picker",
+    "description": "Pick by rolling. Flick a wheel, press what you see further round, or start typing. Works for dates, sizes, or any list.",
+    "category": "forms",
+    "tags": [
+      "date picker",
+      "wheel picker",
+      "birthday",
+      "scroll picker",
+      "ios picker",
+      "time picker",
+      "select",
+      "touch"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 800
+  },
+  {
     "slug": "dry-run",
     "title": "Dry Run",
     "kind": "animated terminal",
@@ -767,6 +789,28 @@
     "addedAt": "2026-12-22",
     "batch": 19,
     "tile": 720
+  },
+  {
+    "slug": "first-snow",
+    "title": "First Snow",
+    "kind": "snow effect",
+    "description": "Snow that stays where it lands: on your letters, your buttons, your pictures. Brush it off with the pointer, or press something and it comes down.",
+    "category": "backgrounds",
+    "tags": [
+      "snow",
+      "winter",
+      "weather",
+      "falling snow",
+      "christmas",
+      "particles",
+      "animated background",
+      "hero"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1100
   },
   {
     "slug": "first-steps",
@@ -1897,6 +1941,28 @@
     "addedAt": "2026-12-22",
     "batch": 22,
     "tile": 960
+  },
+  {
+    "slug": "open-late",
+    "title": "Open Late",
+    "kind": "neon sign text effect",
+    "description": "Your words, bent from glass tube, on a wall they really light. One letter has a loose wire, and there is a chain to switch it off.",
+    "category": "text",
+    "tags": [
+      "neon",
+      "sign",
+      "glow",
+      "flicker",
+      "retro",
+      "bar",
+      "night",
+      "headline"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 1100
   },
   {
     "slug": "open-wide",

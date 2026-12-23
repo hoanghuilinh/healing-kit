@@ -3843,3 +3843,89 @@ test("recipe-page: ảnh theo bước đang đọc, chế độ nấu có hẹn 
   await expect(kitchen).toBeHidden();
   await expect(page.getByRole("button", { name: "Start cooking" })).toBeFocused();
 });
+
+test("first-snow: tuyết đọng trên chữ và trên nút, phủi thì bay, bấm nút thì rơi", async ({ page }) => {
+  await open(page, "first-snow", 1280);
+  /** Đếm số điểm tuyết nằm ngay trên đầu một vật. */
+  const snow = (target: string) =>
+    page.evaluate((selector) => {
+      const node = document.querySelector(selector)!;
+      const sheet = document.querySelectorAll<HTMLCanvasElement>("canvas")[1];
+      const [box, frame] = [node.getBoundingClientRect(), sheet.getBoundingClientRect()];
+      const sharp = sheet.width / frame.width;
+      const [x, y, wide, tall] = [box.left - frame.left, box.top - frame.top - 16, box.width, selector === "h2" ? 40 : 16].map((n) => Math.round(n * sharp));
+      const { data } = sheet.getContext("2d")!.getImageData(x, y, wide, tall);
+      let count = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 200) count++;
+      return Math.round(count / sharp ** 2);
+    }, target);
+  await expect.poll(() => snow("button")).toBeGreaterThan(300);
+  // Chữ nào cũng có tuyết trên đầu, nên dòng đầu của tiêu đề phải có khá nhiều.
+  const before = await snow("h2");
+  expect(before).toBeGreaterThan(250);
+  const title = (await page.locator("h2").boundingBox())!;
+  await page.mouse.move(title.x, title.y + 22);
+  await page.mouse.move(title.x + title.width, title.y + 22, { steps: 25 });
+  await expect.poll(() => snow("h2")).toBeLessThan(before * 0.75);
+  await page.getByRole("button", { name: "Call the hut" }).click();
+  await expect.poll(() => snow("button")).toBeLessThan(120);
+  await tune(page, { ground: false });
+  await expect.poll(() => snow("button")).toBeGreaterThan(300);
+});
+
+test("open-late: uốn được chữ có dấu, dây kéo tắt và bật đèn", async ({ page }) => {
+  await open(page, "open-late", 1280);
+  await expect(page.getByText("Open late Hot soup, cold beer")).toBeAttached();
+  const light = page.getByRole("button", { name: "Light" });
+  const layers = page.locator("svg");
+  await expect(light).toHaveAttribute("aria-pressed", "true");
+  const lit = await layers.count();
+  await expect(async () => {
+    await light.click();
+    await expect(light).toHaveAttribute("aria-pressed", "false", { timeout: 500 });
+  }).toPass();
+  expect(await layers.count()).toBeLessThan(lit);
+  await light.press("Enter");
+  await expect(light).toHaveAttribute("aria-pressed", "true");
+  await expect(layers).toHaveCount(lit);
+  await tune(page, { text: "Phở đêm", frame: false, chain: false });
+  await expect(light).toHaveCount(0);
+  // P uốn liền một ống. Ở có vòng, móc và dấu hỏi; Đ có thêm một gạch; Ê có thêm mũ.
+  const tubes = () => layers.first().locator("g > g > g").evaluateAll((all) => all.map((letter) => letter.querySelectorAll("path").length));
+  await expect.poll(tubes).toEqual([1, 3, 3, 2, 3, 1]);
+});
+
+test("drum-roll: kéo, bấm, gõ chữ và phím đều chọn được, ngày tự vừa với tháng", async ({ page }) => {
+  await open(page, "drum-roll");
+  const [month, day, year] = ["Month", "Day", "Year"].map((name) => page.getByRole("listbox", { name }));
+  const at = (wheel: typeof month) => wheel.locator('[aria-selected="true"]');
+  await expect(at(month)).toHaveText("July");
+  await expect(async () => {
+    await month.focus();
+    await page.keyboard.type("oct");
+    await expect(at(month)).toHaveText("October", { timeout: 2500 });
+  }).toPass();
+  await expect(page.getByText("That was a Friday, under a half moon.")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(day).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(at(day)).toHaveText("31");
+  // Tháng Hai năm thường chỉ có 28 ngày.
+  await month.focus();
+  await page.keyboard.type("f");
+  await expect(at(month)).toHaveText("February");
+  await expect(at(day)).toHaveText("28");
+  await expect(day.getByRole("option")).toHaveCount(28);
+  // Bấm vào hàng ở xa thì hàng đó lăn tới trước mặt.
+  const box = (await year.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 24);
+  await expect(at(year)).toHaveText("1991");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 112, { steps: 8 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(at(year)).toHaveText("1989");
+  await page.mouse.wheel(0, 56);
+  await expect(at(year)).toHaveText("1990");
+});

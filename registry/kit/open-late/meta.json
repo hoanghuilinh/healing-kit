@@ -1,0 +1,32 @@
+{
+  "slug": "open-late",
+  "title": "Open Late",
+  "kind": "neon sign text effect",
+  "description": "Your words, bent from glass tube, on a wall they really light. One letter has a loose wire, and there is a chain to switch it off.",
+  "category": "text",
+  "tags": ["neon", "sign", "glow", "flicker", "retro", "bar", "night", "headline"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 25,
+  "tile": 1100,
+  "controls": [
+    { "prop": "text", "type": "text", "default": "Open late" },
+    {
+      "prop": "colors",
+      "type": "palette",
+      "default": "Red and blue",
+      "options": {
+        "Red and blue": ["#ff4a3d", "#ff9d4d", "#3fd0ff"],
+        "Pink lemon": ["#ff4fa3", "#ffe26a", "#ff4fa3"],
+        "Green hour": ["#4dffa0", "#eafff2", "#ff8a3c"],
+        "Warm white": ["#ffd7a1", "#ffd7a1", "#ff5a4a"]
+      }
+    },
+    { "prop": "frame", "type": "switch", "default": true },
+    { "prop": "loose", "type": "range", "min": 0, "max": 12, "step": 1, "default": 7 },
+    { "prop": "chain", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

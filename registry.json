@@ -531,6 +531,21 @@
       ]
     },
     {
+      "name": "drum-roll",
+      "type": "registry:ui",
+      "title": "Drum Roll",
+      "description": "Pick by rolling. Flick a wheel, press what you see further round, or start typing. Works for dates, sizes, or any list.",
+      "files": [
+        {
+          "path": "registry/kit/drum-roll/drum-roll.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "dry-run",
       "type": "registry:ui",
       "title": "Dry Run",
@@ -648,6 +663,21 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "first-snow",
+      "type": "registry:ui",
+      "title": "First Snow",
+      "description": "Snow that stays where it lands: on your letters, your buttons, your pictures. Brush it off with the pointer, or press something and it comes down.",
+      "files": [
+        {
+          "path": "registry/kit/first-snow/first-snow.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "backgrounds"
       ]
     },
     {
@@ -1568,6 +1598,21 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "open-late",
+      "type": "registry:ui",
+      "title": "Open Late",
+      "description": "Your words, bent from glass tube, on a wall they really light. One letter has a loose wire, and there is a chain to switch it off.",
+      "files": [
+        {
+          "path": "registry/kit/open-late/open-late.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
       ]
     },
     {
