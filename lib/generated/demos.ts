@@ -130,6 +130,7 @@ export const demos = {
   "river-delta": dynamic(() => import("@/registry/kit/river-delta/demo")),
   "room-left": dynamic(() => import("@/registry/kit/room-left/demo")),
   "route-line": dynamic(() => import("@/registry/kit/route-line/demo")),
+  "rubber-stamp": dynamic(() => import("@/registry/kit/rubber-stamp/demo")),
   "save-status": dynamic(() => import("@/registry/kit/save-status/demo")),
   "save-the-date": dynamic(() => import("@/registry/kit/save-the-date/demo")),
   "scrub-chart": dynamic(() => import("@/registry/kit/scrub-chart/demo")),

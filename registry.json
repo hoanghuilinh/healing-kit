@@ -2216,6 +2216,21 @@
       ]
     },
     {
+      "name": "rubber-stamp",
+      "type": "registry:ui",
+      "title": "Rubber Stamp",
+      "description": "A wooden stamp on its ink pad. Press it and it lands on the page with a thump, or drag it to the spot you like. Every mark is a little different.",
+      "files": [
+        {
+          "path": "registry/kit/rubber-stamp/rubber-stamp.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
       "name": "save-status",
       "type": "registry:ui",
       "title": "Save Status",

@@ -4191,3 +4191,66 @@ test("step-back: vuốt ngang trên điện thoại sang tranh bên cạnh", asy
   await expect(page.locator("[data-shot][aria-pressed=true]")).toHaveCount(1);
   await context.close();
 });
+
+test("rubber-stamp: bấm thì con dấu tự bay tới đóng, bấm Undo thì mực mờ đi", async ({ page }) => {
+  await open(page, "rubber-stamp", 900);
+  const stamp = page.getByRole("button", { name: "Approve the request" });
+  const mark = page.getByRole("img", { name: "Approved, Office of good ideas" });
+  const home = (await stamp.boundingBox())!;
+  await expect(mark).toHaveCount(0);
+  await expect(async () => {
+    await stamp.click();
+    await expect(mark).toBeVisible({ timeout: 1500 });
+  }).toPass();
+  const [x, y] = await mark.evaluate((node: HTMLElement) => [node.style.left, node.style.top].map(parseFloat));
+  expect(Math.abs(x - 72)).toBeLessThan(0.5);
+  expect(Math.abs(y - 82)).toBeLessThan(0.5);
+  // Đóng xong thì về đúng chỗ trên hộp mực.
+  await expect.poll(async () => Math.round((await stamp.boundingBox())!.x)).toBe(Math.round(home.x));
+  await expect.poll(async () => Math.round((await stamp.boundingBox())!.y)).toBe(Math.round(home.y));
+  await expect(page.getByRole("status")).toContainText("Approved");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(mark).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText("Press the stamp");
+  await stamp.focus();
+  await page.keyboard.press("Enter");
+  await expect(mark).toBeVisible();
+});
+
+test("rubber-stamp: kéo tới đâu đóng ở đó, thả ngoài tờ giấy thì con dấu quay về, không để lại mực", async ({ page }) => {
+  await open(page, "rubber-stamp", 900);
+  const stamp = page.getByRole("button", { name: "Approve the request" });
+  const mark = page.getByRole("img", { name: "Approved, Office of good ideas" });
+  const paper = (await page.getByRole("article").boundingBox())!;
+  const home = (await stamp.boundingBox())!;
+  const [x, y] = [home.x + home.width / 2, home.y + home.height / 2];
+  const drag = async (to: [number, number]) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(to[0], to[1], { steps: 10 });
+    await page.mouse.up();
+  };
+  await expect(async () => {
+    await drag([paper.x + paper.width * 0.4, paper.y + paper.height * 0.5]);
+    await expect(mark).toBeVisible({ timeout: 1500 });
+  }).toPass();
+  const at = await mark.evaluate((node: HTMLElement) => [node.style.left, node.style.top].map(parseFloat));
+  expect(Math.abs(at[0] - 40)).toBeLessThan(1);
+  expect(Math.abs(at[1] - 50)).toBeLessThan(1);
+  const back = () => expect.poll(async () => Math.round((await stamp.boundingBox())!.y)).toBe(Math.round(home.y));
+  await back();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(mark).toHaveCount(0);
+  // Đẩy ngang trên bàn: chưa tới tờ giấy.
+  await drag([x - 140, y + 10]);
+  await back();
+  await page.waitForTimeout(400);
+  await expect(mark).toHaveCount(0);
+  // Kéo quá mép: con dấu dừng lại ở mép, trang không bị cuộn ngang.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(890, y - 100, { steps: 6 });
+  await expect.poll(async () => (await stamp.boundingBox())!.x + (await stamp.boundingBox())!.width).toBeLessThan(paper.x + paper.width + 50);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.mouse.up();
+});

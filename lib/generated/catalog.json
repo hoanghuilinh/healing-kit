@@ -2702,6 +2702,29 @@
     "tile": 1000
   },
   {
+    "slug": "rubber-stamp",
+    "title": "Rubber Stamp",
+    "kind": "approve button",
+    "description": "A wooden stamp on its ink pad. Press it and it lands on the page with a thump, or drag it to the spot you like. Every mark is a little different.",
+    "category": "buttons",
+    "tags": [
+      "approve",
+      "stamp",
+      "sign off",
+      "confirm",
+      "drag and drop",
+      "document",
+      "invoice",
+      "ink",
+      "undo"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 760
+  },
+  {
     "slug": "save-status",
     "title": "Save Status",
     "kind": "autosave status indicator",
