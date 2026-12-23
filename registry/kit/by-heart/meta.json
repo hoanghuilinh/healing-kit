@@ -1,0 +1,16 @@
+{
+  "slug": "by-heart",
+  "title": "By Heart",
+  "kind": "flashcards",
+  "description": "A deck of cards to learn from. A card you miss goes back in a few cards down, with a tab sticking out that counts how soon it returns. What you know piles up next to it. Works by click, by swipe and by keyboard, and it can say the words out loud.",
+  "category": "cards",
+  "tags": ["flashcards", "study", "learning", "spaced repetition", "quiz", "language", "swipe", "deck", "education", "text to speech"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 28,
+  "tile": 900,
+  "controls": [{ "prop": "gap", "type": "range", "min": 1, "max": 6, "step": 1, "default": 3 }],
+  "source": { "id": "original" }
+}

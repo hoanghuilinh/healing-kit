@@ -8,6 +8,7 @@ export const demos = {
   "ask-first": dynamic(() => import("@/registry/kit/ask-first/demo")),
   "bento-wall": dynamic(() => import("@/registry/kit/bento-wall/demo")),
   "branch-tree": dynamic(() => import("@/registry/kit/branch-tree/demo")),
+  "by-heart": dynamic(() => import("@/registry/kit/by-heart/demo")),
   "by-the-yard": dynamic(() => import("@/registry/kit/by-the-yard/demo")),
   "call-by-name": dynamic(() => import("@/registry/kit/call-by-name/demo")),
   "card-on-file": dynamic(() => import("@/registry/kit/card-on-file/demo")),

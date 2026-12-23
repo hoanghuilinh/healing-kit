@@ -126,6 +126,24 @@
       ]
     },
     {
+      "name": "by-heart",
+      "type": "registry:ui",
+      "title": "By Heart",
+      "description": "A deck of cards to learn from. A card you miss goes back in a few cards down, with a tab sticking out that counts how soon it returns. What you know piles up next to it. Works by click, by swipe and by keyboard, and it can say the words out loud.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/by-heart/by-heart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
       "name": "by-the-yard",
       "type": "registry:ui",
       "title": "By the Yard",

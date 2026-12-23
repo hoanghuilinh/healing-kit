@@ -6227,3 +6227,85 @@ test("feeding-time: có card đồ hoạ thì cá bơi, ra khỏi màn hình th�
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect.poll(drawn).toBeGreaterThan(rest + 3);
 });
+
+test("by-heart: thẻ chưa nhớ quay lại đúng sau số thẻ đã hẹn, mẩu giấy đếm ngược, hoàn tác thì về như cũ", async ({ page }) => {
+  await open(page, "by-heart");
+  const show = page.getByRole("button", { name: "Show the answer" });
+  const yes = page.getByRole("button", { name: "Got it" });
+  const place = (text: string) => page.locator("[data-card]", { hasText: text }).getAttribute("data-card");
+  await expect(async () => {
+    await show.click({ timeout: 1000 });
+    await expect(page.getByRole("status")).toContainText("One iced milk coffee, please", { timeout: 500 });
+  }).toPass();
+  // Chưa lật thì không trả lời được, nên phải chờ nút hiện ra.
+  await page.getByRole("button", { name: "Not yet" }).click();
+  await expect(page.getByRole("status")).toContainText("comes back in 3 cards");
+  await expect(page.getByRole("status")).not.toContainText("One iced milk coffee, please");
+  for (const at of ["3", "2", "1"]) {
+    expect(await place("Cho mình một cà phê sữa đá")).toBe(at);
+    await show.click();
+    await page.waitForTimeout(280);
+    await yes.click();
+  }
+  expect(await place("Cho mình một cà phê sữa đá")).toBe("0");
+  await expect(page.getByText("6 to go")).toBeVisible();
+  await expect(page.getByText("3 known")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("7 to go")).toBeVisible();
+  expect(await place("Cho mình một cà phê sữa đá")).toBe("1");
+  await expect(yes).toBeVisible();
+});
+
+test("by-heart: dùng bàn phím từ đầu tới cuối, bấm đúp không bị tính là đã thuộc", async ({ page }) => {
+  await open(page, "by-heart");
+  const show = page.getByRole("button", { name: "Show the answer" });
+  await expect(async () => {
+    await page.reload();
+    await show.dblclick({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Got it" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByText("0 known")).toBeVisible();
+  await page.waitForTimeout(280);
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("status")).toContainText("comes back in 3 cards");
+  // Focus ở nguyên một nút, nên phím cách lật thẻ rồi nhận luôn câu trả lời.
+  for (let i = 0; i < 9; i++) {
+    await expect(show).toBeFocused();
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(280);
+    await page.keyboard.press(i % 2 ? "Space" : "ArrowRight");
+  }
+  await expect(page.getByText("You know them all now.")).toBeVisible();
+  await expect(page.getByText(/1 took|One took a second look: Cho mình một cà phê sữa đá/)).toBeVisible();
+  await page.getByRole("button", { name: "Only that one" }).click();
+  await expect(page.getByText("1 to go")).toBeVisible();
+});
+
+test("by-heart: kéo thẻ sang phải là đã thuộc, kéo chưa tới thì thẻ về chỗ, nghe được khi máy có giọng đọc", async ({ page }) => {
+  await page.addInitScript(() => {
+    const voices = [{ lang: "en-US" }, { lang: "vi_VN" }];
+    const fake = Object.assign(new EventTarget(), { getVoices: () => voices, cancel() {}, speak: (words: SpeechSynthesisUtterance) => Object.assign(window, { said: words.text }) });
+    Object.defineProperty(window, "speechSynthesis", { value: fake });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class { constructor(public text: string) {} } });
+  });
+  await open(page, "by-heart");
+  await page.getByRole("button", { name: "Hear it" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { said?: string }).said)).toBe("Cho mình một cà phê sữa đá");
+  const card = page.locator("[data-card='0']");
+  await card.click();
+  await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
+  await page.waitForTimeout(300);
+  const box = (await card.boundingBox())!;
+  const drag = async (by: number) => {
+    await page.mouse.move(box.x + 150, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 150 + by, box.y + 104, { steps: 6 });
+    await page.mouse.up();
+  };
+  await drag(50);
+  await expect(page.getByText("0 known")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Got it" })).toBeVisible();
+  await drag(130);
+  await expect(page.getByText("1 known")).toBeVisible();
+  await expect(page.getByText("8 to go")).toBeVisible();
+});
