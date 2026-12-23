@@ -238,10 +238,10 @@ export function FineTune({ label, value, defaultValue = 0, onValueChange, min = 
       )}
       {...props}
     >
-      <label htmlFor={id} className="pointer-events-none min-w-0 flex-1 truncate text-muted-foreground transition-colors group-hover:text-foreground group-data-pulling:text-foreground">
+      <label htmlFor={id} className="pointer-events-none min-w-0 flex-1 truncate text-foreground/70 transition-colors group-hover:text-foreground group-data-pulling:text-foreground">
         {label}
       </label>
-      {typed !== null && result !== undefined && /[-+*/]/.test(typed.trim().slice(1)) && <span className="text-muted-foreground">= {write(clamp(Math.round(result / step) * step, min, max))}</span>}
+      {typed !== null && result !== undefined && /[-+*/]/.test(typed.trim().slice(1)) && <span className="text-foreground/70">= {write(clamp(Math.round(result / step) * step, min, max))}</span>}
       <span className="flex items-baseline font-medium">
         <input
           ref={input}
@@ -263,7 +263,7 @@ export function FineTune({ label, value, defaultValue = 0, onValueChange, min = 
           style={{ width: `${(typed ?? write(now)).length + 0.5}ch` }}
           className="max-w-28 cursor-[inherit] bg-transparent text-right outline-none focus:cursor-text"
         />
-        {unit && <span className={cn("text-muted-foreground", /^\p{L}/u.test(unit) && "ml-0.5")}>{unit}</span>}
+        {unit && <span className={cn("text-foreground/70", /^\p{L}/u.test(unit) && "ml-0.5")}>{unit}</span>}
       </span>
       {/* The edge of the ruler that will come out. It moves along when the number does. */}
       <span

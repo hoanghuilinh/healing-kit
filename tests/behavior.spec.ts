@@ -4409,3 +4409,111 @@ test("fine-tune trên màn cảm ứng: vuốt ngang thì chỉnh số, vuốt d
   await expect(lines).toHaveValue(kept);
   await context.close();
 });
+
+/** Vị trí so với giữa khung. */
+const offCentre = (page: Page, selector: string) =>
+  page.evaluate((target) => {
+    const box = document.querySelector(target)!.getBoundingClientRect();
+    return [Math.round(box.x + box.width / 2 - window.innerWidth / 2), Math.round(box.y + box.height / 2 - window.innerHeight / 2), Math.round(box.width)];
+  }, selector);
+
+test("wander-off: kéo đi đâu cũng có ảnh, nút chỉ đường đưa về đúng chỗ xuất phát", async ({ page }) => {
+  await open(page, "wander-off", 1100);
+  await expect(async () => {
+    await tune(page, { drift: 0, className: "kept" });
+    await expect(page.locator(".kept")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await page.mouse.move(550, 360);
+  await expect.poll(async () => Math.max(...(await offCentre(page, "[data-start]")).slice(0, 2).map(Math.abs))).toBeLessThan(6);
+  const back = page.getByRole("button", { name: "Back to the start" });
+  // Nút có sẵn trong trang nhưng khoá lại (inert) khi còn ở gần chỗ xuất phát.
+  await expect(back).toHaveAttribute("inert");
+  for (let i = 0; i < 5; i++) {
+    await page.mouse.move(900, 600);
+    await page.mouse.down();
+    await page.mouse.move(200, 150, { steps: 4 });
+    await page.mouse.move(200, 150);
+    // Dừng tay rồi mới thả thì không trôi thêm.
+    await page.waitForTimeout(120);
+    await page.mouse.move(201, 150);
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+    // Ở đâu cũng còn ảnh trong khung.
+    await expect
+      .poll(() => page.evaluate(() => [...document.querySelectorAll("[data-spot]")].filter((one) => ((box) => box.right > 0 && box.bottom > 0 && box.left < innerWidth && box.top < innerHeight)(one.getBoundingClientRect())).length))
+      .toBeGreaterThan(6);
+  }
+  const [x, y] = await offCentre(page, "[data-start]");
+  expect(x).toBeLessThan(-3000);
+  expect(y).toBeLessThan(-2000);
+  await expect(back).not.toHaveAttribute("inert");
+  await back.click();
+  await expect.poll(async () => Math.max(...(await offCentre(page, "[data-start]")).slice(0, 2).map(Math.abs))).toBeLessThan(24);
+  await expect(back).toHaveAttribute("inert");
+});
+
+test("wander-off: bấm thì tấm ảnh ra giữa kèm tên, mũi tên sang tấm kế, Esc trả về chỗ cũ", async ({ page }) => {
+  await open(page, "wander-off", 1100);
+  await expect(async () => {
+    await tune(page, { drift: 0, className: "kept" });
+    await expect(page.locator(".kept")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  const first = page.getByRole("button", { name: /^Slack tide/ });
+  await page.mouse.move(550, 360);
+  await expect.poll(async () => Math.max(...(await offCentre(page, "[data-start]")).slice(0, 2).map(Math.abs))).toBeLessThan(6);
+  const before = (await first.boundingBox())!;
+  await expect(async () => {
+    const box = (await first.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, Math.max(20, box.y + box.height / 2));
+    await expect(first).toHaveAttribute("aria-pressed", "true", { timeout: 300 });
+  }).toPass();
+  await expect.poll(async () => (await offCentre(page, "[aria-pressed=true]"))[2]).toBeGreaterThan(before.width * 2);
+  await expect.poll(async () => Math.abs((await offCentre(page, "[aria-pressed=true]"))[0])).toBeLessThan(4);
+  await expect(page.getByText("Screen print, 2024")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: /^One branch/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByText("Risograph, 2022")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("button", { name: /^Nobody up yet/ })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
+  // Bắt đầu kéo ngay trên một tấm ảnh thì là đi, không phải mở.
+  await expect.poll(async () => Math.round((await first.boundingBox())!.width)).toBe(Math.round(before.width));
+  const box = (await first.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
+});
+
+test("wander-off: Tab tới đâu ảnh vào khung tới đó, bánh xe dọc vẫn cuộn trang", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "wander-off", 1100);
+  await expect.poll(() => offCentre(page, "[data-start]").then(([x, y]) => [x, y])).toEqual([0, 0]);
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    await expect(page.locator("button[data-spot]:focus")).toHaveCount(1, { timeout: 300 });
+  }).toPass();
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    await expect.poll(() => offCentre(page, ":focus").then(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))).toBeLessThan(4);
+  }
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[aria-pressed=true]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Back to the start" }).press("Enter");
+  await expect.poll(() => offCentre(page, "[data-start]").then(([x, y]) => [x, y])).toEqual([0, 0]);
+  // Trang có chỗ để cuộn: lăn dọc là của trang, lăn ngang là của tường ảnh.
+  await page.evaluate(() => (document.body.style.paddingBottom = "1500px"));
+  await page.mouse.move(550, 360);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  expect((await offCentre(page, "[data-start]"))[1]).toBe(0);
+  await page.mouse.wheel(250, 0);
+  await expect.poll(async () => (await offCentre(page, "[data-start]"))[0]).toBe(-250);
+});

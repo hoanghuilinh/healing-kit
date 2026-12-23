@@ -189,6 +189,7 @@ export const demos = {
   "unfold-card": dynamic(() => import("@/registry/kit/unfold-card/demo")),
   "voice-pebble": dynamic(() => import("@/registry/kit/voice-pebble/demo")),
   "waitlist-page": dynamic(() => import("@/registry/kit/waitlist-page/demo")),
+  "wander-off": dynamic(() => import("@/registry/kit/wander-off/demo")),
   "wave-player": dynamic(() => import("@/registry/kit/wave-player/demo")),
   "way-back": dynamic(() => import("@/registry/kit/way-back/demo")),
   "way-up": dynamic(() => import("@/registry/kit/way-up/demo")),

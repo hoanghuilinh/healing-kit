@@ -3929,6 +3929,30 @@
     "tile": 1200
   },
   {
+    "slug": "wander-off",
+    "title": "Wander Off",
+    "kind": "infinite canvas gallery",
+    "description": "Pictures in every direction, without an edge. Drag to walk among them, let go and it keeps strolling. A button always knows the way back.",
+    "category": "media",
+    "tags": [
+      "gallery",
+      "infinite canvas",
+      "pan",
+      "drag",
+      "parallax",
+      "depth",
+      "portfolio",
+      "images",
+      "explore",
+      "wall"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 1000
+  },
+  {
     "slug": "wave-player",
     "title": "Wave Player",
     "kind": "audio player with waveform",

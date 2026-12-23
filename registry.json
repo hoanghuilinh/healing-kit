@@ -3232,6 +3232,24 @@
       ]
     },
     {
+      "name": "wander-off",
+      "type": "registry:ui",
+      "title": "Wander Off",
+      "description": "Pictures in every direction, without an edge. Drag to walk among them, let go and it keeps strolling. A button always knows the way back.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/wander-off/wander-off.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "wave-player",
       "type": "registry:ui",
       "title": "Wave Player",
