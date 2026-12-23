@@ -1009,6 +1009,29 @@
     "tile": 640
   },
   {
+    "slug": "fresh-linen",
+    "title": "Fresh Linen",
+    "kind": "cloth image gallery",
+    "description": "A gallery that hangs out to dry. The pictures are printed on real cloth, pegged to a line that runs over pulleys. Grab one and it folds in your hand. Pull too hard and a peg lets go.",
+    "category": "media",
+    "tags": [
+      "cloth",
+      "fabric",
+      "image effect",
+      "gallery",
+      "carousel",
+      "physics",
+      "wind",
+      "webgl",
+      "drag"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 800
+  },
+  {
     "slug": "full-circle",
     "title": "Full Circle",
     "kind": "rotating circular text",

@@ -832,6 +832,24 @@
       ]
     },
     {
+      "name": "fresh-linen",
+      "type": "registry:ui",
+      "title": "Fresh Linen",
+      "description": "A gallery that hangs out to dry. The pictures are printed on real cloth, pegged to a line that runs over pulleys. Grab one and it folds in your hand. Pull too hard and a peg lets go.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fresh-linen/fresh-linen.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "full-circle",
       "type": "registry:ui",
       "title": "Full Circle",

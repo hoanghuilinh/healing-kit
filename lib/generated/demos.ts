@@ -49,6 +49,7 @@ export const demos = {
   "four-takes": dynamic(() => import("@/registry/kit/four-takes/demo")),
   "frame-by-frame": dynamic(() => import("@/registry/kit/frame-by-frame/demo")),
   "fresh-catch": dynamic(() => import("@/registry/kit/fresh-catch/demo")),
+  "fresh-linen": dynamic(() => import("@/registry/kit/fresh-linen/demo")),
   "full-circle": dynamic(() => import("@/registry/kit/full-circle/demo")),
   "full-plate": dynamic(() => import("@/registry/kit/full-plate/demo")),
   "glide-tooltip": dynamic(() => import("@/registry/kit/glide-tooltip/demo")),

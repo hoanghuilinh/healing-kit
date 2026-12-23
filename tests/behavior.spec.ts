@@ -5038,3 +5038,110 @@ test("slow-fade: bấm vào đâu trên bản đồ là được đúng màu ở
   await expect(page.getByRole("slider", { name: /^Stop / })).toHaveCount(2);
   await expect(page.getByRole("slider", { name: "Stop 2 of 2, green" })).toHaveAttribute("aria-valuenow", "90");
 });
+
+test("fresh-linen: nút, vuốt ngang và bấm khăn bên cạnh đều đưa đúng khăn ra giữa", async ({ page }) => {
+  await open(page, "fresh-linen", 1000);
+  const now = page.getByRole("status");
+  const middle = (name: string) => expect.poll(async () => {
+    const box = await page.getByRole("img", { name }).boundingBox();
+    return Math.abs(box!.x + box!.width / 2 - 500);
+  }).toBeLessThan(2);
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "1");
+  await expect(now).toHaveText(/^Arches/);
+  await page.getByRole("button", { name: "Next print" }).click();
+  await expect(now).toHaveText(/^Petals.*2 of 7/);
+  await middle("Overlapping red petals");
+  await page.getByRole("button", { name: "Previous print" }).click();
+  await page.getByRole("button", { name: "Previous print" }).click();
+  await expect(now).toHaveText(/^Still awake.*7 of 7/);
+  await middle("Lit windows in a purple apartment block");
+  await page.waitForTimeout(1600);
+
+  // Kéo ngang: khăn nhường một chút, rồi cả dây đi theo tay.
+  const y = (await page.locator("canvas").boundingBox())!.y + 200;
+  await page.mouse.move(500, y);
+  await page.mouse.down();
+  await page.mouse.move(300, y + 5, { steps: 14 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(now).toHaveText(/^Arches/);
+  await page.waitForTimeout(1600);
+  // Kéo chút xíu rồi thả thì vẫn là khăn đó.
+  await page.mouse.move(500, y);
+  await page.mouse.down();
+  await page.mouse.move(520, y + 30, { steps: 6 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(now).toHaveText(/^Arches/);
+  await expect(page.locator("[data-loose]")).toHaveCount(0);
+  await page.waitForTimeout(600);
+  const side = (await page.getByRole("img", { name: "Overlapping red petals" }).boundingBox())!;
+  await page.mouse.click(side.x + side.width / 2, side.y + side.height / 2);
+  await expect(now).toHaveText(/^Petals/);
+});
+
+test("fresh-linen: giật mạnh thì bung một kẹp, một lúc sau có người kẹp lại", async ({ page }) => {
+  await open(page, "fresh-linen", 1000);
+  const loose = page.locator("li[data-loose]");
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(600);
+  const y = (await page.locator("canvas").boundingBox())!.y + 200;
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(560, y);
+    await page.mouse.down();
+    await page.mouse.move(590, y + 250, { steps: 16 });
+    await expect(loose).toHaveCount(1, { timeout: 600 });
+  }).toPass();
+  await expect(loose.getByRole("img")).toHaveAccessibleName("Sunlit arches in warm plaster");
+  // Kẹp còn lại thì giữ, kéo nữa cũng không rơi hẳn.
+  await page.mouse.move(560, y + 330, { steps: 8 });
+  await page.waitForTimeout(300);
+  await expect(loose).toHaveCount(1);
+  await page.mouse.up();
+  await expect(loose).toHaveCount(0, { timeout: 6000 });
+});
+
+test("fresh-linen: không vẽ được bằng WebGL2 thì ảnh vẫn hiện, bấm và bàn phím vẫn dùng được", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind === "webgl2" ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  await open(page, "fresh-linen", 800);
+  const prints = ["arches", "vase", "stones"].map((name) => ({ src: `/art/${name}.webp`, alt: name, title: name, width: 900, height: 1200, href: `#${name}` }));
+  await expect(async () => {
+    await tune(page, { prints });
+    await expect(page.getByRole("link")).toHaveCount(3, { timeout: 500 });
+  }).toPass();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "arches" })).toHaveCSS("opacity", "1");
+  await page.getByRole("link", { name: "vase" }).focus();
+  await expect(page.getByRole("status")).toHaveText(/^vase/);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#vase$/);
+});
+
+test("fresh-linen: khăn có link thì bấm là mở, kéo thì không", async ({ page }) => {
+  await open(page, "fresh-linen", 1000);
+  const prints = ["arches", "vase", "stones", "night"].map((name) => ({ src: `/art/${name}.webp`, alt: name, title: name, width: 900, height: 1200, href: `#${name}` }));
+  await expect(async () => {
+    await tune(page, { prints, size: 200 });
+    await expect(page.getByRole("link")).toHaveCount(4, { timeout: 500 });
+  }).toPass();
+  await expect(page.locator("canvas")).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(700);
+  // Bốn khăn thì đủ chỗ: cả hàng đứng giữa, không khăn nào bị cắt.
+  const boxes = await Promise.all(prints.map(async ({ alt }) => (await page.getByRole("img", { name: alt }).boundingBox())!));
+  expect(Math.abs(boxes[0].x - (1000 - boxes[3].x - boxes[3].width))).toBeLessThan(2);
+  const [x, y] = [boxes[1].x + boxes[1].width / 2, boxes[1].y + boxes[1].height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 30, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(page.url()).not.toContain("#");
+  await page.mouse.click(x, y);
+  await expect(page).toHaveURL(/#vase$/);
+});
