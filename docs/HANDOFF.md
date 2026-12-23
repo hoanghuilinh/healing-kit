@@ -4,7 +4,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
-- Địa chỉ thật: https://healing-kit-h7l6.vercel.app (Linh nối Vercel ngày 23/12). Merge vào `main` là tự lên bản mới.
+- Địa chỉ thật: https://healing-kit.vercel.app. Merge vào `main` là tự lên bản mới. Đang có ba dự án Vercel cùng nối vào repo này (`healing-kit`, `healing-kit-x42f`, `healing-kit-h7l6`), nội dung giống hệt nhau.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
@@ -50,6 +50,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Chờ Linh
 
+- Xoá hai dự án Vercel thừa, giữ `healing-kit` vì địa chỉ gọn. Ba bản giống nhau tranh thứ hạng tìm kiếm của nhau, và mỗi lần merge phải dựng ba lần. Mở Settings của [healing-kit-x42f](https://vercel.com/hoanghuilinhs-projects/healing-kit-x42f/settings) và [healing-kit-h7l6](https://vercel.com/hoanghuilinhs-projects/healing-kit-h7l6/settings), kéo xuống cuối, Delete Project.
 - Ảnh mẫu tham khảo ở repo private: https://github.com/hoanghuilinh/healing-references/pull/1 (không chặn việc gì).
 
 ## Lệnh
@@ -178,6 +179,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Khung Shader Stage đặt `colorSpace="srgb"` | Mặc định của gói làm màu nhạt đi (chọn `#e4572e` thì ra `#d4613c`). Giờ chọn mã nào ra đúng mã đó, khớp màu thương hiệu và khớp với CSS quanh nó |
 | 23/12/2026 | Cả chồng của Shader Mixer nằm trong địa chỉ trang, không lưu ở đâu khác | Gửi link là gửi cả tác phẩm, và nút Back của trình duyệt hoạt động đúng. Đánh đổi: ảnh riêng của người xem không đi theo link, trang nói rõ điều đó |
 | 23/12/2026 | Bố cục của từng shader được script tách thành chồng lớp (`mix` trong `shader-details.json`), viết tay ở `mixer` khi không tách được | Từ trang một shader sang Mixer phải thấy đúng hình đang xem, tách sẵn từng lớp để chỉnh tiếp, không phải dựng lại từ đầu |
+| 23/12/2026 | Địa chỉ chính là healing-kit.vercel.app | Trong ba dự án Vercel đang nối vào repo, đây là địa chỉ gọn nhất và có trước |
 | 23/12/2026 | Shader Mixer tối đa 12 lớp | Mỗi lớp là một lượt vẽ cả khung; nhiều hơn thì điện thoại không theo kịp |
 | 23/12/2026 | Surprise me rút từ 42 chồng đã nhìn bằng mắt, không ghép ngẫu nhiên | Ghép ngẫu nhiên thì phần lớn ra hình bẩn hoặc trống. Đánh đổi: có hạn, nhưng lần nào bấm cũng ra thứ đáng xem |
 | 23/12/2026 | Hiệu ứng nằm dưới cùng thì không vẽ và không vào code | Nó chưa có gì để biến đổi, gói gốc còn báo lỗi. Hàng lớp ghi rõ "Needs a layer below it" |

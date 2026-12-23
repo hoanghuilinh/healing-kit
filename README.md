@@ -1,6 +1,6 @@
 # Healing Kit
 
-Free React components for Tailwind CSS: forms, navigation, overlays, data, AI interfaces, motion, blocks and pages. Try them live at [healing-kit-h7l6.vercel.app](https://healing-kit-h7l6.vercel.app), tune them, then copy the code or install with the shadcn CLI.
+Free React components for Tailwind CSS: forms, navigation, overlays, data, AI interfaces, motion, blocks and pages. Try them live at [healing-kit.vercel.app](https://healing-kit.vercel.app), tune them, then copy the code or install with the shadcn CLI.
 
 ```bash
 npx shadcn@latest add hoanghuilinh/healing-kit/tilt-card
@@ -12,7 +12,7 @@ There are also 201 [shaders](https://github.com/shader-effects-inc/shaders) by S
 npx shadcn@latest add hoanghuilinh/healing-kit/mesh-gradient-shader
 ```
 
-The [Shader Mixer](https://healing-kit-h7l6.vercel.app/shaders/mix) stacks them like layers in a design tool and writes the whole stack as one component.
+The [Shader Mixer](https://healing-kit.vercel.app/shaders/mix) stacks them like layers in a design tool and writes the whole stack as one component.
 
 Each component is one file that you own. It uses the standard shadcn color tokens, so your theme applies as soon as you paste it.
 
