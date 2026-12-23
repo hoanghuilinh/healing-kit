@@ -6,7 +6,7 @@ import { CurlNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRkABAABXRUJQVlA4IDQBAABwBwCdASoYABIAPpFCm0olo6IhqAgAsBIJQBOmUJBX7F4Zto283ioYzJPJuP7BdpVCBk0HJRgUmOFjkdHSSNoiNwfnoAD+YWRLPKc6YUdG9i/5O7uOz9sbGEOOmpbsWeJ5CSa8No81X5ra4iHIXXTwRlNyUYLTVAnPc2p7wJih+S+fCUnp7L7vwFMRuvu1XSWgWoh25xjG/XwmLyg56oNw6P6m8r7H/z2G5ZYY1/DYsn8FvWJvzBRlSz8gX1ur/CVx1a7NxVR2ULcHUhMTiczYulH5GqdolM7uQdLaIXNvQnbEKbQdcoqSdfAYft6mVvRToh4GBmrDdkftkgYGafz8GHZKfgHIKkKJGg5bTwAQMxmN2n7q1onbLHCUeNwey8CO3SY56COwbtmTwQ7GZd0jVTcgAA==";
+const poster = "data:image/webp;base64,UklGRhQBAABXRUJQVlA4IAgBAAAQBwCdASoYABIAPrVSo00nJKMiKAgA4BaJQBOmUICsS79pW0debpUMW9Ujd3BhJHypVm5ncAdOokI2RoWAIazhoAD98DiBR3FyqtYH9DQL9c04tjNxH1vVyCNAymBRZtUUMca2DgQ1uviWRPz5lKgSpcowPDDE6Y9dC988+b2ald1wtNWtbI/1U+whqNVadwJJzJetlLuTY1LNe4iJmKgkk0mnLb+RzOlPwuMT19Ydp2I+vHtJrdR7kqkOAu+17ycdO4i5PBFQYuaIpUjLLAd6YLyN2H/jsFzJ7pNf7+A0kvjc3fEEIGiNVy0senNr8Ng6Xr1UdM8C703jq9+68DnSJhpY30gAAAA=";
 
 type Look = Omit<ComponentProps<typeof CurlNoise>, "ref" | "children">;
 

@@ -321,3 +321,14 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Trong danh sách gợi ý, món vừa bị từ chối thì ở nguyên chỗ và mờ đi. Dời nó xuống cuối là nút khác nhảy vào dưới con trỏ đúng lúc người ta bấm.
 - Trên điện thoại, chỗ bấm và chỗ thấy kết quả phải nằm trong cùng một màn hình. Bố cục hai cột trên máy tính xếp dọc lại thì hay tách hai thứ đó ra xa nhau.
 - Lịch theo giờ bằng CSS grid: mỗi hàng 15 phút với `minmax(cao, auto)` thì chữ dài làm hàng cao lên và vạch giờ bên cạnh dời theo, không cần đo. Giờ sau nửa đêm viết 24,5 thay vì 0,5 để phép so sánh vẫn đúng.
+
+## Từ khu Shaders
+
+- Lỗi chỉ hiện ở một số cỡ khung thì ảnh chụp một cỡ không bao giờ thấy. Hiệu ứng nào đọc màu ở mép ảnh phải thử nhiều cỡ; đếm điểm ảnh trống trên nền hồng nhanh và chắc hơn nhìn bằng mắt.
+- Turbopack không tỉa được `import("shaders/react")` viết thẳng trong `lazy`: cả engine nặng gấp nhiều lần. Phải có một file nhỏ `import` tĩnh đúng thứ cần, rồi `lazy` cái file nhỏ đó.
+- `convert` của ImageMagick 6 bỏ qua `-quality` với webp mà không báo. Nén webp thì dùng `sharp` (có sẵn nhờ Next).
+- WebGPU chạy được trên máy không có card đồ hoạ nhờ các cờ trong `scripts/gpu.mjs`, nhưng chậm và ăn hết CPU: test shader đứng riêng một `project` của Playwright, và một máy riêng trên CI.
+- Kiểm tra màu thì đo: vẽ một mảng một màu rồi đọc mã của điểm ảnh. Test đếm số màu đã lộ ra Solid Color không phải màu mình chọn, trong khi nhìn 201 ảnh bằng mắt thì không ai thấy.
+- Engine shader tự dừng khi khung của nó ra khỏi màn hình. Muốn giữ yên một hình thì dời cái khung ra ngoài, còn canvas bên trong ở lại.
+- Code tô sáng cả khối thì phần thụt đầu dòng thành mảng đen. Tô từng dòng, bỏ khoảng trắng đầu dòng.
+- File chưa commit thì không dùng `git checkout` để thử lại bản cũ: mất luôn phần đang viết. Commit trước, rồi muốn thử gì thì thử.

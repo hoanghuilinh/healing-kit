@@ -31,6 +31,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần).
 - Lô 29 xong: Shader Stage và Shader Cut, hai khung để dùng 201 shader của Shader Effects Inc. (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
 - Lô 30 xong: Give and Take (chia phần trăm, tổng luôn đủ 100), Before I Begin (AI nói ra chỗ nó đang đoán trước khi làm), Any Time but Monday (tô giờ rảnh của cả nhóm), One of Those Weeks (lịch tháng, tuần bận thì cao hơn), Keep the Receipt (hoá đơn in ra từ khe, xé được), Who Said What (bản ghi cuộc họp, bấm chữ là nghe từ chữ đó), Deep End (trang cuộn xuống 11 km dưới biển, màu mất dần theo độ sâu), By Candlelight (tiêu đề đổ bóng theo ngọn nến cầm trên tay). Tổng 234 component `stable`.
+- Khu Shaders xong: 201 shader của Shader Effects Inc., đủ mọi shader trong repo mở của họ. Trang `/shaders` (nhóm, tìm theo việc, rê là chạy) và trang riêng từng shader: thử trên ảnh mẫu, ảnh của mình hoặc logo SVG của mình, chỉnh khoảng 1.870 thông số, code copy đúng theo thứ đang xem, một lệnh cài. Có trong menu, tìm nhanh, trang chủ, docs, changelog, `llms.txt`, sitemap, ảnh chia sẻ.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
@@ -42,7 +43,8 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. **Ưu tiên của Linh (23/12/2026):** đưa toàn bộ shader của https://github.com/shader-effects-inc/shaders vào kho. Linh báo đội ngũ đã cho phép, kể cả thương mại, và giống bản gốc cũng được.
+3. Mở khu Shaders trên máy có card đồ hoạ thật (Chrome, Safari 26, Android): mọi ảnh và bài thử tới giờ đều vẽ bằng CPU.
+4. Ý để dành: Shader Mixer (chồng nhiều shader lên nhau rồi lấy code của cả chồng).
 
 ## Chờ Linh
 
@@ -55,12 +57,14 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run dev` | Website ở http://localhost:3100 |
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
-| `npm run og [slug]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `icon`: favicon) |
+| `npm run og [tên]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `set-<slug>`: bộ sưu tập, `shaders`, `shader-<id>`, `icon`: favicon) |
+| `node scripts/shader-shots.mjs [id]` | Chụp lại ảnh tĩnh của shader (cần `dev` đang chạy), xong thì `npm run generate` |
+| `npm run test -- --project=shaders -g "twirl:"` | Chạy thật một shader bằng WebGPU vẽ trên CPU. Bỏ `-g` là cả 201, khoảng 4 phút |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
 | `node scripts/make-film.mjs pan --still=1280x1920 --K=0 --as=shakshuka 0` | Ví dụ ảnh món ăn; `--K=1 --V=0` ra một quả trứng rời, nền trong suốt |
 | `node scripts/make-sound.mjs` | Tạo lại đoạn nhạc demo của Wave Player (cần ffmpeg) |
-| `npm run test:install` | Cài mọi component vào dự án trống rồi build |
+| `npm run test:install` | Cài mọi component và shader vào dự án trống rồi build |
 
 ## Quyết định đã chốt
 
@@ -161,3 +165,12 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Keep the Receipt tự vẽ mã vạch Code 39 | Quét được thật (đã đọc lại bằng `zxing`), không thêm thư viện; đánh đổi: mã dài hơn Code 128 |
 | 23/12/2026 | Tiếng demo của Who Said What là giọng ngân nga tổng hợp (`scripts/make-voices.mjs`), không phải giọng người | Không mượn giọng ai; dòng thời gian khớp từng chữ với lời |
 | 23/12/2026 | Số trong Deep End tra từ NOAA, WHOI, PADI và Guinness | Nguồn ghi ở `docs/nguon-tham-khao.md`. Tốc độ mất màu của nước là số gần đúng |
+| 23/12/2026 | Thêm gói `shaders` (MIT, Shader Effects Inc.) | Linh yêu cầu đưa toàn bộ vào kho. Viết lại 201 shader bằng WebGL2 vừa phí công vừa kém bản gốc. Đánh đổi: engine khoảng 300 KB và cần WebGPU, nên mọi đoạn Usage đều nạp trễ, và luôn có ảnh chờ |
+| 23/12/2026 | Khung Shader Stage tắt số liệu sử dụng mà gói này tự gửi về shaders.com | Người dán component về không biết trang của họ đang gửi gì đi. Muốn bật thì sửa một chữ trong file |
+| 23/12/2026 | File, thông số và núm chỉnh của shader do script sinh từ gói đang cài; bố cục, màu và lời giới thiệu viết tay ở `data/shaders/` | Nâng gói là thấy ngay thông số nào đổi, không phải sửa 201 file |
+| 23/12/2026 | Shader có khu riêng, không trộn vào 14 danh mục | 201 món cùng một kiểu sẽ lấn hết 234 component; số đếm cũng để riêng để không ai hiểu nhầm |
+| 23/12/2026 | Ô shader trong lưới chạy ngay trong trang, không qua iframe như component | Shader không có lớp nổi hay breakpoint cần cô lập, và cả lưới dùng chung một engine nên rê là chạy |
+| 23/12/2026 | Shader nào kéo giãn mép thì ảnh nền phóng lên 1,002 lần | Gói gốc làm tròn số lệch ra ngoài ảnh ở khoảng một phần tư số cỡ khung, có lúc trống gần nửa khung. Đánh đổi: mất một điểm ảnh ở mép |
+| 23/12/2026 | Không có WebGPU thì trang shader giữ ảnh tĩnh đã có hiệu ứng và nói rõ lý do; núm chỉnh vẫn đổi code | Khung trống thì người xem tưởng trang hỏng |
+| 23/12/2026 | Ảnh và logo của người xem chỉ nằm trong trình duyệt của họ, không tải lên đâu cả | Người ta sẽ thử bằng ảnh sản phẩm chưa ra mắt |
+| 23/12/2026 | Khung Shader Stage đặt `colorSpace="srgb"` | Mặc định của gói làm màu nhạt đi (chọn `#e4572e` thì ra `#d4613c`). Giờ chọn mã nào ra đúng mã đó, khớp màu thương hiệu và khớp với CSS quanh nó |

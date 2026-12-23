@@ -6,7 +6,7 @@ import { FilmGrain, LinearGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoYABIAPok2lkelIqIhN/VYAKARCWIArC/V66wCzOYi6WDaEX41ZWLUAAD++RPmVdNcZ0zQrWwxkiGmTWfWcvO7Vwd+3zvbFhsmSb2M/lcOc9S4xjqkmlwBkgqiy71lO0KCjOyc5+nILHbNrikAAA==";
+const poster = "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwBACdASoYABIAPq1GnEmmI6KhN/VYAMAViWIAnTMhgabiJiubG3I7Z/ZShHggAP71c0+G1rr2xRnArKnhUsua6t2yPGlFnMZWOdJIR3mIoZ7pRWJZlEeYqsAR4UuVQon4rJl2KAH62syAAAA=";
 
 type Look = Omit<ComponentProps<typeof FilmGrain>, "ref" | "children">;
 

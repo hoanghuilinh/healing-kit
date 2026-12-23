@@ -6,7 +6,7 @@ import { FilmGrain, SolidColor, Trapezoid } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYABIAPpE6mEeloyKhMAgAsBIJYgC06CHfaEowgcnCuZm6AP72Avw0yeryX6iNv9Rwq30uswJXhfL0fXrTy8OQKVuRWylkMP7Xeppmrpw/Ao4bWHv/F5MWOohAqw+GCl4CkM6kOWc6dT0AAAA=";
+const poster = "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoYABIAPrVInkmnJCKhMAgA4BaJYgCdMswDTqQBnSNmVisBwAD+8cTpiyZHW986XajMkatdvQZUCjgOuJ4G4ubZyK2Usch2wt/rFUuAZUdJQuiRDUJju0rP8w6SospUseo84pISrMUAAA==";
 
 type Look = Omit<ComponentProps<typeof Trapezoid>, "ref" | "children">;
 

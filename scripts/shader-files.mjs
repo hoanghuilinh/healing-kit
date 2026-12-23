@@ -212,7 +212,7 @@ export interface ${own}Props extends Look, Pick<React.ComponentProps<"div">, "re
 export function ${own}({ ref, className, children, ...look }: ${own}Props) {
   return (
     <div ref={ref} className={cn("relative isolate overflow-hidden ${look.bg}", className)}>
-      <Shader disableTelemetry className="size-full">
+      <Shader disableTelemetry colorSpace="srgb" className="size-full">
 ${drawn.code.replace(/^\s*<>\n|\n\s*<\/>$/g, "").replace(/^ {2}/gm, "")}
       </Shader>
     </div>

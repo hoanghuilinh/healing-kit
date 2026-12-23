@@ -6,7 +6,7 @@ import { Weave } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAADwBgCdASoYABIAPpE+l0kloyGhKA1QsBIJZzuHJ8jAo1XgXcK/1m9mYTHnbJdjWte/w3jKojhMlG7+wf1fXMoAAP7v72DmMX8KtHAWfp3X45QUFeJgGVRoiNKG5HtDuhTwf2ZpBDidfUbwVrv0YUbJ+vjtOcZuL8GyRTcjwJK1Zum1F6QcSvm/AKOeJh0RhlVLsnKrfPiMSis+Vqln95UAAPg2IX3b+IByviv/QLZe91bSzAG5GQgv/Nw0txnnQOfS/a1HWC8JSYZgfocduZt/X7FUE6zLDSKSwAAA";
+const poster = "data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAACwBQCdASoYABIAPrVSok0nJKMiKAgA4BaJZTuHJ8KtXGATA2vXYeT/D7MYItqSGW2E/lGRjQAA/u5fwWhyXQjKedkWegQmQ7NaeV2WjTl4copx2Lh7gu7BIpmIBvpAiH+oSIY//VVPX43e6OfzVR3MFr545tPTT2hkeeXE8w02iFw2wio1xvd8NFby5oe4f2ygHAztCOgwmdNFU2f96s7LFWeOL3664yVcPdwmIggJ+ZBQYlNWQ+O3YF+84AAA";
 
 type Look = Omit<ComponentProps<typeof Weave>, "ref" | "children">;
 

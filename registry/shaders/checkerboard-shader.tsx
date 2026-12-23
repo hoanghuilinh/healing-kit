@@ -6,7 +6,7 @@ import { Checkerboard } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRmABAABXRUJQVlA4IFQBAACwCQCdASoYABIAPpFCm0olo6IhqAgAsBIJQBOmZIHs9AH//xJ7cAPYA/gH+A6u/q/z1AMcFLZ/w/27+zv5k/xgY97aZCzAjGEvV7Ke8pQMb1h+FlRjgAD+teYn0YxRnryMdC9GIZXacMG/npYCltj6nveTpHw+aQPLId8k9Sf+DXNQfb2TCgxer7d/8JL0R9AvqzpeaFhv8oWDXC0q2LgieVTppGOndJvWdZUEXxW+nxYz/8mfJa1m02TfxR3P//54yETmAcs4wgeOKGuab2hsvTx72jkGG9tXFRv6pWzPJGRfWVeadUiAVvYdb1ylp+ZPihpdclO6H3eX/rXR2ep22na4x9DpKvTxBf2hMDPlm7/8Bfm36p+8LNYfKtfyIS+pufHvu8Pe8dMBiLnzF5ClFm8w/s4BnMD/+ERn/Az+B/kQtVo6rCdGptJ/Wrs1S23V4AAA";
+const poster = "data:image/webp;base64,UklGRlABAABXRUJQVlA4IEQBAADQCACdASoYABIAPrVUo00nJKMiKAgA4BaJYgC26HI/HbXWmAfoB1dvV/r7/szPHBS6P839wHt0+g/9GFMvHL3MCnXhbo3vAdRbtzGUqMcAAP5mOlXoF8pf87HRqBayMD7DDTVnD0R2v+ndpR0EjQryoUi3OjHM7q1q9K3C+4EBvsI1N4VqJkTwQCmw7H/Xq0oLNBsvIDf5aEzG0ITKhoPh+RX9Cp+z4g4V3SYxVbz0kSdEN/I5e1XlIMYJDllmYiSSFtfwyGj6Cqu/kvuW2PNnWkoh/+PYVA5MEh5UxM0KeMn3PFPrjN1xBtAf/FgDdhDLy+YghEpDU0VtV1iPd9HB0zc+84qH+7Vn9yg+KXzF/Ytx+dANDz+10wGTUFsM4FnCAqsA9BA00af5aP/Az80+uIibihUR42fXPCKD9fEZTrsAAAA=";
 
 type Look = Omit<ComponentProps<typeof Checkerboard>, "ref" | "children">;
 

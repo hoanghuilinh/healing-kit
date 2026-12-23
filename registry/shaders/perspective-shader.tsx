@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAACwBgCdASoYABIAPpE+m0kloyKhKAqosBIJYgCdM1ogBlVWmAdHoRvnx7/QGkqh2TWS7WZBBoyqBOLt/3InIAD+7T1g9cPS0NzGkgY6LlMyFR6145UXUdjy6+1IAWtedw9HzEu0VbN4zS4b7vvh91c/t6t6vXm+9ga3CF0qa5mPzOOWY4+bJcb8TjNf+XPeemi3KVjTKtJ8nu3ufBl9zJiOOEnCD2Ofnw67n+ulNf+0zPONogyf/+KZEatkch6aZESrY2knfQuT3nnn8Dg1RCUx+E9B5EMZ4T0HkQ/0FOx9v2W4eVbon7xbBP4SJ/yIbGABG0+WH8HXk1JyLHk1CAAA";
+const poster = "data:image/webp;base64,UklGRgABAABXRUJQVlA4IPQAAACwBgCdASoYABIAPrVOokwnJCMiKAqo4BaJYjuCCx/NYdZ6i+Ai49tR6YAPO+zbkrvDKIjOMdkXeM9pDLx30AD+6rC+cPudcIILs5i/LLafw1KVA9NyAN5h0vZP/uevb+v513NN9VKRwLXkU/2q/97/j/+O79+Bk3I/F3Ge/JKpI7HwElPDfR6M43TPr69w7be52u9Z/0W7EB9blz+VZcWB/uiP8g7sg8t+idlfP9rZ9Rp/Sb6uE0zsK5eX6edEkuk++w+BZMyl2U8DylOdLwPKWesyf/OHaVxsdEp4lEAZ3KLifjkDhAFXpa65MogTpyahAAAA";
 
 type Look = Omit<ComponentProps<typeof Perspective>, "ref" | "children">;
 

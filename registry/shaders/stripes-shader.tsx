@@ -6,7 +6,7 @@ import { Stripes } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoYABIAPpFCm0olo6IhqAgAsBIJQBYjeF8lCPAPsAC3OYtBEjAA/sRqBo0cTUuVhQsdbhTXl69umSBetVTff7cIqudCwy7er8Te0CWAiaNlsG9/roGn6VGgeafUBhHwuSN7AAAA";
+const poster = "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACQAwCdASoYABIAPrVUok2nJKMiKAgA4BaJQBOgNEACzOYZYQsgAP6wJXBt4NeH8BLPaXVnxhj/PFwe18szhXsv8UxF7wm54CycMZTuXm6mWsTBCrwiOIG6n6iP3yguOksV1ABwmi0wnyG9mAwAAA==";
 
 type Look = Omit<ComponentProps<typeof Stripes>, "ref" | "children">;
 

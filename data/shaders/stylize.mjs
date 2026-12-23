@@ -122,7 +122,7 @@ export default {
     about: "Four inks in tilted rows of dots, as in a Sunday newspaper. Or one ink, if money is tight.",
     tags: ["halftone", "print", "cmyk", "newspaper", "comic"],
     src: "/art/petals.webp",
-    layers: `<Halftone style="cmyk" frequency={88} misprint={0.0025} misprintAngle={40} paperColor="#fbf3e2" {...look} />`,
+    layers: `<Halftone style="cmyk" frequency={88} misprint={0.0025} misprintAngle={40} paperColor="#fbf3e2" cyanColor="#1d9bd1" magentaColor="#e84a7f" yellowColor="#ffd83d" blackColor="#1f1b18" {...look} />`,
   },
   KeyFrames: {
     kind: "motion tracking overlay",

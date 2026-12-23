@@ -6,7 +6,7 @@ import { HexGrid } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAABQBQCdASoYABIAPpE+m0kloyKhKAqosBIJQBWDa1HGgDoU1eszGOiaVSLxrfhvjtZp6AAA/uGW8OPFwJGp2/OYh4LWKLqFImRBGu1QNnvqg1NrkBxJHBBZF4K1Q2Ibf/xaH9vP+hrEd+j/u/9SVELVgsaq25bYhnrqHICveKyimgn+IUU+TL/6wyH0z4sXTBCSAWiXTtkqX29Xgc1vsYScFo+N0CNpENJLZR/A4B/CJBqACw3sCY3wA9e6Ae8AAAA=";
+const poster = "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABwBQCdASoYABIAPrVOokunJCMhqAqo4BaJQBfs0AlsYBPkDMI8O0uGOcoENdObF/6yDvgAAP617jfq+XSLbm5lpJZ4UsIlp4Ny24A69sEp//IMdvPbzwB/tSiEWRiI6VKCRlp20ukxrEWaNWF8/9pt1aNOjl217yFICUFbuWuh8g8WH1v6lHCDW6iZz7vW1c2dg3HJIhGg9CAAAAA=";
 
 type Look = Omit<ComponentProps<typeof HexGrid>, "ref" | "children">;
 

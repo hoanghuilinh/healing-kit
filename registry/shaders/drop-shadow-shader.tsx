@@ -6,7 +6,7 @@ import { DropShadow, Flower, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoYABIAPpE+mEilo6IhMBgIALASCWMAuy/UgOjTyyOl2nOgAP7zc5sGxONmFTFkj3E9Iv3Ut4IX+CpVd5VlkyifnLyDCuerXf+X4rOYnvI2aibVUNwwWrRINJq2hmMZOAAAAA==";
+const poster = "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBACdASoYABIAPrVOoEsnJCMhsBgIAOAWiUAWI3YkgAHG0XsUTZXugAD+7UDjFgf0TxgwVvebSY7APJV5jeCKQwE+oBRuZ+d0lF1KQMZ04LPLHYSSzL3ehxCJmAAA";
 
 type Look = Omit<ComponentProps<typeof DropShadow>, "ref" | "children">;
 

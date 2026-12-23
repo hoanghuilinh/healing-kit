@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAACQBgCdASoYABIAPpFAmkmlo6IhKAqosBIJZACxHuNwJoK8BhOQB4aoC0ElPuPucUk3S9lerz4edj/iijWQAP7y6q+MxXumSQXj3a/UMBI+4IB3FptXYSvvlN7IXaRwQjSGo0UXQguFkFtbe/eoLxO8mqesTd5Ejufa6kdds7rwns4VjpzSv6cRT8A4R5ibEO1tcdvvQMMA4tX2UZfuR/n+9fFcuqdZOZdAJV6NaXsf7LxkuJzs4wlowaES40guX16R4AuX15sr6ZYOv+HpobIpJePs5C3gPECfLd8BC2tG9rpvz4WYAA==";
+const poster = "data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACwBQCdASoYABIAPrVUo00nJKMiKAgA4BaJaACdMoR1ZoAB3X1UBPgqa34apO5w93ZP09sJHOgA/uxaP0F5f0vjpVsPUfh2d3X54eQmElM18IQ8WOYH2N97vFvgq5qX56uSUSFwMh9fCm5yLqND1znMe03jWs73JvCkpnGTuo1If3jaiBN+5hfzUdwjX43mQ5dRv9kOg6qG1fyAjomKuXcddZWWQt4M5P6X9YgnDRNOoAYjLYYPjmumjEzMsry9Wp+ttBg0uKoD4lN0yd/NgIqNJtFRpBQA";
 
 type Look = Omit<ComponentProps<typeof SineWave>, "ref" | "children">;
 

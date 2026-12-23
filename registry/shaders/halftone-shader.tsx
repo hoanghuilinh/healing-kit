@@ -28,7 +28,18 @@ export function HalftoneShader({ ref, className, children, paused, src = photo, 
       layers={
         <>
           <ImageTexture url={src} objectFit="cover" />
-          <Halftone style="cmyk" frequency={88} misprint={0.0025} misprintAngle={40} paperColor="#fbf3e2" {...look} />
+          <Halftone
+            style="cmyk"
+            frequency={88}
+            misprint={0.0025}
+            misprintAngle={40}
+            paperColor="#fbf3e2"
+            cyanColor="#1d9bd1"
+            magentaColor="#e84a7f"
+            yellowColor="#ffd83d"
+            blackColor="#1f1b18"
+            {...look}
+          />
         </>
       }
     >

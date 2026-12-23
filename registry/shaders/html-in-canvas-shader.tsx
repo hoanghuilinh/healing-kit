@@ -13,7 +13,7 @@ export interface HTMLInCanvasShaderProps extends Look, Pick<React.ComponentProps
 export function HTMLInCanvasShader({ ref, className, children, ...look }: HTMLInCanvasShaderProps) {
   return (
     <div ref={ref} className={cn("relative isolate overflow-hidden bg-[#17110f]", className)}>
-      <Shader disableTelemetry className="size-full">
+      <Shader disableTelemetry colorSpace="srgb" className="size-full">
         <HTMLInCanvas {...look}>
           {children}
         </HTMLInCanvas>

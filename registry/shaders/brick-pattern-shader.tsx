@@ -6,7 +6,7 @@ import { BrickPattern } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAADQBACdASoYABIAPpFAmUmlo6IhKAqosBIJYzuAHWb4AAmHo9XRkEjGw34qvjpRsAD+go5XACh0pq0KAWyHGbWITqZxQgXMwo/cOWfH6WpdkyxdBPPN6Vjki4fr4Ap6o/klCiABJ1WsEZXFpK4/LGzd/SWPFUSkQimOhyATFQD8iLllN8iSD+1T9mt3CIe5blcsStxMMAA=";
+const poster = "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACQBACdASoYABIAPrVQoUwnJKMiKAqo4BaJY0wAUKNAACYdZYvK9Ulz48UpCTAA/kgF5IPPWTWPe/hZE9sqh6uAHbtcRTRkSOPXlPibb+j8y1JgBYUVdBfMfzfMCvYtAMHrulYfkj7GBYEJF/cju1OJY4NETxJmKUNAqJCcAAA=";
 
 type Look = Omit<ComponentProps<typeof BrickPattern>, "ref" | "children">;
 

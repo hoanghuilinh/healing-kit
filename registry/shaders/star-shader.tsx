@@ -6,7 +6,7 @@ import { FilmGrain, SolidColor, Star } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAQBgCdASoYABIAPpE2l0gloqIhMBgMALASCWwAsR80MB7gIsA3g8iKgvLTRkYSSbndW3L2Dbx0FwAA/vQrXaiCZP7VJ5D9s8qofU21Qz6F7dBUKHQL87zzj0b3WRIP7CvSOKsbwOobNcQwSz/jSxfIt5vmzknnpZfz6dMB65OldPDRD52CmCynPhS6+cZ8heOKaQCL2VyzF3x23ydVnXkh8QrLOTeaWqzvDcoAAAA=";
+const poster = "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAACQBQCdASoYABIAPrVMn0snJCKhqA1Q4BaJbAC7MoR07uAdI8AykP56i6FLU8CC2wvEU36oAAD+7owXdSkqTPigw/7WC7NL66ptZDfJ6LuIx/WENstg6uef0WeEWa9XuwIrgKQ2/qJVBZjqficUKp4Bvpk9MQ1+rvtRTGp5/fUd1DGP3F+EmGwDMuvj25Yr/Fy6mElLI3KoqhvUEIIhSmRHwAA=";
 
 type Look = Omit<ComponentProps<typeof Star>, "ref" | "children">;
 

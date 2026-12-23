@@ -6,7 +6,7 @@ import { BlockNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAAAQBgCdASoYABIAPpFAmUmlo6IhKAqosBIJQBOmXZ/u7twkgDovFRx2m2Bm2V3mG/AjlZ0nfO6jYFAA/ut5843f2XoepXt8Q0OsLh04s0OSb8Me/vVT3fC/qe7YeTO8uWOqkBAeH+d67z8j/2O4/DqzH7D9Hk90MwgiXIjaYf3vfaBfps+sqD4DDBRh5+nIiPezse/RocuuaZYDfFdW4/i9eI8Yy49KpgpxXTczLshZTzh4YKIUxFztsdEdqpkCpr2ytaE3+kf/8k11rUaGcywCvQaXFQSMB10k8hZBO3Cl288/6640f3g9akWt69TfLzZM9yukDIue57nc6PVPfl/+JOjP43bhhY06us+G8n5J81jlHMGfEUT9XWTHkYAA";
+const poster = "data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAADQBQCdASoYABIAPrVQoUwnJKMiKAqo4BaJYwCsIMFJVAIF2VJxI5wniU0V1YaLxRvq4q44Sd8AAP7hq6stm1Ne6A4EqVYPXJUNy+d/Sa92AZqYmzOnF40Hh+6IfghxBgfVNp/zvahjcHwMN/LxWZsFPeklz6KEdy26u4N6HUIJoi/Vy2kcwYxX/ohsTNXsxXjLC++Bo8LGDTu/5qGn0lj1+/f2egRmkW8EdWF1O+xfv3H9x8TwAUQxRkw7tKYCd+jIR0iPu9OacfN3Ng0b6vyJNRYLllNm4DnmZB6YNav2bTlD7nTnNse729a27YUf8P8xB5WJQEOu9fFGgwAAAA==";
 
 type Look = Omit<ComponentProps<typeof BlockNoise>, "ref" | "children">;
 

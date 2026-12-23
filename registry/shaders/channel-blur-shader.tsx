@@ -6,7 +6,7 @@ import { ChannelBlur, Flower, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAABQBQCdASoYABIAPpE6mUiloyKhMBgIALASCWcAvdMsGGCZrCRxhb24ymWzF+pNQf9mXYAA/vtuezXPK4lx1LVDCFD3btGun1PZTwwSyVzX6trX+uUU2pb5I7AsyudK4Pug3B3lMk7NYAYUpfSxLi0/WmukU+mTWPB29hrK5V6KAO7oySecpRvdN/ZQ1HbUy2D5+fn6w2O2lr0awwWrcnWUdY874dpUVpHitqVCPdT//hEwNMbN81VYhaIRPKB9vZmoOJu3z0cFVzvgAAA=";
+const poster = "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABwBQCdASoYABIAPrVQn0ynJKKiKAqo4BaJZwDHMYxEcGRszexoeMUtKeSjjQT9XFNYL0YAAP74VPcKpWeMevuVQSLqLYM/IIGQ6dJesnsonxUojPcixVg/D/jTetmttn9nckpbbosE+Bskna2ZZT4SA3DAQkTz8ZwdnFdNjXpcBGqsz+udoEDhKK6zG9bReK0Fry5jPxpedOsG9VP5z97lM7V4/gM5joKGQRMjgAA=";
 
 type Look = Omit<ComponentProps<typeof ChannelBlur>, "ref" | "children">;
 

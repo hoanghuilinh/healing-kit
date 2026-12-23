@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABQBACdASoYABIAPpFAmUglpCKhMBgIALASCWUAxvQQ7lnahhDFkJSgBMBoAP766Qp/rh6ecpg+DK0Gz9x6Q+iDyahixrwJ0jrfJr7/cbreF/yHhLwjF8hga8c8Cru6ZzawYW3yCbDqN8mfFlRMkM7lw0SrKgC8MipgAAAA";
+const poster = "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoYABIAPrVQoEqnJSMhsBgIAOAWiWMAxxUgAYGK0jbrtGdj67w8kAD+93Za7gK1jMtGlfYu2G3a/MfQ/x6aSCfYIvRT0TD8OrX/J3yA651riWd4iJFakrwK15/o0K6+z3GC847ruuQAAAAA";
 
 type Look = Omit<ComponentProps<typeof Waveform>, "ref" | "children">;
 

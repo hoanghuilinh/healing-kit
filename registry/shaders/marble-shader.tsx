@@ -6,7 +6,7 @@ import { Marble } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAACwBQCdASoYABIAPpFCnEolo6KhqAgAsBIJZQCxB1/E2B7VxB/5OVSTbSzT4AbrzzY2tTadIAAA/t27G2SFiY9oOUB+5dJCn0x/tOnOyP7Ac4gil6fwOWBsqc6Wix3ewfOwPjp0d9SbVdTpji4OzqrnacNJUFzBcf7RSZ5fL8htdd9+K2aEKgx42L59SfQp4srlTXz/YpPoqm/1pdDNNso4Z2eY1JUA176QjKXyHoWxdKwpfXDYU2YP+aIXtTKBisZK0PPbFdDCZXvN59DVwBUK5CMO2CkwGqytWnyKph9sQBl+tt7rmJPZooPLyZ3vRnIFHYVg/wVGH+HGfEcVrkcVrp3YfCPzZ+LnV/fePb63SiZmaZmep61Xk6W1yAAA";
+const poster = "data:image/webp;base64,UklGRhYBAABXRUJQVlA4IAoBAACwBQCdASoYABIAPrVUo00nJKMiKAgA4BaJYwCABwfy9gW4IusHNzAqetWro4xW+PnmfLAnwAAA/sHFGdFFyw6OphVmMXt8IAv8GB6BLCcYhKwZsYJJdPiDLy/cYoqf6C+gpbAKtuEkv+Ew5fIJzANpUyAZzFbtmt1Yp6kbBcUOjTSNPObzqR9SIJGtHjW0VDktzsRDeqmW5nc5EUnbY0t0b3zHuIpNKgsQ3ca8yrcLUWoqvT+m2VHycxBGxMjxxth3YvXgncqwgfu+1LR9U0ymKeAxs5f0ifAHEdWK0b1PJThgqJIDsG2QfqTBQxlPyOglEAf87+JX5c0tCUheZ0o5nTPhHAOzncAAAA==";
 
 type Look = Omit<ComponentProps<typeof Marble>, "ref" | "children">;
 

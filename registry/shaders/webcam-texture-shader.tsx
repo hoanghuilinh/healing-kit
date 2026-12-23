@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAABQBQCdASoYABIAPpFCm0olo6IhqAgAsBIJZwDGg2gDZhjrAanpi9QCL8CafFCFiBZfVQAA+OXjq+E6zjcZ8Wu7zDPpB1CO0OqZVDzKvBX7VlgMOOErtrh6l3Z1Pu5/EYskavpE+YMb7KrOBjI6bCLLC91BJ7+6nGJDHS0/bjdaTh1rnPFVJAQh6S7HQEQ1vHS7HjcIS2F0RHXOxW9KVh8JqZxYLLm4l3bEbXaV9WzUTkQP7nWg0VO7gR6EmMooQqWys88WqjuP/F6lgAAAAA==";
+const poster = "data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAADwBACdASoYABIAPrVSo00nJKMiKAgA4BaJZQC912gAIhlAV7RZPzm+1brIXP90gLAA4gbcm/OPrZZtju4SrRbFVAF71XdzCAVmqWG7U+EFaWCC+tyPojuyMNZDXkcInb3ZJ9GyrbGofnE3BGOlpi2dCuFSGWgzR9/2EAC7bdq3ZNh9VigU795XU/3IE/vp8sGyAwNsSVge8N2baUKOtEh/mDzix+Vux3yZ7+I3UG2dOAolAAA=";
 
 type Look = Omit<React.ComponentProps<typeof WebcamTexture>, "ref" | "children">;
 

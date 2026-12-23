@@ -6,7 +6,7 @@ import { ConicGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBQCdASoYABIAPpE6mUeloyKhKA1QsBIJQBdmZL/GEAAclvP3NVXpen+MmuRNtACO7aQc1UAA/uv+hSJMbjMOPQTYSpPAR2Ij8Cm09p4JnU/Y6BX/i7d9jCBN1O/+e9Yqz0K3DF2k+1uladbdyQSiCEi1SxjxCvf5o9cq9Y7LKTrW+xDQAA==";
+const poster = "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADQBACdASoYABIAPrVKoEonJCMhqA1Q4BaJQBYj2hgmZxxCslQAjFxIr/7JTG9yAAD+2VoUg9cN8W0db894ShfXNKtv42rarVfiC1Zz4Y2A6gDDwzYZtY1BFqxgU8mBNmo1+gt24g0xL0okAMwVCP2m4xdwT+GmhQAAAA==";
 
 type Look = Omit<ComponentProps<typeof ConicGradient>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { MultiPointGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwBQCdASoYABIAPpE4lkeloyIhMAgAsBIJZACxHuN+HarAYGy++JHDCAqbYFUaHsyW+jFFi8AA/ucu6evIaKP7kOOKPrtqAyP9aDzGV0QBWAhK0mgysrktWo7hugKzrXPJeAxAeilsQo9Dre14nwXIjZK5ZoQen1uAAA==";
+const poster = "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBQCdASoYABIAPrVInUmnJCKhMAgA4BaJZgCxHzQ+HarAYGzEdmuC0g8ogSSFJp77gAD+0y29RmtGDKo966ywvd/J1+cxiuoF7z48Sdt8WeJRZF6J4L2/TAPV1ce2BW5cfiGjBKUVFfzQTBo+lM0Kqnzfov5Y8E/p2AAA";
 
 type Look = Omit<ComponentProps<typeof MultiPointGradient>, "ref" | "children">;
 

@@ -18,6 +18,13 @@ interface Scene {
   show?: Look;
 }
 
+const CALM = "(prefers-reduced-motion: reduce)";
+const watchCalm = (notify: () => void) => {
+  const query = window.matchMedia(CALM);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+
 const scenes = shaderDemos as unknown as Record<string, Scene>;
 export const isShader = (id: string) => id in scenes;
 
@@ -53,14 +60,15 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
   );
 }
 
-/** Goes back and forth between two pictures, until someone takes over with the progress setting. */
+/** Goes back and forth between two pictures, until someone takes over with the progress setting. For people who want less motion it stops halfway. */
 function Turns({ View, from, to, look }: { View: View; from: string; to: string; look?: Look }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [turn, setTurn] = React.useState(0);
-  const byHand = look?.progress !== undefined;
+  const calm = React.useSyncExternalStore(watchCalm, () => window.matchMedia(CALM).matches, () => false);
+  const stays = calm || look?.progress !== undefined;
 
   React.useEffect(() => {
-    if (byHand) return;
+    if (stays) return;
     let near = false;
     const eye = new IntersectionObserver(([entry]) => (near = entry.isIntersecting));
     eye.observe(box.current!);
@@ -72,20 +80,21 @@ function Turns({ View, from, to, look }: { View: View; from: string; to: string;
       clearTimeout(soon);
       clearInterval(later);
     };
-  }, [byHand]);
+  }, [stays]);
 
   return (
     <div ref={box} className="size-full">
-      <View className="size-full" src={!byHand && turn % 2 ? to : from} to={to} {...look} />
+      <View className="size-full" src={!stays && turn % 2 ? to : from} to={to} {...(calm && { progress: 0.5 })} {...look} />
     </div>
   );
 }
 
-/** Walks a pointer over the shader while nobody moves a real one. The engine listens on the window. */
+/** Walks a pointer over the shader while nobody moves a real one. The engine listens on the window. For people who want less motion it only walks until there is a picture to hold. */
 function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
   React.useEffect(() => {
-    if (!on || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!on) return;
     const node = box.current!;
+    const calm = window.matchMedia(CALM);
     let touched = -Infinity;
     let frame = 0;
     const real = (event: Event) => {
@@ -93,7 +102,7 @@ function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
     };
     const walk = (now: number) => {
       frame = requestAnimationFrame(walk);
-      if (now - touched < 2500) return;
+      if (now - touched < 2500 || (calm.matches && node.querySelector("[data-state=held]"))) return;
       const { left, top, width, height } = node.getBoundingClientRect();
       const t = now / 1000;
       const clientX = left + width * (0.5 + 0.33 * Math.sin(t * 1.5));

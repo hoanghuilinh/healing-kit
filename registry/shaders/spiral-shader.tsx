@@ -6,7 +6,7 @@ import { Spiral } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAABQBQCdASoYABIAPoUylUelIqIhN/qoAKAQiWgAsR80NbApR/VWMuzqiHhBlklu/kuujwAA/vspb+t5oS0zKUK3e1kH8h4veQkPXBUhDygFn3V+T1X+hHqYk9kgThjmwPJrQAUtZFKEauZ3OpZSx8yY8USj9axdUjM0PG8yY/vwxWic8lqTqh9fne4Mo0+Z1OMzOtAyzVfNieGzpnU+TGh/tuUSICoqgRY8ChJD3wID0AAA";
+const poster = "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAwBQCdASoYABIAPrFIoEmnJCMhMBgMAOAWCWoAuy9tpAAONsZFHhcuZISog/vA1pV+AAD+9wKn3Z5siujPPI1RoWolGQVyses+13kR5jCiTKnGvLTcUyjSq7alrIkulajH+abzcXk7B1cKchEknR15qP+OSLgR9+8ly2XhUTkJ5LKM/9b+KT/IfrQYTila3j1NQMFclY0MCA527Ic8rLzzQiAAAAAA";
 
 type Look = Omit<ComponentProps<typeof Spiral>, "ref" | "children">;
 

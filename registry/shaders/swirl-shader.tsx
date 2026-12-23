@@ -6,7 +6,7 @@ import { Swirl } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAABQBgCdASoYABIAPok2lkelIyIhMAwAoBEJaACdMoPHNcL8B5f9GzARvdtamMwyiMXFJB5w8MVefFwfAAD+79eZ3lupV8wyyPsR0w4IFjDPO2w7ewjWPKS4RE1+Wp+PBs85xRJnE2p96tPvuHCxD5kARoZ0JziWBhhcZMeedGa+j3wRVeOBjv/hlkH48b0zHXD4oPD47IYe0t1R8n5YTo6390xyGeXsOup1wsctU4QLGlEtwBxTvPWTlk/wL0gAAAA=";
+const poster = "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAADwBQCdASoYABIAPq1GmkmmI6IhMAwAwBWJbACdMoPEKoDo5ATDcp+2VLKaDb35pqXdD0fqYZXCyAD+50DAl27KRACfLlEMVWFrunP/CVziyacXTT9DERgtW3pDPaq8qe8KZ8RI3tGDj+OYSvi474n6/8sfCafN7CmEWjR6fU0mibLVR+r8eN/be/5l+tIL3bDdvHqwCccRlAu7c1M0qKxoew6NkvywDK/GsEvvDNFqQXhly4aPdL0dgAA=";
 
 type Look = Omit<ComponentProps<typeof Swirl>, "ref" | "children">;
 

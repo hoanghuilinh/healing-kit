@@ -3,32 +3,51 @@
 import * as React from "react";
 import Link from "next/link";
 
-import type { Entry } from "@/lib/categories";
+import { picture, shaderPicture } from "./load";
 
-import { picture } from "./load";
+type Look = ReturnType<typeof shaderPicture>;
+interface Match {
+  title: string;
+  kind: string;
+  href: string;
+  light: Look;
+  dark: Look;
+}
 
-/** For an address with nothing behind it: the components whose names come closest to it. */
+/** The three whose names come closest, shaders for a lost shader address and components for any other. */
+async function closest(name: string, shader: boolean): Promise<Match[]> {
+  const { search } = await import("@/lib/search");
+  if (shader) {
+    const { default: shaders } = await import("@/lib/generated/shader-names.json");
+    return search(shaders, name).entries.slice(0, 3).map(({ id, title, kind }) => ({ title, kind, href: `/shaders/${id}`, light: shaderPicture(id), dark: shaderPicture(id) }));
+  }
+  const { catalog } = await import("@/lib/catalog");
+  return search(catalog, name).entries.slice(0, 3).map(({ slug, title, kind }) => ({ title, kind, href: `/components/${slug}`, light: picture("/thumbs", slug, "light"), dark: picture("/thumbs", slug, "dark") }));
+}
+
+/** For an address with nothing behind it: what comes closest to it. */
 export function Nearest() {
-  const [found, setFound] = React.useState<{ last: string; entries: Entry[] }>();
+  const [found, setFound] = React.useState<{ name: string; matches: Match[] }>();
   // Next sends this page along with every other one, so the collection only comes once somebody is really lost.
   React.useEffect(() => {
-    const last = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/\.\w+$/, "");
-    if (last) void Promise.all([import("@/lib/catalog"), import("@/lib/search")]).then(([{ catalog }, { search }]) => setFound({ last, entries: search(catalog, last).entries.slice(0, 3) }));
+    const path = window.location.pathname.split("/").filter(Boolean);
+    const name = decodeURIComponent(path.at(-1) ?? "").replace(/\.\w+$/, "");
+    if (name) void closest(name, path[0] === "shaders").then((matches) => setFound({ name, matches }));
   }, []);
   if (!found) return null;
   return (
     <section aria-labelledby="nearest" className="mt-16">
-      <h2 id="nearest" className="text-lead font-medium">Closest to “{found.last.slice(0, 40)}”</h2>
+      <h2 id="nearest" className="text-lead font-medium">Closest to “{found.name.slice(0, 40)}”</h2>
       <ul className="mt-5 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {found.entries.map((entry) => (
-          <li key={entry.slug} className="relative text-label">
+        {found.matches.map((match) => (
+          <li key={match.href} className="relative text-label">
             {(["light", "dark"] as const).map((theme) => (
-              <img key={theme} {...picture("/thumbs", entry.slug, theme)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" className={`aspect-[4/3] w-full rounded-[3px] object-cover shadow-work ${theme === "light" ? "dark:hidden" : "not-dark:hidden"}`} />
+              <img key={theme} {...match[theme]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" className={`aspect-[4/3] w-full rounded-[3px] object-cover shadow-work ${theme === "light" ? "dark:hidden" : "not-dark:hidden"}`} />
             ))}
-            <Link href={`/components/${entry.slug}`} className="mt-4 inline-block rounded-sm font-medium underline-offset-4 outline-offset-4 after:absolute after:inset-0 hover:underline">
-              {entry.title}
+            <Link href={match.href} className="mt-4 inline-block rounded-sm font-medium underline-offset-4 outline-offset-4 after:absolute after:inset-0 hover:underline">
+              {match.title}
             </Link>
-            <p className="text-muted-foreground first-letter:uppercase">{entry.kind}</p>
+            <p className="text-muted-foreground first-letter:uppercase">{match.kind}</p>
           </li>
         ))}
       </ul>

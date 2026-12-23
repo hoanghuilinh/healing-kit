@@ -6,7 +6,7 @@ import { Scratches } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABQAwCdASoYABIAPpFCnEolo6KhqAgAsBIJaS+9wANOCrZOQAD+8utozDr/eGsykBPEGMaRVwbRPMHEBafxTAwU+VDqtdF4AAA=";
+const poster = "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAAAQAwCdASoYABIAPrVUpE2nJKOiKAgA4BaJaQDKeBaoJQAA/vCZjaVK+ZfDsJEUR41uCB1nsHz6xuI+gAA=";
 
 type Look = Omit<ComponentProps<typeof Scratches>, "ref" | "children">;
 

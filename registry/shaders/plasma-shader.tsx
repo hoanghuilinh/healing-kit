@@ -6,7 +6,7 @@ import { Plasma } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoYABIAPpE8m0kloyKhKAqosBIJQBOmWX5S1AS2gAiK4svBUDIihhNJMdQBM5F2NDXfsAD+7IWS81t/VCfU57/87d29WWEM7bL366eV+vJvJjX7Uu9oP3O6AZ9yeQbaiVnJhLGMg5OSBzj/VbDQvCpO3Q++59VBMif43aTZBY0EuUjYgA8k7evw8HinxWAGkQQEqUAdOZO8BOQiGocjDgAA";
+const poster = "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBQCdASoYABIAPrVOokwnJCMiKAqo4BaJQBYj7QwAAME79QBeaTphBCjvzNairEGgAP7krj8P690pqnXF+vozxnfP7PXalwZ/if691Z7EExPx1V75SZq8LHdCRAVPwpv22ISV2tzq/DzL9ROOAw6Mam2RPwNhy7PA5dzIEJEPBCQ70nSaz5aAwAAAAA==";
 
 type Look = Omit<ComponentProps<typeof Plasma>, "ref" | "children">;
 

@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
+import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import sets from "../data/sets.json" with { type: "json" };
 
-const PAGES = ["/", "/components", "/components/hold-to-confirm", "/sets", "/sets/shop", "/docs", "/changelog"];
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/sets", "/sets/shop", "/docs", "/changelog"];
 
 for (const path of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -143,4 +144,55 @@ test("bộ sưu tập: một lệnh cài cả bộ, bỏ món nào thì lệnh b
   await expect(page.getByRole("img", { name: "You have taken this one" })).toHaveCount(all - 1);
   await page.getByRole("button", { name: "Take all of them" }).click();
   await expect(code).toContainText("lens-zoom");
+});
+
+// Shader chạy thật thì soát ở shaders.spec.ts. Ở đây trình duyệt không có WebGPU, như một số máy của người xem.
+test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn vào URL và vào code", async ({ page }) => {
+  await page.goto("/shaders/twirl");
+  await expect(page.getByRole("status").filter({ hasText: "no WebGPU" })).toBeVisible();
+  await expect(page.locator('img[src="/shaders/twirl.webp"]')).toBeVisible();
+  const intensity = page.getByRole("slider", { name: "Intensity" });
+  await intensity.focus();
+  await page.keyboard.press("End");
+  await expect(page).toHaveURL(/intensity=/);
+  await page.getByRole("combobox", { name: "Edges" }).selectOption("mirror");
+  await page.getByRole("button", { name: "Copy tuned code" }).first().click();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toMatch(/<Twirl[^>]*intensity=\{-?[\d.]+\}/);
+  expect(code).toContain('edges="mirror"');
+  // Code đang hiện trên trang phải giống hệt code vừa copy.
+  const shown = await page.locator("pre").first().innerText();
+  expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Edges" })).toHaveValue("mirror");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page).toHaveURL(/\/shaders\/twirl$/);
+});
+
+test("trang danh sách shader: lọc theo nhóm, tìm theo việc cần làm, không có thì gợi ý", async ({ page }) => {
+  await page.goto("/shaders");
+  await expect(page.locator("[data-work]")).toHaveCount(shaders.length);
+  await page.getByRole("button", { name: /^Transitions/ }).click();
+  await expect(page).toHaveURL(/group=transitions/);
+  await expect(page.locator("[data-work]")).toHaveCount(13);
+  await page.goto("/shaders?q=glass");
+  await expect(page.locator("[data-work]").first()).toContainText("Glass");
+  await page.getByRole("textbox").first().fill("zzqx");
+  await expect(page.getByRole("status")).toContainText("These come closest");
+  await page.getByRole("link", { name: "Shaders", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/shaders$/);
+});
+
+test("shader: tìm nhanh ra được, địa chỉ gõ sai thì gợi ý shader gần nhất", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(page.getByRole("combobox")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.getByRole("combobox").fill("halftone");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/shaders\/halftone$/);
+  await page.goto("/shaders/liquid-mteal");
+  await page.getByRole("link", { name: "Liquid Metal" }).click();
+  await expect(page).toHaveURL(/\/shaders\/liquid-metal$/);
 });

@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACQBACdASoYABIAPpE2mUeloqKhMBgMALASCWUAs4GK5m+2wTX/Q5cr0S7WknAA/vtmZxlc8W2vcwurjKw2B/6q0KMyqOWhoGI7hLG+b13tUYrv1gRZqg10wx3Q+AmiduJcFrn/0cUCTyghG4r2XYAA";
+const poster = "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwAwCdASoYABIAPqVEmkmmJCKhN/qoAMAUiWMAxkAh37q3AWksgAD++b0SckBPg8XP8DoEvyMOn+taxDXN8AzH3zWrHNC/VVGa7KwDYYsrGOumPM+0HuavZQwcwWAA";
 
 type Look = Omit<ComponentProps<typeof TimeTrail>, "ref" | "children">;
 

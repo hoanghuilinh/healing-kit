@@ -6,7 +6,7 @@ import { Arc, FilmGrain, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBQCdASoYABIAPoE2lEelIyIhN/qoAKAQCUAWI+S+qyAAp1Bfp1vFI0rujgbTcR2gAAD++hnUBT0UeLj3VtfPsE0W0UAset5KWbcvdJf75J23AlVrpjWcOQDSlGl+klPjfWXFhgXnGbn2tRs7QzLIJguCGDvgho26rw+3HUfNwbZXqwrae2XCnxZADzNrnhnicLXwMAAAAA==";
+const poster = "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBACdASoYABIAPqVEmkmmJCKhN/qoAMAUiWYArDM0NbAqXtKW6GcofTpugPAA/vYK4Wot/e5eaqfV73ABimB9yX11ee7X169ntWFzRMtbJiwk6jxTsxK7L7KMcVW5Mp8LsQ8nAa2dC2UX7ME6DelzSPLqz4gIOFycJQ3gJkIvq+lCoq9sx1J1neAh+gAA";
 
 type Look = Omit<ComponentProps<typeof Arc>, "ref" | "children">;
 

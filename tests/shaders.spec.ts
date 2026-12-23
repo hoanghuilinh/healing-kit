@@ -13,7 +13,7 @@ function errors(page: Page) {
   return list;
 }
 
-/** Số màu khác nhau trong ảnh chụp, gộp những màu gần nhau. Khung trống thì chỉ có một. */
+/** Các màu khác nhau trong ảnh chụp, gộp những màu gần nhau (mỗi kênh một chữ số hex). Khung trống thì chỉ có một. */
 async function colors(page: Page) {
   const shot = (await page.screenshot()).toString("base64");
   return page.evaluate(async (shot) => {
@@ -23,7 +23,7 @@ async function colors(page: Page) {
     const { data } = pen.getImageData(0, 0, 80, 60);
     const seen = new Set<number>();
     for (let i = 0; i < data.length; i += 4) seen.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));
-    return seen.size;
+    return [...seen];
   }, shot);
 }
 const order = (page: Page, message: object) => page.evaluate((message) => window.postMessage(message, location.origin), message);
@@ -36,7 +36,9 @@ for (const { id } of shaders)
     await expect(page.locator(id === "html-in-canvas" ? "canvas" : "[data-state=live]").first()).toBeAttached({ timeout: 90_000 });
     // Ảnh tĩnh lót dưới phải nhường chỗ, nếu không thì đang đếm màu của nó chứ không phải của shader.
     await page.addStyleTag({ content: "[data-state] > img { visibility: hidden }" });
-    await expect.poll(() => colors(page), { timeout: 20_000 }).toBeGreaterThan(2);
+    // Solid Color thì đúng là chỉ có một màu, và phải là màu của nó.
+    if (id === "solid-color") await expect.poll(() => colors(page), { timeout: 20_000 }).toEqual([0xe52]);
+    else await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBeGreaterThan(2);
     expect(list).toEqual([]);
   });
 
@@ -51,7 +53,7 @@ for (const id of ["aurora", "twirl", "ink-flow", "page-peel", "video-texture"])
     const first = await page.screenshot();
     await page.waitForTimeout(700);
     expect(first.equals(await page.screenshot())).toBe(true);
-    expect(await colors(page)).toBeGreaterThan(2);
+    expect((await colors(page)).length).toBeGreaterThan(2);
   });
 
 test("ảnh kéo giãn ở mép không để lộ khoảng trống", async ({ page }) => {

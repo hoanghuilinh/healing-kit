@@ -6,7 +6,7 @@ import { Irradiance, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBQCdASoYABIAPpE2l0gloqIhMBgMALASCUAVgAE8FzlWcXSTsmmOFObf3wKp4HuAAP6n67UerP2kgd/YdNeJLicvu7f38GAwVdoyvUV/qFw/TAtj6OM0vts31lGU9mcC/KtvkZx+QoPB3EEVl268UI4kf3RiTBPE0gzgH5fe60OigPKAAA==";
+const poster = "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACQBACdASoYABIAPrVGnkonI6KhsBgMAOAWiUAVgAGHFrlzYT3rxfwiVz6shQAA/oCAXWyCsZTHAQ4j99/8b0mp81jFLUSh/D8QsuWv4ssGh6mMGb1zwfJOamhJUQiZmuI0VJDZHcXJ/b9suNod5OERjIV7x7rW4qBZpBavEAA=";
 
 type Look = Omit<ComponentProps<typeof Irradiance>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { Circle, Paper, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADwBACdASoYABIAPpE+mEilo6KhMBgIALASCUAVJHYKwG2AAOVsi9Qm36FkayYIrAAA/vcCp1mE79vyERqsUYx94A0tkDFUifBx/bbfz7tZvnOrUuGqx39m8sg5YEfySb7nMkSPx7G60LnIRKuyPZallFNSKX2cpyUO5T+WOzU8RXywifMzmfpNQQ7be0AG9RAsnKFMxIAAAA==";
+const poster = "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACwBACdASoYABIAPrVQoEsnJKMhsBgIAOAWiWIAtRehVgADA1m/EqmSi82ByCoAAP7xxO2lZci9bc4duAg0aKHA2Nlltcau+3hvRz2OPqDrXT9GEKdGlGEWV+6tC5t0UogoQcVGTdenavgwCB1jT7MHwuBbV48z4BUHhE3goNDr9A7l2cwkW/AAAAA=";
 
 type Look = Omit<ComponentProps<typeof Paper>, "ref" | "children">;
 

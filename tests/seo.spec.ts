@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 
 import sets from "../data/sets.json" with { type: "json" };
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
+import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 
-const pages = ["", "/components", "/sets", ...sets.map(({ slug }) => `/sets/${slug}`), "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`)];
+const pages = ["", "/components", "/shaders", "/sets", ...sets.map(({ slug }) => `/sets/${slug}`), "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`), ...shaders.map(({ id }) => `/shaders/${id}`)];
 
 /** Đọc thẳng HTML tĩnh, đúng thứ máy tìm kiếm và ứng dụng chat nhận được. */
 const html = (path: string) => readFileSync(`out${path || "/index"}.html`, "utf8");
@@ -34,8 +35,14 @@ test("dữ liệu có cấu trúc đọc được, trang xem thử không lên m
     expect(data["@graph"][0].name).toBe(title);
     expect(attr(html(`/preview/${slug}`), "robots")).toContain("noindex");
   }
+  for (const { id, title } of shaders) {
+    const data = JSON.parse(html(`/shaders/${id}`).match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+    expect(data["@graph"][0].name).toBe(title);
+  }
+  expect(attr(html("/preview/shader"), "robots")).toContain("noindex");
   const map = readFileSync("out/sitemap.xml", "utf8");
   const llms = readFileSync("out/llms.txt", "utf8");
   for (const path of pages) expect(map).toContain(`${path}</loc>`);
   for (const { slug } of catalog) expect(llms).toContain(`/components/${slug})`);
+  for (const { id } of shaders) expect(llms).toContain(`/shaders/${id})`);
 });

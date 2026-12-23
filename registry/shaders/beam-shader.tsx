@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAwBACdASoYABIAPpE6l0eloyIhMAgAsBIJZwDLLYs232xo4U648sCeHAAA/vtl48953Q0VbnaolDks5OIbm3cRefJ/Grh+ix4AQxZLn3rEB0ln2hGs0cc7zmIliVYTpAGiU3BNU3fnAgi9juuVxSAnWz+y604AbVZ/nYomCQ40WZwVrU174kAAAAA=";
+const poster = "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADwAwCdASoYABIAPrVInkmnJCKhMAgA4BaJZwDKtCHf4OwkWyXjYh5IAP74SG1t9Wg6GjXfSXC2xTvXcvXR442Zkm55vwIkyXrWohveMWmbPfbd2U/Lfwc8Sg0oQXH7uxP6KyKlwJ3jfkFtXa1ORU5r1iWUESMrW/ZiaTMVAAAAAA==";
 
 type Look = Omit<ComponentProps<typeof Beam>, "ref" | "children">;
 

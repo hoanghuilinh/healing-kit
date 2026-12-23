@@ -6,7 +6,7 @@ import { BrickPattern, Neon } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAACwBACdASoYABIAPpE+mEglo6KhMBgIALASCUAWH7/8BA3trp2vCwln1imx36lAAP76+mjvtFkHmegtMA+qJGWTaLtdQb+UYbBmEHx3rXS6/RzkeWR/ya59Hz+OvkHG5a9/d58VlP5nrzs9eidJi1HvhEwaLqpj+2mhIoNlzhh/Q0WyGhOTqryjqq6qrem+WVk7ZTbfu3CAAA==";
+const poster = "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACwBACdASoYABIAPrVQn0qnJKKhsBgIAOAWiUAXYj/8A9EQw0jj71hA0oV5lSwAAP73eBclhyxm6CRQ8/gFyWVj8TCMNMTjilzhBDhon/k2MQ+goMgYJfK3v7vPisp/M9ednr0Tme11wchc9TUPtuUpZgajSZdHKR/dnLNw6B9QeCEYAAA=";
 
 type Look = Omit<ComponentProps<typeof Neon>, "ref" | "children">;
 

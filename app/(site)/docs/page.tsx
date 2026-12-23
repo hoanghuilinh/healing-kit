@@ -85,7 +85,7 @@ export default function DocsPage() {
             The package is about 300 KB, so load the shader after the rest of your page. The Usage tab of every shader shows how with <code className={code}>React.lazy</code>, and <code className={code}>next/dynamic</code> does the same in Next.js. Give it a height, because a shader has no size of its own.
           </p>
           <p>
-            Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, Firefox has it on Windows and on recent Macs, and <a href="https://caniuse.com/webgpu" className={link}>Can I use</a> keeps the full list. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
+            Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, except on some Linux and older Android devices. Firefox has it on Windows and on Macs with Apple silicon. The WebGPU group keeps <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status" className={link}>the full list</a>. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
           </p>
           <p>Shader Stage also holds the shader still for people who ask for less motion, stops it when it leaves the screen, and turns off the usage data that the package sends by default.</p>
         </div>

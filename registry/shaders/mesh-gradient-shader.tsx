@@ -6,7 +6,7 @@ import { MeshGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBQCdASoYABIAPpE8mEelo6KhMAgAsBIJagCdMs2sZ5IABYei2SK0QiuDCtSLdybXkvAcAP7vysUHnuugeU8xopvePG5hzP0KLM6yl78gmQ50GjwXk4k/lgfn/NePvCE+MhHMiU5q+nzgwt4fhXpbRFJZw9WGs/kDBzYX85lO92XY7NTRqHduX3UqdZrepU/4oIQVYAA=";
+const poster = "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASoYABIAPrVOoUonJKMhsAgA4BaJamR5TuLl/nQZ1Yy7EweGDW4Q6BsY6AD+7P2TkqqQmvQXMhcG1YrLgPwtdk9Ub3gaZhF74TPNEo3+k1HO52gdlW0rIMgg+id9/crbDPcV3xeQwv3Awr+766/cK5VsBXq1WinckodB25vg3D0AAA==";
 
 type Look = Omit<ComponentProps<typeof MeshGradient>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { ContourLines, PerlinNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAwBACdASoYABIAPpFCnEolo6KhqAgAsBIJZwDLLBl13xGUUxWN0PzACAAA/vMVyrVpiS4wmkmxQEVgjaIWmie+RHR9bBN9tCpPVukGkx8XH+T76XKWFMAA";
+const poster = "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAABwAwCdASoYABIAPrVUo02nJKMiKAgA4BaJZwDI1BZl1ErmbfAA/vCpCjQUW2KuGMh58ZAXqYMqbLVWKqHEPBwG5CpIamMCd+TGAAAA";
 
 type Look = Omit<ComponentProps<typeof ContourLines>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { Chevron } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRkABAABXRUJQVlA4IDQBAACQCACdASoYABIAPpE+mUkloyIhKAqosBIJQAlwB2xZU3/bLhl/YvuK+IjOL/feoB/ovOq9QH6zewt+gATMJFoPUTlGtpcep9/I+GHQAAD9LA79hkywLueEkM1+tkvK8eoX6Mzs89XFUgNxb/8II/B/x9Ji9DFBSOcNq8WR8awfZHWt1md18u2GPY5G+jfOXtSbBmhm7IjE4n/k51PY7+kDVE//rG65OuNKP41FV4QzZ8Yv4RrzoitdI4r7Go3GJXFhxtF0aC9eDfhYf7GzfDrY4obRHkzworfmJtOjZz8KDfTga6sGy29S1f7xAqHUsoVhnzfcizGilnnJMz6OB3QqKDHJCU6qBMur/M51rUd4hZSZeNlyPnPmJbnkXx8GrP004mQ3TMDA03Ms5lGmPg51EgAAAA==";
+const poster = "data:image/webp;base64,UklGRhYBAABXRUJQVlA4IAoBAABwCACdASoYABIAPrVOoUwnJCMiKAqo4BaJQAlwB/2u67KoP0fuWf+Z9q7+X8V/9v6WfnM+qv9M/Yd/UAJ4YAkSWm+i4yMqffwZN5oAAP1Rt0ZxOUTY3vNRQI9c3zyzLwxY0rI0uINjuYbZWfETLQLOFhLCHvg1CoX/hwRKG5pTFvyHMphZ5oYlOh8e2//rG65OuNKP41FV4QyP3tEazN20DCa+hLSFBJGDl99vP3o+Mq8PtXu3y/9mYnQ57qlGVPO9dFyQKZG0yfNVbeveHS46AmuAFLvp0afalDEWVt3KwUo7EdpArpNFA9mBfE4iYg6n3DdEmnZWg8m/wyIfi15d29GWLkFxgcgAAA==";
 
 type Look = Omit<ComponentProps<typeof Chevron>, "ref" | "children">;
 

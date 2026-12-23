@@ -6,7 +6,7 @@ import { FilmGrain, Ring, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAAAwBQCdASoYABIAPpFAmUmlo6IhKAqosBIJQBOl+BKvrOX+KpeJesUk/8froQQX0po6wAD+9wmGzAuDaUU2iHjqSrNYUjJqacGW5Lo+xRM5Yh97gabAYCOOH6B/94605oOTgP/dfQGgDyRHFgxgIeWTa6oSvXSivwAbko8B7ZpDX0gjp3x3+safT90WJDygatVXkqpCMBv1VFvCkQkj7FgADVGKkz3i4uK2GbToaYAAAA==";
+const poster = "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAQBQCdASoYABIAPrVQoEynJKMiKAqo4BaJaAC06BE/sj8ts2MKZU/UZAShIZZTaVYAAP7x3DMGvM0C/57SLm3DUJT36XUwn/rXNYBQxvCUUfv/BHva/aYEgyZqau7x2o0tDzqqRsE+fQts0TTja38kyS+Jk8QJ9ya6MZd71hN2+N6Xs+TwHh2wisWvDHaZfJprTKADKgHi4eQZL6KjkwVpZAA=";
 
 type Look = Omit<ComponentProps<typeof Ring>, "ref" | "children">;
 

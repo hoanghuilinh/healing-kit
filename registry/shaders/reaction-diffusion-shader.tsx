@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpoBAABXRUJQVlA4II4BAABQCQCdASoYABIAPpFCm0olo6IhqAgAsBIJZgCdMoMYORV5/8R6/o37AZYB0uf/gKJb50H9L5Pvmj2Bv1X31UHg7qlWyMxKkzx0eBRxzuWfDdj8QADhW+wKLiCMWlHcY6WiqfPqXWC8qKRfdzs4unvR9695CIFrhRbyYrYzHIhLxO+RE0GTBB2d0b9+mn+09XpjBysY9SHMwi3nNpxA5OxkYO+2WSa0MAU9JquuxYp1jHRlxmaN3/JljGDP33fIe+x6M6UXcA6Nc0862ulCWXrEwPmYED2g4Ef8izsrD70pw0bHVgYu3Tu6oFxOGXGC+KlooURx4/MKvZ+W1g17zxpY4/fyesmJlKJlltfta8yW8j2QvQhS8vGqom351z9L2HSBIyh3jnZJ3TebRlmYvPjehP8HpV9VHv/rc2vwa3jP9/k8AVkffhfYtaLbEGchlUvGVHpe1mv9XErrjdpPxvVxwjYCz621UvHuL+N5NWaf2HVQH1l9BzQzJt4HL4g3UiCj+mehxmUUwNVKpAAAAA==";
+const poster = "data:image/webp;base64,UklGRnwBAABXRUJQVlA4IHABAACwCACdASoYABIAPrVSo00nJKMiKAgA4BaJaACdMoMYORV5/8SA/mf7AZYB55hnHb0y/ofGt9KewGD1VeY13clqBHcpbj5JtOYbWJN/SsAA4U4PClYKsX7amAgsbxFV8pr+9CWBPQ4SyR73vy+F76+Gs8nRRQ7jDTuswPS/Cp38QDvFyc+uw0X8IMD8alG/q8QdU9LQO2fR8Go7YHtogXUfv2JmzXXbYrLK/MU2y8dS/Yh5zEdmnzbnJ2nEVrQVs8dF2L/d8Oc2/lphs36PBJSpGFvIkfcimhPQMgwRXfflej366dMDHx+FGt061cHf3wJx4wnM61yie75rfr+Mzq5dc/OxX5lZ2pHtDDuJwQcreDn6NQhE6kdncogWD5vMmT8Ehicam0tbb9oxLN61QajWBk/pnJXCKrB8kvWUTCp1k0a9x6mpr7QKG+Jz5VLA29Y9hkzwnFbNO0+H8+OePVLNjRVf/hRje7Nq0tw4rWAAAA==";
 
 type Look = Omit<ComponentProps<typeof ReactionDiffusion>, "ref" | "children">;
 

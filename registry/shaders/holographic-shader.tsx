@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASoYABIAPpE6l0eloyIhMAgAsBIJYwC7ACHgDpJ2S4StNtZ51AD++K4Xdz6FxVWZgwBtAsaqyBbbpwDizv1rBNsHVK9rN7m+eBlBd18Ov61srSgAAAA=";
+const poster = "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoYABIAPrVInUmnJCKhMAgA4BaJYwDE2CHfhwVRcE+Bh/AA/vTLdkYpZgbOUqhnCPyoCig1Hm/gjwwVk/5VJvzdyqwzIAAA";
 
 type Look = Omit<ComponentProps<typeof Holographic>, "ref" | "children">;
 

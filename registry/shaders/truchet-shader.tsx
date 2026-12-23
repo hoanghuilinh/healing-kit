@@ -6,7 +6,7 @@ import { Truchet } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwAwCdASoYABIAPpFCnEolo6KhqAgAsBIJZy9b9/rAAJN0EQ2QFVVQAP7wumt7lorAvAmfsORK/4PQgS9V6ls4Rl3bj5L2ZmTMbeiqQAUgNihJVrNt+pCzB7StkRvNcgXQM1GcM1xBwhATRga6u2V0cJ2NEbv2xQoCcAAA";
+const poster = "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoYABIAPrVUpE0nJKOiKAgA4BaJZS9gd/x1UNhzGbswUaBgAP7vZWJHaSb7+9y0UivAkrVpSf8gyVQasjeyGUHHb8M12dr7ifny8TKweBdTg8aJVdGiNYnuTxawLbOy4gWWgRMfvAAAAA==";
 
 type Look = Omit<ComponentProps<typeof Truchet>, "ref" | "children">;
 

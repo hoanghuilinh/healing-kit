@@ -33,22 +33,25 @@ interface StageProps {
   stays?: boolean;
   /** Clicks and drags belong to the page, not to what runs in the frame. */
   shielded?: boolean;
+  /** Keeps the still picture, because this browser cannot run the live one. */
+  stuck?: boolean;
 }
 
 /** The frame where one piece runs: it can be resized, started over and shown full screen. */
-export function Stage({ title, src, still, until = "ready", orders, width, onWidth, onReport, over, left, tools, stays, shielded }: StageProps) {
+export function Stage({ title, src, still, until = "ready", orders, width, onWidth, onReport, over, left, tools, stays, shielded, stuck }: StageProps) {
   const wall = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
   const [awake, setAwake] = React.useState(false);
   const [ready, setReady] = React.useState(false);
-  const [shown, setShown] = React.useState(false);
+  const [arrived, setArrived] = React.useState(false);
+  const shown = arrived && !stuck;
   const [room, setRoom] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
 
   const heard = React.useEffectEvent((event: MessageEvent<StageReport>) => {
     if (event.source !== screen.current?.contentWindow || !event.data?.kit) return;
     if (event.data.kit === "ready") setReady(true);
-    if (event.data.kit === until) setShown(true);
+    if (event.data.kit === until) setArrived(true);
     onReport?.(event.data.kit);
   });
   React.useEffect(() => {
@@ -122,7 +125,7 @@ export function Stage({ title, src, still, until = "ready", orders, width, onWid
         </div>
       </div>
 
-      <div className="relative mt-3 flex items-center lg:-ml-3">
+      <div className={cn("relative mt-3 flex items-center lg:-ml-3", stuck && "hidden")}>
         {left}
         {fixed && <span className="px-3 text-label whitespace-nowrap text-muted-foreground tabular-nums max-lg:hidden">{asked} px</span>}
         <div className={cn("flex lg:ml-auto", !left && "max-lg:-ml-3")}>

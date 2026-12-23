@@ -6,7 +6,7 @@ import { FilmGrain, RoundedRect, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABQBACdASoYABIAPpE8mEelo6KhMAgAsBIJQBWGbIBp2pWPBgGk0ExiuPWAAP7o4sP5Em3t8y96FfzC9+vysHBIjcvPZtLnLobW9IL3uPKysQDKaPbLTKE39yF2ln9hJO6S4apiuaGXzt1q0rcRARt43RVOzxtSQUrqgFfsqsk+4EXVBQqoA3EAAAA=";
+const poster = "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoYABIAPrVMn0mnJKKhMAgA4BaJQBUkepA59Z1udiYPbs5f6TAA/tjnKocthz7MhyLoZ5T+ZLUZvya26jkPss+8pIsfn0rWz1OSlA9/x4eNkSuL5pYcKb7Jip0h3VnaML6nIBsxwhAtueiqepupmPdl5WuFDJW6yTgAAA==";
 
 type Look = Omit<ComponentProps<typeof RoundedRect>, "ref" | "children">;
 

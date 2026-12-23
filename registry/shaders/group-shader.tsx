@@ -6,7 +6,7 @@ import { Circle, FilmGrain, Group, Polygon, SolidColor, Star } from "shaders/rea
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADQBACdASoYABIAPpFAmUmlo6IhKAqosBIJYwDClQAuysckUhXpzvTCdI0yVqqPAAD+9+aroi6WEa/0wh0+WzJueXcmm3udzejUjPpkqJhCWiQwvLrWdoktXWYbgKMO8sNq8DiMm++qkI63LcKp18S6Jjk2OCxBxUT2+0F6xoTsJe88KdNJvFfCW/qLlctnmxmvthzPKiDKgAAA";
+const poster = "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQBACdASoYABIAPrVQoEwnJKMiKAqo4BaJQBdhxAG7/kUwF/oLugs5BiH8gSJWmAD+83AJw2inPUFHV21K1L7bqlO5HpA+T6wwSP6xdd/KdK9ZsWE2S/wQWhK7V8DpDoHkq6IuNnSKsV6gTXVcQcW22wxfY14D7KNkSQ1xKmSiK/Icj9W5Q/woAAA=";
 
 type Look = Omit<ComponentProps<typeof Group>, "ref" | "children">;
 

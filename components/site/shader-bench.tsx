@@ -100,6 +100,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
           shielded={dropping}
+          stuck={still}
           over={
             <>
               {shown && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}

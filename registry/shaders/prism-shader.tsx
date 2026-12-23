@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAACQBACdASoYABIAPok2lkelIyIhMAwAoBEJQBhzEAA6trqVXcuKUWJmUCOMH4AA/vxF3GH4Ejnh5jSKmkdO0mwp6lSsTmtuWvrg/TS8+WalODQFo+KeBMkYRj86eux0q58xA7+qLWplIRTqt4bD8+dsUZW90mbnuL1izYBlK40u1Uh9US7qXDP/Kcb8pw2c6wsIAA==";
+const poster = "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQBACdASoYABIAPqlGnEmmI6KhMAwAwBUJQBlFEAA6trqVXL2sZKhGqFqWLOAA/vm/mq4SfbCm/jWk+axPKqo1PYFzZtJN+Zq03ed1Vepkszi+Ht4YnmVGhhRfTFMkKH+UnY33OrR6W9jSm8IsH5epGiS9EKZIuZFJ/aiB4glfg8nNs0fAAA==";
 
 type Look = Omit<ComponentProps<typeof Prism>, "ref" | "children">;
 

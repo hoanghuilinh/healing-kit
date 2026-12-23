@@ -6,7 +6,7 @@ import { WaveletNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAACQBQCdASoYABIAPpFAm0olo6IhqAgAsBIJZQC91AgOSt9KhUZQD6uO+4SrDYYLDMlQmTXgWAD+RHjJK3+cmgGJmNjSHHZbYk+kTvFlLdnPeKmmjt8M4f++qZezmmvjh3sJN/lPt5TS4Fab0B5U+6NpDYkbzvtyprUmRQgS0cFPP3NYNdmqARolAk41qJ2ND35aL9feUOxMIhJ3PJ6qLXQQTcM/gri4RHqa3vhW4chSIYhNjQ/yHp1wzl/ebuZiGtXs/253qUgj5S051bGEgDF8GwCXL/eC5so7wVdUH1nHhjg5aA5nCszb/HQsJogbC5xqLHrSEKAERuARh5ct3G/GSzPy4lSP7z+Vm3Cxxl10HZbBnQVAAA==";
+const poster = "data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAADwBACdASoYABIAPrVSok0nJKMiKAgA4BaJZQC06YsiLbuTt+iuX7etSF8JQbcT9fgA/XYZYgv92cb6DE9vGtIHVh/zkLRU0vLZJU3uujTwWOAM6jNxOF49ggFM1dByHlMxqFDsuI99cU0ojmPbxDdl6xna49YFxE69q4Y6zm0+HdzdeMJ5G6YKLWO4qbm+46sS+eRcbqBOtXEETir1BE4nn9+Rm4RzvYdn5hqu1w9WtecXmF8Qze00rTMQuefNCUVyy9NTVXJ8icja0QeIqSO1FVMftHV+UkAlAKwBANr5JC2uzhzxsCQXb3Q0f4ibfiAAAA==";
 
 type Look = Omit<ComponentProps<typeof WaveletNoise>, "ref" | "children">;
 

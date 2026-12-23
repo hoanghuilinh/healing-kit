@@ -6,7 +6,7 @@ import { Ripples } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQBACdASoYABIAPpFAmkmlo6IhKAqosBIJZzuAHuSDjrfBIpyk4YqfT8dqolAA/vLMdmLJSteK0UyHXDxMsgZfTJu+UrJvnXj0l0uQ07Ht9tjAK8xKM5eD++SyJLhcvVfIdA4P7c+4l45SS96ZB2yhdCGAwOO7k0mVYUjr52MoAAAA";
+const poster = "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACQBACdASoYABIAPrVQoUwnJKMiKAqo4BaJZwAARYsbH1oHfhSuTZMZjseEXQAA/vB5zGUBG87lIsdQ9m1FV9Nd7JrKp/e5aKRXmFQyy++9xEb0wf12peYE4GjDqR6q14/QUTGFCX5AAAAA";
 
 type Look = Omit<ComponentProps<typeof Ripples>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { FilmGrain, SolidColor, Vesica } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAACwBACdASoYABIAPoE2lEelIyIhN/qoAKAQCWMAtOgh8OMwlkVh96JBwksbmJ4AAP77LK3Pw0Tsqd4rB4A0ML8RKaXTrbOBkjZBS6RwM1xdO3Tg5+Cw6ltsCAnObCIIZXmc0tPHQbDr+aSXQxV5RfQ9/C76ghU9/iJBugBm6TWUyld91vWxzkanxT7AAA==";
+const poster = "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACQBACdASoYABIAPqFGmUmmJCKhN/qoAMAUCUAVHoQvPnrGwvj4HySKHipo64AA/vfpm1rFBzY6uJ/yQMwYYoO8/tQtTaBfuRRuouebZlOG/7MEx6OBiQuZ1hZdiFD0CZ8gYyXk9al4sKtiVIJufBZB0keWJEZSvLDltx/0kgMm3MCgAAA=";
 
 type Look = Omit<ComponentProps<typeof Vesica>, "ref" | "children">;
 

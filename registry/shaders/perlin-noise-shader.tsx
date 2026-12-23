@@ -6,7 +6,7 @@ import { PerlinNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAABQBwCdASoYABIAPpFAmUmlo6IhKAqosBIJZgCdMoMu0ZPGA2wHNAag16AB+AB3auNj6kJ1sJ+Osi69xJv1qtZgZYsAAP7gCw+cqXXwvDK+24Nrtc4VNpjEXOww4rmPenwWzqIGwqz5Qkoq1TQf0Fea5IHHfHreb38BVEZ4bY5FVdOwx7tVnVib55ZKO9uH07Gft7Cuidvnn3jvyslU68TgVnq0j6VBSG5l0qrRAOrooUh6SVQPxC+U+fScRZOqgTB//OHDQtzhHmoQbrPF0jmcMfZ937G4pIBtYzYXo3mW+KrH2g1crvlZ3RFRpDY5ogLc1wWQL4TCOCt1RG5Ogkt8ABOnJeKSiRafOU0wKvVQgdh0hIAAAA==";
+const poster = "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAABwBgCdASoYABIAPrVQoEwnJKMiKAqo4BaJZgCdMoR3IsChASxgAnzmzIFdt2M7RqnkrPVDX8aFaQJclYAA/sYEA+RtceYKK7uvUMAPNae0883w4zvZD67BMBtuxph9M22jHU3pemlknVerMo54WVXIqfRFsmG7tPWxScBkoVzXz4SF6007/Zp7uCZWEAkhHnXI4nNlJiX4aUyGS6yM0z8iQ4OinLGu9Sv3DgWISMoApKXab6jMPfUFDjXqduH+kfl6uWJO01YDkFtlRkXPR4rAyn1sxk6o+DjfyVOeTN4ND/RCpRdYGCu1uzB4swNAAAA=";
 
 type Look = Omit<ComponentProps<typeof PerlinNoise>, "ref" | "children">;
 

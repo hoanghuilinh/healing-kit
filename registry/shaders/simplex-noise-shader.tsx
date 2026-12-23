@@ -6,7 +6,7 @@ import { SimplexNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAAAQBwCdASoYABIAPpFCm0olo6IhqAgAsBIJbACdMoR10tDbM288f+GtS1x4HAk2bkijooNrpYTngejeEJmwzCgX8AD+9yDFgVkb5vxdR8FyqqcL0WAKs2/b8in3LASnm5FF0tYs9/96QAccAlIBQe6MDkHtVy7jnlFoLCQFQ1WsuZHM6GVp2b3wbBvSrTRVyoS5rpAGpip2Gkd75EZ/NSslO9AbQc3c8A9NTlcl/+O/2MvN586Qs0tXgrxIHPGXy/JjE8otNSC6vf4Tc5JovH/j8d5dysmSuPWcav0bxFdnO8zxUjySwn6IekUpdbLrd7bf7Q3EX4gwnKovV6EkixeL/P+luFe1hGB65irLe6cIxQYFVf4c1SSH8mPAAA==";
+const poster = "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAABwBgCdASoYABIAPrVSn0ynJKKiKAqo4BaJbACxHzQwH1M5v+jct3/AZJefRG+oYhdMv/0BePfJZu5FNSAA/vHq31hzyPQ5GlIdPIkr35dNHDqqigV2gu6Em+VRMxz/RQNDtlsOzzA2tg8grK88W5Q+wv48zv61lTKNNq93L7Qiogt5H+sZV0oy4iAo3iJB6DUz05Yx2vh3Jwmtwj/UhdOaCfnBaIBI/0dzZbNY3oa2RZEMYa39M292b7MzA4Ltg7kLhyelv3rFgU2oCJv4HLRpC02m5EbTdfHolN8oaVkRa9ZA7xm7s2PXOcsAAA==";
 
 type Look = Omit<ComponentProps<typeof SimplexNoise>, "ref" | "children">;
 

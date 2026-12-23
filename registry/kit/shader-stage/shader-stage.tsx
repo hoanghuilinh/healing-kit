@@ -104,6 +104,8 @@ export function ShaderStage({ ref, layers, poster, alt = "", paused = false, war
         <div aria-hidden className={cn(sheet, !drawn && "opacity-0")}>
           <Shader
             disableTelemetry
+            // A hex color comes out as exactly that color. The engine would mute it a little by default.
+            colorSpace="srgb"
             className={cn("size-full", held && "translate-x-[-200%] [&>canvas]:translate-x-[200%]")}
             onReady={async () => {
               await developed(photo.current);

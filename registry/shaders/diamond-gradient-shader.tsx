@@ -6,7 +6,7 @@ import { DiamondGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAADQBQCdASoYABIAPpE+nEkloyMhKAqosBIJZTuHJ9c/XgUpL7JIlEVABCOB3nEmmOZhfniaRzQAAP7iUGjUtwiDP8D011fLFKjVGzi+aNHke/5gcp7Pwy1+wUOo4x61jVVDET+gYUn67xaYoeAVoMV0CTSP6+dg1BI7RB5ig0P7QgvIDXmITBZcvrzHQey+I2ALHpsiKay0wvxlzNgKLJZllxq4lOFQT2h00tPC5aNoVmPv4suzQlcYCmJyKHK6dH7pfun7Tqcd8xOdIaaSAAAA";
+const poster = "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAACwBQCdASoYABIAPrVQoUwnJKMiKAqo4BaJZTuHoDf/83ZtXK/XSP9bwiS0gj3QPV45HOX4bTAA/t1QC1Ha6UXuyM0Lk8rYrYq6lIDZDqhCab8pcrL/v5t5G30c/gSVq0j/52O4FXH5Okp/KLHiX1wRxuswjz8BVs8UK0i1nSng+5WQJ+OVNoPt7OTEkmPWFh6y1pRCijrejAZhwIO1ogUttMYjy689oc234vAAAAA=";
 
 type Look = Omit<ComponentProps<typeof DiamondGradient>, "ref" | "children">;
 

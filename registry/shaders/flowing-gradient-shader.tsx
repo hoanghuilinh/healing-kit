@@ -6,7 +6,7 @@ import { FlowingGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRkABAABXRUJQVlA4IDQBAAAwBwCdASoYABIAPpFAmUmlo6IhKAqosBIJagCdMoR7T4K69GA8v/Ph/P/ARrPMeR/6qWvLazS/+oSo4xQ0kXEnygAA/cU99vt3xWxGgeqie5BYD43JxdueYU33pz927CNQx23xeqgRHLBLXy86xwJu7h5eld2YMV4a+kkn2YqRIWDx6zesv0CuzUY337keQZc71QKxqWCKzz3/aQeAmz9mynh7UGDI3YopvK7h1sg7o9eroyn64chV9yUZI4/sC/if5ExvVYyymsSr2rGlfjytYJ6E6UswzMYruNtp4fj/jzBjH/fWzGL99inFR1I35KWhIyqr2gBrw6VP8Rw99fgQ7LOWg1L/5nvyXPen8z35M3nNCT76ADaHQKNWfqfeys6CgngO8KhuDAsZ75j6mzBTjAAAAA==";
+const poster = "data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAACQBgCdASoYABIAPrVQoEwnJKMiKAqo4BaJbACdMoR7ToLxnzf+fIAIGH4lHFu/c4G3gsxjZn5pyGt5+2z4APwto7TST1AaP5CJQg7Hf/2mBN9hndaMjrKE+dcWGtpp9+oZu8RxUipgsJIpZYeVXyJIqF/F2OxJb92kDmf1hE31XE2jNnVAWgzsk+rQR4dTfYxau9u3C0CY7kjHBidJ0RR5sbdjFve120TQkjMfML36t9ueAO3GdO/CvVCK8Nym4b67Y0gS/Y8wYsA9DPE+xExlVgdgUATbMlmAeZVJEK454NrnNvAMc5yzQPBznIryEMnlOnoQTtMVoP+hiCr/zhllroTR8Ot9x7uVKAAA";
 
 type Look = Omit<ComponentProps<typeof FlowingGradient>, "ref" | "children">;
 

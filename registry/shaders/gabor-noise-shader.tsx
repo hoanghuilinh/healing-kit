@@ -6,7 +6,7 @@ import { GaborNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRmwBAABXRUJQVlA4IGABAADwBwCdASoYABIAPpFAmEmlo6IhKAqosBIJZwATgCuA/sk0p0Rn+o6jfz088L0J7Af6uhqHiPICdL6ltPZ21IJXqG/mWvX8uAAA/ufSQO6DwgNcbk5sf7u7dfAU4YmBliPpWBibUbC+N7RAA074nk67Nps0K6ueb5S/l6C96v0JQBe9wYgd6qL0hxdnz8VshEJgdyzlI+kRJYcDWdrsFc9ERJd9FVZf7sHj5LHFXmxNtPj1uJtue7Do2yZKQLUv71diOvpa21/4VYc6/ZRtkcDBp/uyfYF41qX9N8B2Toq2DX6ixtItkVui7J81QHeDmk9M5T8zq96ZZ3/tEAgZNlVpsibi5fUeRL/Uay5/i+22PrfBQMTncPOSWQcb+Bo7/rz+jkFW4B4CAd3f/+hinUwIEz443M1jXLhmJ6jQksXHkwguBGgXAe72Ei6GAvgcHpPKXsAfXhsvVpQaRC4NAAAA";
+const poster = "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAADwBgCdASoYABIAPrVQn0ynJKKiKAqo4BaJZwDDO2gK6esBimddj+m/YECZ8wu4dY6FOGbDCx9B89vaPfo4BqYAAP7nw5UCfzhrX9/6XnD71heL/rW/eZdDLT8uCnsDx6xFEx2PxJyej6qsdJDYgtLKtqBVUfD5cBuOOfDP4TCqzabQHYdrM/VfIGv3rkqB8r/ih9DUb4kD1YB0Ao2k6I7we25FdjXhBHqBWUO5fs62gsb/PvB5iEfJ9MRnvny4y7uclP1obcYU/0mz+hqF0B2bNKNat+wWmWe9fp2RMdgBM/dgWxWeNaUsnwPvvcF8AdQD6n0nPkgeO5E4vkhmePc4Y9Wf3CLnDJ+KJDRz//fppthFHP7GZ5fuawJbyr/+O7SUsdOINAUMHnyGG1FiO73mPPezHRW4KdsP5HLUlgJZB/AA";
 
 type Look = Omit<ComponentProps<typeof GaborNoise>, "ref" | "children">;
 

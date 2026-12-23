@@ -6,7 +6,7 @@ import { Ellipse, FilmGrain, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAACQBACdASoYABIAPpE8mUiloyIhMBgIALASCWMAuwGLQG+2002Yq5zOeo7XfMAA/vHMjyUVR6A1Z0B7ZgNrkUOYGHrn6Xasjkuq4aVFzN6CMvmBi6PW6ulbyp5HcGFzYR3bQEfyJ7Rluv2RjekGZo18akuDxuqjgQJ6ULychwAAAA==";
+const poster = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQBACdASoYABIAPrVKoEsnJCMhsBgIAOAWiUAAfIQg4BHKaEC6r+uz5vugAP7qdLN4hJFhcexQVqexvRU1QB7MLI2VgYJGeTaBc41VP/BbrgWPz/rXz1a6oJOSZopSYIheOCXpd9pmKdNjwUtc4oSAOEFlgAAA";
 
 type Look = Omit<ComponentProps<typeof Ellipse>, "ref" | "children">;
 

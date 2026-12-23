@@ -6,7 +6,7 @@ import { SunBurst } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAABQBQCdASoYABIAPpE2l0gloqIhMBgMALASCUAXYj/8u5AbcisA75KNzDOLtErEJjqUrwAA+wsiNvrd4z2TNHSzSUCaV7L/mXH1Sm2nUPU/OdM0/2bBH+8IO6deOvrPtwXk5n6eGiUktkl7ixoJ8y63Qfxv9WvkyU3/4h0DoP3KxTfxBjv46HcPQISuhaDwm/JuLhSYn8OoUco56hraZw6oIZZ1xHStCBkQX9zffrTj/aYUXoJMPVzm+AiXQy+h1OwPXSRRGUkTU/kXBIYAwuEyXpoQRsL5k4AAAA==";
+const poster = "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAABQBQCdASoYABIAPrVInUonJCKhsBgMAOAWiWIALv/LsAHpBFTYnKpFOJ+KhHXiMSMTYAAA+wpa5fQSZx9D5MJJGY1L5hGvuO79/hi49csEebMsURZ2ZceF/sKuvlOYedl9A9HfdXVCFYqT5f/6Fesvvpsf//4h0DoP0xVw/xBjv47/iXbxSJAEs37v3s3GM5wzV1cjTn0sevqXt0Z9lpp5TmPMNHFExu1+DrALQRLogsm4pRLjXcc2apA7lGhFS4/o/gqtxJzyIn2AAAA=";
 
 type Look = Omit<ComponentProps<typeof SunBurst>, "ref" | "children">;
 

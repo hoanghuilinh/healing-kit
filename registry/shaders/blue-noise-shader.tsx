@@ -6,7 +6,7 @@ import { BlueNoise, LinearGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAABwAwCdASoYABIAPpE4mEkloyIhMBgIALASCWMAAC51fvarL9AA/vTqemiVk6//X3lDsTIf+U9MoPqx5+Jpod7MPBp+lRoHntcrEabUAAA=";
+const poster = "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASoYABIAPrVGnEqnI6KhsBgMAOAWiUAYUAIdacEjDZQAAP7v6gDCJZ17+vWlvO0C+Rzve9bc2pvIkl5Ir4BvnrKEUVNxd79kHucLYAAA";
 
 type Look = Omit<ComponentProps<typeof BlueNoise>, "ref" | "children">;
 

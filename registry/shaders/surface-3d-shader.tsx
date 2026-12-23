@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAACwBQCdASoYABIAPpE8mEgloyKhKA1QsBIJZACdMtPlsn/Jz8G3SGtcf/bohmtxuEiHR96DhZAA/Ivbkt2V0JH9QFdIEJ3Hxa3ljMG8gxFZl3eo/jfN2A2u+LCQr5PvufU2kGcEF2uDgQVO+q2Tc7C8gUVVRtoEw8dRgzvBvzfP/q3WeMvtf4e0V+22riDNYeZzHu58NZs6PFJBZIkS5kVw0nf4FYdK/0N/uq5LKwQhV6U8b/QT/cpz3fpW28Krxm97L0CZNTA8SfAA";
+const poster = "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAABQBQCdASoYABIAPrVOnksnJCKhqA1Q4BaJZgCdMtVCv4Fh/gHhW7KAhiQK9a0IalODJoAA99E6mYvuFoDnt4BbmX/Uji2/YfArl0K/Pm/q62a8R2SKQ61cN2vmEfWkdkF/G3BmOGdaKqo20CXS81/sWzdnPhP39FJi7Y7ya74pIA66CZNfNp10grp8V87WsNV79pv1CA2l7Kl/AtIPD/Bv8s1PS4tYdOQNOPn95AfP7tM13NnQtMbADyItHwUAAAA=";
 
 type Look = Omit<ComponentProps<typeof Surface3D>, "ref" | "children">;
 

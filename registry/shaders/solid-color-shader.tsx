@@ -6,7 +6,7 @@ import { SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASoYABIAPpFCnEolo6KhqAgAsBIJZQDM/oAATmTwAAD8yv+tVCp4A9//JT+S7pW2byL8AAAA";
+const poster = "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABQAwCdASoYABIAPrVWpE2nJKOiKAgA4BaJZQDKLoAATmTwAAD+Ex/jebzWtb//G8eBXku07mySAAAA";
 
 type Look = Omit<ComponentProps<typeof SolidColor>, "ref" | "children">;
 

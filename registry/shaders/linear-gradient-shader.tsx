@@ -6,7 +6,7 @@ import { LinearGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYABIAPok2lUenIyIhMAwA4BEJQBOmWYBpuIB7NCl3sNtIkAD+9FAz1jVmXYXXd4mZtWFZZLNLCdhSGmKVSiYc5WJhk7s5UuNsU2Vld+jBSgDTbKxcDtmj8AA=";
+const poster = "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACwAwCdASoYABIAPq1Em0mpI6KhMAwBIBWJQAALeinrOihYL7yBgAD+7tiogBnT7x0DAv4DP/Ox1iW3sN2H0H1ByH61t7oOLoCxDp7Birm4gtuwd/ufVS6F4uTYn8AAAAA=";
 
 type Look = Omit<ComponentProps<typeof LinearGradient>, "ref" | "children">;
 
