@@ -761,6 +761,30 @@
     "tile": 1100
   },
   {
+    "slug": "event-page",
+    "title": "Event Page",
+    "kind": "event page with a schedule",
+    "description": "A page for one day or one night with a lot going on. The schedule is drawn on a sky that goes dark with the hours, and whatever you pick lights up. Two things at the same time never clash: the button swaps them. Your picks leave as one calendar file.",
+    "category": "pages",
+    "tags": [
+      "event",
+      "schedule",
+      "conference",
+      "festival",
+      "agenda",
+      "sessions",
+      "calendar",
+      "ics",
+      "tickets",
+      "timetable"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 1200
+  },
+  {
     "slug": "face-stack",
     "title": "Face Stack",
     "kind": "avatar group",

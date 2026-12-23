@@ -630,6 +630,24 @@
       ]
     },
     {
+      "name": "event-page",
+      "type": "registry:ui",
+      "title": "Event Page",
+      "description": "A page for one day or one night with a lot going on. The schedule is drawn on a sky that goes dark with the hours, and whatever you pick lights up. Two things at the same time never clash: the button swaps them. Your picks leave as one calendar file.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/event-page/event-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "face-stack",
       "type": "registry:ui",
       "title": "Face Stack",

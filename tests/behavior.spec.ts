@@ -6376,3 +6376,72 @@ test("cover-for-me: ai quá giờ trong tuần thì nói rõ, đổi ngưỡng t
   await expect(page.getByText("35 h this week, 3 h over")).toBeVisible();
   await expect(page.getByText("21 h this week", { exact: true })).toBeVisible();
 });
+
+test("event-page: chọn buổi trùng giờ thì đổi chỗ chứ không báo lỗi, buổi diễn hai lần thì chỉ giữ một, hoàn tác được", async ({ page }) => {
+  await open(page, "event-page", 1280);
+  const card = (name: string, at = 0) => page.getByRole("button", { name, exact: true }).nth(at);
+  const lit = () => page.locator("article:has(button[aria-pressed=true]) h3").allTextContents();
+  expect(await lit()).toEqual(["Reading the Moon", "Bats leaving home"]);
+  await expect(card("Supper on the grass")).toHaveAccessibleDescription("Same time as Reading the Moon");
+  await expect(async () => {
+    await card("Supper on the grass").click({ timeout: 1000 });
+    expect(await lit()).toEqual(["Supper on the grass", "Bats leaving home"]);
+  }).toPass();
+  await expect(page.getByRole("status")).toHaveText("Instead of Reading the Moon");
+  await expect(page.getByText("2 picked, 7:00 PM to 9:15 PM")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  expect(await lit()).toEqual(["Reading the Moon", "Bats leaving home"]);
+  // Kính thiên văn có hai lượt. Chọn lượt khuya thì buổi xem dơi vẫn giữ được.
+  await card("A first look through a telescope", 1).click();
+  await expect(page.getByText("3 picked, 7:15 PM to 12:00 AM")).toBeVisible();
+  await expect(card("A first look through a telescope")).toHaveAccessibleDescription("Same time as Bats leaving home");
+  await card("Bats leaving home").click();
+  await expect(card("A first look through a telescope")).toHaveAccessibleDescription("You go at 11:00 PM");
+  await card("A first look through a telescope").click();
+  await expect(page.getByRole("status")).toHaveText("Instead of the one at 11:00 PM");
+  expect(await lit()).toEqual(["Reading the Moon", "A first look through a telescope"]);
+});
+
+test("event-page: file lịch có đủ các buổi đã chọn, đúng giờ của nơi tổ chức, kể cả buổi qua nửa đêm", async ({ browser }) => {
+  // Người xem ở Tokyo, sự kiện ở bờ đông nước Mỹ.
+  const context = await browser.newContext({ timezoneId: "Asia/Tokyo", baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await open(page, "event-page", 1280);
+  await expect(async () => {
+    await page.getByRole("button", { name: "Stories for the way home" }).click({ timeout: 1000 });
+    await expect(page.getByText("3 picked, 7:15 PM to 12:30 AM")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Add to calendar" }).click()]);
+  expect(download.suggestedFilename()).toBe("one-bright-night.ics");
+  const parts: Buffer[] = [];
+  for await (const part of await download.createReadStream()) parts.push(part as Buffer);
+  const text = Buffer.concat(parts).toString("utf8");
+  expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+  expect(text.match(/DTSTART:\S+/g)).toEqual(["DTSTART:20270717T231500Z", "DTSTART:20270718T001500Z", "DTSTART:20270718T033000Z"]);
+  expect(text.match(/DTEND:\S+/g)!.at(-1)).toBe("DTEND:20270718T043000Z");
+  const whole = text.replace(/\r\n /g, "");
+  expect(whole).toContain("SUMMARY:Stories for the way home (One Bright Night)");
+  expect(whole).toContain("LOCATION:The barn\\, Harrow Meadow\\, Vermont");
+  expect(text.split("\r\n").every((line) => Buffer.byteLength(line) <= 75)).toBe(true);
+  const facts = JSON.parse((await page.locator("script[type='application/ld+json']").textContent())!);
+  expect(facts).toMatchObject({ "@type": "Event", startDate: "2027-07-17T23:00:00.000Z", endDate: "2027-07-18T04:30:00.000Z" });
+  expect(facts.subEvent).toHaveLength(11);
+  await context.close();
+});
+
+test("event-page: trên điện thoại lịch xếp theo giờ, hoàng hôn nằm đúng chỗ, thanh tóm tắt đi theo khi cuộn", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/event-page");
+  const tops = await page.locator("article, p:has-text('Sunset')").evaluateAll((all) => all.map((one) => [one.textContent!.slice(0, 12), one.getBoundingClientRect().top] as const));
+  expect(tops.map(([, top]) => top)).toEqual(tops.map(([, top]) => top).toSorted((a, b) => a - b));
+  const at = tops.findIndex(([text]) => text.startsWith("Sunset"));
+  expect([tops[at - 1][0], tops[at + 1][0]]).toEqual(["8:30 PM to 9", "8:45 PM to 9"]);
+  const bar = page.getByText("2 picked, 7:15 PM to 9:15 PM");
+  await expect(bar).not.toBeInViewport();
+  await page.getByRole("button", { name: "A walk without a light" }).scrollIntoViewIfNeeded();
+  await expect(bar).toBeInViewport();
+  await page.getByText("Before you come").evaluate((one) => one.scrollIntoView());
+  await expect(bar).not.toBeInViewport();
+  await context.close();
+});
