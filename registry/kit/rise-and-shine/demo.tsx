@@ -23,7 +23,7 @@ export default function RiseAndShineDemo(props: Partial<RiseAndShineProps>) {
   }, [round]);
   return (
     <RiseAndShine progress={progress} {...props}>
-      <main className="relative isolate flex min-h-svh flex-col gap-[9svh] bg-[#f3c9a4] p-6 text-[#13232c] sm:p-10">
+      <div className="relative isolate flex min-h-svh flex-col gap-[9svh] bg-[#f3c9a4] p-6 text-[#13232c] sm:p-10">
         <img src="/art/tide.webp" alt="" className="absolute inset-0 -z-10 size-full object-cover object-[64%_50%]" />
         <p className="text-lg font-semibold">The Boathouse</p>
         <div className="max-w-xl">
@@ -40,7 +40,7 @@ export default function RiseAndShineDemo(props: Partial<RiseAndShineProps>) {
             Load it again
           </button>
         </div>
-      </main>
+      </div>
     </RiseAndShine>
   );
 }

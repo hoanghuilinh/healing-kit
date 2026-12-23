@@ -41,7 +41,7 @@ export default function MotherTongueDemo(props: Partial<MotherTongueProps>) {
   const [shown, setShown] = React.useState("en");
   const [title, note, action] = words[shown];
   return (
-    <main className="flex min-h-svh flex-col bg-[#f3ede2] p-5 text-[#22201c] sm:p-8 dark:bg-[#1b1917] dark:text-[#f3ede2]">
+    <div className="flex min-h-svh flex-col bg-[#f3ede2] p-5 text-[#22201c] sm:p-8 dark:bg-[#1b1917] dark:text-[#f3ede2]">
       {/* The menu stays where it is until somebody has chosen. */}
       <header dir={from(chosen)} className="flex items-center justify-between gap-4">
         <p lang="en" dir="ltr" className="leading-[1.1] font-semibold">
@@ -63,6 +63,6 @@ export default function MotherTongueDemo(props: Partial<MotherTongueProps>) {
           </button>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

@@ -57,6 +57,8 @@ for (const slug of dirs) {
     continue;
   }
   if (meta.slug !== slug) err(file, `slug "${meta.slug}" khác tên thư mục`);
+  // Trang xem trước đã có thẻ main, chỉ trang mẫu mới tự mang theo.
+  if (meta.category !== "pages") for (const name of [`${slug}.tsx`, "demo.tsx"]) if (existsSync(path.join(dir, name)) && /<main\b/.test(readFileSync(path.join(dir, name), "utf8"))) err(path.join(dir, name), "không dùng thẻ main ngoài nhóm pages");
   for (const k of ["title", "description", "addedAt", "batch"]) if (!meta[k]) err(file, `thiếu ${k}`);
   if (!meta.kind || meta.kind.length > 34) err(file, "cần kind: tên người ta hay gõ khi tìm loại này (ví dụ OTP input), tối đa 34 ký tự");
   if (meta.status === "stable" && !existsSync(path.join(ROOT, `public/og/${slug}.jpg`))) err(file, "thiếu ảnh chia sẻ, chạy npm run og");

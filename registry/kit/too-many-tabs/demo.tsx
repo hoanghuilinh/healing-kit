@@ -30,7 +30,7 @@ export default function TooManyTabsDemo(props: Partial<TooManyTabsProps>) {
   const [open, setOpen] = React.useState<string | undefined>("sintra");
   const added = React.useRef(0);
   return (
-    <main className="grid min-h-svh grid-cols-[minmax(0,1fr)] bg-[#e3ddd2] p-3 sm:p-8 dark:bg-[#0e0d0c]">
+    <div className="grid min-h-svh grid-cols-[minmax(0,1fr)] bg-[#e3ddd2] p-3 sm:p-8 dark:bg-[#0e0d0c]">
       <TooManyTabs
         tabs={tabs}
         onTabsChange={setTabs}
@@ -54,6 +54,6 @@ export default function TooManyTabsDemo(props: Partial<TooManyTabsProps>) {
           </article>
         )}
       </TooManyTabs>
-    </main>
+    </div>
   );
 }
