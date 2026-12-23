@@ -121,6 +121,20 @@ const catalog = slugs.map((slug) => {
 });
 
 const shaders = await buildShaders(problems);
+/** Shader Mixer: mỗi shader một lớp, tải riêng khi có người chọn. */
+const layers = shaders.filter((s) => s.layer);
+
+// Chồng mẫu viết sai tên lớp hay thông số thì trang lặng lẽ bỏ qua, nên phải bắt ở đây.
+const mixes = JSON.parse(read("data/mixes.json"));
+for (const [where, mix] of [...mixes.start.map(({ id, mix }) => [id, mix]), ...mixes.surprise.map((mix, i) => [`surprise ${i + 1}`, mix])]) {
+  const params = new URLSearchParams(mix);
+  const stack = (params.get("mix") ?? "").split(".").map((id) => layers.find((s) => s.id === id)?.layer ?? void problems.push(`data/mixes.json, ${where}: không có lớp "${id}"`));
+  for (const key of params.keys()) {
+    const [, at, prop] = /^(\d+)\.(\w+)$/.exec(key) ?? [];
+    if (key !== "mix" && key !== "bg" && !(at && ["opacity", "blendMode", "off", ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
+  }
+}
+for (const { id } of mixes.start) if (!existsSync(path.join(ROOT, `public/shaders/small/mix-${id}.webp`))) problems.push(`data/mixes.json, ${id}: thiếu ảnh, chạy node scripts/shader-shots.mjs mix-${id}`);
 
 if (problems.length) {
   console.error("generate: " + problems.length + " lỗi\n" + problems.map((p) => "- " + p).join("\n"));
@@ -171,10 +185,8 @@ write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\ne
 write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
 const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
-write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag }]))));
+write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix }]))));
 
-/** Shader Mixer: mỗi shader một lớp, tải riêng khi có người chọn. */
-const layers = shaders.filter((s) => s.layer);
 write("lib/generated/layers.json", json(Object.fromEntries(layers.map(({ id, title, kind, group, tags, layer }) => [id, { title, kind, group, tags, ...layer }]))));
 write("lib/generated/layer-views.ts", `/* eslint-disable */\nexport const layerViews = {\n${layers.map(({ id, layer }) => `  ${JSON.stringify(id)}: async () => { const { ${layer.name} } = await import("shaders/react"); return ${layer.name}; },`).join("\n")}\n};\n`);
 

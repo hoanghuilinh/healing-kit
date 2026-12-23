@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { EyeIcon } from "@healing-icons/react";
+import { EyeIcon, LayersPlusIcon } from "@healing-icons/react";
+import Link from "next/link";
 
 import { tuneSource, tuneTag, written, type Control, type Point, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
 import { literal } from "@/lib/jsx.mjs";
+import { toMixer, type MixStart } from "@/lib/mix-link";
 import { pictureSrc, SAMPLES } from "@/lib/pictures";
 import type { ShaderEntry } from "@/lib/shader-groups";
 import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
@@ -37,6 +39,8 @@ export interface ShaderBenchData {
   usageHtml: string;
   usageTag: Tag;
   parts: { slug: string; title: string }[];
+  /** The same scene as a stack for the Mixer, if this shader can be a layer. */
+  mix?: MixStart;
 }
 
 const nameOf = (src: string) => /([\w-]+)\.webp$/.exec(src)?.[1] ?? "";
@@ -83,6 +87,8 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
   const source = () => tuneSource(data.code, data.spots, tuned, data.tag);
   const got = () => take(entry.slug);
   const shown = held && (values[held] as Point | null);
+  // Everything set here goes along into the Mixer, the picture too.
+  const mixer = data.mix && toMixer(data.mix, Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, params.get(c.prop)!])), src && (own.on && own.picture ? "own" : nameOf(sample!)));
 
   return (
     <>
@@ -130,6 +136,12 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           <div className="max-lg:order-last max-lg:mt-6">
             <div className="mt-3"><InstallLine slug={entry.slug} onCopy={got} /></div>
             <Needs slug={entry.slug} packages={["shaders@5"]} parts={data.parts} />
+            {mixer && (
+              <Link href={mixer} className="mt-1 -ml-1 flex min-h-11 w-fit items-center gap-2 text-label font-medium underline-offset-4 hover:underline">
+                <LayersPlusIcon size={18} />
+                Stack it with others in the Mixer
+              </Link>
+            )}
           </div>
           <Tune controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} />
         </aside>

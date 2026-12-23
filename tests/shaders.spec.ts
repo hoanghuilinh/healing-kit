@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
+import mixes from "../data/mixes.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 
 // Chạy với WebGPU vẽ bằng CPU (cờ ở playwright.config.ts). Phần trang web không cần WebGPU thì nằm ở site.spec.ts.
@@ -100,4 +102,59 @@ test("tường shader: rê chuột vào thì chạy, rời đi thì dừng", asy
   await expect(card.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
   await page.mouse.move(5, 5);
   await expect(card.locator("canvas")).toHaveCount(0);
+});
+
+// Shader Mixer: chồng nào có sẵn cũng phải chạy, không lỗi, không trống.
+for (const { id, mix } of mixes.start)
+  test(`chồng ${id}: chạy được, không lỗi, không trống`, async ({ page }) => {
+    const list = errors(page);
+    await page.setViewportSize({ width: 480, height: 360 });
+    await page.goto(`/preview/mix?${mix}`);
+    await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+    await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBeGreaterThan(3);
+    expect(list).toEqual([]);
+  });
+
+test("mixer: thêm, đổi chỗ, ẩn lớp thì hình đổi theo; lưu được PNG, link chép đúng", async ({ page }) => {
+  const list = errors(page);
+  // Hai lớp này đứng yên, nên hình chỉ đổi khi chồng lớp đổi.
+  await page.goto("/shaders/mix?mix=stripes.twirl&2.intensity=2&bg=123456");
+  const frame = page.frameLocator("iframe");
+  const canvas = frame.locator("canvas").first();
+  await expect(frame.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  /** Hình trong khung khi đã đứng yên, và phải khác hình trước. */
+  const look = async (before?: Buffer) => {
+    let now = await canvas.screenshot();
+    await expect(async () => {
+      const last = now;
+      await page.waitForTimeout(250);
+      now = await canvas.screenshot();
+      expect(now.equals(last)).toBe(true);
+      expect(before && now.equals(before)).toBeFalsy();
+    }).toPass({ timeout: 20_000 });
+    return now;
+  };
+  const first = await look();
+  // Rê chuột trên một shader là thấy thử ngay, chưa cần chọn.
+  await page.getByRole("button", { name: "Add layer" }).click();
+  await page.getByRole("textbox", { name: "Search layers by name or purpose" }).fill("invert");
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name: "Invert", exact: true }).hover();
+  const tried = await look(first);
+  await expect(page).toHaveURL(/mix=stripes\.twirl&/);
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name: "Invert", exact: true }).click();
+  await expect(page).toHaveURL(/mix=stripes\.twirl\.invert&/);
+  await page.getByRole("button", { name: "Show Invert" }).click();
+  await look(tried);
+  // Hiệu ứng xuống dưới cùng thì không còn gì để xoáy.
+  const straight = await look();
+  await page.getByRole("button", { name: "Move Twirl, 2 of 3" }).press("ArrowDown");
+  await look(straight);
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: "Save as PNG" }).click()]);
+  expect(file.suggestedFilename()).toBe("shader-mix.png");
+  const { data, info } = await sharp(await file.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  expect(info.width).toBeGreaterThan(600);
+  expect(data[3]).toBe(255);
+  await page.getByRole("button", { name: "Copy link to this mix" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/shaders/mix?mix=twirl.stripes.invert&1.intensity=2&3.off=1&bg=123456");
+  expect(list).toEqual([]);
 });

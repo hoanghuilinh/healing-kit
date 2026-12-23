@@ -2,7 +2,7 @@
 import { inPlay, parse, readColor, resolve, same, written, type Control, type Tuned, type Values } from "./controls";
 import data from "./generated/layers.json";
 import { attribute, openTag } from "./jsx.mjs";
-import { startMix, type Layer, type Mix } from "./mix-link";
+import type { Layer, Mix } from "./mix-link";
 import type { ShaderGroup } from "./shader-groups";
 import { command } from "./site";
 
@@ -39,7 +39,8 @@ export const layerKinds = Object.fromEntries(Object.entries(data as unknown as R
 /** Nhiều hơn nữa thì điện thoại không theo kịp. */
 export const MOST = 12;
 
-export const mixFrom = (id: string): Mix => startMix(id, layerKinds[id]);
+/** Chồng mới từ một lớp: có màu nền nếu nó không vẽ kín khung, có một ảnh ở dưới nếu nó chỉ biến đổi thứ khác. */
+export const mixFrom = (id: string): Mix => ({ layers: [...(layerKinds[id].needs ? [{ id: "image-texture", set: {} }] : []), { id, set: {} }], bg: layerKinds[id].bg ?? "transparent" });
 
 /** Đọc lại chồng lớp từ địa chỉ trang, bỏ qua những gì không có. */
 export function readMix(params: URLSearchParams): Mix {
@@ -79,12 +80,19 @@ export interface Piece {
   tuned?: boolean;
 }
 
-const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
-export const describeMix = (stack: Layer[]) => listed(stack.filter(({ off }) => !off).map(({ id }) => layerKinds[id].title));
+/** Những lớp được vẽ ra: bỏ lớp đang tắt, và bỏ hiệu ứng nằm dưới cùng vì nó chưa có gì để biến đổi. */
+export function drawn(stack: Layer[]) {
+  const on = stack.filter(({ off }) => !off);
+  const first = on.findIndex(({ id }) => !layerKinds[id].needs);
+  return first < 0 ? [] : on.slice(first);
+}
 
-/** Cả chồng thành một file component. Lớp đang tắt thì không có trong code. */
+const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+export const describeMix = (stack: Layer[]) => listed(drawn(stack).map(({ id }) => layerKinds[id].title));
+
+/** Cả chồng thành một file component, chỉ gồm những lớp được vẽ ra. */
 export function mixCode({ layers: stack, bg }: Mix, poster?: string): Piece[] {
-  const shown = stack.filter(({ off }) => !off);
+  const shown = drawn(stack);
   const names = [...new Set(shown.map(({ id }) => layerKinds[id].name))].sort((a, b) => a.localeCompare(b));
   const pad = shown.length === 1 ? 8 : 10;
   const space = " ".repeat(pad);

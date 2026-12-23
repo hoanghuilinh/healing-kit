@@ -79,7 +79,7 @@ export function Knob(props: KnobProps) {
       return (
         <div className="py-1.5 text-label">
           <Head name={name} back={back} />
-          <Pictures value={String(value)} onPick={onChange} className="mt-1 -ml-1 flex-wrap" />
+          <Pictures all value={String(value)} onPick={onChange} className="mt-1 -ml-1 flex-wrap" />
         </div>
       );
     default:
@@ -221,7 +221,8 @@ function ColorField({ id, name, value, onChange }: { id: string; name: string; v
           if (color) onChange(color);
           setDraft(null);
         }}
-        className="h-11 w-24 rounded-lg bg-transparent px-2 text-right font-mono text-base text-muted-foreground hover:text-foreground focus:text-foreground md:h-8 md:text-label"
+        style={{ width: `calc(${Math.max(9, value.length)}ch + 1rem)` }}
+        className="h-11 rounded-lg bg-transparent px-2 text-right font-mono text-base text-muted-foreground hover:text-foreground focus:text-foreground md:h-8 md:text-label"
       />
       <span className="relative size-7 shrink-0 rounded-full outline-offset-2 outline-ring has-focus-visible:outline-2" style={{ background: CHECKS }}>
         <span className="absolute inset-0 rounded-full border border-input" style={{ background: value }} />

@@ -4,7 +4,7 @@ import * as React from "react";
 import { DiceIcon, DownloadIcon, DuplicateIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { describeMix, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
+import { describeMix, drawn, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
@@ -114,7 +114,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     }
     return { id, props };
   };
-  const layers = shown.layers.filter(({ off }) => !off).map(real);
+  const layers = drawn(shown.layers).map(real);
 
   const dropping = useDrop(true, (file) => {
     const shape = kind?.controls.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
@@ -169,7 +169,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
             {MIXES.map(({ id, title, mix }) => (
               <li key={id} className="w-20 shrink-0 xl:w-auto xl:min-w-0 xl:flex-1">
                 <button type="button" aria-pressed={preset === id} onClick={() => load(mix)} className="group block w-full text-left text-label">
-                  <img {...shaderPicture(mixImage(id))} sizes="80px" alt="" width={80} height={60} className={cn("aspect-4/3 w-full rounded-[3px] bg-secondary object-cover outline-offset-2 outline-foreground group-hover:outline-2", preset === id && "outline-2")} />
+                  <img {...shaderPicture(mixImage(id))} sizes="80px" alt="" width={80} height={60} loading="lazy" className={cn("aspect-4/3 w-full rounded-[3px] bg-secondary object-cover outline-offset-2 outline-foreground group-hover:outline-2", preset === id && "outline-2")} />
                   <span className="mt-2 block truncate text-muted-foreground group-hover:text-foreground group-aria-pressed:text-foreground">{title}</span>
                 </button>
               </li>
@@ -195,7 +195,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           over={
             <>
               {spot && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }} />}
-              {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{stack.length ? "Every layer is hidden." : "An empty frame. Add a layer, or start from one of the mixes above."}</p>}
+              {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : "An effect needs a layer below it to work on."}</p>}
               {still && layers.length > 0 && !dropping && <p role="status" className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-popover px-4 py-2 text-center text-label text-popover-foreground shadow-work">This browser has no WebGPU, so the mix cannot run here. The code still follows your layers.</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">Drop it into the mix</p>}
             </>
@@ -250,7 +250,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                 <div className="mt-4 border-t pt-3">
                   <div className="flex min-h-11 items-center">
                     <div className="mr-auto min-w-0">
-                      <h2 className="truncate text-body font-medium">{kind.title}</h2>
+                      <h2 className="truncate text-body font-medium"><Link href={`/shaders/${layer.id}`} title="Open its own page" className="rounded-sm underline-offset-4 hover:underline">{kind.title}</Link></h2>
                       <p className="truncate text-label text-muted-foreground first-letter:uppercase">{kind.kind}</p>
                     </div>
                     <button type="button" aria-label={`Swap ${kind.title} for another shader`} title="Swap for another shader" onClick={() => openPicker("swap")} className={small}><ShuffleIcon size={17} /></button>

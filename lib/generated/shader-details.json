@@ -197,6 +197,11 @@
           396
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.angular-blur",
+      "at": 2,
+      "picture": 1
     }
   },
   "arc": {
@@ -502,6 +507,10 @@
           345
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.arc.film-grain&1.color=f3dfc1&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "ascii": {
@@ -594,23 +603,6 @@
         "max": 3,
         "step": 0.01,
         "default": 0.35
-      },
-      {
-        "prop": "alphaThreshold",
-        "label": "Alpha threshold",
-        "group": "Effect",
-        "type": "range",
-        "min": 0,
-        "max": 1,
-        "step": 0.01,
-        "default": 0
-      },
-      {
-        "prop": "preserveAlpha",
-        "label": "Preserve alpha",
-        "group": "Effect",
-        "type": "switch",
-        "default": true
       }
     ],
     "spots": {},
@@ -680,20 +672,6 @@
         "description": "Brightness curve adjustment. <1 brightens darks (more light characters), >1 darkens midtones (more dark characters). Use to better fit characters to image brightness range.",
         "type": "number",
         "default": "0.35"
-      },
-      {
-        "name": "alphaThreshold",
-        "group": "Effect",
-        "description": "Pixels with alpha below this threshold become fully transparent.",
-        "type": "number",
-        "default": "0"
-      },
-      {
-        "name": "preserveAlpha",
-        "group": "Effect",
-        "description": "When enabled, output alpha matches input alpha. When disabled, pixels above the alpha threshold become fully opaque.",
-        "type": "boolean",
-        "default": "true"
       }
     ],
     "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Ascii, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/lamp.webp\";\n\ntype Look = Omit<ComponentProps<typeof Ascii>, \"ref\" | \"children\">;\n\nexport interface AsciiShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Draws the picture out of letters, dense ones for the bright parts and dots for the dark. */\nexport function AsciiShader({ ref, className, children, paused, src = photo, alt, ...look }: AsciiShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0d0c0b]\", className)}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <Ascii cellSize={22} gamma={0.35} spacing={0.95} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default AsciiShader;\n",
@@ -718,6 +696,11 @@
           377
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.ascii&1.url=lamp&bg=0d0c0b",
+      "at": 2,
+      "picture": 1
     }
   },
   "aurora": {
@@ -1017,6 +1000,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=floating-particles.aurora&1.particleColor=ffffff&1.shape=dot&1.count=700&1.particleSize=0.45&1.speed=0&1.angle=90&1.twinkle=0.8&1.cursorStrength=0&bg=050a18",
+      "at": 2
     }
   },
   "bar-shift": {
@@ -1202,6 +1189,11 @@
           387
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.bar-shift&1.url=vase",
+      "at": 2,
+      "picture": 1
     }
   },
   "barn-doors": {
@@ -1338,6 +1330,11 @@
           514
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.barn-doors&1.url=arches&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "beam": {
@@ -1582,6 +1579,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=beam&bg=0b0710",
+      "at": 1
     }
   },
   "bend": {
@@ -1718,6 +1719,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.bend&1.url=ridges&bg=0d1420",
+      "at": 2,
+      "picture": 1
     }
   },
   "blob": {
@@ -2089,6 +2095,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=blob&bg=f7e6d4",
+      "at": 1
     }
   },
   "block-dissolve": {
@@ -2230,6 +2240,11 @@
           526
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.block-dissolve&1.url=blocks&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "block-noise": {
@@ -2468,6 +2483,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=block-noise",
+      "at": 1
     }
   },
   "blue-noise": {
@@ -2677,6 +2696,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient.blue-noise&1.stops=f6d9a8_0+d3533c_1&1.start=0.5+0&1.end=0.5+1&1.colorSpace=linear",
+      "at": 2
     }
   },
   "blur": {
@@ -2748,6 +2771,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.blur&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "boids": {
@@ -3102,6 +3130,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient.boids&1.stops=2b2f5a_0+a5527a_0.45+f7a271_0.78+ffd9a0_1&1.start=0.5+0&1.end=0.5+1",
+      "at": 2
     }
   },
   "bokeh-blur": {
@@ -3342,6 +3374,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.bokeh-blur&1.url=meadow",
+      "at": 2,
+      "picture": 1
     }
   },
   "brick-pattern": {
@@ -3651,6 +3688,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=brick-pattern",
+      "at": 1
     }
   },
   "brightness-contrast": {
@@ -3744,6 +3785,11 @@
           417
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.brightness-contrast&1.url=cup",
+      "at": 2,
+      "picture": 1
     }
   },
   "brushed-metal": {
@@ -4164,6 +4210,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=brushed-metal&bg=1a1c20",
+      "at": 1
     }
   },
   "bulge": {
@@ -4325,6 +4375,11 @@
           377
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.bulge&1.url=blocks",
+      "at": 2,
+      "picture": 1
     }
   },
   "carbon-fiber": {
@@ -4755,6 +4810,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=carbon-fiber&bg=3a3d42",
+      "at": 1
     }
   },
   "chalkboard": {
@@ -4952,6 +5011,11 @@
           392
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.chalkboard&1.url=cup",
+      "at": 2,
+      "picture": 1
     }
   },
   "channel-blur": {
@@ -5062,6 +5126,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.flower.channel-blur&1.color=0b0b0d&2.color=0b0b0d&2.radius=0.62&2.sides=9&2.innerRatio=0.5&2.rotation=0&2.strokeThickness=0.02&2.strokeColor=ffffff",
+      "at": 3
     }
   },
   "checker-wipe": {
@@ -5203,6 +5271,11 @@
           520
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.checker-wipe&1.url=cup&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "checkerboard": {
@@ -5354,6 +5427,10 @@
           372
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=checkerboard",
+      "at": 1
     }
   },
   "chevron": {
@@ -5583,6 +5660,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=chevron",
+      "at": 1
     }
   },
   "chroma-flow": {
@@ -5783,6 +5864,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.chroma-flow&1.color=1a1030&bg=1a1030",
+      "at": 2
     }
   },
   "chromatic-aberration": {
@@ -5927,6 +6012,11 @@
           420
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.chromatic-aberration&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "chrome": {
@@ -6340,6 +6430,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=chrome&bg=0f1013",
+      "at": 1
     }
   },
   "circle": {
@@ -6601,6 +6695,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.circle.film-grain&1.color=f7ead6&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "color-wheel": {
@@ -6846,6 +6944,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=color-wheel",
+      "at": 1
     }
   },
   "compression-artifacts": {
@@ -6917,6 +7019,11 @@
           423
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.compression-artifacts&1.url=cup",
+      "at": 2,
+      "picture": 1
     }
   },
   "concentric-spin": {
@@ -7136,6 +7243,11 @@
           405
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.concentric-spin&1.url=arches",
+      "at": 2,
+      "picture": 1
     }
   },
   "conic-gradient": {
@@ -7343,6 +7455,10 @@
           376
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=conic-gradient",
+      "at": 1
     }
   },
   "contour-lines": {
@@ -7581,6 +7697,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=perlin-noise.contour-lines&1.stops=000000_0+ffffff_1&1.scale=0.9&1.contrast=0.3&1.speed=0.2",
+      "at": 2
     }
   },
   "corner-pin": {
@@ -7761,6 +7881,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.corner-pin&1.url=dunes&bg=e9dfce",
+      "at": 2,
+      "picture": 1
     }
   },
   "crescent": {
@@ -8088,6 +8213,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.crescent.film-grain&1.color=1b2a4a&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "cross": {
@@ -8410,6 +8539,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.cross.film-grain&1.color=2d5d50&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "crt-screen": {
@@ -8630,6 +8763,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.crt-screen&1.url=arches",
+      "at": 2,
+      "picture": 1
     }
   },
   "crystal": {
@@ -9090,6 +9228,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=mesh-gradient.crystal&1.stops=12355b_0+2a7f9e_0.35+f6c28b_0.7+d1495b_1&1.count=5&1.swirl=0.3&1.speed=1",
+      "at": 2
     }
   },
   "curl-noise": {
@@ -9323,6 +9465,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=curl-noise",
+      "at": 1
     }
   },
   "cursor-ripples": {
@@ -9486,6 +9632,11 @@
           402
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.cursor-ripples",
+      "at": 2,
+      "picture": 1
     }
   },
   "cursor-trail": {
@@ -9700,6 +9851,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=cursor-trail&bg=121019",
+      "at": 1
     }
   },
   "data-mosh": {
@@ -9888,6 +10043,11 @@
           387
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.data-mosh",
+      "at": 2,
+      "picture": 1
     }
   },
   "diamond-gradient": {
@@ -10114,6 +10274,10 @@
           382
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=diamond-gradient",
+      "at": 1
     }
   },
   "diamond-wipe": {
@@ -10255,6 +10419,11 @@
           520
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.diamond-wipe&1.url=vase&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "diffuse-blur": {
@@ -10369,6 +10538,11 @@
           396
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.diffuse-blur&1.url=silk",
+      "at": 2,
+      "picture": 1
     }
   },
   "displacement-map": {
@@ -10732,6 +10906,11 @@
           380
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.dither&1.url=vase",
+      "at": 2,
+      "picture": 1
     }
   },
   "dot-grid": {
@@ -10912,6 +11091,10 @@
           358
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=dot-grid&bg=0c1220",
+      "at": 1
     }
   },
   "drop-shadow": {
@@ -11077,6 +11260,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=flower.drop-shadow&1.color=fff6e6&1.radius=0.4&1.sides=9&1.innerRatio=0.6&1.rotation=0&bg=f0c9a4",
+      "at": 2
     }
   },
   "duotone": {
@@ -11221,6 +11408,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.duotone&1.url=stones",
+      "at": 2,
+      "picture": 1
     }
   },
   "ellipse": {
@@ -11526,6 +11718,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.ellipse.film-grain&1.color=f2c1a8&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "emboss": {
@@ -11770,6 +11966,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.paper.emboss&1.color=efe3cf&2.roughness=0.45&2.displacement=0.15",
+      "at": 3
     }
   },
   "engraving": {
@@ -12018,6 +12218,11 @@
           389
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.engraving&1.url=stones",
+      "at": 2,
+      "picture": 1
     }
   },
   "erosion-noise": {
@@ -12229,6 +12434,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=erosion-noise",
+      "at": 1
     }
   },
   "exposure": {
@@ -12300,6 +12509,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.exposure&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "falling-lines": {
@@ -12573,6 +12787,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=falling-lines&bg=120d1c",
+      "at": 1
     }
   },
   "film-grain": {
@@ -12675,6 +12893,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient.film-grain&1.stops=241536_0+7a2f5c_0.36+ee7a50_0.7+ffd9a0_1&1.start=0.3+0&1.end=0.7+1",
+      "at": 2
     }
   },
   "film-stock": {
@@ -12852,6 +13074,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.film-stock&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "flip": {
@@ -12934,6 +13161,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.flip&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "floating-particles": {
@@ -12989,6 +13221,13 @@
         "prop": "softness",
         "label": "Softness",
         "group": "Effect",
+        "when": {
+          "shape": {
+            "not": [
+              "glow"
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -13226,6 +13465,10 @@
           388
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient.floating-particles&1.stops=0b2a24_0+050d0c_1&1.start=0.5+0&1.end=0.5+1&1.colorSpace=linear",
+      "at": 2
     }
   },
   "flow-field": {
@@ -13406,6 +13649,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.flow-field&1.url=silk",
+      "at": 2,
+      "picture": 1
     }
   },
   "flower": {
@@ -13733,6 +13981,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.flower.film-grain&1.color=e76f51&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "flowing-gradient": {
@@ -13939,6 +14191,10 @@
           382
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=flowing-gradient",
+      "at": 1
     }
   },
   "fluted-glass": {
@@ -14275,6 +14531,11 @@
           396
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.fluted-glass",
+      "at": 2,
+      "picture": 1
     }
   },
   "fog": {
@@ -14536,6 +14797,11 @@
           371
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.fog&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "form-3d": {
@@ -14747,6 +15013,11 @@
           381
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.form-3d&1.url=silk&bg=1b0f14",
+      "at": 2,
+      "picture": 1
     }
   },
   "fractal-noise": {
@@ -14998,6 +15269,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=fractal-noise",
+      "at": 1
     }
   },
   "frost": {
@@ -15439,6 +15714,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=frost&bg=0a1622",
+      "at": 1
     }
   },
   "gabor-noise": {
@@ -15687,6 +15966,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=gabor-noise",
+      "at": 1
     }
   },
   "glass": {
@@ -16161,6 +16444,11 @@
           377
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.glass&1.url=dunes",
+      "at": 2,
+      "picture": 1
     }
   },
   "glass-tiles": {
@@ -16293,6 +16581,11 @@
           393
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.glass-tiles&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "glitch": {
@@ -16486,6 +16779,11 @@
           380
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.glitch&1.url=radio",
+      "at": 2,
+      "picture": 1
     }
   },
   "glow": {
@@ -16601,6 +16899,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.glow&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "godrays": {
@@ -16788,6 +17091,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient.godrays&1.stops=0f6570_0+031a24_1&1.start=0.5+0&1.end=0.5+1&1.colorSpace=linear&bg=04222b",
+      "at": 2
     }
   },
   "goo": {
@@ -17289,6 +17596,10 @@
           345
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=goo&bg=f3e9d6",
+      "at": 1
     }
   },
   "gradient-map": {
@@ -17577,6 +17888,11 @@
           396
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.gradient-map&1.url=dunes",
+      "at": 2,
+      "picture": 1
     }
   },
   "grayscale": {
@@ -17624,6 +17940,11 @@
           389
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.grayscale&1.url=stones",
+      "at": 2,
+      "picture": 1
     }
   },
   "grid": {
@@ -17836,6 +18157,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=grid&bg=1c4a86",
+      "at": 1
     }
   },
   "grid-distortion": {
@@ -17999,6 +18324,11 @@
           405
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.grid-distortion",
+      "at": 2,
+      "picture": 1
     }
   },
   "group": {
@@ -18428,6 +18758,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.halftone",
+      "at": 2,
+      "picture": 1
     }
   },
   "heart": {
@@ -18711,6 +19046,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.heart.film-grain&1.color=f8cfc8&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "heatmap": {
@@ -19064,6 +19403,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=heatmap&bg=02010f",
+      "at": 1
     }
   },
   "hex-grid": {
@@ -19276,6 +19619,10 @@
           358
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=hex-grid",
+      "at": 1
     }
   },
   "hologram": {
@@ -19705,6 +20052,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=hologram&bg=02090c",
+      "at": 1
     }
   },
   "holographic": {
@@ -20035,6 +20386,10 @@
           369
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=holographic&bg=ece8e1",
+      "at": 1
     }
   },
   "html-in-canvas": {
@@ -20146,6 +20501,11 @@
           387
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.hue-shift",
+      "at": 2,
+      "picture": 1
     }
   },
   "image-texture": {
@@ -20231,6 +20591,11 @@
           399
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture&1.url=corner",
+      "at": 1,
+      "picture": 1
     }
   },
   "ink-flow": {
@@ -20558,6 +20923,10 @@
           358
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=ink-flow&bg=0f1418",
+      "at": 1
     }
   },
   "invert": {
@@ -20605,6 +20974,11 @@
           380
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.invert&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "iris-wipe": {
@@ -20741,6 +21115,11 @@
           511
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.iris-wipe&1.url=meadow&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "irradiance": {
@@ -21097,6 +21476,10 @@
           366
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.irradiance&1.color=0d0c12",
+      "at": 2
     }
   },
   "isometric-cubes": {
@@ -21328,6 +21711,10 @@
           379
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=isometric-cubes",
+      "at": 1
     }
   },
   "kaleidoscope": {
@@ -21470,6 +21857,11 @@
           398
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.kaleidoscope",
+      "at": 2,
+      "picture": 1
     }
   },
   "key-frames": {
@@ -21742,6 +22134,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=blob.key-frames&1.colorB=c43b52&1.size=0.5&1.deformation=0.9&1.softness=0.5&1.highlightIntensity=0.5&1.highlightColor=ffe11a&1.speed=1.4&bg=101418",
+      "at": 2
     }
   },
   "lens-distortion": {
@@ -22156,6 +22552,11 @@
           405
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.lens-distortion",
+      "at": 2,
+      "picture": 1
     }
   },
   "lens-flare": {
@@ -22519,6 +22920,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.lens-flare&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "light-edge": {
@@ -22973,6 +23379,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=light-edge&bg=0b0a10",
+      "at": 1
     }
   },
   "light-leak": {
@@ -23203,6 +23613,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.light-leak&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "line": {
@@ -23461,6 +23876,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.line.film-grain&1.color=efe5d0&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "linear-blur": {
@@ -23661,6 +24080,11 @@
           393
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.linear-blur&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "linear-gradient": {
@@ -23891,6 +24315,10 @@
           379
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=linear-gradient",
+      "at": 1
     }
   },
   "linear-wipe": {
@@ -24032,6 +24460,11 @@
           517
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.linear-wipe&1.url=dunes&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "liquid-metal": {
@@ -24442,6 +24875,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=liquid-metal&bg=d9d6d0",
+      "at": 1
     }
   },
   "liquify": {
@@ -24605,6 +25042,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.liquify&1.url=blocks",
+      "at": 2,
+      "picture": 1
     }
   },
   "magnetic-filings": {
@@ -24901,6 +25343,10 @@
           382
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=magnetic-filings&bg=f1ebdf",
+      "at": 1
     }
   },
   "marble": {
@@ -25115,6 +25561,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=marble",
+      "at": 1
     }
   },
   "mesh-gradient": {
@@ -25408,6 +25858,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=mesh-gradient",
+      "at": 1
     }
   },
   "mirror": {
@@ -25527,6 +25981,11 @@
           380
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.mirror&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "multi-point-gradient": {
@@ -25823,6 +26282,10 @@
           392
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=multi-point-gradient",
+      "at": 1
     }
   },
   "nebula": {
@@ -26379,6 +26842,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=nebula&bg=05060d",
+      "at": 1
     }
   },
   "neon": {
@@ -26858,6 +27325,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=brick-pattern.neon&1.colorBrick=1a1210&1.colorMortar=0b0706&1.cellsX=9&1.cellsY=14&1.variation=0.5",
+      "at": 2
     }
   },
   "noise-dissolve": {
@@ -27016,6 +27487,11 @@
           526
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.noise-dissolve&1.url=silk&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "object-tracker": {
@@ -27556,6 +28032,11 @@
           402
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.object-tracker&1.url=stones",
+      "at": 2,
+      "picture": 1
     }
   },
   "obsidian": {
@@ -28029,6 +28510,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=obsidian&bg=17171c",
+      "at": 1
     }
   },
   "page-peel": {
@@ -28228,6 +28713,11 @@
           511
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.page-peel&1.url=stones&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "paper": {
@@ -28355,6 +28845,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.circle.circle.paper&1.color=f0d9b8&2.color=d8553a&2.radius=0.52&2.center=0.42+0.5&3.color=2b5f66&3.radius=0.52&3.center=0.62+0.5&3.blendMode=multiply",
+      "at": 4
     }
   },
   "parallelogram": {
@@ -28677,6 +29171,10 @@
           375
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.parallelogram.film-grain&1.color=1f3b57&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "particle-field": {
@@ -29053,6 +29551,11 @@
           402
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.particle-field&bg=0c0a0a",
+      "at": 2,
+      "picture": 1
     }
   },
   "particle-flow": {
@@ -29354,6 +29857,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=particle-flow&bg=10201c",
+      "at": 1
     }
   },
   "particles": {
@@ -29545,6 +30052,13 @@
         "prop": "softness",
         "label": "Softness",
         "group": "Particles",
+        "when": {
+          "particleShape": {
+            "not": [
+              "glow"
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -29822,6 +30336,10 @@
           363
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=particles&bg=0d0f14",
+      "at": 1
     }
   },
   "perlin-noise": {
@@ -30059,6 +30577,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=perlin-noise",
+      "at": 1
     }
   },
   "perspective": {
@@ -30251,6 +30773,10 @@
           369
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=checkerboard.perspective&1.colorA=f8ead2&1.colorB=b5452c&1.cells=22&bg=f3b27a",
+      "at": 2
     }
   },
   "pixel-sort": {
@@ -30432,6 +30958,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.pixel-sort&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "pixel-throw": {
@@ -30640,6 +31171,11 @@
           393
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.pixel-throw",
+      "at": 2,
+      "picture": 1
     }
   },
   "pixelate": {
@@ -30755,6 +31291,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.pixelate&bg=1b1512",
+      "at": 2,
+      "picture": 1
     }
   },
   "plasma": {
@@ -31008,6 +31549,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=plasma",
+      "at": 1
     }
   },
   "plastic": {
@@ -31505,6 +32050,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=plastic&bg=f2c14e",
+      "at": 1
     }
   },
   "polar-coordinates": {
@@ -31663,6 +32212,11 @@
           411
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.mirror.polar-coordinates&1.url=night&2.center=0.5+0.5",
+      "at": 3,
+      "picture": 1
     }
   },
   "polygon": {
@@ -31990,6 +32544,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.polygon.film-grain&1.color=d98e04&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "posterize": {
@@ -32061,6 +32619,11 @@
           389
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.posterize&1.url=lamp",
+      "at": 2,
+      "picture": 1
     }
   },
   "prism": {
@@ -32319,6 +32882,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=prism&bg=0a0a0c",
+      "at": 1
     }
   },
   "prismatic-glass": {
@@ -32753,6 +33320,11 @@
           405
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.prismatic-glass&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "progressive-blur": {
@@ -32924,6 +33496,11 @@
           408
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.progressive-blur&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "radial-gradient": {
@@ -33173,6 +33750,10 @@
           379
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=radial-gradient",
+      "at": 1
     }
   },
   "radial-wipe": {
@@ -33350,6 +33931,11 @@
           517
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.radial-wipe&1.url=radio&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "random-bars": {
@@ -33513,6 +34099,11 @@
           517
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.random-bars&1.url=night&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "reaction-diffusion": {
@@ -33719,43 +34310,6 @@
         "max": 360,
         "step": 1,
         "default": 135
-      },
-      {
-        "prop": "childInfluence",
-        "label": "Influence",
-        "group": "Child",
-        "type": "range",
-        "min": 0,
-        "max": 1,
-        "step": 0.01,
-        "default": 0.6
-      },
-      {
-        "prop": "childContrast",
-        "label": "Contrast",
-        "group": "Child",
-        "type": "range",
-        "min": 0,
-        "max": 1,
-        "step": 0.01,
-        "default": 0.5
-      },
-      {
-        "prop": "childThreshold",
-        "label": "Threshold",
-        "group": "Child",
-        "type": "range",
-        "min": 0,
-        "max": 1,
-        "step": 0.01,
-        "default": 0.5
-      },
-      {
-        "prop": "childInvert",
-        "label": "Invert",
-        "group": "Child",
-        "type": "switch",
-        "default": false
       }
     ],
     "spots": {},
@@ -33922,34 +34476,6 @@
         "description": "Direction the surface light comes from, in degrees",
         "type": "number",
         "default": "135"
-      },
-      {
-        "name": "childInfluence",
-        "group": "Child",
-        "description": "When a child layer is nested, how strongly its brightness biases the pattern, the preset sets the character, the child steers where it grows dense vs. sparse (0 ignores the child)",
-        "type": "number",
-        "default": "0.6"
-      },
-      {
-        "name": "childContrast",
-        "group": "Child",
-        "description": "Contrast applied to the child's brightness before it drives the pattern, higher pushes toward a crisp two-tone split (edges), lower keeps smooth tonal shading",
-        "type": "number",
-        "default": "0.5"
-      },
-      {
-        "name": "childThreshold",
-        "group": "Child",
-        "description": "Brightness level of the child that reads as neutral, shifts which tones grow the pattern vs. clear it",
-        "type": "number",
-        "default": "0.5"
-      },
-      {
-        "name": "childInvert",
-        "group": "Child",
-        "description": "Flip which tones of the child grow the pattern (bright vs. dark areas)",
-        "type": "boolean",
-        "default": "false"
       }
     ],
     "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ReactionDiffusion } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRnwBAABXRUJQVlA4IHABAACwCACdASoYABIAPrVSo00nJKMiKAgA4BaJaACdMoMYORV5/8SA/mf7AZYB55hnHb0y/ofGt9KewGD1VeY13clqBHcpbj5JtOYbWJN/SsAA4U4PClYKsX7amAgsbxFV8pr+9CWBPQ4SyR73vy+F76+Gs8nRRQ7jDTuswPS/Cp38QDvFyc+uw0X8IMD8alG/q8QdU9LQO2fR8Go7YHtogXUfv2JmzXXbYrLK/MU2y8dS/Yh5zEdmnzbnJ2nEVrQVs8dF2L/d8Oc2/lphs36PBJSpGFvIkfcimhPQMgwRXfflej366dMDHx+FGt061cHf3wJx4wnM61yie75rfr+Mzq5dc/OxX5lZ2pHtDDuJwQcreDn6NQhE6kdncogWD5vMmT8Ehicam0tbb9oxLN61QajWBk/pnJXCKrB8kvWUTCp1k0a9x6mpr7QKG+Jz5VLA29Y9hkzwnFbNO0+H8+OePVLNjRVf/hRje7Nq0tw4rWAAAA==\";\n\ntype Look = Omit<ComponentProps<typeof ReactionDiffusion>, \"ref\" | \"children\">;\n\nexport interface ReactionDiffusionShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** The chemistry behind zebra stripes and coral. It keeps growing, and grows faster where you draw. */\nexport function ReactionDiffusionShader({ ref, className, children, paused, ...look }: ReactionDiffusionShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0f3c42]\", className)}\n      paused={paused}\n      warmup={4000}\n      poster={poster}\n      layers={\n        <ReactionDiffusion\n          preset=\"coral\"\n          colorA=\"transparent\"\n          colorC=\"#ff9a6b\"\n          colorB=\"#ffe8cf\"\n          featureSize={3.4}\n          speed={12}\n          relief={0.6}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ReactionDiffusionShader;\n",
@@ -33969,6 +34495,10 @@
           388
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=reaction-diffusion&bg=0f3c42",
+      "at": 1
     }
   },
   "rectangular-coordinates": {
@@ -34105,6 +34635,11 @@
           429
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.rectangular-coordinates",
+      "at": 2,
+      "picture": 1
     }
   },
   "reflective-plane": {
@@ -34285,6 +34820,11 @@
           408
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.reflective-plane&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "repeater": {
@@ -34317,7 +34857,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.36
+        "default": 0
       },
       {
         "prop": "cropRight",
@@ -34327,7 +34867,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.36
+        "default": 0
       },
       {
         "prop": "cropTop",
@@ -34337,7 +34877,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.32
+        "default": 0
       },
       {
         "prop": "cropBottom",
@@ -34347,7 +34887,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.32
+        "default": 0
       },
       {
         "prop": "columns",
@@ -34671,81 +35211,61 @@
     "tag": {
       "name": "Repeater",
       "at": [
-        1308,
-        1706
+        1316,
+        1600
       ],
       "pad": 10,
       "kids": true,
       "parts": [
         [
           "mode",
-          1330,
-          1341
-        ],
-        [
-          "cropLeft",
-          1354,
-          1369
-        ],
-        [
-          "cropRight",
-          1382,
-          1398
-        ],
-        [
-          "cropTop",
-          1411,
-          1425
-        ],
-        [
-          "cropBottom",
-          1438,
-          1455
+          1338,
+          1349
         ],
         [
           "columns",
-          1468,
-          1479
+          1362,
+          1373
         ],
         [
           "rows",
-          1492,
-          1500
+          1386,
+          1394
         ],
         [
           "gapX",
-          1513,
-          1524
+          1407,
+          1418
         ],
         [
           "gapY",
-          1537,
-          1548
+          1431,
+          1442
         ],
         [
           "stagger",
-          1561,
-          1574
+          1455,
+          1468
         ],
         [
           "instanceRotation",
-          1587,
-          1608
+          1481,
+          1502
         ],
         [
           "jitterRotation",
-          1621,
-          1641
+          1515,
+          1535
         ],
         [
           "jitterScale",
-          1654,
-          1672
+          1548,
+          1566
         ],
         [
           "...",
-          1685,
-          1694
+          1579,
+          1588
         ]
       ]
     },
@@ -34762,28 +35282,28 @@
         "group": "Source",
         "description": "Crop inset from the left edge of the source element (fraction of its width)",
         "type": "number",
-        "default": "0.36"
+        "default": "0"
       },
       {
         "name": "cropRight",
         "group": "Source",
         "description": "Crop inset from the right edge of the source element (fraction of its width)",
         "type": "number",
-        "default": "0.36"
+        "default": "0"
       },
       {
         "name": "cropTop",
         "group": "Source",
         "description": "Crop inset from the top edge of the source element (fraction of its height)",
         "type": "number",
-        "default": "0.32"
+        "default": "0"
       },
       {
         "name": "cropBottom",
         "group": "Source",
         "description": "Crop inset from the bottom edge of the source element (fraction of its height)",
         "type": "number",
-        "default": "0.32"
+        "default": "0"
       },
       {
         "name": "columns",
@@ -34954,7 +35474,7 @@
         "default": "0"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, Flower, Repeater, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAADQBgCdASoYABIAPrVUo00nJKMiKAgA4BaJaACdM1jiDR3bcDdAboMNqzCEYNmwXui89JW3cf6uUfVzYBl9SaAA/t71GehTtko9Fi4H3XmVvGGIfOBm8auyv73atQRg5NpeFw0DHRZAtOy8UxnRAFU59VMvRQZaOJm+1EwFmJ/0MQSZrs2b99khEv7MtXi7mtpRfTlx9g8N+d6zMXvh6Th756oxK+l66I78QRAjittKuuqeo8MwVDfiJBSWJTdCxGgXwLNel4n4SjzUJmlbICRbzrF6WqTlA2bIiyKhwOIbbKee6OuHd4Xq1TdDhqS80ip76fOXti0SDPJFoKBeauSVHqr9JaxJeDDmMV/uEgUnR8j0QXAahr3gAqdgAA==\";\n\ntype Look = Omit<ComponentProps<typeof Repeater>, \"ref\" | \"children\">;\n\nexport interface RepeaterShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different. */\nexport function RepeaterShader({ ref, className, children, paused, ...look }: RepeaterShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f3e4c9\" />\n          <Repeater\n            mode=\"grid\"\n            cropLeft={0.36}\n            cropRight={0.36}\n            cropTop={0.32}\n            cropBottom={0.32}\n            columns={7}\n            rows={5}\n            gapX={0.02}\n            gapY={0.02}\n            stagger={0.5}\n            instanceRotation={16}\n            jitterRotation={0.4}\n            jitterScale={0.16}\n            {...look}\n          >\n            <Flower color=\"#d8432b\" radius={0.16} sides={7} innerRatio={0.5} />\n            <Circle color=\"#f9c65d\" radius={0.09} />\n          </Repeater>\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RepeaterShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, Flower, Repeater, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRjABAABXRUJQVlA4ICQBAABwBgCdASoYABIAPrVQoEwnJKMiKAqo4BaJZACdMoR7WPh1rUA5+PcANVgIkgK0kWa9oi3ghdT35FOmNhgA/uiGdkKuImJtcxd6D1XOObR9F8b9gxr4LQIJgYKltgdi3nPQNxJgQGYc+R+YXus3ZNT5H0hxAWSOGfdF0nbWd4NUJvrQteLjqhxLMqJ+wI79SUaFEl+B0fkkb/itKlf9sIWO2D8RyZo3QbrbM94mFxVCJdI7rg/zkXZ/C5+p+WbuFYjx5+X7lWWpHJJMa5XKsJJUxlP5uXNhQcuhKTXCC/cYRiQHJ0BxjsDvzY3wgqddSZ3M72DfetRMqQUHOMmWN+xXziOGaqc06TveuyUIigU1gwlYZwjd0X/K2inQ1srHnIBQmAAA\";\n\ntype Look = Omit<ComponentProps<typeof Repeater>, \"ref\" | \"children\">;\n\nexport interface RepeaterShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different. */\nexport function RepeaterShader({ ref, className, children, paused, ...look }: RepeaterShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f3e4c9\" />\n          <Repeater\n            mode=\"grid\"\n            columns={7}\n            rows={5}\n            gapX={0.02}\n            gapY={0.02}\n            stagger={0.5}\n            instanceRotation={16}\n            jitterRotation={0.4}\n            jitterScale={0.16}\n            {...look}\n          >\n            <Flower color=\"#d8432b\" radius={0.16} sides={7} innerRatio={0.5} />\n            <Circle color=\"#f9c65d\" radius={0.09} />\n          </Repeater>\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RepeaterShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst RepeaterShader = lazy(() => import(\"@/components/ui/repeater-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <RepeaterShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </RepeaterShader>\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "RepeaterShader",
@@ -34971,6 +35491,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=flower.circle.repeater&1.color=d8432b&1.radius=0.48&1.sides=7&1.innerRatio=0.5&1.rotation=0&2.color=f9c65d&2.radius=0.27&3.cropLeft=0.125&3.cropRight=0.125&bg=f3e4c9",
+      "at": 3
     }
   },
   "ring": {
@@ -35254,6 +35778,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.ring.film-grain&1.color=cfe3dc&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "ripple-wipe": {
@@ -35412,6 +35940,11 @@
           517
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.ripple-wipe&1.url=tide&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "ripples": {
@@ -35616,6 +36149,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=ripples",
+      "at": 1
     }
   },
   "rounded-rect": {
@@ -35943,6 +36480,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.rounded-rect.film-grain&1.color=8c2f39&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "satin": {
@@ -36318,6 +36859,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=satin",
+      "at": 1
     }
   },
   "saturation": {
@@ -36389,6 +36934,11 @@
           392
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.saturation&1.url=shakshuka",
+      "at": 2,
+      "picture": 1
     }
   },
   "scratches": {
@@ -36554,6 +37104,10 @@
           363
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=scratches",
+      "at": 1
     }
   },
   "sharpness": {
@@ -36625,6 +37179,11 @@
           389
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.sharpness&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "shatter": {
@@ -36871,6 +37430,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.shatter&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "simplex-noise": {
@@ -37109,6 +37673,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=simplex-noise",
+      "at": 1
     }
   },
   "sine-wave": {
@@ -37322,6 +37890,10 @@
           361
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=sine-wave.sine-wave.sine-wave&1.color=1f6f8b&1.amplitude=0.1&1.frequency=0.8&1.speed=0.6&1.position=0.5+0.42&1.thickness=0.5&1.softness=0.3&2.color=58b4ae&2.amplitude=0.13&2.frequency=1.1&2.speed=-0.8&2.position=0.5+0.6&2.thickness=0.4&2.softness=0.2&bg=0c2a3a",
+      "at": 3
     }
   },
   "slice-wipe": {
@@ -37439,6 +38011,11 @@
           514
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.slice-wipe&1.url=shakshuka&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "smoke": {
@@ -37804,6 +38381,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=smoke&bg=101013",
+      "at": 1
     }
   },
   "smoke-fill": {
@@ -38275,6 +38856,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=smoke-fill&bg=0f0e13",
+      "at": 1
     }
   },
   "smoke-flow": {
@@ -38545,6 +39130,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=smoke-flow&bg=0e1016",
+      "at": 1
     }
   },
   "solarize": {
@@ -38638,6 +39227,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.solarize",
+      "at": 2,
+      "picture": 1
     }
   },
   "solid-color": {
@@ -38701,6 +39295,10 @@
           367
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color",
+      "at": 1
     }
   },
   "sparkle": {
@@ -38911,6 +39509,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.sparkle&1.url=tide",
+      "at": 2,
+      "picture": 1
     }
   },
   "spherize": {
@@ -39106,6 +39709,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.spherize&1.url=dunes&bg=120a08",
+      "at": 2,
+      "picture": 1
     }
   },
   "spiral": {
@@ -39330,6 +39938,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=spiral",
+      "at": 1
     }
   },
   "star": {
@@ -39657,6 +40269,10 @@
           348
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.star.film-grain&1.color=23395b&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "stone": {
@@ -39811,6 +40427,11 @@
           377
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.stone",
+      "at": 2,
+      "picture": 1
     }
   },
   "strands": {
@@ -40164,6 +40785,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=strands&bg=0a0d14",
+      "at": 1
     }
   },
   "stretch": {
@@ -40322,6 +40947,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.stretch&1.url=stones",
+      "at": 2,
+      "picture": 1
     }
   },
   "stripes": {
@@ -40551,6 +41181,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=stripes",
+      "at": 1
     }
   },
   "studio-background": {
@@ -40951,6 +41585,10 @@
           385
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=studio-background",
+      "at": 1
     }
   },
   "sun-burst": {
@@ -41165,6 +41803,10 @@
           361
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=sun-burst",
+      "at": 1
     }
   },
   "surface-3d": {
@@ -41654,6 +42296,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=stripes.surface-3d&1.colorA=f7ead2&1.colorB=d8472f&1.density=9&bg=0f2a3a",
+      "at": 2
     }
   },
   "swirl": {
@@ -41846,6 +42492,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=swirl",
+      "at": 1
     }
   },
   "teardrop": {
@@ -42151,6 +42801,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.teardrop.film-grain&1.color=dcecee&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "text": {
@@ -42501,6 +43155,10 @@
           324
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.text.mesh-gradient&1.color=17110f&3.stops=ffcf70_0+ff7a59_0.35+d6456b_0.65+3fb8af_1&3.count=5&3.swirl=0.3&3.speed=2&3.blendMode=multiply&bg=17110f",
+      "at": 2
     }
   },
   "thin-film": {
@@ -42940,6 +43598,10 @@
           361
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=thin-film&bg=0e1a22",
+      "at": 1
     }
   },
   "tilt-shift": {
@@ -43128,6 +43790,11 @@
           390
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.tilt-shift&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "time-trail": {
@@ -43437,6 +44104,10 @@
           364
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=boids.time-trail&1.colorA=ff5e4d&1.colorB=ffb35c&1.agentShape=dot&1.count=400&1.speed=2.4&1.size=1.6&bg=0b0a12",
+      "at": 2
     }
   },
   "tint": {
@@ -43541,6 +44212,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.tint&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "trapezoid": {
@@ -43863,6 +44539,10 @@
           363
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.trapezoid.film-grain&1.color=efd9b4&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "triangular-grid": {
@@ -44109,6 +44789,10 @@
           379
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=triangular-grid",
+      "at": 1
     }
   },
   "tritone": {
@@ -44272,6 +44956,11 @@
           383
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.tritone&1.url=ridges",
+      "at": 2,
+      "picture": 1
     }
   },
   "truchet": {
@@ -44479,6 +45168,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=truchet",
+      "at": 1
     }
   },
   "twirl": {
@@ -44594,6 +45287,11 @@
           377
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.twirl&1.url=blocks",
+      "at": 2,
+      "picture": 1
     }
   },
   "venetian-blinds": {
@@ -44757,6 +45455,11 @@
           529
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.venetian-blinds&1.url=corner&bg=17130f",
+      "at": 2,
+      "picture": 1
     }
   },
   "vesica": {
@@ -45062,6 +45765,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.vesica.film-grain&1.color=eef0d8&3.strength=0.3&3.bias=2",
+      "at": 2
     }
   },
   "vhs": {
@@ -45194,6 +45901,11 @@
           371
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.vhs&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "vibrance": {
@@ -45265,6 +45977,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.vibrance&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "video-texture": {
@@ -45515,6 +46232,11 @@
           386
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.vignette&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "voronoi": {
@@ -45770,6 +46492,10 @@
           357
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=voronoi",
+      "at": 1
     }
   },
   "voxels": {
@@ -46391,6 +47117,10 @@
           354
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=voxels&bg=bfe0dc",
+      "at": 1
     }
   },
   "water": {
@@ -46834,6 +47564,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=water&bg=f4ecdd",
+      "at": 1
     }
   },
   "watercolor": {
@@ -46985,6 +47719,11 @@
           392
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.watercolor&1.url=cup",
+      "at": 2,
+      "picture": 1
     }
   },
   "wave-distortion": {
@@ -47176,6 +47915,11 @@
           405
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.wave-distortion&1.url=arches",
+      "at": 2,
+      "picture": 1
     }
   },
   "waveform": {
@@ -47630,6 +48374,10 @@
           360
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=waveform&bg=14110f",
+      "at": 1
     }
   },
   "wavelet-noise": {
@@ -47880,6 +48628,10 @@
           373
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=wavelet-noise",
+      "at": 1
     }
   },
   "weave": {
@@ -48023,6 +48775,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=weave",
+      "at": 1
     }
   },
   "webcam-texture": {
@@ -48263,6 +49019,11 @@
           374
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.wool&1.url=blocks",
+      "at": 2,
+      "picture": 1
     }
   },
   "worley-noise": {
@@ -48619,6 +49380,10 @@
           370
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=worley-noise",
+      "at": 1
     }
   },
   "zoom-blur": {
@@ -48841,6 +49606,11 @@
           387
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=image-texture.zoom-blur&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   }
 }

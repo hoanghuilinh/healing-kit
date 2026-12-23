@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ShaderPage({ params }: Props) {
   const shader = find((await params).id);
-  const { uses, controls, spots, tag, props, code, usage, usageTag } = shaderDetail(shader.id);
+  const { uses, controls, spots, tag, props, code, usage, usageTag, mix } = shaderDetail(shader.id);
   const [codeHtml, usageHtml] = await Promise.all([highlight(code, spots, tag), highlight(usage, {}, usageTag)]);
   const group = shaderGroups[shader.group];
   const same = shaders.filter((other) => other.group === shader.group && other.id !== shader.id);
@@ -49,6 +49,7 @@ export default async function ShaderPage({ params }: Props) {
           usageHtml,
           usageTag,
           parts: uses.map((slug) => ({ slug, title: catalog.find((entry) => entry.slug === slug)!.title })),
+          mix,
         }}
       >
         <div className="space-y-6">

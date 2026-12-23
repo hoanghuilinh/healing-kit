@@ -116,6 +116,7 @@ export default {
     tags: ["pattern", "coral", "organic", "turing", "growth"],
     bg: "bg-[#0f3c42]",
     warmup: 4000,
+    idle: ["childInfluence", "childContrast", "childThreshold", "childInvert"],
     layers: `<ReactionDiffusion preset="coral" colorA="transparent" colorC="#ff9a6b" colorB="#ffe8cf" featureSize={3.4} speed={12} relief={0.6} {...look} />`,
   },
   Shatter: {

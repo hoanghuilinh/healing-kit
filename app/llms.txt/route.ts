@@ -35,6 +35,8 @@ ${groups.join("\n\n")}
 
 They run on WebGPU through the \`shaders\` package (MIT, Shader Effects Inc.), about 300 KB, so import them with \`React.lazy\` or \`next/dynamic\`. Give the component a height, for example \`className="h-96"\`. Without WebGPU the \`poster\` stays in place. Text and other content go in as children, on top.
 
+To combine several, link to the Shader Mixer: \`${SITE_URL}/shaders/mix?mix=aurora.fluted-glass.film-grain&3.strength=0.2&bg=070a1c\`. \`mix\` holds the names from the lowest layer up, \`3.strength\` sets a prop of the third one, colors have no \`#\`, and \`bg\` is the color behind them. The page writes the stack out as one React component.
+
 ${effects.join("\n\n")}
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });

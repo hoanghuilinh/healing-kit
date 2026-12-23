@@ -7,7 +7,7 @@ import { share } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Shader Mixer: stack WebGPU shaders like layers",
   description: "Stack shaders like the layers of a design tool, tune each one, see the result live, then take it home as one React component. Free, no account.",
-  ...share("/shaders/mix", "shaders", "A stack of shaders"),
+  ...share("/shaders/mix", "mixer", "A honeycomb that turns into a mirrored ball, one shader at a time"),
 };
 
 export default function MixPage() {

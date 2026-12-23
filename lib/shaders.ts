@@ -3,6 +3,7 @@ import { gzipSync } from "node:zlib";
 import type { Control, Spots, Tag } from "./controls";
 import details from "./generated/shader-details.json";
 import data from "./generated/shaders.json";
+import type { MixStart } from "./mix-link";
 import { groupKeys, shaderGroups, type ShaderEntry } from "./shader-groups";
 
 export * from "./shader-groups";
@@ -26,6 +27,8 @@ export interface ShaderDetail {
   code: string;
   usage: string;
   usageTag: Tag;
+  /** Vài shader không làm lớp trong Shader Mixer được thì không có. */
+  mix?: MixStart;
 }
 
 const place = ({ id, group }: ShaderEntry) => {

@@ -673,6 +673,7 @@
     ],
     "name": "BarnDoors",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "feather": 0.04
     },
@@ -1131,6 +1132,7 @@
     ],
     "name": "BlockDissolve",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "blockSize": 0.07,
       "softness": 0.2
@@ -2749,6 +2751,7 @@
     ],
     "name": "CheckerWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "blockSize": 0.12,
       "softness": 0.2
@@ -5535,6 +5538,7 @@
     ],
     "name": "DiamondWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "size": 0.12,
       "feather": 0.1
@@ -6991,6 +6995,13 @@
         "prop": "softness",
         "label": "Softness",
         "group": "Effect",
+        "when": {
+          "shape": {
+            "not": [
+              "glow"
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -11096,6 +11107,7 @@
     ],
     "name": "IrisWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "feather": 0.02
     },
@@ -12940,6 +12952,7 @@
     ],
     "name": "LinearWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "angle": 24,
       "feather": 0.18
@@ -14575,6 +14588,7 @@
     ],
     "name": "NoiseDissolve",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "scale": 3.4,
       "softness": 0.12
@@ -15268,6 +15282,7 @@
     ],
     "name": "PagePeel",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "corner": "bottom-right",
       "radius": 0.16,
@@ -16216,6 +16231,13 @@
         "prop": "softness",
         "label": "Softness",
         "group": "Particles",
+        "when": {
+          "particleShape": {
+            "not": [
+              "glow"
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -18191,6 +18213,7 @@
     ],
     "name": "RadialWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "feather": 0.03
     },
@@ -18274,6 +18297,7 @@
     ],
     "name": "RandomBars",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "barCount": 26,
       "angle": 0,
@@ -18766,10 +18790,6 @@
     "needs": true,
     "start": {
       "mode": "grid",
-      "cropLeft": 0.36,
-      "cropRight": 0.36,
-      "cropTop": 0.32,
-      "cropBottom": 0.32,
       "columns": 7,
       "rows": 5,
       "gapX": 0.02,
@@ -18805,7 +18825,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.36
+        "default": 0
       },
       {
         "prop": "cropRight",
@@ -18815,7 +18835,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.36
+        "default": 0
       },
       {
         "prop": "cropTop",
@@ -18825,7 +18845,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.32
+        "default": 0
       },
       {
         "prop": "cropBottom",
@@ -18835,7 +18855,7 @@
         "min": 0,
         "max": 0.49,
         "step": 0.005,
-        "default": 0.32
+        "default": 0
       },
       {
         "prop": "columns",
@@ -19342,6 +19362,7 @@
     ],
     "name": "RippleWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "rings": 9,
       "feather": 0.3
@@ -20415,6 +20436,7 @@
     ],
     "name": "SliceWipe",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "sliceCount": 9,
       "angle": 0
@@ -24353,6 +24375,7 @@
     ],
     "name": "VenetianBlinds",
     "needs": true,
+    "bg": "#17130f",
     "start": {
       "stripCount": 11,
       "angle": 90,

@@ -6,7 +6,7 @@ import { Circle, Flower, Repeater, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAADQBgCdASoYABIAPrVUo00nJKMiKAgA4BaJaACdM1jiDR3bcDdAboMNqzCEYNmwXui89JW3cf6uUfVzYBl9SaAA/t71GehTtko9Fi4H3XmVvGGIfOBm8auyv73atQRg5NpeFw0DHRZAtOy8UxnRAFU59VMvRQZaOJm+1EwFmJ/0MQSZrs2b99khEv7MtXi7mtpRfTlx9g8N+d6zMXvh6Th756oxK+l66I78QRAjittKuuqeo8MwVDfiJBSWJTdCxGgXwLNel4n4SjzUJmlbICRbzrF6WqTlA2bIiyKhwOIbbKee6OuHd4Xq1TdDhqS80ip76fOXti0SDPJFoKBeauSVHqr9JaxJeDDmMV/uEgUnR8j0QXAahr3gAqdgAA==";
+const poster = "data:image/webp;base64,UklGRjABAABXRUJQVlA4ICQBAABwBgCdASoYABIAPrVQoEwnJKMiKAqo4BaJZACdMoR7WPh1rUA5+PcANVgIkgK0kWa9oi3ghdT35FOmNhgA/uiGdkKuImJtcxd6D1XOObR9F8b9gxr4LQIJgYKltgdi3nPQNxJgQGYc+R+YXus3ZNT5H0hxAWSOGfdF0nbWd4NUJvrQteLjqhxLMqJ+wI79SUaFEl+B0fkkb/itKlf9sIWO2D8RyZo3QbrbM94mFxVCJdI7rg/zkXZ/C5+p+WbuFYjx5+X7lWWpHJJMa5XKsJJUxlP5uXNhQcuhKTXCC/cYRiQHJ0BxjsDvzY3wgqddSZ3M72DfetRMqQUHOMmWN+xXziOGaqc06TveuyUIigU1gwlYZwjd0X/K2inQ1srHnIBQmAAA";
 
 type Look = Omit<ComponentProps<typeof Repeater>, "ref" | "children">;
 
@@ -25,10 +25,6 @@ export function RepeaterShader({ ref, className, children, paused, ...look }: Re
           <SolidColor color="#f3e4c9" />
           <Repeater
             mode="grid"
-            cropLeft={0.36}
-            cropRight={0.36}
-            cropTop={0.32}
-            cropBottom={0.32}
             columns={7}
             rows={5}
             gapX={0.02}

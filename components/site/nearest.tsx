@@ -18,8 +18,11 @@ interface Match {
 async function closest(name: string, shader: boolean): Promise<Match[]> {
   const { search } = await import("@/lib/search");
   if (shader) {
-    const { default: shaders } = await import("@/lib/generated/shader-names.json");
-    return search(shaders, name).entries.slice(0, 3).map(({ id, title, kind }) => ({ title, kind, href: `/shaders/${id}`, light: shaderPicture(id), dark: shaderPicture(id) }));
+    const [{ default: shaders }, { mixImage, MIXES }] = await Promise.all([import("@/lib/generated/shader-names.json"), import("@/lib/mixes")]);
+    return search([...shaders, { id: "mix", title: "Shader Mixer", kind: "Stack shaders like layers", tags: ["layers"] }], name).entries.slice(0, 3).map(({ id, title, kind }) => {
+      const look = shaderPicture(id === "mix" ? mixImage(MIXES[0].id) : id);
+      return { title, kind, href: `/shaders/${id}`, light: look, dark: look };
+    });
   }
   const { catalog } = await import("@/lib/catalog");
   return search(catalog, name).entries.slice(0, 3).map(({ slug, title, kind }) => ({ title, kind, href: `/components/${slug}`, light: picture("/thumbs", slug, "light"), dark: picture("/thumbs", slug, "dark") }));

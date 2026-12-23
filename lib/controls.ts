@@ -1,5 +1,5 @@
 import { attribute, literal, openTag } from "./jsx.mjs";
-import { pictureOnline, pictureSrc, SAMPLES } from "./pictures";
+import { isSample, pictureOnline, pictureSrc } from "./pictures";
 import { readShape, SVG_SHAPES, writeShape } from "./shapes";
 
 export interface Point {
@@ -79,7 +79,7 @@ export function parse(control: Control, raw: string | null): Value {
     case "form":
       return readShape(control.default, raw);
     case "picture":
-      return raw === "own" || Object.hasOwn(SAMPLES, raw) ? raw : control.default;
+      return raw === "own" || isSample(raw) ? raw : control.default;
     default:
       return raw;
   }

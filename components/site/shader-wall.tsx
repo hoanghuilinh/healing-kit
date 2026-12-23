@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "@healing-icons/react";
 
 import { shaderEntry, shaders } from "@/lib/shaders";
 
+import { MixerRow } from "./mixer-door";
 import { ShaderCard } from "./shader-card";
 
 const HANG = ["crystal", "satin", "halftone", "prism", "liquid-metal"];
@@ -22,6 +23,7 @@ export function ShaderWall() {
         See all {shaders.length} shaders
         <ArrowRightIcon size={20} className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none" />
       </Link>
+      <MixerRow />
     </section>
   );
 }

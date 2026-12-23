@@ -14,8 +14,9 @@ import { cn } from "@/lib/utils";
 const parts = catalog.map((entry) => ({ ...entry, href: `/components/${entry.slug}`, picture: `/thumbs/small/${entry.slug}-light.webp`, side: categories[entry.category] }));
 const kits = sets.map(({ slug, title, line, also, cover, items }) => ({ title, kind: `Set of ${items.length} components`, description: line, tags: also, href: `/sets/${slug}`, picture: `/thumbs/small/${cover[0]}-light.webp`, side: "Sets" }));
 const wall = { title: "Shaders", kind: `All ${effects.length} effects for WebGPU`, tags: ["webgl", "gpu", "canvas", "animated background"], href: "/shaders", picture: "/shaders/small/crystal.webp", side: "Shaders" };
+const mixer = { title: "Shader Mixer", kind: "Stack shaders like layers", tags: ["layers", "blend", "combine", "compose", "playground"], href: "/shaders/mix", picture: "/shaders/small/mix-honey.webp", side: "Shaders" };
 const shaders = effects.map(({ id, title, kind, tags }) => ({ title, kind, tags: [...tags, "shader"], href: `/shaders/${id}`, picture: `/shaders/small/${id}.webp`, side: "Shaders" }));
-const things = [...parts, ...kits, wall, ...shaders];
+const things = [...parts, ...kits, wall, mixer, ...shaders];
 
 export function FinderPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();

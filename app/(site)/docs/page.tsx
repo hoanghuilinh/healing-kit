@@ -87,6 +87,9 @@ export default function DocsPage() {
           <p>
             Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, except on some Linux and older Android devices. Firefox has it on Windows and on Macs with Apple silicon. The WebGPU group keeps <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status" className={link}>the full list</a>. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
           </p>
+          <p>
+            To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it.
+          </p>
           <p>Shader Stage also holds the shader still for people who ask for less motion, stops it when it leaves the screen, and turns off the usage data that the package sends by default.</p>
         </div>
       </section>

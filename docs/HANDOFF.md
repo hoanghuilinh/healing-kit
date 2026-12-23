@@ -4,6 +4,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Trạng thái
 
+- Địa chỉ thật: https://healing-kit-h7l6.vercel.app (Linh nối Vercel ngày 23/12). Merge vào `main` là tự lên bản mới.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
 - Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
@@ -32,6 +33,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 29 xong: Shader Stage và Shader Cut, hai khung để dùng 201 shader của Shader Effects Inc. (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
 - Lô 30 xong: Give and Take (chia phần trăm, tổng luôn đủ 100), Before I Begin (AI nói ra chỗ nó đang đoán trước khi làm), Any Time but Monday (tô giờ rảnh của cả nhóm), One of Those Weeks (lịch tháng, tuần bận thì cao hơn), Keep the Receipt (hoá đơn in ra từ khe, xé được), Who Said What (bản ghi cuộc họp, bấm chữ là nghe từ chữ đó), Deep End (trang cuộn xuống 11 km dưới biển, màu mất dần theo độ sâu), By Candlelight (tiêu đề đổ bóng theo ngọn nến cầm trên tay). Tổng 234 component `stable`.
 - Khu Shaders xong: 201 shader của Shader Effects Inc., đủ mọi shader trong repo mở của họ. Trang `/shaders` (nhóm, tìm theo việc, rê là chạy) và trang riêng từng shader: thử trên ảnh mẫu, ảnh của mình hoặc logo SVG của mình, chỉnh khoảng 1.870 thông số, code copy đúng theo thứ đang xem, một lệnh cài. Có trong menu, tìm nhanh, trang chủ, docs, changelog, `llms.txt`, sitemap, ảnh chia sẻ.
+- Shader Mixer xong (`/shaders/mix`): chồng tới 12 trong 196 shader như các lớp trong Figma, kéo để đổi thứ tự, blend mode và opacity từng lớp, mọi núm của từng lớp, undo, 12 chồng mẫu, 42 chồng cho nút Surprise me, lưu PNG, link giữ nguyên cả chồng, code ra một component. Trang từng shader có đường sang Mixer mang theo thông số và ảnh đang chỉnh.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
@@ -41,14 +43,14 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 ## Việc tiếp theo
 
-1. Sửa theo phản hồi của Linh ở trang xem lại.
-2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
+1. Linh xem bản có khu Shaders trên địa chỉ thật, sửa theo phản hồi. Linh đã duyệt lô 24 đến 30 (23/12).
+2. Đo Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
 3. Mở khu Shaders trên máy có card đồ hoạ thật (Chrome, Safari 26, Android): mọi ảnh và bài thử tới giờ đều vẽ bằng CPU.
-4. Ý để dành: Shader Mixer (chồng nhiều shader lên nhau rồi lấy code của cả chồng).
+4. Lô component tiếp theo chỉ mở khi Linh bảo làm.
 
 ## Chờ Linh
 
-- Nối Vercel: https://vercel.com/new (chọn repo `healing-kit`, giữ nguyên mọi mặc định). `vercel.json` đã tắt deploy cho nhánh `claude/**`.
+- Ảnh mẫu tham khảo ở repo private: https://github.com/hoanghuilinh/healing-references/pull/1 (không chặn việc gì).
 
 ## Lệnh
 
@@ -57,8 +59,8 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run dev` | Website ở http://localhost:3100 |
 | `npm run check` | Luật, file sinh, lint, kiểu, build, test |
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
-| `npm run og [tên]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `set-<slug>`: bộ sưu tập, `shaders`, `shader-<id>`, `icon`: favicon) |
-| `node scripts/shader-shots.mjs [id]` | Chụp lại ảnh tĩnh của shader (cần `dev` đang chạy), xong thì `npm run generate` |
+| `npm run og [tên]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `set-<slug>`: bộ sưu tập, `shaders`, `shader-<id>`, `mixer`, `icon`: favicon) |
+| `node scripts/shader-shots.mjs [id]` | Chụp lại ảnh tĩnh của shader (cần `dev` đang chạy), xong thì `npm run generate`. `mix-<id>` là một chồng mẫu của Shader Mixer, `mixes` là cả 12 |
 | `npm run test -- --project=shaders -g "twirl:"` | Chạy thật một shader bằng WebGPU vẽ trên CPU. Bỏ `-g` là cả 201, khoảng 4 phút |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
@@ -174,3 +176,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Không có WebGPU thì trang shader giữ ảnh tĩnh đã có hiệu ứng và nói rõ lý do; núm chỉnh vẫn đổi code | Khung trống thì người xem tưởng trang hỏng |
 | 23/12/2026 | Ảnh và logo của người xem chỉ nằm trong trình duyệt của họ, không tải lên đâu cả | Người ta sẽ thử bằng ảnh sản phẩm chưa ra mắt |
 | 23/12/2026 | Khung Shader Stage đặt `colorSpace="srgb"` | Mặc định của gói làm màu nhạt đi (chọn `#e4572e` thì ra `#d4613c`). Giờ chọn mã nào ra đúng mã đó, khớp màu thương hiệu và khớp với CSS quanh nó |
+| 23/12/2026 | Cả chồng của Shader Mixer nằm trong địa chỉ trang, không lưu ở đâu khác | Gửi link là gửi cả tác phẩm, và nút Back của trình duyệt hoạt động đúng. Đánh đổi: ảnh riêng của người xem không đi theo link, trang nói rõ điều đó |
+| 23/12/2026 | Bố cục của từng shader được script tách thành chồng lớp (`mix` trong `shader-details.json`), viết tay ở `mixer` khi không tách được | Từ trang một shader sang Mixer phải thấy đúng hình đang xem, tách sẵn từng lớp để chỉnh tiếp, không phải dựng lại từ đầu |
+| 23/12/2026 | Shader Mixer tối đa 12 lớp | Mỗi lớp là một lượt vẽ cả khung; nhiều hơn thì điện thoại không theo kịp |
+| 23/12/2026 | Surprise me rút từ 42 chồng đã nhìn bằng mắt, không ghép ngẫu nhiên | Ghép ngẫu nhiên thì phần lớn ra hình bẩn hoặc trống. Đánh đổi: có hạn, nhưng lần nào bấm cũng ra thứ đáng xem |
+| 23/12/2026 | Hiệu ứng nằm dưới cùng thì không vẽ và không vào code | Nó chưa có gì để biến đổi, gói gốc còn báo lỗi. Hàng lớp ghi rõ "Needs a layer below it" |
+| 23/12/2026 | Núm nào không đổi được gì ở cấu hình hiện tại thì ẩn (`NEEDS` trong `scripts/shaders.mjs`, `idle` trong `data/shaders/`) | Kéo một núm mà hình đứng yên thì người dùng tưởng trang hỏng |

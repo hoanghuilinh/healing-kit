@@ -22,8 +22,18 @@ export const writeMix = ({ layers, bg }: Mix) =>
     ...(bg === "transparent" ? [] : [["bg", bg.slice(1)]]),
   ]);
 
-/** Một chồng mới bắt đầu từ một shader: có màu nền nếu nó không vẽ kín khung, có một ảnh ở dưới nếu nó chỉ biến đổi thứ khác. */
-export const startMix = (id: string, { needs, bg = "transparent" }: { needs?: boolean; bg?: string }, set: Layer["set"] = {}, picture?: string): Mix => ({
-  layers: [...(needs ? [{ id: "image-texture", set: (picture ? { url: picture } : {}) as Layer["set"] }] : []), { id, set }],
-  bg,
-});
+/** Bố cục trên trang riêng của một shader, viết thành một chồng. */
+export interface MixStart {
+  text: string;
+  /** Shader đó là lớp thứ mấy. */
+  at: number;
+  /** Lớp nào là ảnh. */
+  picture?: number;
+}
+/** Đường từ trang riêng của một shader sang Shader Mixer, mang theo những gì đã chỉnh và ảnh đang dùng. */
+export function toMixer({ text, at, picture }: MixStart, set: Layer["set"], shown?: string) {
+  const mix = new URLSearchParams(text);
+  for (const [prop, raw] of Object.entries(set)) mix.set(`${at}.${prop}`, raw);
+  if (picture && shown) mix.set(`${picture}.url`, shown);
+  return `/shaders/mix?${mix}`;
+}

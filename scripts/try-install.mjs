@@ -1,9 +1,11 @@
-// Dựng một dự án Next.js trống, cài mọi component và mọi shader bằng shadcn CLI, đặt demo lên trang rồi build.
+// Dựng một dự án Next.js trống, cài mọi component và mọi shader bằng shadcn CLI, đặt demo cùng code của Shader Mixer lên trang rồi build.
 // node scripts/try-install.mjs [thư mục]   Không ghi gì vào repo này.
 import { execSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+import "./ts.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const dir = process.argv[2] ? path.resolve(process.argv[2]) : mkdtempSync(path.join(tmpdir(), "kit-"));
@@ -51,5 +53,17 @@ writeFileSync(
   path.join(app, "app/try/shaders/page.tsx"),
   `${shaders.map(({ id }, i) => `import S${i} from "./all/${id}";`).join("\n")}\n\nexport default function Page() {\n  return (\n    <>\n${shaders.map((_, i) => `      <S${i} />`).join("\n")}\n    </>\n  );\n}\n`,
 );
+
+// Code mà Shader Mixer viết ra.
+const { mixCode, MIX_USAGE, readMix } = await import("../lib/mix.ts");
+const mixes = JSON.parse(readFileSync(path.join(ROOT, "data/mixes.json"), "utf8")).start.map(({ mix }) => mixCode(readMix(new URLSearchParams(mix))).map(({ text }) => text).join(""));
+mkdirSync(path.join(app, "app/try/mix/all"), { recursive: true });
+writeFileSync(path.join(app, "components/ui/shader-mix.tsx"), mixes[0]);
+writeFileSync(path.join(app, "app/try/mix/all/usage.tsx"), `"use client";\n${MIX_USAGE}`);
+mixes.forEach((code, i) => writeFileSync(path.join(app, `app/try/mix/all/mix-${i}.tsx`), code));
+writeFileSync(
+  path.join(app, "app/try/mix/page.tsx"),
+  `import Example from "./all/usage";\n${mixes.map((_, i) => `import M${i} from "./all/mix-${i}";`).join("\n")}\n\nexport default function Page() {\n  return (\n    <>\n      <Example />\n${mixes.map((_, i) => `      <M${i} className="h-96" />`).join("\n")}\n    </>\n  );\n}\n`,
+);
 run("npm run build");
-console.log(`Cài và build ${catalog.length} component, ${shaders.length} shader ở dự án trống: đạt (${app})`);
+console.log(`Cài và build ${catalog.length} component, ${shaders.length} shader, ${mixes.length} chồng của Shader Mixer ở dự án trống: đạt (${app})`);

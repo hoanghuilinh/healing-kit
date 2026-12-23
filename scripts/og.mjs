@@ -1,5 +1,5 @@
 // Vẽ ảnh chia sẻ 1200x630 cho trang chủ, từng component và từng shader, kèm favicon. Cần server đang chạy và ảnh lưới đã chụp.
-// node scripts/og.mjs [tên...]   (BASE=http://localhost:3100). "site" là trang chủ, "set-<slug>" là bộ sưu tập, "shader-<id>" là shader, "shaders" là trang Shaders, "icon" là favicon.
+// node scripts/og.mjs [tên...]   (BASE=http://localhost:3100). "site" là trang chủ, "set-<slug>" là bộ sưu tập, "shader-<id>" là shader, "shaders" là trang Shaders, "mixer" là Shader Mixer, "icon" là favicon.
 import { mkdirSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { chromium } from "@playwright/test";
@@ -33,6 +33,11 @@ if (wanted("shaders")) {
   const at = { crystal: [500, 96, 430], prism: [962, -16, 290], satin: [500, -262, 430], halftone: [962, 234, 290], "ink-flow": [500, 452, 430], water: [962, 484, 290] };
   const frames = Object.entries(at).map(([id, [left, top, width]]) => frame(`/shaders/${id}.webp`, `left:${left}px;top:${top}px;width:${width}px;height:${width * 0.75}px`));
   pages.push({ name: "shaders", html: words(`${shaders.length} shaders for React`, "Free, with every setting and all the code", 66) + frames.join("") + brand });
+}
+if (wanted("mixer")) {
+  const steps = { "honey-1": [452, 44], "honey-2": [576, 144], honey: [700, 244] };
+  const frames = Object.entries(steps).map(([id, [left, top]]) => frame(`/shaders/mix-${id}.webp`, `left:${left}px;top:${top}px;width:436px;height:327px`));
+  pages.push({ name: "mixer", html: words("Shader Mixer", "Stack shaders like layers, take home one component", 72) + frames.join("") + brand });
 }
 if (wanted("site")) {
   const at = { "dither-sky": [500, -12, 430], "tear-ticket": [962, -58, 290], "image-accordion": [500, 298, 430], "stack-deck": [962, 328, 290], "studio-dashboard": [500, 582, 430] };

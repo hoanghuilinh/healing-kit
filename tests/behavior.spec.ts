@@ -4655,11 +4655,12 @@ test("lend-an-ear: ai đang có mặt tính theo giờ ở chỗ họ, giờ qua
   await page.goto("/preview/lend-an-ear");
   const at = (iso: string, more: object = {}) => tune(page, { moment: Date.parse(iso), ...more });
   // Thứ sáu, Lisbon 17:30, Halifax 13:30, Tokyo đã sang thứ bảy.
+  // Chờ câu có giờ, vì chiều ngày thường thì giờ thật cũng ra đúng hai người này: trang chưa nhận giờ thử mà test đã đi tiếp.
   await expect(async () => {
     await at("2027-03-12T17:30Z");
-    await expect(page.getByRole("dialog", { name: "Marta and Jonah are here" })).toBeVisible({ timeout: 300 });
+    await expect(page.getByText("Marta is here, it is 5:30 PM in Lisbon.")).toBeAttached({ timeout: 300 });
   }).toPass();
-  await expect(page.getByText("Marta is here, it is 5:30 PM in Lisbon.")).toBeAttached();
+  await expect(page.getByRole("dialog", { name: "Marta and Jonah are here" })).toBeVisible();
   await expect(page.getByText("Aiko is away, it is 2:30 AM in Tokyo.")).toBeAttached();
   await expect(page.getByLabel("Your message")).toHaveAttribute("placeholder", "Write to Marta");
   await at("2027-03-12T18:00Z");
@@ -4718,8 +4719,9 @@ test("lend-an-ear: không có ai thì hỏi email, có tin mới lúc đang đó
   await page.goto("/preview/lend-an-ear");
   await expect(async () => {
     await tune(page, { moment: Date.parse("2027-03-13T12:00Z") });
-    await expect(page.getByRole("dialog", { name: "Nobody is at their desk" })).toBeVisible({ timeout: 300 });
+    await expect(page.getByText("Aiko is away, it is 9:00 PM in Tokyo.")).toBeAttached({ timeout: 300 });
   }).toPass();
+  await expect(page.getByRole("dialog", { name: "Nobody is at their desk" })).toBeVisible();
   // Trên điện thoại nó che cả trang, nên Tab không được chạy ra ngoài.
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press("Tab");
@@ -4887,6 +4889,34 @@ test("fresh-catch: kéo chưa tới mặt nước thì về chỗ cũ, tới r�
   expect(await down()).toBe(0);
   expect(await page.evaluate(() => String(getSelection()))).not.toBe("");
   await page.mouse.up();
+});
+
+test("fresh-catch: kéo nhanh rồi thả ngay, đủ xa thì tính dù phao chưa kịp chạm nước; kéo quay lên thì thôi", async ({ page }) => {
+  await open(page, "fresh-catch", 480);
+  const status = page.getByRole("status");
+  const box = (await page.locator("[data-part=sheet]").boundingBox())!;
+  const [x, y] = [box.x + box.width * 0.6, box.y + 60];
+  const flick = async (...stops: number[]) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (const by of stops) await page.mouse.move(x, y + by);
+    await page.mouse.up();
+  };
+  // Chờ trang nghe được chuột: kéo ngắn thì danh sách có xê dịch.
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 50, { steps: 3 });
+    expect((await page.locator("[data-part=sheet]").boundingBox())!.y).toBeGreaterThan(box.y + 10);
+  }).toPass();
+  await page.mouse.up();
+  await flick(20, 170, 30);
+  await expect.poll(async () => (await page.locator("[data-part=sheet]").boundingBox())!.y).toBeCloseTo(box.y, 0);
+  await expect(status).toHaveText("");
+  await flick(20, 170);
+  await expect(status).toHaveText("Checking");
+  await expect(status).toHaveText(/^2 new, \d/);
 });
 
 test("fresh-catch: nút làm được y như kéo, không có gì mới hay mất mạng đều nói rõ", async ({ page }) => {

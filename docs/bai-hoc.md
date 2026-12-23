@@ -332,3 +332,11 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Engine shader tự dừng khi khung của nó ra khỏi màn hình. Muốn giữ yên một hình thì dời cái khung ra ngoài, còn canvas bên trong ở lại.
 - Code tô sáng cả khối thì phần thụt đầu dòng thành mảng đen. Tô từng dòng, bỏ khoảng trắng đầu dòng.
 - File chưa commit thì không dùng `git checkout` để thử lại bản cũ: mất luôn phần đang viết. Commit trước, rồi muốn thử gì thì thử.
+- Vặn thử từng núm bằng máy: đặt núm ở hai đầu, chụp hai ảnh, ảnh giống nhau là núm chết. Phần lớn núm chết chỉ là phụ thuộc núm khác (màu viền khi viền bằng 0) nên ẩn đi là đúng, không phải xoá.
+- Engine shader ngủ khi hình không đổi: đọc canvas lúc đó chỉ ra ảnh trống. Muốn lưu PNG phải làm nó vẽ lại một khung, ví dụ đổi opacity từ 0,99999 sang 0,99998. Đổi từ đúng 1 thì không được, vì nó phải dựng lại cả pipeline.
+- Đổi màu chữ trong khung code (`data-tuned`) phải soát lại ở nền tối: quy tắc `.dark .shiki span` mạnh hơn nên chữ thành trắng trên nền gần trắng, và lỗi này đã lên bản thật. axe chỉ bắt được khi test có chỉnh thử một thông số.
+- Test WebGPU trên CI cần đủ hai cờ vẽ bằng CPU (`--use-vulkan=swiftshader` và `--use-angle=swiftshader`), thiếu một cờ là khung trống mà không báo lỗi. Mở vài trang shader cùng lúc thì trang đầu giành hết máy, trang sau đứng chờ: chụp xong trang nào đóng trang đó.
+- Danh sách mẫu viết bằng tay (`data/mixes.json`) mà sai tên thì trang lặng lẽ bỏ qua. `npm run generate` soát tên lớp, thông số và ảnh của từng chồng.
+- `node` 22 chạy thẳng file TypeScript, chỉ thiếu đuôi file và kiểu của JSON. `registerHooks` thêm vài dòng là script dùng lại được hàm của website (`scripts/ts.mjs`), khỏi viết bản thứ hai.
+- Test chờ bằng một câu mà trang vốn đã có sẵn thì coi như không chờ. `lend-an-ear` chờ "Marta and Jonah are here", đúng lúc chiều ngày thường thì giờ thật cũng ra câu đó, nên CI đỏ theo giờ trong ngày. Chờ thứ chỉ có sau khi trang nhận dữ liệu thử.
+- Test lúc đỏ lúc xanh hay chỉ ra lỗi thật ở máy chậm: `fresh-catch` tính "đã kéo đủ xa" theo lúc phao chạm nước, nên ai kéo nhanh rồi thả ngay thì bị bỏ qua. Việc có xảy ra hay không phải tính theo tay người, còn chuyển động chỉ kể lại.

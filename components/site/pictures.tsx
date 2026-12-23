@@ -3,13 +3,10 @@
 import * as React from "react";
 import { ImagePlusIcon } from "@healing-icons/react";
 
-import { SAMPLES } from "@/lib/pictures";
+import { MORE_SAMPLES, SAMPLES } from "@/lib/pictures";
 import { cn } from "@/lib/utils";
 
 import { useOwnPicture } from "./own-files";
-
-/** These only join the row of a shader that starts with one of them. */
-const OTHERS: Record<string, string> = { lamp: "Desk lamp", meadow: "Meadow", radio: "Radio", silk: "Silk" };
 
 interface PicturesProps {
   /** The name of a sample, or "own" for the one the visitor brought. */
@@ -17,13 +14,15 @@ interface PicturesProps {
   onPick: (name: string) => void;
   /** The one it starts with. */
   first?: string;
+  /** Offer every sample there is. */
+  all?: boolean;
   className?: string;
 }
 
 /** Pictures to try it on, the visitor's own one first. */
-export function Pictures({ value, onPick, first = "", className }: PicturesProps) {
+export function Pictures({ value, onPick, first = "", all, className }: PicturesProps) {
   const { picture, bring } = useOwnPicture();
-  const samples = first in OTHERS ? { [first]: OTHERS[first], ...SAMPLES } : SAMPLES;
+  const samples = all ? { ...SAMPLES, ...MORE_SAMPLES } : first in MORE_SAMPLES ? { [first]: MORE_SAMPLES[first], ...SAMPLES } : SAMPLES;
   const frame = (on: boolean) => cn("block size-9 rounded-[3px] bg-secondary object-cover outline-offset-2", on && "outline-2 outline-foreground");
   return (
     <div role="group" aria-label="Picture" className={cn("flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]", className)}>

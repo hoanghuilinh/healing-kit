@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import sets from "../data/sets.json" with { type: "json" };
 
-const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/sets", "/sets/shop", "/docs", "/changelog"];
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
 
 for (const path of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -51,6 +51,17 @@ test("chỉnh thông số: đổi ngay trong khung, nằm trên URL, có trong c
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(page).not.toHaveURL(/label=/);
 });
+
+for (const path of ["/components/hold-to-confirm?label=Hold+to+archive&seconds=2", "/shaders/twirl?intensity=2&edges=mirror", "/shaders/mix"])
+  test(`${path}: giá trị đã chỉnh trong code đọc được ở nền sáng và nền tối`, async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto(path);
+      await expect(page.locator("pre [data-tuned]").first()).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).include("pre").analyze();
+      expect(violations.map((v) => `${colorScheme} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`)).toEqual([]);
+    }
+  });
 
 test("lệnh cài theo trình quản lý gói đã chọn", async ({ page }) => {
   await page.goto("/components/dock");
@@ -195,4 +206,129 @@ test("shader: tìm nhanh ra được, địa chỉ gõ sai thì gợi ý shader 
   await page.goto("/shaders/liquid-mteal");
   await page.getByRole("link", { name: "Liquid Metal" }).click();
   await expect(page).toHaveURL(/\/shaders\/liquid-metal$/);
+  await page.goto("/shaders/mixr");
+  await page.getByRole("link", { name: "Shader Mixer" }).last().click();
+  await expect(page).toHaveURL(/\/shaders\/mix$/);
+});
+
+// Shader Mixer. Chồng lớp chạy thật thì soát ở shaders.spec.ts.
+const layers = (page: Page, names: string[]) => expect.poll(async () => (await page.locator("[data-row]").allInnerTexts()).map((text) => text.split("\n")[0])).toEqual(names);
+const addLayer = async (page: Page, name: string) => {
+  await page.getByRole("button", { name: "Add layer" }).click();
+  await page.getByRole("textbox", { name: "Search layers by name or purpose" }).fill(name);
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name, exact: true }).click();
+};
+
+test("mixer: thêm, đổi chỗ, ẩn, bỏ, làm lại được; link giữ cả chồng", async ({ page, context }) => {
+  await page.goto("/shaders/mix");
+  await layers(page, ["Reflective Plane", "Spherize", "Hex Grid"]);
+  // Chưa chọn lớp nào thì lớp mới nằm trên cùng, và là lớp đang chọn.
+  await addLayer(page, "Halftone");
+  await layers(page, ["Halftone", "Reflective Plane", "Spherize", "Hex Grid"]);
+  await expect(page.locator("[data-row][aria-current]")).toHaveText("Halftone");
+  // Mũi tên trên tay cầm đưa lớp xuống một bậc, bàn phím vẫn ở trên tay cầm đó.
+  await page.getByRole("button", { name: "Move Halftone, 1 of 4" }).press("ArrowDown");
+  await layers(page, ["Reflective Plane", "Halftone", "Spherize", "Hex Grid"]);
+  await expect(page.getByRole("button", { name: "Move Halftone, 2 of 4" })).toBeFocused();
+  // Kéo bằng chuột xuống dưới cùng.
+  const box = (await page.locator("[data-row]").nth(1).boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 80, { steps: 4 });
+  await page.mouse.move(box.x + 60, box.y + 24 + 96, { steps: 4 });
+  await page.mouse.up();
+  await layers(page, ["Reflective Plane", "Spherize", "Hex Grid", "Halftone"]);
+  await expect(page).toHaveURL(/mix=halftone\.hex-grid\.spherize\.reflective-plane/);
+  // Ẩn thì lớp còn trong danh sách mà không còn trong code. Bỏ thì mất hẳn.
+  await page.getByRole("button", { name: "Show Spherize" }).click();
+  await expect(page.getByRole("button", { name: "Show Spherize" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("pre").first()).not.toContainText("Spherize");
+  await page.locator("[data-row]").last().press("Delete");
+  await layers(page, ["Reflective Plane", "Spherize", "Hex Grid"]);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.keyboard.press("ControlOrMeta+z");
+  await layers(page, ["Reflective Plane", "Spherize", "Hex Grid", "Halftone"]);
+  await expect(page.getByRole("button", { name: "Show Spherize" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect(page.getByRole("button", { name: "Show Spherize" })).toHaveAttribute("aria-pressed", "false");
+  // Người nhận link thấy đúng chồng đó, kể cả lớp đang ẩn.
+  await expect(page).toHaveURL(/3\.off=1/);
+  const friend = await context.newPage();
+  await friend.goto(page.url());
+  await layers(friend, ["Reflective Plane", "Spherize", "Hex Grid", "Halftone"]);
+  await expect(friend.getByRole("button", { name: "Show Spherize" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("mixer: chỉnh từng lớp, đổi lớp khác, nhân đôi; code copy đúng cả chồng", async ({ page }) => {
+  await page.goto("/shaders/mix?mix=aurora.film-grain");
+  await layers(page, ["Film Grain", "Aurora"]);
+  await page.locator("[data-row]").first().click();
+  await page.getByRole("combobox", { name: "Blend" }).selectOption("overlay");
+  await page.getByRole("slider", { name: "Opacity" }).focus();
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("PageUp");
+  await expect(page.locator("[data-row]").first()).toContainText("Overlay, 30%");
+  // Đổi sang shader khác thì vẫn nằm trên các lớp dưới theo cách cũ.
+  await page.getByRole("button", { name: "Swap Film Grain for another shader" }).click();
+  await page.getByRole("textbox", { name: "Search layers by name or purpose" }).fill("paper");
+  await page.getByRole("region", { name: "Found" }).getByRole("button", { name: "Paper", exact: true }).click();
+  await expect(page.locator("[data-row]").first()).toHaveText(/Paper\s*Overlay, 30%/);
+  await page.getByRole("button", { name: "Duplicate Paper" }).click();
+  await expect(page.locator("[data-row]")).toHaveCount(3);
+  await page.getByRole("button", { name: "Copy code" }).first().click();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toContain('import { Aurora, Paper } from "shaders/react";');
+  expect(code.match(/<Paper[^>]*blendMode="overlay"/g)).toHaveLength(2);
+  expect(code.indexOf("<Aurora")).toBeLessThan(code.indexOf("<Paper"));
+  const shown = await page.locator("pre").first().innerText();
+  expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+});
+
+test("mixer: link gõ sai thì bỏ phần không hiểu, khung trống thì chỉ đường, hiệu ứng tự có ảnh ở dưới", async ({ page }) => {
+  await page.goto("/shaders/mix?mix=nope.aurora..film-grain&2.speed=abc&4.strength=99&bg=zzz");
+  await layers(page, ["Film Grain", "Aurora"]);
+  await page.goto("/shaders/mix?mix=");
+  await expect(page.getByText("An empty frame.")).toBeVisible();
+  await addLayer(page, "Twirl");
+  await layers(page, ["Twirl", "Image Texture"]);
+  await page.locator("[data-row]").last().press("Delete");
+  await expect(page.locator("[data-row]")).toHaveText(/Needs a layer below it/);
+  // Bắt đầu lại từ một chồng có sẵn.
+  await page.getByRole("button", { name: "Riso" }).click();
+  await layers(page, ["Paper", "Halftone", "Image Texture"]);
+  await expect(page.getByRole("button", { name: "Riso" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("mixer: từ trang một shader sang thì giữ nguyên hình, thông số đã chỉnh và ảnh đang dùng", async ({ page }) => {
+  const over = page.getByRole("link", { name: "Stack it with others in the Mixer" });
+  await page.goto("/shaders/halftone?frequency=60&picture=cup");
+  await over.click();
+  await layers(page, ["Halftone", "Image Texture"]);
+  const at = new URL(page.url()).searchParams;
+  expect([at.get("1.url"), at.get("2.frequency")]).toEqual(["cup", "60"]);
+  await page.locator("[data-row]").first().click();
+  await page.locator("summary").filter({ hasText: "1 changed" }).click();
+  await expect(page.getByRole("slider", { name: "Frequency" })).toHaveValue("60");
+  await page.locator("[data-row]").last().click();
+  await expect(page.getByRole("button", { name: "Coffee cup" })).toHaveAttribute("aria-pressed", "true");
+  // Bố cục nhiều lớp thì sang đó đủ từng lớp.
+  await page.goto("/shaders/crescent");
+  await over.click();
+  await layers(page, ["Film Grain", "Crescent", "Solid Color"]);
+  // Cái cần camera thì không làm lớp được, nên không mời.
+  await page.goto("/shaders/webcam-texture");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(over).toHaveCount(0);
+});
+
+test("mixer: không có WebGPU thì nói rõ, vẫn chọn lớp và lấy code được", async ({ page }) => {
+  await page.goto("/shaders/mix");
+  await expect(page.getByRole("status").filter({ hasText: "no WebGPU" })).toBeVisible();
+  await expect(page.locator('img[src="/shaders/mix-honey.webp"][fetchpriority="high"]')).toBeVisible();
+  await page.getByRole("button", { name: "Add layer" }).click();
+  await expect(page.getByRole("heading", { name: "Add a layer" })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).exclude("iframe").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 200)}`)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Add layer" })).toBeVisible();
 });

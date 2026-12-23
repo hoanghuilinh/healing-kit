@@ -59,6 +59,7 @@ export default {
         <ImageTexture url={src} objectFit="cover" />
         <Flip flipY {...look} />
       </Group>`,
+    mixer: { layers: `<ImageTexture url={src} objectFit="cover" /><Flip flipY {...look} />` },
   },
   FlowField: {
     kind: "picture as a fluid",
@@ -137,10 +138,12 @@ export default {
     dark: false,
     layers: `
       <SolidColor color="#f3e4c9" />
-      <Repeater mode="grid" cropLeft={0.36} cropRight={0.36} cropTop={0.32} cropBottom={0.32} columns={7} rows={5} gapX={0.02} gapY={0.02} stagger={0.5} instanceRotation={16} jitterRotation={0.4} jitterScale={0.16} {...look}>
+      <Repeater mode="grid" columns={7} rows={5} gapX={0.02} gapY={0.02} stagger={0.5} instanceRotation={16} jitterRotation={0.4} jitterScale={0.16} {...look}>
         <Flower color="#d8432b" radius={0.16} sides={7} innerRatio={0.5} />
         <Circle color="#f9c65d" radius={0.09} />
       </Repeater>`,
+    // Lớp lồng bên trong thì nó tự ôm sát hình. Trong Mixer nó lặp cả khung, nên cắt khung cho vuông và vẽ hoa kín khung.
+    mixer: { bg: "#f3e4c9", layers: `<Flower color="#d8432b" radius={0.48} sides={7} innerRatio={0.5} /><Circle color="#f9c65d" radius={0.27} /><Repeater cropLeft={0.125} cropRight={0.125} {...look} />` },
   },
   Spherize: {
     kind: "picture on a ball",

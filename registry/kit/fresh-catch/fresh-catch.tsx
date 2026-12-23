@@ -143,8 +143,10 @@ export function FreshCatch({ heading, onRefresh, reach = 88, colors = ["#1d6478"
         drops.push({ x: x + side * 14, y, vx: side * power * (0.7 + Math.random() * 0.8), vy: -power * (0.75 + Math.random() * 0.6) * (1.15 - Math.abs(side)), r: 0.9 + Math.random() * 1.5 });
       }
     };
+    /** How far down puts the float in the water. While it waits, that is where it belongs. */
+    const wets = () => (open ? Math.min(far(), REST) : far());
     /** Where the line holds the float: just above the edge at first, right on the water when it is far enough. */
-    const hangs = () => -38 + (down / far()) * (38 + far() * AIR);
+    const hangs = () => -38 + (down / wets()) * (38 + wets() * AIR);
 
     const lands = () => {
       float.on = "water";
@@ -338,7 +340,7 @@ export function FreshCatch({ heading, onRefresh, reach = 88, colors = ["#1d6478"
           hidden = Math.max(0, hidden + slip * by);
           if (hidden < 0.3) [hidden, slip] = [0, 0];
         }
-        if (float.on === "line" && down >= far() && float.y >= surface(float.x) - 3) lands();
+        if (float.on === "line" && down >= wets() - 1 && float.y >= surface(float.x) - 3) lands();
         if (float.on === "water" && !open && down < far() - 5) lifts();
         wave(by);
         move(by);
@@ -397,7 +399,8 @@ export function FreshCatch({ heading, onRefresh, reach = 88, colors = ["#1d6478"
       },
       release: () => {
         held = false;
-        const enough = float.on === "water";
+        // A quick hand is done before the float has come down. How far it went is what counts.
+        const enough = float.on === "water" || down >= far();
         run();
         return enough;
       },

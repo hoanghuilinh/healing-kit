@@ -458,6 +458,13 @@ export default {
         ]}
         speed={2}
       />`,
+    // Chữ trắng nhân với dải màu thì ra chữ mang dải màu, giống như chữ làm khuôn.
+    mixer: {
+      layers: `
+        <SolidColor color="#17110f" />
+        <Text {...look} />
+        <MeshGradient blendMode="multiply" stops={[{ color: "#ffcf70", position: 0 }, { color: "#ff7a59", position: 0.35 }, { color: "#d6456b", position: 0.65 }, { color: "#3fb8af", position: 1 }]} speed={2} />`,
+    },
   },
   TriangularGrid: {
     kind: "triangle mosaic",

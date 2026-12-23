@@ -34,7 +34,7 @@ export function LayerList({ stack, at, onPick, onMove, onHide, onRemove }: Layer
     .map((layer, i) => {
       seen[layer.id] = (seen[layer.id] ?? 0) + 1;
       const { title, needs } = layerKinds[layer.id];
-      return { layer, i, title, key: `${layer.id} ${seen[layer.id]}`, alone: needs && !layer.off && stack.slice(0, i).every(({ off }) => off) };
+      return { layer, i, title, key: `${layer.id} ${seen[layer.id]}`, alone: needs && !layer.off && stack.slice(0, i).every(({ id, off }) => off || layerKinds[id].needs) };
     })
     .reverse();
   const landing = drag && inside(drag.row + Math.round(drag.by / ROW), last);

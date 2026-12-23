@@ -237,10 +237,14 @@
 .shiki .line[hidden] {
   display: none;
 }
+/* .line ở đây để thắng luật tô màu cho nền tối ở trên. */
+.shiki .line [data-tuned],
+.shiki .line [data-tuned] span {
+  color: var(--background);
+}
 .shiki [data-tuned] {
   border-radius: 3px;
   background: var(--foreground);
-  color: var(--background);
   box-shadow: 0 0 0 2px var(--foreground);
 }
 .shiki [data-tuned="many"] {

@@ -7,6 +7,10 @@ import { shaderRegistry } from "shaders/registry";
 
 import { attribute, literal, openTag } from "../lib/jsx.mjs";
 import { plainFile } from "./shader-files.mjs";
+import "./ts.mjs";
+
+const { encode, parse } = await import("../lib/controls.ts");
+const { writeMix } = await import("../lib/mix-link.ts");
 
 const ROOT = path.join(import.meta.dirname, "..");
 const DATA = path.join(ROOT, "data/shaders");
@@ -20,6 +24,8 @@ const ECHO = ["shapeSdfUrl", "shapeType", "shape3dType"];
 const CODE_ONLY = ["layer", "list"];
 /** Không làm lớp được trong Shader Mixer: cái cần HTML thật, cái phải xin camera, cái đọc một lớp khác theo tên, cái chỉ để gom nhóm. */
 const NO_LAYER = ["HTMLInCanvas", "WebcamTexture", "VideoTexture", "DisplacementMap", "Group"];
+/** Màu lộ ra sau kiểu chuyển cảnh trong Shader Mixer: ở đó chỉ có một ảnh, ảnh thứ hai chưa có chỗ nằm. */
+const BEHIND = "#17130f";
 /** Thông số chung mà một lớp được mang theo từ bố cục mẫu. */
 const LAID = ["opacity", "blendMode"];
 export const GROUPS = { Textures: "textures", Shapes: "shapes", "Shape Effects": "materials", Blurs: "blurs", Distortions: "distortions", Adjustments: "color", Stylize: "stylize", Interactive: "pointer", Transitions: "transitions", Utilities: "utilities" };
@@ -41,11 +47,12 @@ const plainValue = (value) => {
 const sentence = (text) => text.replace(/-/g, (dash, at) => (/^[a-z]+(-[a-z]+)+$/.test(text) && at ? " " : dash)).replace(/(?<=[ (/-])(?!Steinberg)[A-Z][a-z]+/g, (word) => word.toLowerCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
 const driven = (value) => value !== null && typeof value === "object" && ["auto-animate", "mouse", "mouse-position", "map"].includes(value.type);
 
-/** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. */
+/** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. `top` là các lớp nằm ngoài cùng, từ dưới lên. */
 function readLayers(text, name) {
   const tree = ts.createSourceFile("layers.tsx", `(<>${text}</>)`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   if (tree.parseDiagnostics.length) throw new Error(`đoạn layers sai cú pháp: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, " ")}`);
   const used = new Set();
+  const top = [];
   let main;
   const print = (node, pad) => {
     if (ts.isJsxExpression(node)) return `${" ".repeat(pad)}${node.getText(tree)}`;
@@ -65,6 +72,7 @@ function readLayers(text, name) {
     });
     if (attributes.some((a) => a.rest)) main = { tag, attributes };
     const kids = ts.isJsxElement(node) ? node.children.filter((child) => !ts.isJsxText(child)) : [];
+    if (parts.includes(node)) top.push({ tag, attributes, holds: kids.length > 0 });
     const space = " ".repeat(pad);
     const head = `${space}${openTag(tag, attributes.map((a) => a.text), pad, kids.length > 0).join("")}`;
     return kids.length ? `${head}\n${kids.map((kid) => print(kid, pad + 2)).join("\n")}\n${space}</${tag}>` : head;
@@ -74,7 +82,7 @@ function readLayers(text, name) {
   const body = parts.map((part) => print(part, single ? 8 : 10)).join("\n");
   if (!main) throw new Error("không có lớp nào nhận {...look}");
   if (main.tag !== name) throw new Error(`{...look} nằm ở ${main.tag}`);
-  return { code: single ? body : `        <>\n${body}\n        </>`, used, main };
+  return { code: single ? body : `        <>\n${body}\n        </>`, used, main, top };
 }
 
 /** Núm trùng tên với nhóm của nó (Shape trong Shape): tên ngắn để dùng khi nằm ngay dưới tiêu đề nhóm. */
@@ -101,7 +109,12 @@ const NEEDS = {
   bladeCount: { bladeShape: ["blades", "star", "flower"] },
   bladeRotation: { bladeShape: { not: ["circle", "ring"] } },
 };
-const needs = (prop, props) => (NEEDS[prop] && Object.keys(NEEDS[prop]).every((key) => key in props) ? NEEDS[prop] : undefined);
+/** Đốm sáng thì mép đã mềm sẵn. Hai shader hạt gọi thông số hình của hạt bằng hai tên khác nhau. */
+const soft = (props) => ["particleShape", "shape"].filter((key) => props[key]?.ui?.options?.some((o) => (o.value ?? o) === "glow")).slice(0, 1).map((key) => [key, { not: ["glow"] }]);
+const needs = (prop, props) => {
+  const when = prop === "softness" ? Object.fromEntries(soft(props)) : NEEDS[prop];
+  return when && Object.keys(when).length && Object.keys(when).every((key) => key in props) ? when : undefined;
+};
 
 function readControl(prop, { ui }, value, named, when) {
   const kinds = [ui.type].flat();
@@ -134,19 +147,56 @@ export async function buildShaders(problems) {
   const missing = [...known.keys()].filter((name) => !looks[name]);
   if (missing.length) problems.push(`chưa có bố cục cho ${missing.length} shader: ${missing.join(", ")}`);
 
-  return shaderRegistry
+  const attempt = (name, work) => {
+    try {
+      return work((message) => problems.push(`shader ${name}: ${message}`));
+    } catch (error) {
+      problems.push(`shader ${name}: ${error.message}`);
+      return null;
+    }
+  };
+  const all = shaderRegistry
     .filter((s) => looks[s.name])
-    .map(({ name, category, definition }) => {
-      const say = (message) => problems.push(`shader ${name}: ${message}`);
-      try {
-        return buildOne({ name, category, definition, look: looks[name], known, posters, say });
-      } catch (error) {
-        say(error.message);
-        return null;
-      }
-    })
+    .map(({ name, category, definition }) => attempt(name, (say) => buildOne({ name, category, definition, look: looks[name], known, posters, say })))
     .filter(Boolean)
     .sort((a, b) => a.title.localeCompare(b.title));
+  const kinds = new Map(all.filter(({ layer }) => layer).map(({ id, name, layer }) => [name, { id, ...layer, defaults: Object.fromEntries(Object.entries(known.get(name).props).map(([prop, spec]) => [prop, plainValue(spec.default)])) }]));
+  return all.map(({ top, ...shader }) => ({ ...shader, ...(shader.layer ? { mix: attempt(shader.name, () => asMix(shader, looks[shader.name], top, kinds)) } : {}) }));
+}
+
+/**
+ * Bố cục của shader này viết thành một chồng cho Shader Mixer: từ trang của nó sang đó là thấy đúng hình đang xem, tách sẵn từng lớp.
+ * `at`: nó là lớp thứ mấy. `picture`: lớp nào là ảnh. Bố cục có lớp lồng nhau hay lớp phụ tự chạy thì viết riêng một bố cục phẳng ở `mixer`.
+ */
+function asMix({ name }, look, top, kinds) {
+  const picture = /([\w-]+)\.webp$/.exec(look.src ?? "")?.[1];
+  // Chuyển cảnh thì trang của nó tự lo hai ảnh, trong Mixer thì cần một ảnh nằm dưới.
+  const stack = look.mixer ? readLayers(look.mixer.layers, name).top : look.scene === "cut" ? readLayers(`<ImageTexture url={src} objectFit="cover" />${look.layers}`, name).top : top;
+  const layers = stack.map(({ tag, attributes, holds }) => {
+    const kind = kinds.get(tag);
+    if (!kind || holds) throw new Error(`lớp ${tag} không tách ra cho Shader Mixer được, cần viết "mixer" trong data/shaders`);
+    const main = attributes.some((a) => a.rest);
+    const set = {};
+    const put = (control, value) => {
+      const raw = encode(control, value);
+      if (raw === encode(control, control.default)) return;
+      if (value === null || encode(control, parse(control, raw)) !== raw) throw new Error(`${tag}.${control.prop} không viết lên địa chỉ được, cần viết "mixer" trong data/shaders`);
+      set[control.prop] = raw;
+    };
+    const given = Object.fromEntries(attributes.filter((a) => "value" in a).map((a) => [a.prop, a.value]));
+    const value = (prop) => plainValue(given[prop] ?? kind.defaults[prop]);
+    // Lớp này trong Mixer có sẵn dải nhiều màu thì hai màu lẻ cũng viết thành dải.
+    const two = !given.stops && kind.start.stops && [{ color: value("colorA"), position: 0 }, { color: value("colorB"), position: 1 }];
+    for (const control of kind.controls) {
+      if (control.type === "picture") put(control, picture ?? control.default);
+      else if (main && (!(control.prop in given) || driven(value(control.prop)))) continue; // lớp chính mang sẵn thông số của nó
+      else if (!(two && ["colorA", "colorB"].includes(control.prop))) put(control, control.prop === "stops" && two ? two : driven(value(control.prop)) ? null : value(control.prop));
+    }
+    if (!main) for (const [prop, base] of [["opacity", 1], ["blendMode", "normal"]]) if ((given[prop] ?? base) !== (kind.start[prop] ?? base)) set[prop] = String(given[prop] ?? base);
+    return { id: kind.id, set };
+  });
+  const at = (test) => stack.findIndex(test) + 1;
+  return { text: writeMix({ layers, bg: look.mixer?.bg ?? kinds.get(name).bg ?? "transparent" }).toString(), at: at(({ attributes }) => attributes.some((a) => a.rest)), picture: at(({ tag }) => tag === "ImageTexture") || undefined };
 }
 
 function buildOne({ name, category, definition, look, known, posters, say }) {
@@ -224,6 +274,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     usage: sample,
     usageTag: readTag(sample, own).tag,
     layer,
+    top: drawn.top,
   };
 }
 
@@ -239,7 +290,7 @@ function readLayer({ name, definition, look, written }) {
     ...(definition.requiresChild ? { needs: true } : {}),
     ...(look.scene === "pointer" ? { pointer: true } : {}),
     ...(look.warmup ? { warmup: look.warmup } : {}),
-    ...(look.bg ? { bg: /#[\da-f]+/i.exec(look.bg)[0] } : {}),
+    ...(look.bg ? { bg: /#[\da-f]+/i.exec(look.bg)[0] } : look.scene === "cut" ? { bg: BEHIND } : {}),
     start,
     controls,
   };

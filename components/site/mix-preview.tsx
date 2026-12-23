@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { ShaderStage } from "@/components/ui/shader-stage";
 import { layerViews } from "@/lib/generated/layer-views";
-import { layerKinds, layerProps, readMix } from "@/lib/mix";
+import { drawn as visible, layerKinds, layerProps, readMix } from "@/lib/mix";
 
 import type { MixLayer } from "./preview-stage";
 import { useWanderer } from "./shader-demo";
@@ -23,8 +23,8 @@ const fetchView = async (id: string) => {
   }
 };
 
-/** A stack of shaders in one frame. */
-export function MixStage({ layers, bg, className }: { layers: MixLayer[]; bg?: string; className?: string }) {
+/** A stack of shaders in one frame. Every new `nudge` changes the top layer by less than anyone can see, which has the engine draw once more. */
+export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLayer[]; bg?: string; nudge?: number; className?: string }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = React.useState<MixLayer[]>([]);
   // The old picture stays until every new layer is here.
@@ -48,7 +48,9 @@ export function MixStage({ layers, bg, className }: { layers: MixLayer[]; bg?: s
           const View = views.get(id);
           seen[id] = (seen[id] ?? 0) + 1;
           // The engine looks at the page to find the order only once, when a layer comes in. Here they change places.
-          return View && <View key={`${id} ${seen[id]}`} {...props} renderOrder={i} />;
+          // Never back to a full 1: a layer that is not see-through at all is another program to the engine, and that takes time to build.
+          const over = nudge > 0 && i === drawn.length - 1 && { opacity: ((props.opacity as number | undefined) ?? 1) * (nudge % 2 ? 0.99999 : 0.99998) };
+          return View && <View key={`${id} ${seen[id]}`} {...props} {...over} renderOrder={i} />;
         })}
       />
     </div>
@@ -56,9 +58,12 @@ export function MixStage({ layers, bg, className }: { layers: MixLayer[]; bg?: s
 }
 
 /** A copy of what is on screen, as a file. What the engine draws lasts until the end of the frame, so it is taken right after the engine has had its turn. */
-async function shoot(stage: HTMLElement, bg: string, width?: number) {
+async function shoot(stage: HTMLElement, bg: string, wake: () => void, width?: number) {
+  let frames = 0;
   for (const end = performance.now() + 5000; performance.now() < end; ) {
     await new Promise((done) => setTimeout(() => requestAnimationFrame(done)));
+    // A mix in which nothing moves is drawn once, and then the engine rests.
+    if (++frames % 6 === 0) wake();
     const canvas = stage.querySelector("canvas");
     if (!canvas?.width) continue;
     const size = width ? [width, Math.round((width * canvas.height) / canvas.width)] : [canvas.width, canvas.height];
@@ -81,9 +86,10 @@ export function MixPreview() {
   const stage = React.useRef<HTMLElement>(null);
   const [told, setTold] = React.useState<{ layers: MixLayer[]; bg: string }>();
   const [run, setRun] = React.useState(0);
+  const [nudge, setNudge] = React.useState(0);
   const asked = React.useMemo(() => {
     const { layers, bg } = readMix(params);
-    return { bg, layers: layers.filter(({ off }) => !off).map((layer) => ({ id: layer.id, props: layerProps(layer) })) };
+    return { bg, layers: visible(layers).map((layer) => ({ id: layer.id, props: layerProps(layer) })) };
   }, [params]);
   const mix = told ?? asked;
 
@@ -97,14 +103,14 @@ export function MixPreview() {
         if (small) return;
         setRun((n) => n + 1);
       }
-      void shoot(stage.current!, mix.bg, order.width).then((file) => report({ kit: "shot", file, small }));
+      void shoot(stage.current!, mix.bg, () => setNudge((n) => n + 1), order.width).then((file) => report({ kit: "shot", file, small }));
     }
   });
 
   return (
     <main ref={stage} className="stage">
       <h1 className="sr-only">Preview</h1>
-      <MixStage key={run} {...mix} className="h-svh" />
+      <MixStage key={run} {...mix} nudge={nudge} className="h-svh" />
     </main>
   );
 }
