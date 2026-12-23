@@ -414,6 +414,24 @@
       ]
     },
     {
+      "name": "cover-for-me",
+      "type": "registry:ui",
+      "title": "Cover for Me",
+      "description": "A day of shifts, with the hours that are short of people marked on top. Pick a hole and it tells you who could fill it: who can stay longer, come in earlier or come in at all, and what that does to their week. Drag the end of a shift and the hole closes while you drag.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/cover-for-me/cover-for-me.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "curtain-call",
       "type": "registry:ui",
       "title": "Curtain Call",

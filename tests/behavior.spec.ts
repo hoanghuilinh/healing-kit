@@ -6309,3 +6309,70 @@ test("by-heart: kéo thẻ sang phải là đã thuộc, kéo chưa tới thì t
   await expect(page.getByText("1 known")).toBeVisible();
   await expect(page.getByText("8 to go")).toBeVisible();
 });
+
+test("cover-for-me: rê vào ai thì thấy trước chỗ thiếu được lấp, hỏi thì chờ trả lời, đủ người thì báo", async ({ page }) => {
+  await open(page, "cover-for-me", 1000);
+  const ask = (name: string) => page.getByRole("button", { name: `Ask ${name}` });
+  const short = page.getByRole("button", { name: /short$/ });
+  await expect(short).toHaveText("9 AM to 2 PM: 1 short");
+  // Nora từ chối: tên vẫn ở nguyên chỗ, không ai nhảy vào dưới con trỏ.
+  const before = (await ask("Priya").boundingBox())!.y;
+  await expect(async () => {
+    await ask("Nora").click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Asking Nora" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByText("Said no")).toBeVisible();
+  expect((await ask("Priya").boundingBox())!.y).toBe(before);
+  // Omar chỉ lấp được một phần, phần còn lại thành câu hỏi mới.
+  await ask("Omar").click();
+  await expect(page.getByText("Who can cover 12 PM to 2 PM?")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Omar will do it. Still short 12 PM to 2 PM.");
+  await expect(short).toHaveText("12 PM to 2 PM: 1 short");
+  await ask("Lena").click();
+  await expect(page.getByText("Every hour is covered.").first()).toBeVisible();
+  await expect(page.getByText("27 h of work, by 4 people.")).toBeVisible();
+  await expect(short).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(short).toHaveText("12 PM to 2 PM: 1 short");
+});
+
+test("cover-for-me: kéo mép ca hay bấm phím mũi tên thì chỗ thiếu đóng lại ngay, một lần hoàn tác là về", async ({ page }) => {
+  await open(page, "cover-for-me", 1000);
+  const short = page.getByRole("button", { name: /short$/ });
+  const end = page.getByRole("slider", { name: "Lena, end of the shift" });
+  await expect(async () => {
+    await end.press("ArrowRight");
+    await expect(end).toHaveAttribute("aria-valuetext", "12:30 PM", { timeout: 500 });
+  }).toPass();
+  await end.press("ArrowLeft");
+  const start = page.getByRole("slider", { name: "Omar, start of the shift" });
+  const box = (await start.boundingBox())!;
+  const track = (await page.locator("li", { hasText: "Off today" }).locator("> span").last().boundingBox())!;
+  const hour = track.width / 11;
+  await page.mouse.move(box.x + box.width / 2, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - hour, box.y + 20, { steps: 4 });
+  await expect(start).toHaveAttribute("aria-valuetext", "11 AM");
+  await expect(short).toHaveText(["9 AM to 11 AM: 1 short", "12 PM to 2 PM: 1 short"]);
+  await page.mouse.move(box.x + box.width / 2 - hour * 3, box.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await expect(start).toHaveAttribute("aria-valuetext", "9 AM");
+  await expect(short).toHaveText("12 PM to 2 PM: 1 short");
+  // Cả cú kéo là một bước.
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(start).toHaveAttribute("aria-valuetext", "12 PM");
+  await expect(short).toHaveText("9 AM to 2 PM: 1 short");
+});
+
+test("cover-for-me: ai quá giờ trong tuần thì nói rõ, đổi ngưỡng thì đổi theo", async ({ page }) => {
+  await open(page, "cover-for-me", 1000);
+  await expect(page.getByText("41 h this week, 1 h over")).toBeVisible();
+  await expect(async () => {
+    await tune(page, { most: 32 });
+    await expect(page.getByText("33 h this week, 1 h over")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Quá xa ngưỡng thì nhường chỗ cho người khác.
+  await expect(page.getByRole("button", { name: "Ask Omar" })).toHaveCount(0);
+  await expect(page.getByText("35 h this week, 3 h over")).toBeVisible();
+  await expect(page.getByText("21 h this week", { exact: true })).toBeVisible();
+});

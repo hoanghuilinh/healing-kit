@@ -482,6 +482,30 @@
     "tile": 520
   },
   {
+    "slug": "cover-for-me",
+    "title": "Cover for Me",
+    "kind": "shift planner",
+    "description": "A day of shifts, with the hours that are short of people marked on top. Pick a hole and it tells you who could fill it: who can stay longer, come in earlier or come in at all, and what that does to their week. Drag the end of a shift and the hole closes while you drag.",
+    "category": "data",
+    "tags": [
+      "schedule",
+      "shifts",
+      "staffing",
+      "rota",
+      "timeline",
+      "calendar",
+      "planner",
+      "team",
+      "coverage",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 28,
+    "tile": 900
+  },
+  {
     "slug": "curtain-call",
     "title": "Curtain Call",
     "kind": "aurora background",

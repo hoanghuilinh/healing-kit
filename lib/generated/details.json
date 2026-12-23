@@ -2823,6 +2823,131 @@
       "id": "original"
     }
   },
+  "cover-for-me": {
+    "dependencies": [
+      "@healing-icons/react"
+    ],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "most",
+        "type": "range",
+        "min": 30,
+        "max": 48,
+        "step": 1,
+        "default": 40
+      }
+    ],
+    "spots": {
+      "most": [
+        5839,
+        5841
+      ]
+    },
+    "groups": [
+      {
+        "name": "Worker",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "from",
+            "type": "number",
+            "required": false,
+            "description": "Today's shift in hours of the day: 9 is 9 AM, 13.5 is half past one. Leave both out for somebody who is off."
+          },
+          {
+            "name": "to",
+            "type": "number",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hours",
+            "type": "number",
+            "required": false,
+            "description": "Hours this week, without today."
+          },
+          {
+            "name": "free",
+            "type": "[number, number]",
+            "required": false,
+            "description": "When they could work today at all. The whole day if you leave it out."
+          },
+          {
+            "name": "out",
+            "type": "string",
+            "required": false,
+            "description": "Why they are not coming, such as `Sick`. Their shift stays on the plan as the hole it leaves."
+          }
+        ]
+      },
+      {
+        "name": "CoverForMeProps",
+        "props": [
+          {
+            "name": "people",
+            "type": "Worker[]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultPeople",
+            "type": "Worker[]",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onPeopleChange",
+            "type": "(people: Worker[]) => void",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "needs",
+            "type": "{ from: number; to: number; count: number }[]",
+            "required": true,
+            "description": "How many people it takes, by time of day. The first one starts when you open, the last one ends when you close."
+          },
+          {
+            "name": "most",
+            "type": "number",
+            "required": false,
+            "description": "Hours a week before it counts as overtime.",
+            "default": "40"
+          },
+          {
+            "name": "onAsk",
+            "type": "(who: Worker, shift: { from: number; to: number }) => Promise<boolean>",
+            "required": false,
+            "description": "Sends the question, and tells whether they will do it. Leave it out and everybody says yes."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "Language for the times.",
+            "default": "\"en-US\""
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { CircleCheckIcon, UndoIcon } from \"@healing-icons/react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface Worker {\n  id: string;\n  name: string;\n  /** Today's shift in hours of the day: 9 is 9 AM, 13.5 is half past one. Leave both out for somebody who is off. */\n  from?: number;\n  to?: number;\n  /** Hours this week, without today. */\n  hours?: number;\n  /** When they could work today at all. The whole day if you leave it out. */\n  free?: [number, number];\n  /** Why they are not coming, such as `Sick`. Their shift stays on the plan as the hole it leaves. */\n  out?: string;\n}\n\nexport interface CoverForMeProps extends React.ComponentProps<\"section\"> {\n  people?: Worker[];\n  defaultPeople?: Worker[];\n  onPeopleChange?: (people: Worker[]) => void;\n  /** How many people it takes, by time of day. The first one starts when you open, the last one ends when you close. */\n  needs: { from: number; to: number; count: number }[];\n  /** Hours a week before it counts as overtime. */\n  most?: number;\n  /** Sends the question, and tells whether they will do it. Leave it out and everybody says yes. */\n  onAsk?: (who: Worker, shift: { from: number; to: number }) => Promise<boolean>;\n  /** Language for the times. */\n  locale?: string;\n}\n\ntype Gap = { from: number; to: number; short: number };\ntype Offer = { id: string; name: string; from: number; to: number; was?: [number, number]; covers: [number, number]; all: boolean; hours: number; over: number };\n\nconst STEP = 0.5;\n/** Nobody comes in for less than this. */\nconst LEAST = 3;\n\nconst works = (one: Worker, at: number) => !one.out && one.from !== undefined && one.to !== undefined && at >= one.from && at < one.to;\nconst length = (one: Worker) => (one.out || one.from === undefined || one.to === undefined ? 0 : one.to - one.from);\nconst steps = (from: number, to: number) => Array.from({ length: Math.round((to - from) / STEP) }, (_, i) => from + i * STEP);\nconst count = (value: number) => `${Number(value.toFixed(1))} h`;\n\n/** Every stretch of the day with fewer people than it takes. */\nfunction findGaps(people: Worker[], needs: CoverForMeProps[\"needs\"]) {\n  const found: Gap[] = [];\n  for (const need of needs)\n    for (const at of steps(need.from, need.to)) {\n      const short = need.count - people.filter((one) => works(one, at)).length;\n      const last = found.at(-1);\n      if (short <= 0) continue;\n      if (last?.to === at) [last.to, last.short] = [at + STEP, Math.max(last.short, short)];\n      else found.push({ from: at, to: at + STEP, short });\n    }\n  return found;\n}\n\n/** Who could do something about it, the easiest first. */\nfunction findOffers(people: Worker[], gap: Gap, day: [number, number], most: number) {\n  const offers = people.flatMap((one): (Offer & { score: number })[] => {\n    if (one.out) return [];\n    const [can, until] = [Math.max(day[0], one.free?.[0] ?? day[0]), Math.min(day[1], one.free?.[1] ?? day[1])];\n    const make = (from: number, to: number): (Offer & { score: number })[] => {\n      const added = steps(from, to).filter((at) => !works(one, at));\n      const useful = added.filter((at) => at >= gap.from && at < gap.to);\n      if (useful.length < 2) return [];\n      const hours = (one.hours ?? 0) + to - from;\n      const over = Math.max(0, hours - most);\n      const share = (useful.length * STEP) / (gap.to - gap.from);\n      return [{ id: one.id, name: one.name, from, to, was: length(one) ? [one.from!, one.to!] : undefined, covers: [useful[0], useful.at(-1)! + STEP], all: share === 1, hours, over, score: share - over * 0.12 - (added.length - useful.length) * STEP * 0.12 - hours * 0.004 }];\n    };\n    if (!length(one)) {\n      let [from, to] = [Math.max(gap.from, can), Math.min(gap.to, until)];\n      if (to - from < LEAST) [from, to] = [Math.max(can, Math.min(from, until - LEAST)), Math.min(until, Math.max(to, can + LEAST, from + LEAST))];\n      return to - from < LEAST ? [] : make(from, to);\n    }\n    return [...(one.from! > gap.from ? make(Math.max(can, gap.from), one.to!) : []), ...(one.to! < gap.to ? make(one.from!, Math.min(until, gap.to)) : [])];\n  });\n  return offers.toSorted((a, b) => b.score - a.score);\n}\n\n/** The start or the end of a shift. Drag it, or use the arrow keys. */\nfunction Edge({ side, name, value, least, most, text, onMove, onGrab }: { side: \"start\" | \"end\"; name: string; value: number; least: number; most: number; text: string; onMove: (event: { clientX: number } | number) => void; onGrab: () => void }) {\n  return (\n    <span\n      role=\"slider\"\n      tabIndex={0}\n      aria-label={`${name}, ${side} of the shift`}\n      aria-valuemin={least}\n      aria-valuemax={most}\n      aria-valuenow={value}\n      aria-valuetext={text}\n      onPointerDown={(event) => {\n        if (event.button) return;\n        event.currentTarget.setPointerCapture(event.pointerId);\n        onGrab();\n      }}\n      onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && onMove(event)}\n      onKeyDown={(event) => {\n        const by = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP }[event.key];\n        if (!by) return;\n        event.preventDefault();\n        onGrab();\n        onMove(value + by);\n      }}\n      className={cn(\"group/edge absolute inset-y-0 z-1 flex w-6 cursor-ew-resize touch-none items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/60\", side === \"start\" ? \"-left-1 justify-start pl-2.5\" : \"-right-1 justify-end pr-2.5\")}\n    >\n      <span className=\"h-4 w-0.75 rounded-full bg-current opacity-35 group-hover/edge:opacity-80 group-focus-visible/edge:opacity-80\" />\n    </span>\n  );\n}\n\n/** Shows which hours are short of people, and who could fill them. */\nexport function CoverForMe({ people: given, defaultPeople, onPeopleChange, needs, most = 40, onAsk, locale = \"en-US\", className, ...props }: CoverForMeProps) {\n  const [own, setOwn] = React.useState(defaultPeople ?? []);\n  const people = given ?? own;\n  const [past, setPast] = React.useState<Worker[][]>([]);\n  const [picked, setPicked] = React.useState<number>();\n  const [look, setLook] = React.useState<Offer>();\n  const [asked, setAsked] = React.useState<Offer>();\n  const [refused, setRefused] = React.useState<string[]>([]);\n  const [news, setNews] = React.useState(\"\");\n  const track = React.useRef<HTMLDivElement>(null);\n  const latest = React.useRef(people);\n  React.useEffect(() => {\n    latest.current = people;\n  });\n  const title = React.useId();\n\n  const day: [number, number] = [needs[0].from, needs.at(-1)!.to];\n  const place = (at: number) => `${(((at - day[0]) / (day[1] - day[0])) * 100).toFixed(3)}%`;\n  const span = (from: number, to: number) => ({ left: place(from), width: `${(((to - from) / (day[1] - day[0])) * 100).toFixed(3)}%` });\n  const time = (at: number) =>\n    new Intl.DateTimeFormat(locale, { hour: \"numeric\", minute: at % 1 ? \"2-digit\" : undefined, timeZone: \"UTC\" })\n      .format(Date.UTC(2000, 0, 1, 0, at * 60))\n      .replace(/\\s/g, \" \");\n  const until = (from: number, to: number) => `${time(from)} to ${time(to)}`;\n\n  const change = (next: Worker[]) => {\n    latest.current = next;\n    setOwn(next);\n    onPeopleChange?.(next);\n  };\n  const remember = () => {\n    // Read it now: by the time React runs the updater, the plan has already changed.\n    const now = latest.current;\n    setPast((all) => [...all.slice(-19), now]);\n  };\n\n  const gaps = findGaps(people, needs);\n  const gap = gaps.find((one) => picked !== undefined && picked >= one.from && picked < one.to) ?? gaps.toSorted((a, b) => (b.to - b.from) * b.short - (a.to - a.from) * a.short)[0];\n  const offers = gap ? findOffers(people, gap, day, most) : [];\n  // Each of them once, with the better of what they could do.\n  const best = offers.filter((one, i) => offers.findIndex((other) => other.id === one.id) === i);\n  // Somebody who said no keeps their place, so that no other button jumps under the pointer.\n  const list = best.filter((one, i) => best.slice(0, i).filter((other) => !refused.includes(other.id)).length < 4);\n  const maybe = asked ?? look;\n  const after = maybe ? people.map((one) => (one.id === maybe.id ? { ...one, from: maybe.from, to: maybe.to } : one)) : people;\n\n  const ask = async (offer: Offer) => {\n    if (asked) return;\n    const who = people.find((one) => one.id === offer.id)!;\n    setAsked(offer);\n    setNews(`Asking ${who.name}.`);\n    const yes = onAsk ? await onAsk(who, { from: offer.from, to: offer.to }).catch(() => false) : true;\n    setAsked(undefined);\n    setLook(undefined);\n    if (!yes) {\n      setRefused((all) => [...all, who.id]);\n      setNews(`${who.name} cannot.`);\n      return;\n    }\n    remember();\n    const next = latest.current.map((one) => (one.id === who.id ? { ...one, from: offer.from, to: offer.to } : one));\n    change(next);\n    const left = findGaps(next, needs);\n    setNews(`${who.name} will do it. ${left.length ? `Still short ${left.map((one) => until(one.from, one.to)).join(\" and \")}.` : \"Every hour is covered.\"}`);\n  };\n  const undo = () => {\n    const before = past.at(-1);\n    if (!before) return;\n    setPast(past.slice(0, -1));\n    change(before);\n    setNews(\"Undone.\");\n  };\n  const drag = (one: Worker, side: \"from\" | \"to\") => (to: { clientX: number } | number) => {\n    const box = track.current!.getBoundingClientRect();\n    const at = typeof to === \"number\" ? to : Math.round((day[0] + ((to.clientX - box.left) / box.width) * (day[1] - day[0])) / STEP) * STEP;\n    const [low, high] = one.free ?? day;\n    const next = side === \"from\" ? Math.min(one.to! - 1, Math.max(low, day[0], at)) : Math.max(one.from! + 1, Math.min(high, day[1], at));\n    if (next !== one[side]) change(latest.current.map((other) => (other.id === one.id ? { ...other, [side]: next } : other)));\n  };\n\n  const columns = \"@2xl:grid @2xl:grid-cols-[4.5rem_minmax(0,1fr)] @2xl:gap-x-3 @4xl:grid-cols-[6rem_minmax(0,1fr)]\";\n  const hours = day[1] - day[0];\n  const marks = Array.from({ length: Math.floor(hours / (hours > 9 ? 2 : 1)) + 1 }, (_, i) => day[0] + i * (hours > 9 ? 2 : 1));\n\n  return (\n    <section className={cn(\"@container [--hole:#d9480f] [--on:#5f9c79] [--shift:#d3e6d9] [--shift-text:#173d2a] dark:[--hole:#ff8a57] dark:[--on:#5b9b77] dark:[--shift:#27402f] dark:[--shift-text:#d5eddd]\", className)} {...props}>\n      <div className=\"grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 @3xl:grid-cols-[minmax(0,1fr)_17rem] @3xl:grid-rows-[auto_1fr] @3xl:gap-y-2.5 @4xl:gap-x-12\">\n        <div className=\"min-w-0\">\n          {/* How many are there, half hour by half hour. */}\n          <div className={columns}>\n            <span className=\"hidden self-end pb-px text-sm leading-5 text-muted-foreground @2xl:block\">On the floor</span>\n            <div className=\"relative isolate pt-8\">\n              {gap && <span aria-hidden className=\"absolute inset-y-0 -z-1 rounded-lg bg-(--hole)/9 motion-safe:transition-[left,width] motion-safe:duration-300\" style={span(gap.from, gap.to)} />}\n              <div aria-hidden className=\"grid items-end\" style={{ gridTemplateColumns: `repeat(${Math.round(hours / STEP)}, minmax(0, 1fr))` }}>\n                {needs.flatMap((need) =>\n                  steps(need.from, need.to).map((at) => {\n                    const now = people.filter((one) => works(one, at)).length;\n                    const then = after.filter((one) => works(one, at)).length;\n                    return (\n                      <span key={at} className=\"flex flex-col-reverse gap-0.5 px-px\">\n                        {Array.from({ length: Math.max(need.count, now, then) }, (_, i) => (\n                          <span\n                            key={i}\n                            className={cn(\n                              \"h-5 rounded-sm border border-transparent motion-safe:transition-[background-color,border-color] motion-safe:duration-300\",\n                              i < now ? (i < need.count ? \"bg-(--on)\" : \"bg-(--on)/40\") : i < then ? \"border-dashed border-(--on) bg-(--on)/25\" : \"border-(--hole)/70 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--hole)_55%,transparent)_0_1.5px,transparent_1.5px_5px)]\",\n                            )}\n                          />\n                        ))}\n                      </span>\n                    );\n                  }),\n                )}\n              </div>\n              {gaps.map((one) => (\n                <button\n                  key={one.from}\n                  type=\"button\"\n                  aria-pressed={one === gap}\n                  onClick={() => setPicked(one.from)}\n                  className=\"absolute inset-y-0 flex justify-center rounded-lg pt-1 text-sm font-semibold whitespace-nowrap text-(--hole) outline-none focus-visible:ring-3 focus-visible:ring-ring/60 not-aria-pressed:hover:underline\"\n                  style={span(one.from, one.to)}\n                >\n                  <span className=\"sr-only\">{until(one.from, one.to)}: </span>\n                  {one.short} short\n                </button>\n              ))}\n            </div>\n          </div>\n          <div aria-hidden className={cn(columns, \"mt-1.5 text-xs text-muted-foreground\")}>\n            <span className=\"hidden @2xl:block\" />\n            <div ref={track} className=\"relative h-5\">\n              {marks.map((at) => (\n                <span key={at} className={cn(\"absolute whitespace-nowrap\", at === day[0] ? \"\" : at === day[1] ? \"-translate-x-full\" : \"-translate-x-1/2\")} style={{ left: place(at) }}>\n                  {time(at)}\n                </span>\n              ))}\n            </div>\n          </div>\n        </div>\n\n        {/* On a phone this sits right under the chart, so that you see the hole close when you ask. */}\n        <div className=\"flex min-w-0 flex-col @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1\">\n          {gap ? (\n            <>\n              <p id={title} className=\"text-lg leading-snug font-semibold text-balance\">\n                Who can cover {until(gap.from, gap.to)}?\n              </p>\n              <ul aria-labelledby={title} className=\"-mx-3 mt-3 grid gap-1\" onPointerLeave={() => setLook(undefined)}>\n                {list.map((one) => {\n                  const no = refused.includes(one.id);\n                  const waits = asked?.id === one.id;\n                  return (\n                    <li key={one.id} onPointerEnter={() => !no && setLook(one)} onFocus={() => !no && setLook(one)} onBlur={() => setLook(undefined)} className={cn(\"flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-muted/70\", no && \"opacity-60\")}>\n                      <span className=\"min-w-0 grow\">\n                        <span className=\"font-medium\">{one.name}</span>\n                        <span className=\"block text-sm text-pretty\">{one.was ? (one.from < one.was[0] ? `Starts at ${time(one.from)}, not ${time(one.was[0])}` : `Stays until ${time(one.to)}, not ${time(one.was[1])}`) : `Comes in, ${until(one.from, one.to)}`}</span>\n                        <span className={cn(\"block text-sm\", one.over ? \"font-medium text-(--hole)\" : \"text-muted-foreground\")}>\n                          {count(one.hours)} this week{one.over > 0 && `, ${count(one.over)} over`}\n                        </span>\n                      </span>\n                      {no ? (\n                        <span className=\"shrink-0 text-sm\">Said no</span>\n                      ) : (\n                        <button\n                          type=\"button\"\n                          aria-label={waits ? `Asking ${one.name}` : `Ask ${one.name}`}\n                          aria-disabled={!!asked}\n                          onClick={() => ask(one)}\n                          className=\"h-11 shrink-0 rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none hover:bg-foreground/85 focus-visible:ring-3 focus-visible:ring-ring/60 aria-disabled:bg-foreground/10 aria-disabled:text-foreground/70\"\n                        >\n                          {waits ? \"Asking\" : \"Ask\"}\n                        </button>\n                      )}\n                    </li>\n                  );\n                })}\n                {!list.length && <li className=\"px-3 text-muted-foreground\">Nobody is free for that.</li>}\n              </ul>\n            </>\n          ) : (\n            <div className=\"motion-safe:transition-opacity motion-safe:duration-500 motion-safe:starting:opacity-0\">\n              <CircleCheckIcon className=\"size-8 text-(--on)\" />\n              <p className=\"mt-3 text-lg leading-snug font-semibold\">Every hour is covered.</p>\n              <p className=\"mt-1 text-pretty text-muted-foreground\">\n                {count(people.reduce((sum, one) => sum + length(one), 0))} of work, by {people.filter((one) => length(one)).length} people.\n              </p>\n            </div>\n          )}\n          {!!past.length && (\n            <button type=\"button\" onClick={undo} className=\"mt-3 -ml-3 flex h-11 items-center gap-2 self-start rounded-full px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60\">\n              <UndoIcon className=\"size-4\" />\n              Undo\n            </button>\n          )}\n          <p role=\"status\" className=\"sr-only\">\n            {news}\n          </p>\n        </div>\n\n        <ul className=\"grid min-w-0 content-start gap-y-3 @2xl:gap-y-1.5 @3xl:col-start-1\">\n          {people.map((one) => {\n            const here = length(one) > 0;\n            const ghost = maybe?.id === one.id ? maybe : undefined;\n            const left = place(one.from ?? day[0]);\n            return (\n              <li key={one.id} className={cn(columns, \"items-center\")}>\n                <span className={cn(\"mb-1 flex items-baseline gap-2 font-medium @2xl:mb-0\", !here && \"text-muted-foreground\")}>\n                  {one.name}\n                  <span className=\"text-sm font-normal text-muted-foreground @2xl:hidden\">{one.out ?? (here ? until(one.from!, one.to!) : \"Off today\")}</span>\n                </span>\n                <span className=\"relative block h-10 rounded-lg bg-muted/60 dark:bg-muted/40\">\n                  {ghost && <span className={cn(\"absolute inset-y-px rounded-lg border-2 border-dashed border-(--on) bg-(--on)/15\", asked && \"motion-safe:animate-pulse\")} style={span(ghost.from, ghost.to)} />}\n                  {one.out && one.from !== undefined && one.to !== undefined && (\n                    <span className=\"absolute inset-y-0 flex items-center rounded-lg border border-dashed border-muted-foreground/60 px-3 text-sm text-muted-foreground\" style={span(one.from, one.to)}>\n                      <span className=\"hidden truncate @2xl:block\">{one.out}</span>\n                    </span>\n                  )}\n                  {!here && !one.out && !ghost && <span className=\"absolute inset-y-0 left-3 hidden items-center text-sm text-muted-foreground @2xl:flex\">Off today</span>}\n                  {here && (\n                    <span className=\"absolute inset-y-0 flex items-center rounded-lg bg-(--shift) px-4 text-sm text-(--shift-text) motion-safe:transition-[left,width] motion-safe:duration-200 motion-safe:ease-out\" style={{ ...span(one.from!, one.to!), left }}>\n                      <span className=\"hidden truncate px-1 @2xl:block\">{until(one.from!, one.to!)}</span>\n                      <Edge side=\"start\" name={one.name} value={one.from!} least={Math.max(day[0], one.free?.[0] ?? day[0])} most={one.to! - 1} text={time(one.from!)} onGrab={remember} onMove={drag(one, \"from\")} />\n                      <Edge side=\"end\" name={one.name} value={one.to!} least={one.from! + 1} most={Math.min(day[1], one.free?.[1] ?? day[1])} text={time(one.to!)} onGrab={remember} onMove={drag(one, \"to\")} />\n                    </span>\n                  )}\n                </span>\n              </li>\n            );\n          })}\n        </ul>\n      </div>\n    </section>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport { CoverForMe } from \"@/components/ui/cover-for-me\";\n\nconst NEEDS = [\n  { from: 7, to: 9, count: 2 },\n  { from: 9, to: 14, count: 3 },\n  { from: 14, to: 18, count: 2 },\n];\n\nconst PEOPLE = [\n  { id: \"ines\", name: \"Ines\", from: 7, to: 13, hours: 28 },\n  { id: \"lena\", name: \"Lena\", from: 7, to: 12, hours: 21 },\n  { id: \"theo\", name: \"Theo\", from: 9, to: 15, out: \"Out sick\" },\n  { id: \"omar\", name: \"Omar\", from: 12, to: 18, hours: 32 },\n  { id: \"priya\", name: \"Priya\", from: 13, to: 18, hours: 24 },\n  { id: \"nora\", name: \"Nora\", hours: 16 },\n];\n\n/** Stands in for a message to somebody's phone. Nora has plans today. */\nconst ask = (who: { id: string }) => new Promise<boolean>((answer) => setTimeout(() => answer(who.id !== \"nora\"), 1100));\n\nexport default function CoverForMeDemo() {\n  return (\n    <div className=\"min-h-svh bg-background p-5 sm:p-8 sm:pt-[11svh]\">\n      <h2 className=\"text-2xl font-semibold tracking-tight sm:text-3xl\">Saturday at the bakery</h2>\n      <CoverForMe aria-label=\"Shifts on Saturday\" className=\"mt-5 sm:mt-6\" defaultPeople={PEOPLE} needs={NEEDS} onAsk={ask} data-kit-props />\n    </div>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "curtain-call": {
     "dependencies": [],
     "kitUses": [],

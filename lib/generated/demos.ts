@@ -24,6 +24,7 @@ export const demos = {
   "compare-slider": dynamic(() => import("@/registry/kit/compare-slider/demo")),
   "contour-lines": dynamic(() => import("@/registry/kit/contour-lines/demo")),
   "copy-chip": dynamic(() => import("@/registry/kit/copy-chip/demo")),
+  "cover-for-me": dynamic(() => import("@/registry/kit/cover-for-me/demo")),
   "curtain-call": dynamic(() => import("@/registry/kit/curtain-call/demo")),
   "day-log": dynamic(() => import("@/registry/kit/day-log/demo")),
   "dear-you": dynamic(() => import("@/registry/kit/dear-you/demo")),
