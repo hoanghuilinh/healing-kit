@@ -300,3 +300,24 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Component chỉ dùng JavaScript tới ES2023. `Map.groupBy` chạy trên máy mình nhưng gãy ở dự án của người khác.
 - `tune` của trang thử không gửi được hàm. Muốn test đổi thời gian giả của demo thì ghi đè `window.setTimeout` trước khi trang chạy.
 - Server dev cũ còn sót thì trả lại bản cũ, và mọi ảnh chụp đều sai mà không báo gì. Ghi pid thật lúc bật, và báo khi cổng đã có người dùng.
+
+## Từ lô 28
+
+- `setState((cũ) => ...)` chạy trễ. Đọc `ref.current` bên trong hàm đó là đọc giá trị sau khi đã đổi, nên Undo không về được bước trước. Đọc ra biến trước, rồi mới đưa vào.
+- Máy không có card đồ hoạ vẽ WebGL bằng CPU: nhận ra qua tên card (`WEBGL_debug_renderer_info` có "swiftshader" hay "llvmpipe") rồi đứng yên. Đứng yên vẫn phải cho thấy kết quả của thao tác: thả mồi thì nhảy thẳng tới lúc cá đang ăn.
+- Chữ trên nền chuyển động: đo tương phản bằng test ở lúc xấu nhất (con cá to nhất đang nằm dưới chữ), không đo ở một ảnh đẹp. Vật thể nhìn trước đường đi 0,3 giây thì kịp tránh chữ.
+- Hình vẽ bằng dải lưới dọc sống lưng (cá, vải) tự gấp khi uốn gắt: giới hạn góc ở từng khớp, và cho dải hẹp dần về đuôi.
+- Demo ngoài nhóm `pages` không dùng `<main>`: khung xem trước đã là `<main>`, axe báo hai mốc chính. `check:rules` giờ chặn từ lúc commit. Món mới thì chạy `components.spec` cho nó trước khi push.
+- `generate` lỗi thì server dev không bật, và ảnh trên đĩa vẫn là ảnh cũ. Nhìn dòng `generate` trước khi nhìn ảnh.
+- Tailwind v4: `translate-[a_b]` với hai giá trị không chạy, mỗi trục nhận cả cặp. Đặt thẳng `style={{ translate: "x y" }}`.
+- ESLint không cho gọi `performance.now()` lúc render, kể cả trong hàm truyền xuống. Trong hàm xử lý sự kiện dùng `event.timeStamp`.
+- Chrome bắn `pointerenter` cho phần tử vừa hiện ra dưới con trỏ đứng yên. "Rê để xem trước" phải nghe `pointermove`, và chờ chừng 80ms để trang không nhấp nháy khi con trỏ lướt qua.
+- Kéo rồi thả vẫn sinh ra `click`. Nút nằm trong vật kéo được phải phân biệt hai việc này.
+- Thẻ chữ kéo được bằng chuột thì cần `select-none`, không thì chữ bị bôi đen theo tay.
+- Lớp nổi trong Portal không thừa kế `dir`: đọc `getComputedStyle(nút).direction` lúc mở.
+- `Intl.DisplayNames` cho tên của mọi ngôn ngữ bằng mọi ngôn ngữ: ô tìm ngôn ngữ nhận cả "German", "Deutsch" lẫn "Tiếng Đức" mà không cần bảng dịch.
+- Điền ô nhập trước khi React sẵn sàng rồi điền lại đúng chữ đó thì không có sự kiện nào. Trong `toPass` phải xoá trắng trước.
+- Hai thứ trùng giờ, trùng chỗ thì đổi nút thành "đổi chỗ" và cho hoàn tác. Không có thông báo lỗi nào tốt bằng việc lỗi không xảy ra được.
+- Trong danh sách gợi ý, món vừa bị từ chối thì ở nguyên chỗ và mờ đi. Dời nó xuống cuối là nút khác nhảy vào dưới con trỏ đúng lúc người ta bấm.
+- Trên điện thoại, chỗ bấm và chỗ thấy kết quả phải nằm trong cùng một màn hình. Bố cục hai cột trên máy tính xếp dọc lại thì hay tách hai thứ đó ra xa nhau.
+- Lịch theo giờ bằng CSS grid: mỗi hàng 15 phút với `minmax(cao, auto)` thì chữ dài làm hàng cao lên và vạch giờ bên cạnh dời theo, không cần đo. Giờ sau nửa đêm viết 24,5 thay vì 0,5 để phép so sánh vẫn đúng.

@@ -21,6 +21,7 @@
     ["tall-grass", "A field at the end of the day"],
     ["rainy-pane", "Or a window at night, with rain on it"],
     ["still-water", "Or water that mirrors the evening"],
+    ["feeding-time", "Or a pond, with fish that come when you call"],
     ["pool-light", "Or the floor of a pool, on a bright day"],
     ["first-snow", "Or the first snow, which settles on the words"],
     ["curtain-call", "Northern lights, on a dark page or a white one"],
@@ -43,6 +44,7 @@
     ["change-hats", "One account, and every team it belongs to"],
     ["fold-sidebar", "The frame around every screen"],
     ["elbow-room", "Panels that people set the way they like"],
+    ["too-many-tabs", "Several things open at once, and still readable"],
     ["command-bar", "Everything, two keys away"],
     ["cheat-sheet", "All the other keys, on one sheet"],
     ["first-steps", "The first ten minutes of a new account"],
@@ -97,6 +99,7 @@
   { "slug": "shop", "title": "A shop", "line": "Look closely, choose a size, pay, and see that it worked.", "also": ["store", "ecommerce", "cart", "checkout", "product", "retail"], "cover": ["product-page", "shelf-card", "range-hills"], "items": [
     ["product-page", "A whole page for one thing you sell"],
     ["shelf-card", "One thing for sale"],
+    ["getting-warmer", "A search that cannot come up empty"],
     ["frame-by-frame", "The best one, taken apart as they scroll"],
     ["all-around", "Or turned by hand, from every side"],
     ["life-size", "And as big as it really is"],
@@ -126,6 +129,7 @@
     ["dots-left", "How long the seat is held"],
     ["code-input", "Proof that it is them"],
     ["long-distance", "Where to call if plans change"],
+    ["mother-tongue", "All of it in their own language"],
     ["point-here", "A code to scan, at the table or at the door"],
     ["tear-ticket", "Something to show at the door"],
     ["save-the-date", "And in their calendar, before they forget"],
@@ -133,6 +137,7 @@
   ] },
   { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "also": ["designer", "photographer", "personal", "agency", "freelance", "cv"], "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
     ["portfolio-page", "A whole page to start from"],
+    ["rise-and-shine", "A blind that goes up while the pictures load"],
     ["through-letters", "Your name, with the work inside it"],
     ["fine-sand", "Or in loose sand, if it is that kind of work"],
     ["loose-ink", "Or in water, with ink they can stir"],
@@ -198,6 +203,7 @@
     ["short-work", "All of it dealt with, one pull each"],
     ["one-question", "A long form, one thumb at a time"],
     ["drum-roll", "A date or a size, on a wheel"],
+    ["by-heart", "Nine words to learn on the bus"],
     ["slide-over", "A yes that cannot happen in a pocket"],
     ["hold-to-confirm", "A delete that takes a second"],
     ["skeleton-swap", "While the signal is weak"],
@@ -222,7 +228,27 @@
     ["save-status", "So nobody loses a word"],
     ["follow-through", "The button at the end"]
   ] },
-  { "slug": "party", "title": "A launch or a party", "line": "Something with a date on it, from the first invitation to the day itself.", "also": ["event", "wedding", "conference", "invitation", "birthday", "countdown"], "cover": ["flip-board", "tear-ticket", "unfold-card"], "items": [
+  { "slug": "course", "title": "A course", "line": "From the first lesson to the day they know it by heart.", "also": ["learning", "education", "school", "lesson", "quiz", "language", "study", "edtech", "training"], "cover": ["by-heart", "margin-note", "heat-calendar"], "items": [
+    ["first-steps", "The first lesson, with a hand to hold"],
+    ["docs-page", "A lesson that remembers which step they are on"],
+    ["small-cinema", "The same thing, on film"],
+    ["sticky-steps", "Or in steps, with a picture that stays"],
+    ["line-by-line", "An example, and what each part of it does"],
+    ["margin-note", "Notes in the margin, where they help"],
+    ["by-heart", "Cards that come back until they stick"],
+    ["one-question", "A test, one thing at a time"],
+    ["show-of-hands", "What everyone else answered"],
+    ["side-talk", "A question, with room for the answers"],
+    ["lend-an-ear", "Or a teacher to ask"],
+    ["mother-tongue", "All of it in the language they think in"],
+    ["save-the-date", "The next class, in their own calendar"],
+    ["heat-calendar", "Every day they came back"],
+    ["keep-count", "And how many that makes, counted by hand"],
+    ["step-progress", "How far it still is"],
+    ["paper-pop", "The day they know it all"]
+  ] },
+  { "slug": "party", "title": "A launch or a party", "line": "Something with a date on it, from the first invitation to the day itself.", "also": ["event", "wedding", "conference", "invitation", "birthday", "countdown"], "cover": ["event-page", "tear-ticket", "flip-board"], "items": [
+    ["event-page", "A whole page for one day, or one night"],
     ["waitlist-page", "A page to leave an address on"],
     ["save-the-date", "The date, in anyone's calendar"],
     ["long-exposure", "A night sky behind it, if it starts late"],
@@ -243,6 +269,7 @@
   ] },
   { "slug": "music-and-film", "title": "Music and film", "line": "For things that play, and the pictures and words that go with them.", "also": ["audio", "video", "podcast", "player", "movie", "band"], "cover": ["ring-gallery", "wave-player", "story-time"], "items": [
     ["wave-player", "A song, and the shape of it"],
+    ["event-page", "A night with a program, and what to see when"],
     ["turn-it-up", "A knob for the volume"],
     ["sing-along", "The words, one line at a time"],
     ["small-island", "What is playing, on every screen"],
@@ -288,6 +315,7 @@
   ] },
   { "slug": "place", "title": "A place to visit", "line": "For a café, a studio, a gallery: anywhere with a door that opens.", "also": ["restaurant", "cafe", "coffee", "museum", "gallery", "local business", "salon", "bakery"], "cover": ["look-closer", "open-hours", "unfold-card"], "items": [
     ["window-light", "Morning sun on the first page"],
+    ["rise-and-shine", "A blind to pull up, while the photos arrive"],
     ["open-late", "Or a neon sign, if it opens in the evening"],
     ["open-hours", "Whether it is worth going now"],
     ["look-closer", "A look around the room"],
@@ -302,6 +330,8 @@
     ["point-here", "A code for the table"],
     ["face-stack", "The people behind it"],
     ["small-print", "Asking about cookies, politely"],
+    ["mother-tongue", "The same page, in the language they came with"],
+    ["cover-for-me", "Who is in on Saturday, and who could step in"],
     ["wrong-turn-page", "For an address that has moved"]
   ] },
   { "slug": "team-tool", "title": "A tool for a team", "line": "The page everyone at work has open all day.", "also": ["intranet", "internal", "crm", "project management", "office", "admin", "workspace"], "cover": ["fold-sidebar", "who-to-ask", "lane-board"], "items": [
@@ -310,6 +340,7 @@
     ["lane-board", "What is being done about it"],
     ["short-work", "And what can wait until tomorrow"],
     ["some-slack", "When it will be done, and what has to wait for it"],
+    ["cover-for-me", "Which hours are short of people, and who could help"],
     ["rubber-stamp", "A yes that nobody can miss"],
     ["pecking-order", "What comes first, and what has to wait"],
     ["day-log", "And who did what"],
@@ -328,6 +359,7 @@
   { "slug": "editor", "title": "An editor", "line": "For drawing, writing, cutting or composing: the tools stay close, and out of the way.", "also": ["design tool", "canvas", "whiteboard", "creative", "studio", "video editor", "photo editor", "toolbar"], "cover": ["quick-flick", "slow-fade", "elbow-room"], "items": [
     ["elbow-room", "Panels that people set the way they like"],
     ["branch-tree", "Everything the project is made of"],
+    ["too-many-tabs", "What is open, and what has been forgotten"],
     ["quick-flick", "The usual commands, in a ring around the pointer"],
     ["near-hand", "And the others, under a right click"],
     ["command-bar", "Or anything at all, by name"],
@@ -349,6 +381,7 @@
   { "slug": "food", "title": "A food blog", "line": "Recipes to cook from, and to come back to when the screen is full of flour.", "also": ["recipe", "cooking", "kitchen", "baking", "food", "ingredients", "chef"], "cover": ["recipe-page", "dots-left", "compare-slider"], "items": [
     ["low-tide", "A header that steps aside for the photos"],
     ["recipe-page", "A recipe that counts for however many eat"],
+    ["getting-warmer", "A search that gets closer with every word"],
     ["article-page", "The story around it, for those who want one"],
     ["small-cinema", "The folding, on film"],
     ["compare-slider", "Before the oven, and after"],

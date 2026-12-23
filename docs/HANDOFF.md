@@ -27,19 +27,21 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn).
 - Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn).
 - Lô 26 xong: Fine Tune (ô số kéo để chỉnh, gõ được phép tính), Wander Off (bức tường ảnh không có mép), Some Slack (biểu đồ gantt có khoảng nghỉ như lò xo), Lend an Ear (cửa sổ hỗ trợ biết ai đang ngồi ở bàn), Side Talk (bình luận mở nhánh sang cột bên), Fresh Catch (kéo để tải lại, phao câu), Slow Fade (chọn gradient trên bản đồ màu), Fresh Linen (ảnh in trên khăn vải phơi dây).
-- Lô 27 xong: Open Book (xem JSON), Red Line (so code, giữ hoặc bỏ từng chỗ), Short Work (vuốt để thao tác), Strong Suit (biểu đồ radar mở ra thành thanh), Round Here (tìm cửa hàng bằng kim la bàn, không cần bản đồ), Status Page (trang trạng thái dịch vụ), Invoice Page (hoá đơn có phiếu chuyển khoản), By the Yard (dải lụa in chữ luồn qua tiêu đề). Tổng 216 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 22 bộ theo việc đang làm (mới: nghề tự do, từ lời chào đầu tới lúc nhận tiền), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 27 xong: Open Book (xem JSON), Red Line (so code, giữ hoặc bỏ từng chỗ), Short Work (vuốt để thao tác), Strong Suit (biểu đồ radar mở ra thành thanh), Round Here (tìm cửa hàng bằng kim la bàn, không cần bản đồ), Status Page (trang trạng thái dịch vụ), Invoice Page (hoá đơn có phiếu chuyển khoản), By the Yard (dải lụa in chữ luồn qua tiêu đề).
+- Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần). Tổng 224 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 185 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 194 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 28: màn hình chờ mở trang, ô tìm kiếm có gợi ý, giới thiệu đội ngũ, lịch làm việc nhóm, và những thứ kho còn mỏng (ô nhập liệu, điều hướng).
+3. **Ưu tiên của Linh (23/12/2026):** đưa toàn bộ shader của https://github.com/shader-effects-inc/shaders vào kho. Linh báo đội ngũ đã cho phép, kể cả thương mại, và giống bản gốc cũng được.
+4. Lô 29: chia phần trăm luôn đủ 100, hoá đơn in ra từ khe, tô giờ rảnh cả nhóm, bản ghi cuộc họp theo người nói, AI hỏi lại trước khi làm, lịch tháng mà tuần bận thì cao hơn, trang cuộn theo độ sâu, nền ánh nến.
 
 ## Chờ Linh
 
