@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from "node:path";
 import ts from "typescript";
 
+import { buildShaders } from "./shaders.mjs";
+
 const ROOT = path.join(import.meta.dirname, "..");
 const KIT = path.join(ROOT, "registry/kit");
 const CHECK = process.argv.includes("--check");
@@ -118,25 +120,42 @@ const catalog = slugs.map((slug) => {
   return { ...meta, file, source, demo, spots, groups, kitUses };
 });
 
+const shaders = await buildShaders(problems);
+
 if (problems.length) {
   console.error("generate: " + problems.length + " lỗi\n" + problems.map((p) => "- " + p).join("\n"));
   process.exit(1);
 }
+for (const s of shaders) write(s.file, s.source);
 
 const stable = catalog.filter((c) => c.status === "stable");
+/** Gói ghim theo bản lớn: bản lớn mới của shaders có thể đổi tên thông số. */
+const PINNED = { shaders: "shaders@5" };
+const sources = new Map([...stable, ...shaders].map((c) => [c.slug, c.source]));
 const items = stable.map((c) => ({
   name: c.slug,
   type: "registry:ui",
   title: c.title,
   description: c.description,
-  ...(c.dependencies?.length ? { dependencies: c.dependencies } : {}),
+  ...(c.dependencies?.length ? { dependencies: c.dependencies.map((d) => PINNED[d] ?? d) } : {}),
   ...(c.kitUses.length ? { registryDependencies: c.kitUses.map((s) => `${REPO}/${s}`) } : {}),
   files: [{ path: c.file, type: "registry:ui" }],
   categories: [c.category],
 }));
+for (const s of shaders)
+  items.push({
+    name: s.slug,
+    type: "registry:ui",
+    title: `${s.title} Shader`,
+    description: s.description,
+    dependencies: [PINNED.shaders],
+    registryDependencies: [`${REPO}/${s.uses}`],
+    files: [{ path: s.file, type: "registry:ui" }],
+    categories: ["shaders", s.group],
+  });
 write("registry.json", json({ $schema: "https://ui.shadcn.com/schema/registry.json", name: "healing-kit", homepage: `https://github.com/${REPO}`, items }));
 for (const item of items)
-  write(`public/r/${item.name}.json`, json({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item, files: item.files.map((f) => ({ ...f, content: stable.find((c) => c.slug === item.name).source })) }));
+  write(`public/r/${item.name}.json`, json({ $schema: "https://ui.shadcn.com/schema/registry-item.json", ...item, files: item.files.map((f) => ({ ...f, content: sources.get(item.name) })) }));
 
 for (const c of catalog) write(`components/ui/${c.slug}.tsx`, `export * from "@/${c.file.replace(".tsx", "")}";\n`);
 write(
@@ -146,8 +165,16 @@ write(
 write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, kind: c.kind, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, batch: c.batch, tile: c.tile ?? 800 }))));
 write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
+write(
+  "lib/generated/shader-demos.ts",
+  `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${shaders.map((s) => `  "${s.slug}": dynamic(() => import("@/registry/shaders/${s.slug}")),`).join("\n")}\n};\n`,
+);
+const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
+write("lib/generated/shaders.json", json(shaders.map(brief)));
+write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, props, source, usage }) => [id, { uses, controls, spots, props, code: source, usage }]))));
+
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
-for (const [dir, ext, keep] of [["public/r", ".json", stable], ["components/ui", ".tsx", catalog]])
+for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders]])
   for (const f of existsSync(path.join(ROOT, dir)) ? readdirSync(path.join(ROOT, dir)) : [])
     if (f.endsWith(ext) && !keep.some((c) => c.slug + ext === f)) {
       if (CHECK) stale.push(`${dir}/${f}`);
@@ -158,4 +185,4 @@ if (stale.length) {
   console.error("generate --check: chạy `npm run generate` rồi commit lại\n" + stale.map((f) => "- " + f).join("\n"));
   process.exit(1);
 }
-console.log(`generate: ${stable.length} stable, ${catalog.length - stable.length} draft`);
+console.log(`generate: ${stable.length} stable, ${catalog.length - stable.length} draft, ${shaders.length} shader`);

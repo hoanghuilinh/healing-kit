@@ -1,0 +1,122 @@
+"use client";
+
+import * as React from "react";
+import { Shader } from "shaders/react";
+
+import { cn } from "@/lib/utils";
+
+export interface ShaderStageProps extends React.ComponentProps<"div"> {
+  /** What to draw: layers from shaders/react. The first one is at the bottom. */
+  layers: React.ReactNode;
+  /** A picture for while the shader gets ready, and for browsers that cannot run it. A tiny one is blurred into a wash of color. */
+  poster?: string;
+  /** What the picture shows, if it is more than decoration. */
+  alt?: string;
+  /** Holds it still. People who ask their system for less motion get a still picture without this. */
+  paused?: boolean;
+  /** How long it runs before it is held still, in milliseconds. Smoke and ink need time to spread. */
+  warmup?: number;
+}
+
+const CALM = "(prefers-reduced-motion: reduce)";
+const watchCalm = (notify: () => void) => {
+  const query = window.matchMedia(CALM);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+
+/** Layers as text, to tell a real change from a parent that rendered again. Skips what React keeps to itself. */
+const describe = (layers: React.ReactNode) =>
+  JSON.stringify(layers, (key, value) => (key.startsWith("_") ? undefined : typeof value === "function" ? value.displayName || value.name : value));
+
+/** Resolves once the poster has loaded. Effects that work on a picture have nothing to show before that. */
+const developed = async (photo: HTMLImageElement | null) => photo?.decode().catch(() => {});
+
+/** A frame for WebGPU shaders: a poster first, the shader once it is ready, a still picture for people who want less motion. */
+export function ShaderStage({ ref, layers, poster, alt = "", paused = false, warmup = 600, className, children, ...props }: ShaderStageProps) {
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!);
+  const photo = React.useRef<HTMLImageElement>(null);
+  const calm = React.useSyncExternalStore(watchCalm, () => window.matchMedia(CALM).matches, () => false);
+  const still = calm || paused;
+  const [near, setNear] = React.useState(false);
+  /** When the shader drew its first picture, or 0. */
+  const [since, setSince] = React.useState(0);
+  const [shown, setShown] = React.useState(false);
+  const [held, setHeld] = React.useState(false);
+  const [missing, setMissing] = React.useState(false);
+  const [size, setSize] = React.useState("");
+  const scene = still ? describe(layers) : "";
+  const state = missing ? "poster" : !shown && (still || !since) ? "waiting" : held ? "held" : "live";
+
+  React.useEffect(() => {
+    const node = root.current!;
+    // Nothing starts until it is about to be seen. Off screen, the engine stops by itself.
+    const eye = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        if (!entry.boundingClientRect.height) console.warn('ShaderStage has no height. Give it one, for example className="h-96".');
+        setNear(true);
+        eye.disconnect();
+      },
+      { rootMargin: "200px" },
+    );
+    eye.observe(node);
+    let wait: ReturnType<typeof setTimeout>;
+    const ruler = new ResizeObserver(() => {
+      clearTimeout(wait);
+      wait = setTimeout(() => setSize(`${node.offsetWidth} ${node.offsetHeight}`), 150);
+    });
+    ruler.observe(node);
+    return () => {
+      eye.disconnect();
+      ruler.disconnect();
+      clearTimeout(wait);
+    };
+  }, []);
+
+  // To hold it still, let it run for a moment first. Again after a change or a new size.
+  React.useEffect(() => {
+    if (!still || !since) return;
+    let off = false;
+    let timer: ReturnType<typeof setTimeout>;
+    void developed(photo.current).then(() => {
+      if (off) return;
+      timer = setTimeout(() => {
+        setHeld(true);
+        setShown(true);
+      }, Math.max(300, since + warmup - performance.now()));
+    });
+    return () => {
+      off = true;
+      clearTimeout(timer);
+      setHeld(false);
+    };
+  }, [still, since, warmup, scene, size]);
+
+  const sheet = "absolute inset-0 -z-10 size-full motion-safe:transition-opacity motion-safe:duration-500";
+  const drawn = state === "live" || state === "held";
+  return (
+    <div ref={root} data-state={state} className={cn("relative isolate overflow-hidden", className)} {...props}>
+      {poster && <img ref={photo} src={poster} alt={alt} className={cn(sheet, "object-cover", poster.startsWith("data:") && "scale-125 blur-2xl", drawn && "opacity-0")} />}
+      {near && (
+        // The engine stops when its box leaves the frame. To hold the picture, the box goes and the canvas inside it stays where it was.
+        <div aria-hidden className={cn(sheet, !drawn && "opacity-0")}>
+          <Shader
+            disableTelemetry
+            className={cn("size-full", held && "translate-x-[-200%] [&>canvas]:translate-x-[200%]")}
+            onReady={async () => {
+              await developed(photo.current);
+              setSince(performance.now());
+              setShown(!still);
+            }}
+            onUnavailable={() => setMissing(true)}
+          >
+            {layers}
+          </Shader>
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}

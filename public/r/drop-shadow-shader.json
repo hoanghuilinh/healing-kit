@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drop-shadow-shader",
+  "type": "registry:ui",
+  "title": "Drop Shadow Shader",
+  "description": "A soft shadow that follows the outline of whatever is inside it, holes and all.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/drop-shadow-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { DropShadow, Flower, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof DropShadow>, \"ref\" | \"children\">;\n\nexport interface DropShadowShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft shadow that follows the outline of whatever is inside it, holes and all. */\nexport function DropShadowShader({ ref, className, children, paused, ...look }: DropShadowShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f0c9a4\" />\n          <DropShadow color=\"#6b2a12\" distance={0.07} angle={125} blur={9} intensity={0.6} {...look}>\n            <Flower color=\"#fff6e6\" radius={0.4} sides={9} innerRatio={0.6} />\n          </DropShadow>\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default DropShadowShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "stylize"
+  ]
+}

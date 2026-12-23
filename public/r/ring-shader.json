@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ring-shader",
+  "type": "registry:ui",
+  "title": "Ring Shader",
+  "description": "A ring with a band as thin as a wire or as thick as a tire.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/ring-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { FilmGrain, Ring, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Ring>, \"ref\" | \"children\">;\n\nexport interface RingShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A ring with a band as thin as a wire or as thick as a tire. */\nexport function RingShader({ ref, className, children, paused, ...look }: RingShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#cfe3dc\" />\n          <Ring color=\"#1d6a72\" radius={0.31} thickness={0.1} {...look} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RingShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "shapes"
+  ]
+}

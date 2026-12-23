@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "neon-shader",
+  "type": "registry:ui",
+  "title": "Neon Shader",
+  "description": "A bent glass tube with gas in it, and its glow on the bricks behind.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/neon-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BrickPattern, Neon } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Neon>, \"ref\" | \"children\">;\n\nexport interface NeonShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A bent glass tube with gas in it, and its glow on the bricks behind. */\nexport function NeonShader({ ref, className, children, paused, ...look }: NeonShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <BrickPattern colorBrick=\"#1a1210\" colorMortar=\"#0b0706\" cellsX={9} cellsY={14} mortar={0.08} variation={0.5} />\n          <Neon\n            color=\"#ff5a3c\"\n            secondaryColor=\"#ffb05c\"\n            glowColor=\"#ff4a2e\"\n            tubeThickness={0.24}\n            intensity={2}\n            glowIntensity={1.1}\n            glowRadius={0.4}\n            flickerSpeed={1.2}\n            flickerAmount={0.16}\n            shape={{ type: \"heartSDF\", radius: 0.32 }}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default NeonShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

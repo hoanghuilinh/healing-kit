@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "aurora-shader",
+  "type": "registry:ui",
+  "title": "Aurora Shader",
+  "description": "Curtains of light that fold and drift across a night sky, with a few stars behind them.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/aurora-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Aurora, FloatingParticles } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Aurora>, \"ref\" | \"children\">;\n\nexport interface AuroraShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Curtains of light that fold and drift across a night sky, with a few stars behind them. */\nexport function AuroraShader({ ref, className, children, paused, ...look }: AuroraShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#050a18]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <FloatingParticles count={700} particleSize={0.45} speed={0} twinkle={0.8} />\n          <Aurora colorA=\"#7c5cff\" colorB=\"#3ef0a5\" colorC=\"#19b5c9\" intensity={85} speed={3} height={130} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default AuroraShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "waveform-shader",
+  "type": "registry:ui",
+  "title": "Waveform Shader",
+  "description": "Bars that move the way a voice does. Drive the height from a real sound, or let it hum on its own.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/waveform-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Waveform } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Waveform>, \"ref\" | \"children\">;\n\nexport interface WaveformShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Bars that move the way a voice does. Drive the height from a real sound, or let it hum on its own. */\nexport function WaveformShader({ ref, className, children, paused, ...look }: WaveformShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#14110f]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Waveform\n          colorA=\"#ff7a59\"\n          colorB=\"#ffd37a\"\n          from={{ x: 0.08, y: 0.5 }}\n          to={{ x: 0.92, y: 0.5 }}\n          count={44}\n          barWidth={0.5}\n          height={0.7}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default WaveformShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

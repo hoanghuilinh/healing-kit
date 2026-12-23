@@ -22,10 +22,10 @@ const repo = readFileSync(path.join(ROOT, "public/r", "pricing-fit.json"), "utf8
 const server = spawn(process.execPath, ["-e", `
   const { readFileSync } = require("node:fs");
   require("node:http").createServer((req, res) => {
-    const name = /^\\/r\\/([a-z-]+)\\.json$/.exec(req.url)?.[1];
+    const name = /^\\/r\\/([a-z0-9-]+)\\.json$/.exec(req.url)?.[1];
     if (!name) return res.writeHead(404).end();
     res.setHeader("content-type", "application/json");
-    res.end(readFileSync(${JSON.stringify(path.join(ROOT, "public/r"))} + "/" + name + ".json", "utf8").replace(/"${repo.replace("/", "\\/")}\\/([a-z-]+)"/g, '"http://localhost:3300/r/$1.json"'));
+    res.end(readFileSync(${JSON.stringify(path.join(ROOT, "public/r"))} + "/" + name + ".json", "utf8").replace(/"${repo.replace("/", "\\/")}\\/([a-z0-9-]+)"/g, '"http://localhost:3300/r/$1.json"'));
   }).listen(3300);
 `], { stdio: "ignore" });
 try {

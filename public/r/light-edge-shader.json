@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "light-edge-shader",
+  "type": "registry:ui",
+  "title": "Light Edge Shader",
+  "description": "Light that runs around the outline of a shape. Around a card, it says: this one.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/light-edge-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { LightEdge } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof LightEdge>, \"ref\" | \"children\">;\n\nexport interface LightEdgeShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Light that runs around the outline of a shape. Around a card, it says: this one. */\nexport function LightEdgeShader({ ref, className, children, paused, ...look }: LightEdgeShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0b0a10]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <LightEdge\n          stops={[{ color: \"#ff7a45\", position: 0 }, { color: \"#ffd98f\", position: 0.5 }, { color: \"#2ec4b6\", position: 1 }]}\n          thickness={0.2}\n          bloom={0.45}\n          spots={3}\n          speed={0.8}\n          shape={{ type: \"roundedRectSDF\", radius: 0.42, height: 0.28, rounding: 0.1 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default LightEdgeShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

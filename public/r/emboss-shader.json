@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emboss-shader",
+  "type": "registry:ui",
+  "title": "Emboss Shader",
+  "description": "Presses a shape into whatever is under it, or lifts it out. Paper, leather, a wall.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/emboss-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Emboss, Paper, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Emboss>, \"ref\" | \"children\">;\n\nexport interface EmbossShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Presses a shape into whatever is under it, or lifts it out. Paper, leather, a wall. */\nexport function EmbossShader({ ref, className, children, paused, ...look }: EmbossShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#efe3cf\" />\n          <Paper roughness={0.45} grainScale={0.8} />\n          <Emboss\n            depth={-0.8}\n            lightAngle={235}\n            lightIntensity={0.9}\n            shadowIntensity={0.5}\n            shape={{ type: \"flowerSDF\", radius: 0.36, sides: 8, innerRatio: 0.55 }}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default EmbossShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

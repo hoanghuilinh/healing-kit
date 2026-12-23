@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voronoi-shader",
+  "type": "registry:ui",
+  "title": "Voronoi Shader",
+  "description": "Cells that jostle for room. In these colors, the side of a giraffe.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/voronoi-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Voronoi } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Voronoi>, \"ref\" | \"children\">;\n\nexport interface VoronoiShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Cells that jostle for room. In these colors, the side of a giraffe. */\nexport function VoronoiShader({ ref, className, children, paused, ...look }: VoronoiShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Voronoi\n          colorA=\"#b9672c\"\n          colorB=\"#7b3813\"\n          colorBorder=\"#f7e3bd\"\n          scale={6}\n          speed={0.3}\n          edgeIntensity={1}\n          edgeSoftness={0.03}\n          colorSpace=\"oklab\"\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default VoronoiShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

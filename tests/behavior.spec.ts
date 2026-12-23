@@ -4511,6 +4511,8 @@ test("wander-off: Tab tới đâu ảnh vào khung tới đó, bánh xe dọc v�
   await page.keyboard.press("Enter");
   await expect(page.locator("[aria-pressed=true]")).toHaveCount(1);
   await page.keyboard.press("Escape");
+  // Nút chỉ mở ở khung hình kế tiếp. Bấm sớm hơn thì phím Enter rơi vào tấm ảnh.
+  await expect(page.locator("[data-home]")).toHaveJSProperty("inert", false);
   await page.getByRole("button", { name: "Back to the start" }).press("Enter");
   await expect.poll(() => offCentre(page, "[data-start]").then(([x, y]) => [x, y])).toEqual([0, 0]);
   // Trang có chỗ để cuộn: lăn dọc là của trang, lăn ngang là của tường ảnh.

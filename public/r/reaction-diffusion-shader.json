@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reaction-diffusion-shader",
+  "type": "registry:ui",
+  "title": "Reaction Diffusion Shader",
+  "description": "The chemistry behind zebra stripes and coral. It keeps growing, and grows faster where you draw.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/reaction-diffusion-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ReactionDiffusion } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof ReactionDiffusion>, \"ref\" | \"children\">;\n\nexport interface ReactionDiffusionShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** The chemistry behind zebra stripes and coral. It keeps growing, and grows faster where you draw. */\nexport function ReactionDiffusionShader({ ref, className, children, paused, ...look }: ReactionDiffusionShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0f3c42]\", className)}\n      paused={paused}\n      warmup={4000}\n      poster={poster}\n      layers={\n        <ReactionDiffusion\n          preset=\"coral\"\n          colorA=\"transparent\"\n          colorC=\"#ff9a6b\"\n          colorB=\"#ffe8cf\"\n          featureSize={3.4}\n          speed={12}\n          relief={0.6}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ReactionDiffusionShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "pointer"
+  ]
+}

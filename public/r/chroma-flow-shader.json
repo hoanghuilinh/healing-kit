@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chroma-flow-shader",
+  "type": "registry:ui",
+  "title": "Chroma Flow Shader",
+  "description": "Liquid color that runs after the pointer, a different one for each direction.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/chroma-flow-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ChromaFlow, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof ChromaFlow>, \"ref\" | \"children\">;\n\nexport interface ChromaFlowShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Liquid color that runs after the pointer, a different one for each direction. */\nexport function ChromaFlowShader({ ref, className, children, paused, ...look }: ChromaFlowShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#1a1030]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#1a1030\" />\n          <ChromaFlow\n            baseColor=\"#e4572e\"\n            upColor=\"#ffcf70\"\n            downColor=\"#7a2f6b\"\n            leftColor=\"#2bb3a3\"\n            rightColor=\"#ff7a59\"\n            intensity={1.1}\n            radius={3.4}\n            {...look}\n          />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ChromaFlowShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "pointer"
+  ]
+}

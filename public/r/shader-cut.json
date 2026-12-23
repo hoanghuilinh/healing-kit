@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "shader-cut",
+  "type": "registry:ui",
+  "title": "Shader Cut",
+  "description": "Pictures that change with a wipe, a page turn or a dissolve. Give it a new picture and it does the rest: loads it first, then runs the change.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/kit/shader-cut/shader-cut.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nexport interface ShaderCutProps extends Omit<ShaderStageProps, \"layers\" | \"poster\" | \"warmup\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src: string;\n  /** The shader in between. It gets the picture on top, how much of it is gone from 0 to 1, and whether it is on its way back. */\n  cut: (top: React.ReactNode, gone: number, back: boolean) => React.ReactNode;\n  /** The picture underneath, for when you move `progress` yourself. */\n  to?: string;\n  /** Takes over the change: 0 shows `src`, 1 shows `to`. */\n  progress?: number;\n  /** How long a change takes, in milliseconds. */\n  duration?: number;\n}\n\nconst ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);\nconst pause = (ms: number) => new Promise((done) => setTimeout(done, ms));\n\n/** Changes between pictures with a shader. Two pictures take turns on top, so every change runs the same way. */\nexport function ShaderCut({ src, cut, to, progress, duration = 1200, ...props }: ShaderCutProps) {\n  const [scene, setScene] = React.useState({ under: src, over: src, gone: 0, back: false });\n  const last = React.useRef(scene);\n  const wanted = React.useRef(src);\n  const busy = React.useRef(false);\n\n  const change = React.useEffectEvent(async () => {\n    if (busy.current) return;\n    busy.current = true;\n    const show = (next: Partial<typeof scene>) => setScene((last.current = { ...last.current, ...next }));\n    // One change at a time. Whatever was asked for in the meantime comes next.\n    while (wanted.current) {\n      const next = wanted.current;\n      const back = last.current.gone === 1;\n      if ((back ? last.current.under : last.current.over) === next) break;\n      const image = new Image();\n      image.crossOrigin = \"anonymous\";\n      image.src = next;\n      await image.decode().catch(() => {});\n      show(back ? { over: next, back } : { under: next, back });\n      const calm = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n      // The engine loads the picture once more, from the cache this time.\n      await pause(calm ? 0 : 150);\n      const start = performance.now();\n      await new Promise<void>((done) => {\n        const step = (now: number) => {\n          const t = calm || !duration ? 1 : Math.min(1, Math.max(0, (now - start) / duration));\n          show({ gone: back ? 1 - ease(t) : ease(t) });\n          if (t < 1 && wanted.current) requestAnimationFrame(step);\n          else done();\n        };\n        requestAnimationFrame(step);\n      });\n    }\n    busy.current = false;\n  });\n\n  React.useEffect(() => {\n    wanted.current = src;\n    if (progress === undefined) void change();\n  }, [src, progress]);\n  React.useEffect(() => () => void (wanted.current = \"\"), []);\n\n  const picture = (url: string) => <ImageTexture url={url} objectFit=\"cover\" />;\n  const byHand = progress !== undefined;\n  return (\n    <ShaderStage\n      poster={byHand && progress > 0.5 ? (to ?? src) : src}\n      layers={\n        <>\n          {picture(byHand ? (to ?? src) : scene.under)}\n          {byHand ? cut(picture(src), progress, false) : cut(picture(scene.over), scene.gone, scene.back)}\n        </>\n      }\n      {...props}\n    />\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "media"
+  ]
+}

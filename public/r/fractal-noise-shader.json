@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fractal-noise-shader",
+  "type": "registry:ui",
+  "title": "Fractal Noise Shader",
+  "description": "Noise with finer noise inside it. With these colors it is a sky with slow clouds.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/fractal-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { FractalNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof FractalNoise>, \"ref\" | \"children\">;\n\nexport interface FractalNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Noise with finer noise inside it. With these colors it is a sky with slow clouds. */\nexport function FractalNoiseShader({ ref, className, children, paused, ...look }: FractalNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <FractalNoise\n          stops={[\n            { color: \"#3d86c6\", position: 0.3 },\n            { color: \"#8fc0e2\", position: 0.5 },\n            { color: \"#ffffff\", position: 0.72 },\n          ]}\n          octaves={6}\n          detail={1.4}\n          speed={0.1}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default FractalNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

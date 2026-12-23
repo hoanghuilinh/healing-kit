@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ripples-shader",
+  "type": "registry:ui",
+  "title": "Ripples Shader",
+  "description": "Rings that spread from a point, raked softly like sand in a stone garden.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/ripples-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Ripples } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Ripples>, \"ref\" | \"children\">;\n\nexport interface RipplesShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Rings that spread from a point, raked softly like sand in a stone garden. */\nexport function RipplesShader({ ref, className, children, paused, ...look }: RipplesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Ripples\n          center={{ x: 0.68, y: 0.42 }}\n          colorA=\"#f3e8d6\"\n          colorB=\"#dcc6a4\"\n          speed={0.3}\n          frequency={34}\n          softness={2}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RipplesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

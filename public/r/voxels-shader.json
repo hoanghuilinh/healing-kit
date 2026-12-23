@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "voxels-shader",
+  "type": "registry:ui",
+  "title": "Voxels Shader",
+  "description": "Any shape, rebuilt from little lit cubes. A flat shape turns into pixel art.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/voxels-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Voxels } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Voxels>, \"ref\" | \"children\">;\n\nexport interface VoxelsShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Any shape, rebuilt from little lit cubes. A flat shape turns into pixel art. */\nexport function VoxelsShader({ ref, className, children, paused, ...look }: VoxelsShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#bfe0dc]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Voxels\n          colorA=\"#ff8a5c\"\n          colorB=\"#b5304a\"\n          voxelSize={0.038}\n          voxelShape=\"rounded\"\n          bevel={0.16}\n          shape={{\n            type: \"torus3D\",\n            radius: 0.26,\n            tube: 0.12,\n            rotX: 58,\n            rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n          }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default VoxelsShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

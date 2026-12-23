@@ -9,7 +9,7 @@ const TEXT = /\.(tsx?|jsx?|mjs|cjs|css|json|md|mdx|html|ya?ml)$/;
 const LONG_DASH = String.fromCharCode(0x2014);
 const BANNED_ICONS = /["'](lucide-react|lucide|@heroicons\/[^"']*|@fortawesome\/[^"']*|react-icons(\/[^"']*)?|@mui\/icons-material[^"']*|@tabler\/icons[^"']*|@phosphor-icons\/[^"']*|@radix-ui\/react-icons|@hugeicons\/[^"']*)["']/;
 const CATEGORIES = ["backgrounds", "text", "buttons", "cards", "forms", "navigation", "overlays", "scroll", "media", "feedback", "data", "ai", "blocks", "pages"];
-const ENGINES = ["css", "motion", "webgl", "canvas"];
+const ENGINES = ["css", "motion", "webgl", "webgpu", "canvas"];
 const errors = [];
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join("/");
 const err = (f, m) => errors.push(`${rel(f)}: ${m}`);

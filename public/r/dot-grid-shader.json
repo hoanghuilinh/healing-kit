@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dot-grid-shader",
+  "type": "registry:ui",
+  "title": "Dot Grid Shader",
+  "description": "A quiet grid of dots. Some of them blink, and never the same ones twice in a row.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/dot-grid-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { DotGrid } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof DotGrid>, \"ref\" | \"children\">;\n\nexport interface DotGridShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A quiet grid of dots. Some of them blink, and never the same ones twice in a row. */\nexport function DotGridShader({ ref, className, children, paused, ...look }: DotGridShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0c1220]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <DotGrid color=\"#ffcf8a\" density={22} dotSize={0.34} twinkle={0.8} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default DotGridShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

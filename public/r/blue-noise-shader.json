@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blue-noise-shader",
+  "type": "registry:ui",
+  "title": "Blue Noise Shader",
+  "description": "Even, sandy speckle with no clumps and no gaps. Laid over a gradient, it looks printed.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/blue-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BlueNoise, LinearGradient } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof BlueNoise>, \"ref\" | \"children\">;\n\nexport interface BlueNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Even, sandy speckle with no clumps and no gaps. Laid over a gradient, it looks printed. */\nexport function BlueNoiseShader({ ref, className, children, paused, ...look }: BlueNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <LinearGradient colorA=\"#f6d9a8\" colorB=\"#d3533c\" start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} />\n          <BlueNoise colorA=\"#ffffff\" colorB=\"#3d1420\" grain={3} opacity={0.5} blendMode=\"overlay\" {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BlueNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

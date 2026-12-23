@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "paper-shader",
+  "type": "registry:ui",
+  "title": "Paper Shader",
+  "description": "Gives flat color the tooth of real paper. Works best on large, quiet areas.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/paper-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, Paper, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Paper>, \"ref\" | \"children\">;\n\nexport interface PaperShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Gives flat color the tooth of real paper. Works best on large, quiet areas. */\nexport function PaperShader({ ref, className, children, paused, ...look }: PaperShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f0d9b8\" />\n          <Circle color=\"#d8553a\" center={{ x: 0.42, y: 0.5 }} radius={0.52} />\n          <Circle color=\"#2b5f66\" center={{ x: 0.62, y: 0.5 }} radius={0.52} blendMode=\"multiply\" />\n          <Paper roughness={0.5} grainScale={0.8} displacement={0.3} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PaperShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "stylize"
+  ]
+}

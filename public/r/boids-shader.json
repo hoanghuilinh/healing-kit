@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "boids-shader",
+  "type": "registry:ui",
+  "title": "Boids Shader",
+  "description": "Two thousand birds at dusk, each one only watching its neighbors. Scare them with the pointer.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/boids-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Boids, LinearGradient } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Boids>, \"ref\" | \"children\">;\n\nexport interface BoidsShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Two thousand birds at dusk, each one only watching its neighbors. Scare them with the pointer. */\nexport function BoidsShader({ ref, className, children, paused, ...look }: BoidsShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      warmup={2500}\n      poster={poster}\n      layers={\n        <>\n          <LinearGradient\n            stops={[\n              { color: \"#2b2f5a\", position: 0 },\n              { color: \"#a5527a\", position: 0.45 },\n              { color: \"#f7a271\", position: 0.78 },\n              { color: \"#ffd9a0\", position: 1 },\n            ]}\n            start={{ x: 0.5, y: 0 }}\n            end={{ x: 0.5, y: 1 }}\n            colorSpace=\"oklab\"\n          />\n          <Boids colorA=\"#1d1730\" colorB=\"#fff1d6\" agentShape=\"arrow\" count={2000} size={1.2} speed={1.6} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BoidsShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "pointer"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "teardrop-shader",
+  "type": "registry:ui",
+  "title": "Teardrop Shader",
+  "description": "Round at the bottom, sharp at the top. Turn it over and it is a map pin.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/teardrop-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { FilmGrain, SolidColor, Teardrop } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Teardrop>, \"ref\" | \"children\">;\n\nexport interface TeardropShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Round at the bottom, sharp at the top. Turn it over and it is a map pin. */\nexport function TeardropShader({ ref, className, children, paused, ...look }: TeardropShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#dcecee\" />\n          <Teardrop color=\"#1f7a9c\" radius={0.21} height={0.42} rotation={14} {...look} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default TeardropShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "shapes"
+  ]
+}

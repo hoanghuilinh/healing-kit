@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "conic-gradient-shader",
+  "type": "registry:ui",
+  "title": "Conic Gradient Shader",
+  "description": "Color that turns around a point, from dawn to dusk and back again without a seam.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/conic-gradient-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { ConicGradient } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof ConicGradient>, \"ref\" | \"children\">;\n\nexport interface ConicGradientShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Color that turns around a point, from dawn to dusk and back again without a seam. */\nexport function ConicGradientShader({ ref, className, children, paused, ...look }: ConicGradientShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <ConicGradient\n          stops={[\n            { color: \"#ffd9a0\", position: 0 },\n            { color: \"#f0764a\", position: 0.2 },\n            { color: \"#7a2f6b\", position: 0.42 },\n            { color: \"#1b2a5a\", position: 0.6 },\n            { color: \"#4f8fa8\", position: 0.8 },\n            { color: \"#ffd9a0\", position: 1 },\n          ]}\n          center={{ x: 0.5, y: 0.62 }}\n          rotation={200}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ConicGradientShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "key-frames-shader",
+  "type": "registry:ui",
+  "title": "Key Frames Shader",
+  "description": "Little trackers lock on to whatever moves and leave a trail of keyframes, like a video editor at work.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/key-frames-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Blob, KeyFrames } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof KeyFrames>, \"ref\" | \"children\">;\n\nexport interface KeyFramesShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Little trackers lock on to whatever moves and leave a trail of keyframes, like a video editor at work. */\nexport function KeyFramesShader({ ref, className, children, paused, ...look }: KeyFramesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#101418]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <Blob colorA=\"#ffb65c\" colorB=\"#c43b52\" size={0.5} deformation={0.9} speed={1.4} />\n          <KeyFrames trackers={16} threshold={0.3} markerColor=\"#7df0a0\" keyframeColor=\"#ffd45c\" {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default KeyFramesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "stylize"
+  ]
+}

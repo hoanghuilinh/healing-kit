@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "block-noise-shader",
+  "type": "registry:ui",
+  "title": "Block Noise Shader",
+  "description": "Soft squares that melt into each other, like camouflage that will not sit still.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/block-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { BlockNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof BlockNoise>, \"ref\" | \"children\">;\n\nexport interface BlockNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Soft squares that melt into each other, like camouflage that will not sit still. */\nexport function BlockNoiseShader({ ref, className, children, paused, ...look }: BlockNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <BlockNoise\n          stops={[\n            { color: \"#12302c\", position: 0.28 },\n            { color: \"#2f6b5a\", position: 0.42 },\n            { color: \"#c9d8a4\", position: 0.58 },\n            { color: \"#f4efd9\", position: 0.74 },\n          ]}\n          scale={1.6}\n          contrast={0.6}\n          speed={0.6}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BlockNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

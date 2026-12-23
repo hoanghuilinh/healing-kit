@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "noise-dissolve-shader",
+  "type": "registry:ui",
+  "title": "Noise Dissolve Shader",
+  "description": "Holes open and grow together, like paper burning or snow melting.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-cut"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/noise-dissolve-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { NoiseDissolve } from \"shaders/react\";\n\nimport { ShaderCut, type ShaderCutProps } from \"@/components/ui/shader-cut\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/silk.webp\";\n\ntype Look = Omit<ComponentProps<typeof NoiseDissolve>, \"ref\" | \"children\" | \"progress\" | \"invert\">;\n\nexport interface NoiseDissolveShaderProps extends Look, Omit<ShaderCutProps, \"cut\" | \"src\"> {\n  /** The picture to show. Change it and the old one gives way to the new one. */\n  src?: string;\n  /** Runs the change the other way round. */\n  invert?: boolean;\n}\n\n/** Holes open and grow together, like paper burning or snow melting. */\nexport function NoiseDissolveShader({ ref, className, children, paused, src = photo, to, progress, duration, alt, invert = false, ...look }: NoiseDissolveShaderProps) {\n  return (\n    <ShaderCut\n      ref={ref}\n      className={className}\n      paused={paused}\n      src={src}\n      to={to}\n      progress={progress}\n      duration={duration}\n      alt={alt}\n      cut={(top, gone, back) => (\n        <NoiseDissolve scale={3.4} softness={0.12} {...look} progress={gone} invert={back !== invert}>\n          {top}\n        </NoiseDissolve>\n      )}\n    >\n      {children}\n    </ShaderCut>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default NoiseDissolveShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "transitions"
+  ]
+}

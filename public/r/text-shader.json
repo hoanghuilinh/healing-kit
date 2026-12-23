@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-shader",
+  "type": "registry:ui",
+  "title": "Text Shader",
+  "description": "Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/text-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { MeshGradient, Text } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Text>, \"ref\" | \"children\" | \"text\">;\n\nexport interface TextShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  text?: string;\n}\n\n/** Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient. */\nexport function TextShader({ ref, className, children, paused, text = \"Stay\\ngolden\", ...look }: TextShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#17110f]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <Text\n            id=\"words\"\n            visible={false}\n            text={text}\n            fontFamily=\"Bricolage Grotesque\"\n            fontWeight={800}\n            fontSize={0.24}\n            lineHeight={0.9}\n            letterSpacing={-0.02}\n            {...look}\n          />\n          <MeshGradient\n            maskSource=\"words\"\n            stops={[\n              { color: \"#ffcf70\", position: 0 },\n              { color: \"#ff7a59\", position: 0.35 },\n              { color: \"#d6456b\", position: 0.65 },\n              { color: \"#3fb8af\", position: 1 },\n            ]}\n            speed={2}\n          />\n        </>\n      }\n    >\n      <span className=\"sr-only\">{text}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default TextShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

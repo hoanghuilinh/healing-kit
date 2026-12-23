@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "wavelet-noise-shader",
+  "type": "registry:ui",
+  "title": "Wavelet Noise Shader",
+  "description": "Overlapping ripples that look combed, somewhere between fur and wind on water.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/wavelet-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { WaveletNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof WaveletNoise>, \"ref\" | \"children\">;\n\nexport interface WaveletNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Overlapping ripples that look combed, somewhere between fur and wind on water. */\nexport function WaveletNoiseShader({ ref, className, children, paused, ...look }: WaveletNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <WaveletNoise\n          stops={[\n            { color: \"#08242f\", position: 0.25 },\n            { color: \"#12606b\", position: 0.45 },\n            { color: \"#6bc0ad\", position: 0.65 },\n            { color: \"#f2ecd0\", position: 0.88 },\n          ]}\n          scale={1.1}\n          speed={0.5}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default WaveletNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

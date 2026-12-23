@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cross-shader",
+  "type": "registry:ui",
+  "title": "Cross Shader",
+  "description": "A plus with arms as long, thick and round as you want them.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/cross-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Cross, FilmGrain, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Cross>, \"ref\" | \"children\">;\n\nexport interface CrossShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A plus with arms as long, thick and round as you want them. */\nexport function CrossShader({ ref, className, children, paused, ...look }: CrossShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#2d5d50\" />\n          <Cross color=\"#f5d9b0\" radius={0.34} thickness={0.11} rounding={0.05} {...look} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CrossShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "shapes"
+  ]
+}

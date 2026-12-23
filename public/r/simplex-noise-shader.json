@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "simplex-noise-shader",
+  "type": "registry:ui",
+  "title": "Simplex Noise Shader",
+  "description": "Smooth noise pushed hard until it turns into slow liquid shapes.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/simplex-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { SimplexNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof SimplexNoise>, \"ref\" | \"children\">;\n\nexport interface SimplexNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Smooth noise pushed hard until it turns into slow liquid shapes. */\nexport function SimplexNoiseShader({ ref, className, children, paused, ...look }: SimplexNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SimplexNoise\n          stops={[\n            { color: \"#431a4a\", position: 0.36 },\n            { color: \"#d8434e\", position: 0.44 },\n            { color: \"#ff9a4d\", position: 0.58 },\n            { color: \"#ffe0a3\", position: 0.72 },\n          ]}\n          scale={0.8}\n          contrast={0.8}\n          speed={0.4}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SimplexNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

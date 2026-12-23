@@ -1,0 +1,3521 @@
+[
+  {
+    "id": "angular-blur",
+    "slug": "angular-blur-shader",
+    "own": "AngularBlurShader",
+    "title": "Angular Blur",
+    "group": "blurs",
+    "kind": "spin blur",
+    "description": "Spins the picture around a point, sharp in the middle and smeared toward the edges, like a wheel at speed.",
+    "tags": [
+      "blur",
+      "spin",
+      "rotation",
+      "motion",
+      "speed"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "arc",
+    "slug": "arc-shader",
+    "own": "ArcShader",
+    "title": "Arc",
+    "group": "shapes",
+    "kind": "pie slice",
+    "description": "A slice of a circle. Open it, close it, and it is a pie, a fan or a half moon.",
+    "tags": [
+      "arc",
+      "pie",
+      "wedge",
+      "semicircle",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "ascii",
+    "slug": "ascii-shader",
+    "own": "AsciiShader",
+    "title": "Ascii",
+    "group": "stylize",
+    "kind": "ASCII art",
+    "description": "Draws the picture out of letters, dense ones for the bright parts and dots for the dark.",
+    "tags": [
+      "ascii",
+      "terminal",
+      "letters",
+      "code",
+      "retro"
+    ],
+    "src": "/art/lamp.webp",
+    "pointer": false
+  },
+  {
+    "id": "aurora",
+    "slug": "aurora-shader",
+    "own": "AuroraShader",
+    "title": "Aurora",
+    "group": "textures",
+    "kind": "northern lights",
+    "description": "Curtains of light that fold and drift across a night sky, with a few stars behind them.",
+    "tags": [
+      "aurora",
+      "sky",
+      "night",
+      "stars",
+      "hero background"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "bar-shift",
+    "slug": "bar-shift-shader",
+    "own": "BarShiftShader",
+    "title": "Bar Shift",
+    "group": "distortions",
+    "kind": "sliced and shifted strips",
+    "description": "Cuts the picture into bars and slides each one its own way, like a poster torn and glued back badly.",
+    "tags": [
+      "slices",
+      "bars",
+      "glitch",
+      "collage",
+      "strips"
+    ],
+    "src": "/art/vase.webp",
+    "pointer": false
+  },
+  {
+    "id": "barn-doors",
+    "slug": "barn-doors-shader",
+    "own": "BarnDoorsShader",
+    "title": "Barn Doors",
+    "group": "transitions",
+    "kind": "split wipe",
+    "description": "Splits the picture down the middle and pulls both halves aside, like opening curtains.",
+    "tags": [
+      "transition",
+      "wipe",
+      "split",
+      "curtain",
+      "slideshow"
+    ],
+    "src": "/art/arches.webp",
+    "to": "/art/night.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "beam",
+    "slug": "beam-shader",
+    "own": "BeamShader",
+    "title": "Beam",
+    "group": "textures",
+    "kind": "beam of light",
+    "description": "One soft beam between two points. Give each end its own width and softness.",
+    "tags": [
+      "light",
+      "laser",
+      "glow",
+      "line"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "bend",
+    "slug": "bend-shader",
+    "own": "BendShader",
+    "title": "Bend",
+    "group": "distortions",
+    "kind": "curved screen",
+    "description": "Bends the picture like a wide curved screen, with the ends coming toward you.",
+    "tags": [
+      "bend",
+      "curve",
+      "screen",
+      "perspective",
+      "3d"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "blob",
+    "slug": "blob-shader",
+    "own": "BlobShader",
+    "title": "Blob",
+    "group": "textures",
+    "kind": "soft 3D blob",
+    "description": "A rounded shape that keeps changing its mind, lit from one side like a lozenge.",
+    "tags": [
+      "organic",
+      "3d",
+      "gradient",
+      "shape"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "block-dissolve",
+    "slug": "block-dissolve-shader",
+    "own": "BlockDissolveShader",
+    "title": "Block Dissolve",
+    "group": "transitions",
+    "kind": "block dissolve",
+    "description": "The picture goes away a block at a time, in no particular order.",
+    "tags": [
+      "transition",
+      "dissolve",
+      "blocks",
+      "pixel",
+      "slideshow"
+    ],
+    "src": "/art/blocks.webp",
+    "to": "/art/petals.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "block-noise",
+    "slug": "block-noise-shader",
+    "own": "BlockNoiseShader",
+    "title": "Block Noise",
+    "group": "textures",
+    "kind": "blocky noise",
+    "description": "Soft squares that melt into each other, like camouflage that will not sit still.",
+    "tags": [
+      "noise",
+      "pattern",
+      "camouflage",
+      "organic"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "blue-noise",
+    "slug": "blue-noise-shader",
+    "own": "BlueNoiseShader",
+    "title": "Blue Noise",
+    "group": "textures",
+    "kind": "fine speckle",
+    "description": "Even, sandy speckle with no clumps and no gaps. Laid over a gradient, it looks printed.",
+    "tags": [
+      "grain",
+      "noise",
+      "texture",
+      "sand",
+      "paper"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "blur",
+    "slug": "blur-shader",
+    "own": "BlurShader",
+    "title": "Blur",
+    "group": "blurs",
+    "kind": "soft focus",
+    "description": "A plain, even blur. Turns any picture into a calm backdrop for the words on top of it.",
+    "tags": [
+      "blur",
+      "gaussian",
+      "backdrop",
+      "soft",
+      "background"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": false
+  },
+  {
+    "id": "boids",
+    "slug": "boids-shader",
+    "own": "BoidsShader",
+    "title": "Boids",
+    "group": "pointer",
+    "kind": "flock of birds",
+    "description": "Two thousand birds at dusk, each one only watching its neighbors. Scare them with the pointer.",
+    "tags": [
+      "birds",
+      "flock",
+      "murmuration",
+      "swarm",
+      "pointer"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "bokeh-blur",
+    "slug": "bokeh-blur-shader",
+    "own": "BokehBlurShader",
+    "title": "Bokeh Blur",
+    "group": "blurs",
+    "kind": "lens blur with bokeh",
+    "description": "The blur of a fast lens. Every bright spot opens into a disc, a heart or a star.",
+    "tags": [
+      "blur",
+      "bokeh",
+      "lens",
+      "city lights",
+      "photo"
+    ],
+    "src": "/art/meadow.webp",
+    "pointer": false
+  },
+  {
+    "id": "brick-pattern",
+    "slug": "brick-pattern-shader",
+    "own": "BrickPatternShader",
+    "title": "Brick Pattern",
+    "group": "textures",
+    "kind": "brick wall",
+    "description": "A brick wall with uneven clay and pale mortar. Rows can slide past each other.",
+    "tags": [
+      "pattern",
+      "wall",
+      "tiles",
+      "masonry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "brightness-contrast",
+    "slug": "brightness-contrast-shader",
+    "own": "BrightnessContrastShader",
+    "title": "Brightness Contrast",
+    "group": "color",
+    "kind": "brightness and contrast",
+    "description": "The two sliders everyone reaches for first.",
+    "tags": [
+      "brightness",
+      "contrast",
+      "photo",
+      "adjust"
+    ],
+    "src": "/art/cup.webp",
+    "pointer": false
+  },
+  {
+    "id": "brushed-metal",
+    "slug": "brushed-metal-shader",
+    "own": "BrushedMetalShader",
+    "title": "Brushed Metal",
+    "group": "materials",
+    "kind": "brushed metal",
+    "description": "Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed.",
+    "tags": [
+      "metal",
+      "steel",
+      "aluminium",
+      "brass",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "bulge",
+    "slug": "bulge-shader",
+    "own": "BulgeShader",
+    "title": "Bulge",
+    "group": "distortions",
+    "kind": "magnifying bulge",
+    "description": "A round swelling that follows the pointer, as if something were pushing from behind the picture.",
+    "tags": [
+      "bulge",
+      "magnify",
+      "lens",
+      "pinch",
+      "pointer"
+    ],
+    "src": "/art/blocks.webp",
+    "pointer": false
+  },
+  {
+    "id": "carbon-fiber",
+    "slug": "carbon-fiber-shader",
+    "own": "CarbonFiberShader",
+    "title": "Carbon Fiber",
+    "group": "materials",
+    "kind": "carbon fiber",
+    "description": "Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns.",
+    "tags": [
+      "carbon",
+      "weave",
+      "car",
+      "racing",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "chalkboard",
+    "slug": "chalkboard-shader",
+    "own": "ChalkboardShader",
+    "title": "Chalkboard",
+    "group": "stylize",
+    "kind": "chalk drawing",
+    "description": "Redraws the picture in chalk on a school blackboard, edges first and then some hatching.",
+    "tags": [
+      "chalk",
+      "blackboard",
+      "sketch",
+      "drawing",
+      "school"
+    ],
+    "src": "/art/cup.webp",
+    "pointer": false
+  },
+  {
+    "id": "channel-blur",
+    "slug": "channel-blur-shader",
+    "own": "ChannelBlurShader",
+    "title": "Channel Blur",
+    "group": "blurs",
+    "kind": "blur one color at a time",
+    "description": "Blurs red, green and blue by different amounts, so a sharp white line grows a colored glow.",
+    "tags": [
+      "blur",
+      "rgb",
+      "glow",
+      "halation",
+      "neon",
+      "print"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "checker-wipe",
+    "slug": "checker-wipe-shader",
+    "own": "CheckerWipeShader",
+    "title": "Checker Wipe",
+    "group": "transitions",
+    "kind": "checkerboard wipe",
+    "description": "Half of the squares go first and the other half follow.",
+    "tags": [
+      "transition",
+      "checkerboard",
+      "wipe",
+      "squares",
+      "slideshow"
+    ],
+    "src": "/art/cup.webp",
+    "to": "/art/vase.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "checkerboard",
+    "slug": "checkerboard-shader",
+    "own": "CheckerboardShader",
+    "title": "Checkerboard",
+    "group": "textures",
+    "kind": "checkerboard",
+    "description": "Two colors, taking turns. From kitchen floor to racing flag, depending on the colors.",
+    "tags": [
+      "pattern",
+      "squares",
+      "tiles",
+      "retro"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "chevron",
+    "slug": "chevron-shader",
+    "own": "ChevronShader",
+    "title": "Chevron",
+    "group": "textures",
+    "kind": "zigzag stripes",
+    "description": "Zigzag stripes that march slowly upward, or stand still if you ask them to.",
+    "tags": [
+      "pattern",
+      "zigzag",
+      "stripes",
+      "retro"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "chroma-flow",
+    "slug": "chroma-flow-shader",
+    "own": "ChromaFlowShader",
+    "title": "Chroma Flow",
+    "group": "pointer",
+    "kind": "color that follows the pointer",
+    "description": "Liquid color that runs after the pointer, a different one for each direction.",
+    "tags": [
+      "fluid",
+      "liquid",
+      "color",
+      "pointer",
+      "hover"
+    ],
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "chromatic-aberration",
+    "slug": "chromatic-aberration-shader",
+    "own": "ChromaticAberrationShader",
+    "title": "Chromatic Aberration",
+    "group": "stylize",
+    "kind": "red and blue fringes",
+    "description": "Pulls red and blue apart, the way a cheap lens or 3D glasses do.",
+    "tags": [
+      "rgb split",
+      "3d glasses",
+      "lens",
+      "glitch",
+      "fringe"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "chrome",
+    "slug": "chrome-shader",
+    "own": "ChromeShader",
+    "title": "Chrome",
+    "group": "materials",
+    "kind": "mirror chrome",
+    "description": "Polished chrome in a photo studio, with a hint of amber and ice where the reflections break.",
+    "tags": [
+      "chrome",
+      "metal",
+      "mirror",
+      "y2k",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "circle",
+    "slug": "circle-shader",
+    "own": "CircleShader",
+    "title": "Circle",
+    "group": "shapes",
+    "kind": "circle",
+    "description": "A circle, sharp or soft, filled or outlined. Soft and large, it is a glow. Used as a mask, it is a porthole.",
+    "tags": [
+      "circle",
+      "dot",
+      "sun",
+      "geometry",
+      "mask"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "color-wheel",
+    "slug": "color-wheel-shader",
+    "own": "ColorWheelShader",
+    "title": "Color Wheel",
+    "group": "textures",
+    "kind": "cycling gradient",
+    "description": "Colors that follow each other across the screen forever. All of the rainbow, or three of your own.",
+    "tags": [
+      "rainbow",
+      "gradient",
+      "spectrum",
+      "color"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "compression-artifacts",
+    "slug": "compression-artifacts-shader",
+    "own": "CompressionArtifactsShader",
+    "title": "Compression Artifacts",
+    "group": "stylize",
+    "kind": "over-compressed JPEG",
+    "description": "The look of a picture that has been saved, sent and saved again forty times.",
+    "tags": [
+      "jpeg",
+      "compression",
+      "low quality",
+      "meme",
+      "blocks"
+    ],
+    "src": "/art/cup.webp",
+    "pointer": false
+  },
+  {
+    "id": "concentric-spin",
+    "slug": "concentric-spin-shader",
+    "own": "ConcentricSpinShader",
+    "title": "Concentric Spin",
+    "group": "distortions",
+    "kind": "rings that turn",
+    "description": "Cuts the picture into rings and turns each one at its own speed.",
+    "tags": [
+      "rings",
+      "rotate",
+      "puzzle",
+      "circular",
+      "motion"
+    ],
+    "src": "/art/arches.webp",
+    "pointer": false
+  },
+  {
+    "id": "conic-gradient",
+    "slug": "conic-gradient-shader",
+    "own": "ConicGradientShader",
+    "title": "Conic Gradient",
+    "group": "textures",
+    "kind": "conic gradient",
+    "description": "Color that turns around a point, from dawn to dusk and back again without a seam.",
+    "tags": [
+      "gradient",
+      "radial",
+      "angular",
+      "color"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "contour-lines",
+    "slug": "contour-lines-shader",
+    "own": "ContourLinesShader",
+    "title": "Contour Lines",
+    "group": "stylize",
+    "kind": "topographic map lines",
+    "description": "Draws a line wherever the light changes level. Over noise, it is a hiking map.",
+    "tags": [
+      "topographic",
+      "map",
+      "contour",
+      "terrain",
+      "lines"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "corner-pin",
+    "slug": "corner-pin-shader",
+    "own": "CornerPinShader",
+    "title": "Corner Pin",
+    "group": "distortions",
+    "kind": "pin the four corners",
+    "description": "Pins each corner of the picture wherever you like: on a billboard, a phone at an angle, the side of a box.",
+    "tags": [
+      "perspective",
+      "warp",
+      "mockup",
+      "billboard",
+      "corners"
+    ],
+    "src": "/art/dunes.webp",
+    "pointer": false
+  },
+  {
+    "id": "crescent",
+    "slug": "crescent-shader",
+    "own": "CrescentShader",
+    "title": "Crescent",
+    "group": "shapes",
+    "kind": "crescent moon",
+    "description": "A circle with a bite taken out of it. Move the bite and the moon wanes.",
+    "tags": [
+      "moon",
+      "crescent",
+      "night",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "cross",
+    "slug": "cross-shader",
+    "own": "CrossShader",
+    "title": "Cross",
+    "group": "shapes",
+    "kind": "plus sign",
+    "description": "A plus with arms as long, thick and round as you want them.",
+    "tags": [
+      "plus",
+      "cross",
+      "add",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "crt-screen",
+    "slug": "crt-screen-shader",
+    "own": "CRTScreenShader",
+    "title": "CRT Screen",
+    "group": "stylize",
+    "kind": "old television",
+    "description": "Glowing red, green and blue dots, scanlines and dark corners. Your picture, on channel three.",
+    "tags": [
+      "crt",
+      "tv",
+      "scanlines",
+      "retro",
+      "arcade"
+    ],
+    "src": "/art/arches.webp",
+    "pointer": false
+  },
+  {
+    "id": "crystal",
+    "slug": "crystal-shader",
+    "own": "CrystalShader",
+    "title": "Crystal",
+    "group": "materials",
+    "kind": "cut crystal lens",
+    "description": "A cut stone that breaks up whatever is behind it. Lay it over a picture or a gradient.",
+    "tags": [
+      "crystal",
+      "diamond",
+      "gem",
+      "refraction",
+      "lens"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "curl-noise",
+    "slug": "curl-noise-shader",
+    "own": "CurlNoiseShader",
+    "title": "Curl Noise",
+    "group": "textures",
+    "kind": "swirling noise",
+    "description": "Currents that never cross, like cream turning in coffee.",
+    "tags": [
+      "noise",
+      "fluid",
+      "marble",
+      "organic"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "cursor-ripples",
+    "slug": "cursor-ripples-shader",
+    "own": "CursorRipplesShader",
+    "title": "Cursor Ripples",
+    "group": "pointer",
+    "kind": "ripples under the pointer",
+    "description": "The picture lies under a few inches of water, and the pointer is your finger.",
+    "tags": [
+      "water",
+      "ripples",
+      "pointer",
+      "hover",
+      "pond"
+    ],
+    "src": "/art/petals.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "cursor-trail",
+    "slug": "cursor-trail-shader",
+    "own": "CursorTrailShader",
+    "title": "Cursor Trail",
+    "group": "pointer",
+    "kind": "comet tail pointer",
+    "description": "A ribbon of color that chases the pointer and narrows as it falls behind.",
+    "tags": [
+      "trail",
+      "comet",
+      "pointer",
+      "ribbon",
+      "hover"
+    ],
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "data-mosh",
+    "slug": "data-mosh-shader",
+    "own": "DataMoshShader",
+    "title": "Data Mosh",
+    "group": "stylize",
+    "kind": "melting video codec",
+    "description": "Blocks of the picture get stuck and drag their color behind them, like a video that lost its place.",
+    "tags": [
+      "datamosh",
+      "glitch",
+      "codec",
+      "melt",
+      "video"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "diamond-gradient",
+    "slug": "diamond-gradient-shader",
+    "own": "DiamondGradientShader",
+    "title": "Diamond Gradient",
+    "group": "textures",
+    "kind": "diamond gradient",
+    "description": "A gradient that grows outward in diamonds. Repeat it and it becomes a tile.",
+    "tags": [
+      "gradient",
+      "diamond",
+      "geometric",
+      "art deco"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "diamond-wipe",
+    "slug": "diamond-wipe-shader",
+    "own": "DiamondWipeShader",
+    "title": "Diamond Wipe",
+    "group": "transitions",
+    "kind": "diamond wipe",
+    "description": "A net of diamonds that open until nothing is left between them.",
+    "tags": [
+      "transition",
+      "diamond",
+      "wipe",
+      "retro",
+      "slideshow"
+    ],
+    "src": "/art/vase.webp",
+    "to": "/art/shakshuka.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "diffuse-blur",
+    "slug": "diffuse-blur-shader",
+    "own": "DiffuseBlurShader",
+    "title": "Diffuse Blur",
+    "group": "blurs",
+    "kind": "grainy scatter blur",
+    "description": "Scatters every pixel a little way from home. Softer than grain, rougher than blur.",
+    "tags": [
+      "blur",
+      "grain",
+      "scatter",
+      "frosted",
+      "texture"
+    ],
+    "src": "/art/silk.webp",
+    "pointer": false
+  },
+  {
+    "id": "displacement-map",
+    "slug": "displacement-map-shader",
+    "own": "DisplacementMapShader",
+    "title": "Displacement Map",
+    "group": "distortions",
+    "kind": "bend by another layer",
+    "description": "Uses one layer to push another around. Here noise you cannot see makes the picture look like it is behind bathroom glass.",
+    "tags": [
+      "displacement",
+      "map",
+      "refraction",
+      "glass",
+      "bump"
+    ],
+    "src": "/art/arches.webp",
+    "pointer": false
+  },
+  {
+    "id": "dither",
+    "slug": "dither-shader",
+    "own": "DitherShader",
+    "title": "Dither",
+    "group": "stylize",
+    "kind": "two color dither",
+    "description": "Two colors and a lot of dots, the way old computers showed photographs.",
+    "tags": [
+      "dither",
+      "pixel",
+      "1-bit",
+      "retro",
+      "bayer"
+    ],
+    "src": "/art/vase.webp",
+    "pointer": false
+  },
+  {
+    "id": "dot-grid",
+    "slug": "dot-grid-shader",
+    "own": "DotGridShader",
+    "title": "Dot Grid",
+    "group": "textures",
+    "kind": "dot grid",
+    "description": "A quiet grid of dots. Some of them blink, and never the same ones twice in a row.",
+    "tags": [
+      "dots",
+      "pattern",
+      "grid",
+      "background",
+      "twinkle"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "drop-shadow",
+    "slug": "drop-shadow-shader",
+    "own": "DropShadowShader",
+    "title": "Drop Shadow",
+    "group": "stylize",
+    "kind": "soft shadow",
+    "description": "A soft shadow that follows the outline of whatever is inside it, holes and all.",
+    "tags": [
+      "shadow",
+      "depth",
+      "elevation",
+      "paper cut"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "duotone",
+    "slug": "duotone-shader",
+    "own": "DuotoneShader",
+    "title": "Duotone",
+    "group": "color",
+    "kind": "two color picture",
+    "description": "Prints the picture in two inks, one for the shadows and one for the light.",
+    "tags": [
+      "duotone",
+      "two color",
+      "print",
+      "poster",
+      "photo"
+    ],
+    "src": "/art/stones.webp",
+    "pointer": false
+  },
+  {
+    "id": "ellipse",
+    "slug": "ellipse-shader",
+    "own": "EllipseShader",
+    "title": "Ellipse",
+    "group": "shapes",
+    "kind": "ellipse",
+    "description": "A circle that leans. Two radii and an angle.",
+    "tags": [
+      "ellipse",
+      "oval",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "emboss",
+    "slug": "emboss-shader",
+    "own": "EmbossShader",
+    "title": "Emboss",
+    "group": "materials",
+    "kind": "pressed into paper",
+    "description": "Presses a shape into whatever is under it, or lifts it out. Paper, leather, a wall.",
+    "tags": [
+      "emboss",
+      "deboss",
+      "letterpress",
+      "paper",
+      "stationery"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "engraving",
+    "slug": "engraving-shader",
+    "own": "EngravingShader",
+    "title": "Engraving",
+    "group": "stylize",
+    "kind": "banknote engraving",
+    "description": "Redraws the picture as engraved lines that swell in the shadows, like the portrait on a banknote.",
+    "tags": [
+      "engraving",
+      "banknote",
+      "line art",
+      "etching",
+      "print"
+    ],
+    "src": "/art/stones.webp",
+    "pointer": false
+  },
+  {
+    "id": "erosion-noise",
+    "slug": "erosion-noise-shader",
+    "own": "ErosionNoiseShader",
+    "title": "Erosion Noise",
+    "group": "textures",
+    "kind": "river delta noise",
+    "description": "Ridges and branching valleys, like land seen from a plane after a thousand years of rain.",
+    "tags": [
+      "terrain",
+      "noise",
+      "map",
+      "landscape",
+      "branches"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "exposure",
+    "slug": "exposure-shader",
+    "own": "ExposureShader",
+    "title": "Exposure",
+    "group": "color",
+    "kind": "exposure",
+    "description": "Lets in more light, or less. Blacks stay black while the highlights open up.",
+    "tags": [
+      "exposure",
+      "light",
+      "photo",
+      "bright",
+      "hdr"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "falling-lines",
+    "slug": "falling-lines-shader",
+    "own": "FallingLinesShader",
+    "title": "Falling Lines",
+    "group": "textures",
+    "kind": "falling light streaks",
+    "description": "Thin streaks that fall at their own pace and fade behind themselves, like rain past a streetlight.",
+    "tags": [
+      "rain",
+      "lines",
+      "streaks",
+      "motion",
+      "matrix"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "film-grain",
+    "slug": "film-grain-shader",
+    "own": "FilmGrainShader",
+    "title": "Film Grain",
+    "group": "stylize",
+    "kind": "film grain",
+    "description": "The fine noise of real film, heavier in the shadows. It also hides the bands in a gradient.",
+    "tags": [
+      "grain",
+      "noise",
+      "film",
+      "texture",
+      "gradient"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "film-stock",
+    "slug": "film-stock-shader",
+    "own": "FilmStockShader",
+    "title": "Film Stock",
+    "group": "color",
+    "kind": "analog film look",
+    "description": "Ten kinds of film, measured from the real thing, with the red glow that light leaves around bright edges.",
+    "tags": [
+      "film",
+      "analog",
+      "35mm",
+      "vintage",
+      "photo filter"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "flip",
+    "slug": "flip-shader",
+    "own": "FlipShader",
+    "title": "Flip",
+    "group": "distortions",
+    "kind": "mirror image",
+    "description": "Turns a layer upside down or left to right. Turn only the lower half and there is a lake.",
+    "tags": [
+      "flip",
+      "mirror",
+      "reflection",
+      "lake",
+      "upside down"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "floating-particles",
+    "slug": "floating-particles-shader",
+    "own": "FloatingParticlesShader",
+    "title": "Floating Particles",
+    "group": "textures",
+    "kind": "drifting fireflies",
+    "description": "Small lights that wander in roughly the same direction and scatter when the pointer comes near.",
+    "tags": [
+      "particles",
+      "fireflies",
+      "dust",
+      "snow",
+      "pointer"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "flow-field",
+    "slug": "flow-field-shader",
+    "own": "FlowFieldShader",
+    "title": "Flow Field",
+    "group": "distortions",
+    "kind": "picture as a fluid",
+    "description": "The picture turns to liquid and drifts, without ever spilling out of its frame.",
+    "tags": [
+      "fluid",
+      "liquid",
+      "warp",
+      "marble",
+      "motion"
+    ],
+    "src": "/art/silk.webp",
+    "pointer": false
+  },
+  {
+    "id": "flower",
+    "slug": "flower-shader",
+    "own": "FlowerShader",
+    "title": "Flower",
+    "group": "shapes",
+    "kind": "flower shape",
+    "description": "Petals around a middle. Three for a clover, twelve for a daisy.",
+    "tags": [
+      "flower",
+      "petals",
+      "daisy",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "flowing-gradient",
+    "slug": "flowing-gradient-shader",
+    "own": "FlowingGradientShader",
+    "title": "Flowing Gradient",
+    "group": "textures",
+    "kind": "silk gradient",
+    "description": "Wide bands of color that slide over each other like heavy silk.",
+    "tags": [
+      "gradient",
+      "silk",
+      "fluid",
+      "hero background"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "fluted-glass",
+    "slug": "fluted-glass-shader",
+    "own": "FlutedGlassShader",
+    "title": "Fluted Glass",
+    "group": "distortions",
+    "kind": "reeded glass",
+    "description": "Ribbed glass, the kind in old office doors, standing in front of your picture.",
+    "tags": [
+      "glass",
+      "reeded",
+      "ribbed",
+      "refraction",
+      "hero background"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "fog",
+    "slug": "fog-shader",
+    "own": "FogShader",
+    "title": "Fog",
+    "group": "pointer",
+    "kind": "drifting fog",
+    "description": "Fog that fills the frame and parts for the pointer. It closes again behind you.",
+    "tags": [
+      "fog",
+      "mist",
+      "weather",
+      "atmosphere",
+      "pointer"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": true
+  },
+  {
+    "id": "form-3d",
+    "slug": "form-3d-shader",
+    "own": "Form3DShader",
+    "title": "Form 3D",
+    "group": "distortions",
+    "kind": "picture wrapped on a 3D form",
+    "description": "Wraps the picture around a twisting ribbon, a ring, a box or a ball, with light on it.",
+    "tags": [
+      "3d",
+      "ribbon",
+      "wrap",
+      "torus",
+      "sphere"
+    ],
+    "src": "/art/silk.webp",
+    "pointer": false
+  },
+  {
+    "id": "fractal-noise",
+    "slug": "fractal-noise-shader",
+    "own": "FractalNoiseShader",
+    "title": "Fractal Noise",
+    "group": "textures",
+    "kind": "clouds",
+    "description": "Noise with finer noise inside it. With these colors it is a sky with slow clouds.",
+    "tags": [
+      "noise",
+      "clouds",
+      "sky",
+      "fbm",
+      "smoke"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "frost",
+    "slug": "frost-shader",
+    "own": "FrostShader",
+    "title": "Frost",
+    "group": "materials",
+    "kind": "block of ice",
+    "description": "Clear ice, deep blue where it is thick, with frost creeping in from the edges.",
+    "tags": [
+      "ice",
+      "frozen",
+      "winter",
+      "cold",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "gabor-noise",
+    "slug": "gabor-noise-shader",
+    "own": "GaborNoiseShader",
+    "title": "Gabor Noise",
+    "group": "textures",
+    "kind": "fingerprint noise",
+    "description": "Stripes that keep bending to follow each other, like a fingerprint or a zebra.",
+    "tags": [
+      "noise",
+      "zebra",
+      "fingerprint",
+      "stripes",
+      "organic"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "glass",
+    "slug": "glass-shader",
+    "own": "GlassShader",
+    "title": "Glass",
+    "group": "materials",
+    "kind": "solid glass",
+    "description": "A piece of clear glass, lying on your picture and bending it the way glass does.",
+    "tags": [
+      "glass",
+      "lens",
+      "refraction",
+      "liquid glass",
+      "3d",
+      "logo"
+    ],
+    "src": "/art/dunes.webp",
+    "pointer": false
+  },
+  {
+    "id": "glass-tiles",
+    "slug": "glass-tiles-shader",
+    "own": "GlassTilesShader",
+    "title": "Glass Tiles",
+    "group": "distortions",
+    "kind": "glass blocks",
+    "description": "A wall of glass blocks. Each one bends its own small piece of the view.",
+    "tags": [
+      "glass",
+      "tiles",
+      "blocks",
+      "bathroom",
+      "refraction"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": false
+  },
+  {
+    "id": "glitch",
+    "slug": "glitch-shader",
+    "own": "GlitchShader",
+    "title": "Glitch",
+    "group": "stylize",
+    "kind": "digital glitch",
+    "description": "Tears, color bars and slipping lines, in bursts. Best kept short.",
+    "tags": [
+      "glitch",
+      "error",
+      "cyberpunk",
+      "rgb split",
+      "broken"
+    ],
+    "src": "/art/radio.webp",
+    "pointer": false
+  },
+  {
+    "id": "glow",
+    "slug": "glow-shader",
+    "own": "GlowShader",
+    "title": "Glow",
+    "group": "stylize",
+    "kind": "bloom",
+    "description": "Lets the bright parts spill over their edges, like lights through a misty window.",
+    "tags": [
+      "glow",
+      "bloom",
+      "light",
+      "dreamy",
+      "night"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "godrays",
+    "slug": "godrays-shader",
+    "own": "GodraysShader",
+    "title": "Godrays",
+    "group": "textures",
+    "kind": "god rays",
+    "description": "Light that falls through a gap somewhere above, with dust moving in it.",
+    "tags": [
+      "light",
+      "rays",
+      "sun",
+      "underwater",
+      "atmosphere"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "goo",
+    "slug": "goo-shader",
+    "own": "GooShader",
+    "title": "Goo",
+    "group": "materials",
+    "kind": "wet slime",
+    "description": "Blobs of something wet that stick together and more or less hold a shape.",
+    "tags": [
+      "slime",
+      "goo",
+      "liquid",
+      "jelly",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "gradient-map",
+    "slug": "gradient-map-shader",
+    "own": "GradientMapShader",
+    "title": "Gradient Map",
+    "group": "stylize",
+    "kind": "recolor with a gradient",
+    "description": "Reads how light each part is and gives it a new color. The gradient keeps sliding through.",
+    "tags": [
+      "gradient map",
+      "psychedelic",
+      "recolor",
+      "thermal",
+      "photo filter"
+    ],
+    "src": "/art/dunes.webp",
+    "pointer": false
+  },
+  {
+    "id": "grayscale",
+    "slug": "grayscale-shader",
+    "own": "GrayscaleShader",
+    "title": "Grayscale",
+    "group": "color",
+    "kind": "black and white",
+    "description": "Takes the color out and leaves the light.",
+    "tags": [
+      "black and white",
+      "monochrome",
+      "photo",
+      "filter"
+    ],
+    "src": "/art/stones.webp",
+    "pointer": false
+  },
+  {
+    "id": "grid",
+    "slug": "grid-shader",
+    "own": "GridShader",
+    "title": "Grid",
+    "group": "textures",
+    "kind": "grid lines",
+    "description": "Thin ruled lines, like graph paper or a blueprint. Lay it over anything.",
+    "tags": [
+      "grid",
+      "lines",
+      "blueprint",
+      "graph paper",
+      "background"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "grid-distortion",
+    "slug": "grid-distortion-shader",
+    "own": "GridDistortionShader",
+    "title": "Grid Distortion",
+    "group": "pointer",
+    "kind": "picture on a rubber grid",
+    "description": "The picture is printed on a rubber sheet, divided into squares. Drag the pointer and the squares give way.",
+    "tags": [
+      "grid",
+      "warp",
+      "pointer",
+      "hover",
+      "pixel"
+    ],
+    "src": "/art/petals.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "group",
+    "slug": "group-shader",
+    "own": "GroupShader",
+    "title": "Group",
+    "group": "utilities",
+    "kind": "layers in a row",
+    "description": "Holds several layers and treats them as one: line them up, move them together, mask them all at once.",
+    "tags": [
+      "group",
+      "layout",
+      "row",
+      "column",
+      "container"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "halftone",
+    "slug": "halftone-shader",
+    "own": "HalftoneShader",
+    "title": "Halftone",
+    "group": "stylize",
+    "kind": "printed dots",
+    "description": "Four inks in tilted rows of dots, as in a Sunday newspaper. Or one ink, if money is tight.",
+    "tags": [
+      "halftone",
+      "print",
+      "cmyk",
+      "newspaper",
+      "comic"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "heart",
+    "slug": "heart-shader",
+    "own": "HeartShader",
+    "title": "Heart",
+    "group": "shapes",
+    "kind": "heart shape",
+    "description": "A heart. Turn it a little and it looks hand cut.",
+    "tags": [
+      "heart",
+      "love",
+      "like",
+      "valentine",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "heatmap",
+    "slug": "heatmap-shader",
+    "own": "HeatmapShader",
+    "title": "Heatmap",
+    "group": "materials",
+    "kind": "thermal glow",
+    "description": "Heat moving through a shape, as a thermal camera would see it.",
+    "tags": [
+      "heat",
+      "thermal",
+      "glow",
+      "infrared",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "hex-grid",
+    "slug": "hex-grid-shader",
+    "own": "HexGridShader",
+    "title": "Hex Grid",
+    "group": "textures",
+    "kind": "honeycomb",
+    "description": "A honeycomb, each cell a slightly different amber.",
+    "tags": [
+      "hexagon",
+      "honeycomb",
+      "pattern",
+      "grid"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "hologram",
+    "slug": "hologram-shader",
+    "own": "HologramShader",
+    "title": "Hologram",
+    "group": "materials",
+    "kind": "sci-fi hologram",
+    "description": "A projection that hums, flickers and never quite holds still. Any shape, or your logo.",
+    "tags": [
+      "hologram",
+      "sci-fi",
+      "scanlines",
+      "projection",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "holographic",
+    "slug": "holographic-shader",
+    "own": "HolographicShader",
+    "title": "Holographic",
+    "group": "materials",
+    "kind": "holographic sticker",
+    "description": "Foil that throws a different color from every angle, with a little glitter in it.",
+    "tags": [
+      "foil",
+      "sticker",
+      "iridescent",
+      "rainbow",
+      "badge",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "html-in-canvas",
+    "slug": "html-in-canvas-shader",
+    "own": "HTMLInCanvasShader",
+    "title": "HTML in Canvas",
+    "group": "textures",
+    "kind": "live HTML layer",
+    "description": "Real buttons and text under a shader, and they still work. Where the browser cannot do that yet, they show as plain HTML.",
+    "tags": [
+      "html",
+      "dom",
+      "interface",
+      "glitch",
+      "experimental"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "hue-shift",
+    "slug": "hue-shift-shader",
+    "own": "HueShiftShader",
+    "title": "Hue Shift",
+    "group": "color",
+    "kind": "change every hue",
+    "description": "Turns the color wheel under the picture. Here it never stops turning.",
+    "tags": [
+      "hue",
+      "color",
+      "rotate",
+      "rainbow",
+      "photo filter"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "image-texture",
+    "slug": "image-texture-shader",
+    "own": "ImageTextureShader",
+    "title": "Image Texture",
+    "group": "textures",
+    "kind": "picture layer",
+    "description": "A picture as a layer. Put any effect after it and the picture is what it works on.",
+    "tags": [
+      "image",
+      "picture",
+      "photo",
+      "media",
+      "layer"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "ink-flow",
+    "slug": "ink-flow-shader",
+    "own": "InkFlowShader",
+    "title": "Ink Flow",
+    "group": "pointer",
+    "kind": "ink in water",
+    "description": "Draw with the pointer and the ink curls away on its own after you let go.",
+    "tags": [
+      "ink",
+      "fluid",
+      "paint",
+      "draw",
+      "pointer"
+    ],
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "invert",
+    "slug": "invert-shader",
+    "own": "InvertShader",
+    "title": "Invert",
+    "group": "color",
+    "kind": "negative",
+    "description": "The picture as a film negative: night turns to day and red turns to cyan.",
+    "tags": [
+      "invert",
+      "negative",
+      "x-ray",
+      "photo filter"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "iris-wipe",
+    "slug": "iris-wipe-shader",
+    "own": "IrisWipeShader",
+    "title": "Iris Wipe",
+    "group": "transitions",
+    "kind": "circle wipe",
+    "description": "A circle that opens on the next picture, as at the start of an old cartoon.",
+    "tags": [
+      "transition",
+      "iris",
+      "circle",
+      "cartoon",
+      "slideshow"
+    ],
+    "src": "/art/meadow.webp",
+    "to": "/art/tide.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "irradiance",
+    "slug": "irradiance-shader",
+    "own": "IrradianceShader",
+    "title": "Irradiance",
+    "group": "materials",
+    "kind": "light spilling round a shape",
+    "description": "Colored lamps behind a dark shape. The light catches the edges and spills across the wall.",
+    "tags": [
+      "light",
+      "backlight",
+      "eclipse",
+      "glow",
+      "shadow",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "isometric-cubes",
+    "slug": "isometric-cubes-shader",
+    "own": "IsometricCubesShader",
+    "title": "Isometric Cubes",
+    "group": "textures",
+    "kind": "isometric cubes",
+    "description": "Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind.",
+    "tags": [
+      "cubes",
+      "isometric",
+      "pattern",
+      "illusion",
+      "3d"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "kaleidoscope",
+    "slug": "kaleidoscope-shader",
+    "own": "KaleidoscopeShader",
+    "title": "Kaleidoscope",
+    "group": "distortions",
+    "kind": "kaleidoscope",
+    "description": "Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike.",
+    "tags": [
+      "kaleidoscope",
+      "mandala",
+      "symmetry",
+      "pattern",
+      "mirror"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "key-frames",
+    "slug": "key-frames-shader",
+    "own": "KeyFramesShader",
+    "title": "Key Frames",
+    "group": "stylize",
+    "kind": "motion tracking overlay",
+    "description": "Little trackers lock on to whatever moves and leave a trail of keyframes, like a video editor at work.",
+    "tags": [
+      "tracking",
+      "motion",
+      "keyframes",
+      "video editor",
+      "overlay"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "lens-distortion",
+    "slug": "lens-distortion-shader",
+    "own": "LensDistortionShader",
+    "title": "Lens Distortion",
+    "group": "stylize",
+    "kind": "rainbow lens warp",
+    "description": "Splits the picture into dozens of colored copies and fans them out, like looking through the edge of a prism.",
+    "tags": [
+      "lens",
+      "dispersion",
+      "rainbow",
+      "warp",
+      "prism"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "lens-flare",
+    "slug": "lens-flare-shader",
+    "own": "LensFlareShader",
+    "title": "Lens Flare",
+    "group": "stylize",
+    "kind": "camera lens flare",
+    "description": "What a real lens does when the sun gets in: a star, a halo and a row of ghosts.",
+    "tags": [
+      "lens flare",
+      "sun",
+      "light",
+      "cinematic",
+      "photo"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "light-edge",
+    "slug": "light-edge-shader",
+    "own": "LightEdgeShader",
+    "title": "Light Edge",
+    "group": "materials",
+    "kind": "light around an edge",
+    "description": "Light that runs around the outline of a shape. Around a card, it says: this one.",
+    "tags": [
+      "border",
+      "glow",
+      "edge",
+      "card",
+      "highlight",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "light-leak",
+    "slug": "light-leak-shader",
+    "own": "LightLeakShader",
+    "title": "Light Leak",
+    "group": "stylize",
+    "kind": "film light leak",
+    "description": "Warm light that got into the camera and burned one side of the frame. It breathes a little.",
+    "tags": [
+      "light leak",
+      "film",
+      "vintage",
+      "analog",
+      "warm"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "line",
+    "slug": "line-shader",
+    "own": "LineShader",
+    "title": "Line",
+    "group": "shapes",
+    "kind": "line between two points",
+    "description": "A straight line between two points: solid, dashed or dotted, with round or square ends.",
+    "tags": [
+      "line",
+      "dashed",
+      "dotted",
+      "stroke",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "linear-blur",
+    "slug": "linear-blur-shader",
+    "own": "LinearBlurShader",
+    "title": "Linear Blur",
+    "group": "blurs",
+    "kind": "motion blur",
+    "description": "Drags the picture along one line. A sunset becomes a few long strokes of color.",
+    "tags": [
+      "blur",
+      "motion",
+      "speed",
+      "streaks",
+      "photo"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": false
+  },
+  {
+    "id": "linear-gradient",
+    "slug": "linear-gradient-shader",
+    "own": "LinearGradientShader",
+    "title": "Linear Gradient",
+    "group": "textures",
+    "kind": "linear gradient",
+    "description": "A straight gradient with as many stops as you like, mixed in a color space that keeps the middle bright.",
+    "tags": [
+      "gradient",
+      "color",
+      "background",
+      "sunset"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "linear-wipe",
+    "slug": "linear-wipe-shader",
+    "own": "LinearWipeShader",
+    "title": "Linear Wipe",
+    "group": "transitions",
+    "kind": "straight wipe",
+    "description": "One edge crosses the frame, at any angle and as soft as you like.",
+    "tags": [
+      "transition",
+      "wipe",
+      "straight",
+      "before after",
+      "slideshow"
+    ],
+    "src": "/art/dunes.webp",
+    "to": "/art/ridges.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "liquid-metal",
+    "slug": "liquid-metal-shader",
+    "own": "LiquidMetalShader",
+    "title": "Liquid Metal",
+    "group": "materials",
+    "kind": "liquid metal",
+    "description": "Molten chrome that keeps flowing while it holds the shape you gave it.",
+    "tags": [
+      "liquid",
+      "metal",
+      "chrome",
+      "mercury",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "liquify",
+    "slug": "liquify-shader",
+    "own": "LiquifyShader",
+    "title": "Liquify",
+    "group": "pointer",
+    "kind": "push the picture around",
+    "description": "The picture behaves like pudding. Push it and it wobbles back into place.",
+    "tags": [
+      "liquid",
+      "jelly",
+      "warp",
+      "pointer",
+      "hover"
+    ],
+    "src": "/art/blocks.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "magnetic-filings",
+    "slug": "magnetic-filings-shader",
+    "own": "MagneticFilingsShader",
+    "title": "Magnetic Filings",
+    "group": "pointer",
+    "kind": "iron filings and a magnet",
+    "description": "The school experiment: iron filings on paper, and the pointer is the magnet.",
+    "tags": [
+      "magnet",
+      "physics",
+      "field",
+      "particles",
+      "pointer"
+    ],
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "marble",
+    "slug": "marble-shader",
+    "own": "MarbleShader",
+    "title": "Marble",
+    "group": "textures",
+    "kind": "marble",
+    "description": "Dark green stone with pale veins, the kind old banks are made of. The veins shift if you watch long enough.",
+    "tags": [
+      "stone",
+      "marble",
+      "veins",
+      "luxury",
+      "texture"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "mesh-gradient",
+    "slug": "mesh-gradient-shader",
+    "own": "MeshGradientShader",
+    "title": "Mesh Gradient",
+    "group": "textures",
+    "kind": "mesh gradient",
+    "description": "Soft swaths of color that drift past each other and never quite repeat.",
+    "tags": [
+      "gradient",
+      "mesh",
+      "hero background",
+      "color"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "mirror",
+    "slug": "mirror-shader",
+    "own": "MirrorShader",
+    "title": "Mirror",
+    "group": "distortions",
+    "kind": "reflect across a line",
+    "description": "Folds the picture along a line. Lay the line flat and the mountains stand over a lake.",
+    "tags": [
+      "mirror",
+      "reflection",
+      "symmetry",
+      "lake"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "multi-point-gradient",
+    "slug": "multi-point-gradient-shader",
+    "own": "MultiPointGradientShader",
+    "title": "Multi Point Gradient",
+    "group": "textures",
+    "kind": "five point gradient",
+    "description": "Five colors, five places. Move a point and everything around it follows.",
+    "tags": [
+      "gradient",
+      "mesh",
+      "pastel",
+      "color"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "nebula",
+    "slug": "nebula-shader",
+    "own": "NebulaShader",
+    "title": "Nebula",
+    "group": "materials",
+    "kind": "galaxy in a marble",
+    "description": "Clouds of gas and a few stars, sealed inside polished glass.",
+    "tags": [
+      "space",
+      "galaxy",
+      "nebula",
+      "marble",
+      "planet",
+      "3d"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "neon",
+    "slug": "neon-shader",
+    "own": "NeonShader",
+    "title": "Neon",
+    "group": "materials",
+    "kind": "neon sign",
+    "description": "A bent glass tube with gas in it, and its glow on the bricks behind.",
+    "tags": [
+      "neon",
+      "sign",
+      "glow",
+      "tube",
+      "bar",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "noise-dissolve",
+    "slug": "noise-dissolve-shader",
+    "own": "NoiseDissolveShader",
+    "title": "Noise Dissolve",
+    "group": "transitions",
+    "kind": "organic dissolve",
+    "description": "Holes open and grow together, like paper burning or snow melting.",
+    "tags": [
+      "transition",
+      "dissolve",
+      "burn",
+      "melt",
+      "slideshow"
+    ],
+    "src": "/art/silk.webp",
+    "to": "/art/meadow.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "object-tracker",
+    "slug": "object-tracker-shader",
+    "own": "ObjectTrackerShader",
+    "title": "Object Tracker",
+    "group": "stylize",
+    "kind": "computer vision boxes",
+    "description": "Boxes around whatever stands out, with a number on each. It looks clever and knows nothing.",
+    "tags": [
+      "detection",
+      "computer vision",
+      "boxes",
+      "surveillance",
+      "overlay"
+    ],
+    "src": "/art/stones.webp",
+    "pointer": false
+  },
+  {
+    "id": "obsidian",
+    "slug": "obsidian-shader",
+    "own": "ObsidianShader",
+    "title": "Obsidian",
+    "group": "materials",
+    "kind": "black iridescent glass",
+    "description": "Glass that is nearly black until a side turns away from you. Then it burns with color.",
+    "tags": [
+      "black",
+      "iridescent",
+      "glass",
+      "dark",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "page-peel",
+    "slug": "page-peel-shader",
+    "own": "PagePeelShader",
+    "title": "Page Peel",
+    "group": "transitions",
+    "kind": "page turn",
+    "description": "Lifts the picture by one corner and rolls it away, with the shadow it would cast on the next one.",
+    "tags": [
+      "transition",
+      "page",
+      "peel",
+      "book",
+      "slideshow"
+    ],
+    "src": "/art/stones.webp",
+    "to": "/art/cup.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "paper",
+    "slug": "paper-shader",
+    "own": "PaperShader",
+    "title": "Paper",
+    "group": "stylize",
+    "kind": "paper texture",
+    "description": "Gives flat color the tooth of real paper. Works best on large, quiet areas.",
+    "tags": [
+      "paper",
+      "texture",
+      "stationery",
+      "grain",
+      "craft"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "parallelogram",
+    "slug": "parallelogram-shader",
+    "own": "ParallelogramShader",
+    "title": "Parallelogram",
+    "group": "shapes",
+    "kind": "slanted box",
+    "description": "A box in a hurry. Set the width, the height and how far it leans.",
+    "tags": [
+      "parallelogram",
+      "slanted",
+      "speed",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "particle-field",
+    "slug": "particle-field-shader",
+    "own": "ParticleFieldShader",
+    "title": "Particle Field",
+    "group": "stylize",
+    "kind": "picture made of particles",
+    "description": "Breaks the picture into thousands of points with depth. Push through them with the pointer and they find their way back.",
+    "tags": [
+      "particles",
+      "3d",
+      "points",
+      "pointer",
+      "explode"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": true
+  },
+  {
+    "id": "particle-flow",
+    "slug": "particle-flow-shader",
+    "own": "ParticleFlowShader",
+    "title": "Particle Flow",
+    "group": "pointer",
+    "kind": "dust in the air",
+    "description": "Dust drifting in sunlight. Wave the pointer through it and the eddies carry on for a while.",
+    "tags": [
+      "dust",
+      "particles",
+      "fluid",
+      "air",
+      "pointer"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "particles",
+    "slug": "particles-shader",
+    "own": "ParticlesShader",
+    "title": "Particles",
+    "group": "materials",
+    "kind": "swarm in a shape",
+    "description": "Thousands of points that settle into a shape, scatter from the pointer and drift back home.",
+    "tags": [
+      "particles",
+      "swarm",
+      "dots",
+      "pointer",
+      "3d",
+      "logo"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "perlin-noise",
+    "slug": "perlin-noise-shader",
+    "own": "PerlinNoiseShader",
+    "title": "Perlin Noise",
+    "group": "textures",
+    "kind": "soft noise",
+    "description": "The classic smooth noise. In these colors it reads as a weather map.",
+    "tags": [
+      "noise",
+      "perlin",
+      "map",
+      "weather",
+      "organic"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "perspective",
+    "slug": "perspective-shader",
+    "own": "PerspectiveShader",
+    "title": "Perspective",
+    "group": "distortions",
+    "kind": "tilted plane",
+    "description": "Lays whatever is below it flat and tilts it away, all the way to the horizon.",
+    "tags": [
+      "perspective",
+      "tilt",
+      "floor",
+      "3d",
+      "horizon"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "pixel-sort",
+    "slug": "pixel-sort-shader",
+    "own": "PixelSortShader",
+    "title": "Pixel Sort",
+    "group": "pointer",
+    "kind": "sort pixels as you point",
+    "description": "Pixels near the pointer line up by brightness and stay that way for a while.",
+    "tags": [
+      "pixel sorting",
+      "glitch",
+      "pointer",
+      "art",
+      "streaks"
+    ],
+    "src": "/art/tide.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "pixel-throw",
+    "slug": "pixel-throw-shader",
+    "own": "PixelThrowShader",
+    "title": "Pixel Throw",
+    "group": "pointer",
+    "kind": "fling the pixels",
+    "description": "Flick the pointer and the bright pixels fly off with it, then slide home.",
+    "tags": [
+      "pixels",
+      "throw",
+      "physics",
+      "pointer",
+      "smear"
+    ],
+    "src": "/art/petals.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "pixelate",
+    "slug": "pixelate-shader",
+    "own": "PixelateShader",
+    "title": "Pixelate",
+    "group": "stylize",
+    "kind": "pixelate",
+    "description": "Big square pixels. Round them off and leave a gap, and you get a peg board.",
+    "tags": [
+      "pixel",
+      "mosaic",
+      "lego",
+      "led",
+      "8-bit"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "plasma",
+    "slug": "plasma-shader",
+    "own": "PlasmaShader",
+    "title": "Plasma",
+    "group": "textures",
+    "kind": "glowing plasma",
+    "description": "Folds of light that fold again, like embers under a thin crust.",
+    "tags": [
+      "plasma",
+      "energy",
+      "glow",
+      "embers",
+      "abstract"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "plastic",
+    "slug": "plastic-shader",
+    "own": "PlasticShader",
+    "title": "Plastic",
+    "group": "materials",
+    "kind": "glossy plastic",
+    "description": "Molded plastic with soft studio light on it. Toys, buttons, things you want to press.",
+    "tags": [
+      "plastic",
+      "toy",
+      "glossy",
+      "inflated",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "polar-coordinates",
+    "slug": "polar-coordinates-shader",
+    "own": "PolarCoordinatesShader",
+    "title": "Polar Coordinates",
+    "group": "distortions",
+    "kind": "tiny planet",
+    "description": "Curls a wide picture around a point until its horizon closes into a tiny planet.",
+    "tags": [
+      "planet",
+      "polar",
+      "panorama",
+      "circular",
+      "warp"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "polygon",
+    "slug": "polygon-shader",
+    "own": "PolygonShader",
+    "title": "Polygon",
+    "group": "shapes",
+    "kind": "polygon",
+    "description": "Three sides to twelve, with corners as round as you like.",
+    "tags": [
+      "polygon",
+      "hexagon",
+      "triangle",
+      "octagon",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "posterize",
+    "slug": "posterize-shader",
+    "own": "PosterizeShader",
+    "title": "Posterize",
+    "group": "color",
+    "kind": "fewer colors",
+    "description": "Leaves only a handful of tones, so the picture reads like a screen print.",
+    "tags": [
+      "posterize",
+      "screen print",
+      "poster",
+      "pop art"
+    ],
+    "src": "/art/lamp.webp",
+    "pointer": false
+  },
+  {
+    "id": "prism",
+    "slug": "prism-shader",
+    "own": "PrismShader",
+    "title": "Prism",
+    "group": "textures",
+    "kind": "split light beam",
+    "description": "White light goes in, every color comes out. The fan turns slowly as you watch.",
+    "tags": [
+      "prism",
+      "rainbow",
+      "light",
+      "spectrum",
+      "beam"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "prismatic-glass",
+    "slug": "prismatic-glass-shader",
+    "own": "PrismaticGlassShader",
+    "title": "Prismatic Glass",
+    "group": "materials",
+    "kind": "prism glass",
+    "description": "Heavy glass where every color takes its own way through, and some light never gets out.",
+    "tags": [
+      "prism",
+      "glass",
+      "dispersion",
+      "rainbow",
+      "refraction",
+      "3d",
+      "logo"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": false
+  },
+  {
+    "id": "progressive-blur",
+    "slug": "progressive-blur-shader",
+    "own": "ProgressiveBlurShader",
+    "title": "Progressive Blur",
+    "group": "blurs",
+    "kind": "blur that fades in",
+    "description": "Sharp at one end, melting at the other. Made for captions at the bottom of a photo.",
+    "tags": [
+      "blur",
+      "gradient blur",
+      "caption",
+      "fade",
+      "ios"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "radial-gradient",
+    "slug": "radial-gradient-shader",
+    "own": "RadialGradientShader",
+    "title": "Radial Gradient",
+    "group": "textures",
+    "kind": "radial gradient",
+    "description": "A gradient that spreads from a point. Low on the screen, it is a sun going down.",
+    "tags": [
+      "gradient",
+      "radial",
+      "sun",
+      "glow"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "radial-wipe",
+    "slug": "radial-wipe-shader",
+    "own": "RadialWipeShader",
+    "title": "Radial Wipe",
+    "group": "transitions",
+    "kind": "clock wipe",
+    "description": "A hand sweeps around the clock and takes the picture with it.",
+    "tags": [
+      "transition",
+      "clock",
+      "radial",
+      "countdown",
+      "slideshow"
+    ],
+    "src": "/art/radio.webp",
+    "to": "/art/lamp.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "random-bars",
+    "slug": "random-bars-shader",
+    "own": "RandomBarsShader",
+    "title": "Random Bars",
+    "group": "transitions",
+    "kind": "random bars wipe",
+    "description": "Bars drop out one after another in no order at all.",
+    "tags": [
+      "transition",
+      "bars",
+      "random",
+      "stripes",
+      "slideshow"
+    ],
+    "src": "/art/night.webp",
+    "to": "/art/arches.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "reaction-diffusion",
+    "slug": "reaction-diffusion-shader",
+    "own": "ReactionDiffusionShader",
+    "title": "Reaction Diffusion",
+    "group": "pointer",
+    "kind": "living coral pattern",
+    "description": "The chemistry behind zebra stripes and coral. It keeps growing, and grows faster where you draw.",
+    "tags": [
+      "pattern",
+      "coral",
+      "organic",
+      "turing",
+      "growth"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "rectangular-coordinates",
+    "slug": "rectangular-coordinates-shader",
+    "own": "RectangularCoordinatesShader",
+    "title": "Rectangular Coordinates",
+    "group": "distortions",
+    "kind": "unrolled circle",
+    "description": "Cuts a round picture open and rolls it out flat, like peeling an orange in one strip.",
+    "tags": [
+      "unroll",
+      "polar",
+      "panorama",
+      "warp"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "reflective-plane",
+    "slug": "reflective-plane-shader",
+    "own": "ReflectivePlaneShader",
+    "title": "Reflective Plane",
+    "group": "stylize",
+    "kind": "wet floor reflection",
+    "description": "A polished floor under whatever is above it, blurrier the further down you look.",
+    "tags": [
+      "reflection",
+      "floor",
+      "water",
+      "mirror",
+      "product"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "repeater",
+    "slug": "repeater-shader",
+    "own": "RepeaterShader",
+    "title": "Repeater",
+    "group": "distortions",
+    "kind": "pattern from one shape",
+    "description": "Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different.",
+    "tags": [
+      "repeat",
+      "pattern",
+      "wallpaper",
+      "grid",
+      "tile"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "ring",
+    "slug": "ring-shader",
+    "own": "RingShader",
+    "title": "Ring",
+    "group": "shapes",
+    "kind": "ring",
+    "description": "A ring with a band as thin as a wire or as thick as a tire.",
+    "tags": [
+      "ring",
+      "donut",
+      "circle",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "ripple-wipe",
+    "slug": "ripple-wipe-shader",
+    "own": "RippleWipeShader",
+    "title": "Ripple Wipe",
+    "group": "transitions",
+    "kind": "ripple wipe",
+    "description": "Rings spread from a point, and each one uncovers a little more.",
+    "tags": [
+      "transition",
+      "ripple",
+      "rings",
+      "drop",
+      "slideshow"
+    ],
+    "src": "/art/tide.webp",
+    "to": "/art/petals.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "ripples",
+    "slug": "ripples-shader",
+    "own": "RipplesShader",
+    "title": "Ripples",
+    "group": "textures",
+    "kind": "concentric ripples",
+    "description": "Rings that spread from a point, raked softly like sand in a stone garden.",
+    "tags": [
+      "rings",
+      "waves",
+      "zen",
+      "water",
+      "sand"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "rounded-rect",
+    "slug": "rounded-rect-shader",
+    "own": "RoundedRectShader",
+    "title": "Rounded Rect",
+    "group": "shapes",
+    "kind": "rounded box",
+    "description": "A box with round corners. As a mask, it cuts any other layer into a card.",
+    "tags": [
+      "rectangle",
+      "card",
+      "rounded",
+      "mask",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "satin",
+    "slug": "satin-shader",
+    "own": "SatinShader",
+    "title": "Satin",
+    "group": "textures",
+    "kind": "draped satin",
+    "description": "A hanging cloth that breathes in a light wind, with the shine running along the folds.",
+    "tags": [
+      "fabric",
+      "silk",
+      "cloth",
+      "curtain",
+      "luxury"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "saturation",
+    "slug": "saturation-shader",
+    "own": "SaturationShader",
+    "title": "Saturation",
+    "group": "color",
+    "kind": "saturation",
+    "description": "From almost gray to far too much.",
+    "tags": [
+      "saturation",
+      "color",
+      "vivid",
+      "muted",
+      "photo"
+    ],
+    "src": "/art/shakshuka.webp",
+    "pointer": false
+  },
+  {
+    "id": "scratches",
+    "slug": "scratches-shader",
+    "own": "ScratchesShader",
+    "title": "Scratches",
+    "group": "textures",
+    "kind": "hairline scratches",
+    "description": "Fine scratches at every angle, like the back of an old watch.",
+    "tags": [
+      "scratches",
+      "worn",
+      "film",
+      "metal",
+      "texture"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "sharpness",
+    "slug": "sharpness-shader",
+    "own": "SharpnessShader",
+    "title": "Sharpness",
+    "group": "color",
+    "kind": "sharpen",
+    "description": "Finds the edges and makes them crisper.",
+    "tags": [
+      "sharpen",
+      "detail",
+      "photo",
+      "crisp"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "shatter",
+    "slug": "shatter-shader",
+    "own": "ShatterShader",
+    "title": "Shatter",
+    "group": "pointer",
+    "kind": "cracked glass",
+    "description": "Your picture behind broken glass. The pieces near the pointer shift and catch the light.",
+    "tags": [
+      "glass",
+      "broken",
+      "crack",
+      "shards",
+      "pointer"
+    ],
+    "src": "/art/corner.webp",
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "simplex-noise",
+    "slug": "simplex-noise-shader",
+    "own": "SimplexNoiseShader",
+    "title": "Simplex Noise",
+    "group": "textures",
+    "kind": "lava lamp noise",
+    "description": "Smooth noise pushed hard until it turns into slow liquid shapes.",
+    "tags": [
+      "noise",
+      "simplex",
+      "liquid",
+      "organic",
+      "lava lamp"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "sine-wave",
+    "slug": "sine-wave-shader",
+    "own": "SineWaveShader",
+    "title": "Sine Wave",
+    "group": "textures",
+    "kind": "rolling waves",
+    "description": "Three soft waves, one behind the other. The settings move the one in front.",
+    "tags": [
+      "wave",
+      "sea",
+      "line",
+      "motion"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "slice-wipe",
+    "slug": "slice-wipe-shader",
+    "own": "SliceWipeShader",
+    "title": "Slice Wipe",
+    "group": "transitions",
+    "kind": "sliding strips",
+    "description": "Cuts the picture into strips that slide out left and right in turn.",
+    "tags": [
+      "transition",
+      "slices",
+      "strips",
+      "slide",
+      "slideshow"
+    ],
+    "src": "/art/shakshuka.webp",
+    "to": "/art/blocks.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "smoke",
+    "slug": "smoke-shader",
+    "own": "SmokeShader",
+    "title": "Smoke",
+    "group": "pointer",
+    "kind": "rising smoke",
+    "description": "Smoke from somewhere below the frame, curling as it climbs. Wave it away with the pointer.",
+    "tags": [
+      "smoke",
+      "incense",
+      "fluid",
+      "steam",
+      "pointer"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "smoke-fill",
+    "slug": "smoke-fill-shader",
+    "own": "SmokeFillShader",
+    "title": "Smoke Fill",
+    "group": "materials",
+    "kind": "smoke in a bottle",
+    "description": "Smoke that curls inside a shape and cannot get out. Stir it with the pointer.",
+    "tags": [
+      "smoke",
+      "fluid",
+      "potion",
+      "pointer",
+      "logo"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "smoke-flow",
+    "slug": "smoke-flow-shader",
+    "own": "SmokeFlowShader",
+    "title": "Smoke Flow",
+    "group": "pointer",
+    "kind": "smoke from the pointer",
+    "description": "The pointer is a stick of incense. Move it slowly.",
+    "tags": [
+      "smoke",
+      "incense",
+      "pointer",
+      "trail",
+      "fluid"
+    ],
+    "scene": "pointer",
+    "pointer": true
+  },
+  {
+    "id": "solarize",
+    "slug": "solarize-shader",
+    "own": "SolarizeShader",
+    "title": "Solarize",
+    "group": "color",
+    "kind": "darkroom solarization",
+    "description": "Turns the bright parts negative and leaves the dark ones alone, as if someone opened the darkroom door.",
+    "tags": [
+      "solarize",
+      "darkroom",
+      "surreal",
+      "photo filter"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "solid-color",
+    "slug": "solid-color-shader",
+    "own": "SolidColorShader",
+    "title": "Solid Color",
+    "group": "textures",
+    "kind": "flat color",
+    "description": "One flat color. It is the floor that every other layer stands on.",
+    "tags": [
+      "color",
+      "background",
+      "base"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "sparkle",
+    "slug": "sparkle-shader",
+    "own": "SparkleShader",
+    "title": "Sparkle",
+    "group": "stylize",
+    "kind": "twinkling glints",
+    "description": "Star shaped glints that come and go on the brightest parts of the picture.",
+    "tags": [
+      "sparkle",
+      "glitter",
+      "stars",
+      "shine",
+      "sea"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": false
+  },
+  {
+    "id": "spherize",
+    "slug": "spherize-shader",
+    "own": "SpherizeShader",
+    "title": "Spherize",
+    "group": "distortions",
+    "kind": "picture on a ball",
+    "description": "Wraps the picture around a ball and puts a lamp beside it.",
+    "tags": [
+      "sphere",
+      "planet",
+      "ball",
+      "3d",
+      "lens"
+    ],
+    "src": "/art/dunes.webp",
+    "pointer": false
+  },
+  {
+    "id": "spiral",
+    "slug": "spiral-shader",
+    "own": "SpiralShader",
+    "title": "Spiral",
+    "group": "textures",
+    "kind": "turning spiral",
+    "description": "A spiral that turns without getting anywhere. Slow it down before you stare at it.",
+    "tags": [
+      "spiral",
+      "hypnotic",
+      "illusion",
+      "retro"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "star",
+    "slug": "star-shader",
+    "own": "StarShader",
+    "title": "Star",
+    "group": "shapes",
+    "kind": "star shape",
+    "description": "Three points to twelve, fat or thin. Ten fat ones make a price tag.",
+    "tags": [
+      "star",
+      "badge",
+      "sticker",
+      "rating",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "stone",
+    "slug": "stone-shader",
+    "own": "StoneShader",
+    "title": "Stone",
+    "group": "stylize",
+    "kind": "carved in stone",
+    "description": "Presses the picture into rough stone, veins and all.",
+    "tags": [
+      "stone",
+      "marble",
+      "carved",
+      "relief",
+      "texture"
+    ],
+    "src": "/art/petals.webp",
+    "pointer": false
+  },
+  {
+    "id": "strands",
+    "slug": "strands-shader",
+    "own": "StrandsShader",
+    "title": "Strands",
+    "group": "textures",
+    "kind": "ribbons of light",
+    "description": "Fine threads of light, plucked like strings between two points.",
+    "tags": [
+      "lines",
+      "ribbons",
+      "wave",
+      "strings",
+      "light"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "stretch",
+    "slug": "stretch-shader",
+    "own": "StretchShader",
+    "title": "Stretch",
+    "group": "distortions",
+    "kind": "pixel stretch",
+    "description": "Takes the last row of pixels and pulls it like taffy, all the way to the edge.",
+    "tags": [
+      "stretch",
+      "smear",
+      "pixels",
+      "glitch",
+      "poster"
+    ],
+    "src": "/art/stones.webp",
+    "pointer": false
+  },
+  {
+    "id": "stripes",
+    "slug": "stripes-shader",
+    "own": "StripesShader",
+    "title": "Stripes",
+    "group": "textures",
+    "kind": "awning stripes",
+    "description": "Even stripes at any angle, still or on the move. These belong over a cafe door.",
+    "tags": [
+      "stripes",
+      "pattern",
+      "awning",
+      "retro"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "studio-background",
+    "slug": "studio-background-shader",
+    "own": "StudioBackgroundShader",
+    "title": "Studio Background",
+    "group": "textures",
+    "kind": "studio backdrop",
+    "description": "The curved paper wall behind a product photo, with three lamps you can move and tint.",
+    "tags": [
+      "studio",
+      "backdrop",
+      "product",
+      "lighting",
+      "photo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "sun-burst",
+    "slug": "sun-burst-shader",
+    "own": "SunBurstShader",
+    "title": "Sun Burst",
+    "group": "textures",
+    "kind": "retro sunburst",
+    "description": "Rays from behind the horizon, turning slowly. Straight off an old matchbox.",
+    "tags": [
+      "sunburst",
+      "rays",
+      "retro",
+      "poster"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "surface-3d",
+    "slug": "surface-3d-shader",
+    "own": "Surface3DShader",
+    "title": "Surface 3D",
+    "group": "distortions",
+    "kind": "cloth in the wind",
+    "description": "Lays whatever is below it over a moving surface, with light on the slopes. Stripes make a flag.",
+    "tags": [
+      "3d",
+      "cloth",
+      "flag",
+      "waves",
+      "terrain"
+    ],
+    "pointer": true
+  },
+  {
+    "id": "swirl",
+    "slug": "swirl-shader",
+    "own": "SwirlShader",
+    "title": "Swirl",
+    "group": "textures",
+    "kind": "swirled paint",
+    "description": "Two paints that have been stirred once and are still deciding.",
+    "tags": [
+      "swirl",
+      "paint",
+      "fluid",
+      "gradient"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "teardrop",
+    "slug": "teardrop-shader",
+    "own": "TeardropShader",
+    "title": "Teardrop",
+    "group": "shapes",
+    "kind": "drop shape",
+    "description": "Round at the bottom, sharp at the top. Turn it over and it is a map pin.",
+    "tags": [
+      "drop",
+      "water",
+      "pin",
+      "leaf",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "text",
+    "slug": "text-shader",
+    "own": "TextShader",
+    "title": "Text",
+    "group": "textures",
+    "kind": "text filled with color",
+    "description": "Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient.",
+    "tags": [
+      "text",
+      "type",
+      "headline",
+      "gradient text",
+      "mask"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "thin-film",
+    "slug": "thin-film-shader",
+    "own": "ThinFilmShader",
+    "title": "Thin Film",
+    "group": "materials",
+    "kind": "soap bubble",
+    "description": "Only the edge catches the light, in the colors of oil on water.",
+    "tags": [
+      "bubble",
+      "soap",
+      "iridescent",
+      "oil",
+      "rim light",
+      "3d"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "tilt-shift",
+    "slug": "tilt-shift-shader",
+    "own": "TiltShiftShader",
+    "title": "Tilt Shift",
+    "group": "blurs",
+    "kind": "miniature effect",
+    "description": "Keeps one band in focus and lets the rest go, until a real room looks like a dollhouse.",
+    "tags": [
+      "blur",
+      "tilt-shift",
+      "miniature",
+      "focus",
+      "photo"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "time-trail",
+    "slug": "time-trail-shader",
+    "own": "TimeTrailShader",
+    "title": "Time Trail",
+    "group": "stylize",
+    "kind": "long exposure trails",
+    "description": "Whatever moves leaves a glow behind that fades slowly, like headlights in a long exposure.",
+    "tags": [
+      "trail",
+      "echo",
+      "long exposure",
+      "light painting",
+      "motion"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "tint",
+    "slug": "tint-shader",
+    "own": "TintShader",
+    "title": "Tint",
+    "group": "color",
+    "kind": "color tint",
+    "description": "Lays one color over the whole picture and keeps its light and dark.",
+    "tags": [
+      "tint",
+      "overlay",
+      "color",
+      "tone",
+      "photo filter"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  },
+  {
+    "id": "trapezoid",
+    "slug": "trapezoid-shader",
+    "own": "TrapezoidShader",
+    "title": "Trapezoid",
+    "group": "shapes",
+    "kind": "trapezoid",
+    "description": "Wide at one end, narrow at the other: a lampshade, a bucket, a road going away.",
+    "tags": [
+      "trapezoid",
+      "lampshade",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "triangular-grid",
+    "slug": "triangular-grid-shader",
+    "own": "TriangularGridShader",
+    "title": "Triangular Grid",
+    "group": "textures",
+    "kind": "triangle mosaic",
+    "description": "Triangles set edge to edge, each a shade apart, like folded paper seen from above.",
+    "tags": [
+      "triangles",
+      "mosaic",
+      "low poly",
+      "pattern",
+      "grid"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "tritone",
+    "slug": "tritone-shader",
+    "own": "TritoneShader",
+    "title": "Tritone",
+    "group": "color",
+    "kind": "three color picture",
+    "description": "One color for the shadows, one for the middle, one for the light.",
+    "tags": [
+      "tritone",
+      "gradient map",
+      "poster",
+      "photo filter"
+    ],
+    "src": "/art/ridges.webp",
+    "pointer": false
+  },
+  {
+    "id": "truchet",
+    "slug": "truchet-shader",
+    "own": "TruchetShader",
+    "title": "Truchet",
+    "group": "textures",
+    "kind": "maze of curves",
+    "description": "Quarter circles dropped at random that still join up into one long wandering line.",
+    "tags": [
+      "truchet",
+      "maze",
+      "curves",
+      "tiles",
+      "pattern"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "twirl",
+    "slug": "twirl-shader",
+    "own": "TwirlShader",
+    "title": "Twirl",
+    "group": "distortions",
+    "kind": "twist around a point",
+    "description": "Winds the picture around a point, and slowly lets it unwind again.",
+    "tags": [
+      "twirl",
+      "swirl",
+      "twist",
+      "vortex"
+    ],
+    "src": "/art/blocks.webp",
+    "pointer": false
+  },
+  {
+    "id": "venetian-blinds",
+    "slug": "venetian-blinds-shader",
+    "own": "VenetianBlindsShader",
+    "title": "Venetian Blinds",
+    "group": "transitions",
+    "kind": "window blinds",
+    "description": "Slats close over the picture and the next one is already behind them.",
+    "tags": [
+      "transition",
+      "blinds",
+      "slats",
+      "window",
+      "slideshow"
+    ],
+    "src": "/art/corner.webp",
+    "to": "/art/dunes.webp",
+    "scene": "cut",
+    "pointer": false
+  },
+  {
+    "id": "vesica",
+    "slug": "vesica-shader",
+    "own": "VesicaShader",
+    "title": "Vesica",
+    "group": "shapes",
+    "kind": "leaf shape",
+    "description": "Where two circles overlap. Upright it is a leaf, on its side an eye.",
+    "tags": [
+      "leaf",
+      "eye",
+      "lens",
+      "geometry"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "vhs",
+    "slug": "vhs-shader",
+    "own": "VHSShader",
+    "title": "VHS",
+    "group": "stylize",
+    "kind": "worn VHS tape",
+    "description": "A tape that has been watched too often: noise, bleeding color and a line that will not stay down.",
+    "tags": [
+      "vhs",
+      "tape",
+      "retro",
+      "noise",
+      "80s"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "vibrance",
+    "slug": "vibrance-shader",
+    "own": "VibranceShader",
+    "title": "Vibrance",
+    "group": "color",
+    "kind": "vibrance",
+    "description": "Lifts the quiet colors and leaves the loud ones where they are.",
+    "tags": [
+      "vibrance",
+      "color",
+      "saturation",
+      "photo"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "video-texture",
+    "slug": "video-texture-shader",
+    "own": "VideoTextureShader",
+    "title": "Video Texture",
+    "group": "textures",
+    "kind": "video layer",
+    "description": "A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press.",
+    "tags": [
+      "video",
+      "media",
+      "layer",
+      "loop"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "vignette",
+    "slug": "vignette-shader",
+    "own": "VignetteShader",
+    "title": "Vignette",
+    "group": "stylize",
+    "kind": "darkened corners",
+    "description": "Dims the corners so the eye goes where you want it.",
+    "tags": [
+      "vignette",
+      "focus",
+      "edges",
+      "photo",
+      "cinematic"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false
+  },
+  {
+    "id": "voronoi",
+    "slug": "voronoi-shader",
+    "own": "VoronoiShader",
+    "title": "Voronoi",
+    "group": "textures",
+    "kind": "cells",
+    "description": "Cells that jostle for room. In these colors, the side of a giraffe.",
+    "tags": [
+      "cells",
+      "voronoi",
+      "giraffe",
+      "stained glass",
+      "organic"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "voxels",
+    "slug": "voxels-shader",
+    "own": "VoxelsShader",
+    "title": "Voxels",
+    "group": "materials",
+    "kind": "built from cubes",
+    "description": "Any shape, rebuilt from little lit cubes. A flat shape turns into pixel art.",
+    "tags": [
+      "voxel",
+      "cubes",
+      "pixel art",
+      "blocks",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "water",
+    "slug": "water-shader",
+    "own": "WaterShader",
+    "title": "Water",
+    "group": "materials",
+    "kind": "body of water",
+    "description": "Water with weight to it: deeper color where it is thick, foam where the waves break.",
+    "tags": [
+      "water",
+      "sea",
+      "wave",
+      "liquid",
+      "3d",
+      "logo"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "watercolor",
+    "slug": "watercolor-shader",
+    "own": "WatercolorShader",
+    "title": "Watercolor",
+    "group": "stylize",
+    "kind": "watercolor painting",
+    "description": "Lets the colors pool and dry with a darker edge, on paper you can almost feel.",
+    "tags": [
+      "watercolor",
+      "painting",
+      "paper",
+      "art",
+      "illustration"
+    ],
+    "src": "/art/cup.webp",
+    "pointer": false
+  },
+  {
+    "id": "wave-distortion",
+    "slug": "wave-distortion-shader",
+    "own": "WaveDistortionShader",
+    "title": "Wave Distortion",
+    "group": "distortions",
+    "kind": "wavy picture",
+    "description": "Sends waves through the picture, from a slow swell to a hard zigzag.",
+    "tags": [
+      "wave",
+      "wobble",
+      "ripple",
+      "underwater",
+      "motion"
+    ],
+    "src": "/art/arches.webp",
+    "pointer": false
+  },
+  {
+    "id": "waveform",
+    "slug": "waveform-shader",
+    "own": "WaveformShader",
+    "title": "Waveform",
+    "group": "textures",
+    "kind": "audio waveform",
+    "description": "Bars that move the way a voice does. Drive the height from a real sound, or let it hum on its own.",
+    "tags": [
+      "audio",
+      "sound",
+      "equalizer",
+      "music",
+      "voice"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "wavelet-noise",
+    "slug": "wavelet-noise-shader",
+    "own": "WaveletNoiseShader",
+    "title": "Wavelet Noise",
+    "group": "textures",
+    "kind": "brushed noise",
+    "description": "Overlapping ripples that look combed, somewhere between fur and wind on water.",
+    "tags": [
+      "noise",
+      "water",
+      "fur",
+      "ripples",
+      "texture"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "weave",
+    "slug": "weave-shader",
+    "own": "WeaveShader",
+    "title": "Weave",
+    "group": "textures",
+    "kind": "woven cloth",
+    "description": "Over, under, over, under. Two threads, with the shadow where they cross.",
+    "tags": [
+      "fabric",
+      "linen",
+      "textile",
+      "pattern",
+      "basket"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "webcam-texture",
+    "slug": "webcam-texture-shader",
+    "own": "WebcamTextureShader",
+    "title": "Webcam Texture",
+    "group": "textures",
+    "kind": "live camera layer",
+    "description": "The visitor's camera as a layer, once they have said yes. Here it comes out in two colors of dots.",
+    "tags": [
+      "camera",
+      "webcam",
+      "video",
+      "live",
+      "photo booth"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "wool",
+    "slug": "wool-shader",
+    "own": "WoolShader",
+    "title": "Wool",
+    "group": "stylize",
+    "kind": "knitted picture",
+    "description": "Your picture, as if someone had knitted it over a long winter.",
+    "tags": [
+      "wool",
+      "knit",
+      "fabric",
+      "felt",
+      "cozy"
+    ],
+    "src": "/art/blocks.webp",
+    "pointer": false
+  },
+  {
+    "id": "worley-noise",
+    "slug": "worley-noise-shader",
+    "own": "WorleyNoiseShader",
+    "title": "Worley Noise",
+    "group": "textures",
+    "kind": "light through water",
+    "description": "Distance to the nearest point, drawn as light. These settings give the bright net on the floor of a pool.",
+    "tags": [
+      "noise",
+      "caustics",
+      "water",
+      "pool",
+      "cells"
+    ],
+    "pointer": false
+  },
+  {
+    "id": "zoom-blur",
+    "slug": "zoom-blur-shader",
+    "own": "ZoomBlurShader",
+    "title": "Zoom Blur",
+    "group": "blurs",
+    "kind": "zoom blur",
+    "description": "Everything rushes away from one point, the way it looks when you twist the lens during the shot.",
+    "tags": [
+      "blur",
+      "zoom",
+      "speed",
+      "radial",
+      "impact"
+    ],
+    "src": "/art/night.webp",
+    "pointer": false
+  }
+]

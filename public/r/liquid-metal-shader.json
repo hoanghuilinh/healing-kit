@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "liquid-metal-shader",
+  "type": "registry:ui",
+  "title": "Liquid Metal Shader",
+  "description": "Molten chrome that keeps flowing while it holds the shape you gave it.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/liquid-metal-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { LiquidMetal } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof LiquidMetal>, \"ref\" | \"children\">;\n\nexport interface LiquidMetalShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Molten chrome that keeps flowing while it holds the shape you gave it. */\nexport function LiquidMetalShader({ ref, className, children, paused, ...look }: LiquidMetalShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#d9d6d0]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <LiquidMetal\n          turbulence={0.9}\n          ripple={3}\n          speed={0.5}\n          dispersion={0.4}\n          shape={{ type: \"metaballs3D\", balls: 5, ballRadius: 0.16, spread: 0.2, blend: 0.14, speed: 0.6 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default LiquidMetalShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

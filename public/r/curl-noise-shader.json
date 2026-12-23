@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "curl-noise-shader",
+  "type": "registry:ui",
+  "title": "Curl Noise Shader",
+  "description": "Currents that never cross, like cream turning in coffee.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/curl-noise-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CurlNoise } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof CurlNoise>, \"ref\" | \"children\">;\n\nexport interface CurlNoiseShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Currents that never cross, like cream turning in coffee. */\nexport function CurlNoiseShader({ ref, className, children, paused, ...look }: CurlNoiseShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <CurlNoise\n          stops={[\n            { color: \"#2b130b\", position: 0.2 },\n            { color: \"#7a3c1d\", position: 0.42 },\n            { color: \"#d99a5b\", position: 0.6 },\n            { color: \"#f8e7cb\", position: 0.8 },\n          ]}\n          scale={1.2}\n          speed={0.5}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CurlNoiseShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

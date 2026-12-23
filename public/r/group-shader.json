@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "group-shader",
+  "type": "registry:ui",
+  "title": "Group Shader",
+  "description": "Holds several layers and treats them as one: line them up, move them together, mask them all at once.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/group-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, FilmGrain, Group, Polygon, SolidColor, Star } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Group>, \"ref\" | \"children\">;\n\nexport interface GroupShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Holds several layers and treats them as one: line them up, move them together, mask them all at once. */\nexport function GroupShader({ ref, className, children, paused, ...look }: GroupShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f2e3c6\" />\n          <Group flow={{ mode: \"row\", gap: { unit: \"uv\", value: 0.12 }, align: \"center\" }} {...look}>\n            <Circle color=\"#d8472f\" radius={0.3} />\n            <Polygon color=\"#1f5f6b\" radius={0.13} sides={4} rotation={45} />\n            <Star color=\"#eaa52c\" radius={0.16} sides={5} rotation={-90} />\n          </Group>\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GroupShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "utilities"
+  ]
+}

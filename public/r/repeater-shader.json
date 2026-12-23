@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "repeater-shader",
+  "type": "registry:ui",
+  "title": "Repeater Shader",
+  "description": "Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/repeater-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, Flower, Repeater, SolidColor } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Repeater>, \"ref\" | \"children\">;\n\nexport interface RepeaterShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Draw one thing, get a wallpaper. Repeats it in a grid, a ring or a line, each copy a little different. */\nexport function RepeaterShader({ ref, className, children, paused, ...look }: RepeaterShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f3e4c9\" />\n          <Repeater\n            mode=\"grid\"\n            cropLeft={0.36}\n            cropRight={0.36}\n            cropTop={0.32}\n            cropBottom={0.32}\n            columns={7}\n            rows={5}\n            gapX={0.02}\n            gapY={0.02}\n            stagger={0.5}\n            instanceRotation={16}\n            jitterRotation={0.4}\n            jitterScale={0.16}\n            {...look}\n          >\n            <Flower color=\"#d8432b\" radius={0.16} sides={7} innerRatio={0.5} />\n            <Circle color=\"#f9c65d\" radius={0.09} />\n          </Repeater>\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RepeaterShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "distortions"
+  ]
+}

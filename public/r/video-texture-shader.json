@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "video-texture-shader",
+  "type": "registry:ui",
+  "title": "Video Texture Shader",
+  "description": "A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/video-texture-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Halftone, VideoTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst film = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.webm\";\nconst still = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/one-day-out.webp\";\n\ntype Look = Omit<ComponentProps<typeof VideoTexture>, \"ref\" | \"children\" | \"url\">;\n\nexport interface VideoTextureShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\" | \"poster\" | \"alt\"> {\n  /** The video. It plays without sound. */\n  src?: string;\n}\n\n/** A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press. */\nexport function VideoTextureShader({ ref, className, children, paused, src = film, poster = still, alt, ...look }: VideoTextureShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      alt={alt}\n      layers={\n        <>\n          <VideoTexture url={src} objectFit=\"cover\" {...look} />\n          <Halftone style=\"cmyk\" frequency={110} paperColor=\"#fbf3e2\" />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default VideoTextureShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

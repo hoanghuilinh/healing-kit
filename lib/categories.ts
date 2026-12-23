@@ -1,8 +1,8 @@
 // Tên và kiểu, không kèm dữ liệu. Mã chạy trong trình duyệt lấy từ đây, để cả danh mục không đi theo từng trang.
 export type Category = keyof typeof categories;
-export type Engine = "css" | "motion" | "webgl" | "canvas";
+export type Engine = "css" | "motion" | "webgl" | "webgpu" | "canvas";
 
-export const ENGINES = { css: "CSS", motion: "Motion", webgl: "WebGL", canvas: "Canvas" };
+export const ENGINES = { css: "CSS", motion: "Motion", webgl: "WebGL", webgpu: "WebGPU", canvas: "Canvas" };
 
 export interface Entry {
   slug: string;

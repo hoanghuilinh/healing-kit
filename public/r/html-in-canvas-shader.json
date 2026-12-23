@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "html-in-canvas-shader",
+  "type": "registry:ui",
+  "title": "HTML in Canvas Shader",
+  "description": "Real buttons and text under a shader, and they still work. Where the browser cannot do that yet, they show as plain HTML.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/html-in-canvas-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { CRTScreen, HTMLInCanvas, Shader } from \"shaders/react\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype Look = Omit<React.ComponentProps<typeof HTMLInCanvas>, \"ref\" | \"children\">;\n\nexport interface HTMLInCanvasShaderProps extends Look, Pick<React.ComponentProps<\"div\">, \"ref\" | \"className\" | \"children\"> {}\n\n/** Real buttons and text under a shader, and they still work. Where the browser cannot do that yet, they show as plain HTML. */\nexport function HTMLInCanvasShader({ ref, className, children, ...look }: HTMLInCanvasShaderProps) {\n  return (\n    <div ref={ref} className={cn(\"relative isolate overflow-hidden bg-[#17110f]\", className)}>\n      <Shader disableTelemetry className=\"size-full\">\n        <HTMLInCanvas {...look}>\n          {children}\n        </HTMLInCanvas>\n        <CRTScreen\n          pixelSize={160}\n          scanlineFrequency={300}\n          scanlineIntensity={0.25}\n          colorShift={1.2}\n          vignetteIntensity={0.5}\n        />\n      </Shader>\n    </div>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HTMLInCanvasShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "textures"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "holographic-shader",
+  "type": "registry:ui",
+  "title": "Holographic Shader",
+  "description": "Foil that throws a different color from every angle, with a little glitter in it.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/holographic-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Holographic } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof Holographic>, \"ref\" | \"children\">;\n\nexport interface HolographicShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Foil that throws a different color from every angle, with a little glitter in it. */\nexport function HolographicShader({ ref, className, children, paused, ...look }: HolographicShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#ece8e1]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <Holographic\n          foilScale={1.2}\n          saturation={0.7}\n          crinkle={0.6}\n          sparkle={0.6}\n          shape={{ type: \"starSDF\", radius: 0.38, sides: 12, innerRatio: 0.82, rotation: 8 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HolographicShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

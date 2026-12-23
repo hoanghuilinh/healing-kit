@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "carbon-fiber-shader",
+  "type": "registry:ui",
+  "title": "Carbon Fiber Shader",
+  "description": "Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/carbon-fiber-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CarbonFiber } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof CarbonFiber>, \"ref\" | \"children\">;\n\nexport interface CarbonFiberShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns. */\nexport function CarbonFiberShader({ ref, className, children, paused, ...look }: CarbonFiberShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#3a3d42]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <CarbonFiber\n          weaveScale={22}\n          fiberSheen={1.4}\n          shape={{\n            type: \"cube3D\",\n            sizeX: 0.24,\n            sizeY: 0.24,\n            sizeZ: 0.24,\n            rounding: 0.06,\n            rotX: 24,\n            rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.12, easing: \"linear\" },\n          }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CarbonFiberShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "materials"
+  ]
+}

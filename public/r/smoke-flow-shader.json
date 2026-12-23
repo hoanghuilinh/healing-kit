@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smoke-flow-shader",
+  "type": "registry:ui",
+  "title": "Smoke Flow Shader",
+  "description": "The pointer is a stick of incense. Move it slowly.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/smoke-flow-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { SmokeFlow } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"\";\n\ntype Look = Omit<ComponentProps<typeof SmokeFlow>, \"ref\" | \"children\">;\n\nexport interface SmokeFlowShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** The pointer is a stick of incense. Move it slowly. */\nexport function SmokeFlowShader({ ref, className, children, paused, ...look }: SmokeFlowShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0e1016]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SmokeFlow\n          colorA=\"#ffe0b8\"\n          colorB=\"#d8574a\"\n          intensity={1.2}\n          emitRadius={0.08}\n          detail={26}\n          dissipation={0.4}\n          gravity={1.2}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SmokeFlowShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "pointer"
+  ]
+}
