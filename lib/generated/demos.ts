@@ -64,6 +64,7 @@ export const demos = {
   "landing-page": dynamic(() => import("@/registry/kit/landing-page/demo")),
   "lane-board": dynamic(() => import("@/registry/kit/lane-board/demo")),
   "ledger-table": dynamic(() => import("@/registry/kit/ledger-table/demo")),
+  "lend-an-ear": dynamic(() => import("@/registry/kit/lend-an-ear/demo")),
   "lens-zoom": dynamic(() => import("@/registry/kit/lens-zoom/demo")),
   "letter-swap": dynamic(() => import("@/registry/kit/letter-swap/demo")),
   "life-size": dynamic(() => import("@/registry/kit/life-size/demo")),

@@ -4639,3 +4639,110 @@ test("some-slack trên màn cảm ứng: kéo ngang thì dời việc, tới mé
   await expect(page.getByText(/later than planned/)).toBeAttached();
   await context.close();
 });
+
+test("lend-an-ear: ai đang có mặt tính theo giờ ở chỗ họ, giờ quay lại tính theo giờ người xem", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "America/New_York", viewport: { width: 900, height: 720 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/lend-an-ear");
+  const at = (iso: string, more: object = {}) => tune(page, { moment: Date.parse(iso), ...more });
+  // Thứ sáu, Lisbon 17:30, Halifax 13:30, Tokyo đã sang thứ bảy.
+  await expect(async () => {
+    await at("2027-03-12T17:30Z");
+    await expect(page.getByRole("dialog", { name: "Marta and Jonah are here" })).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await expect(page.getByText("Marta is here, it is 5:30 PM in Lisbon.")).toBeAttached();
+  await expect(page.getByText("Aiko is away, it is 2:30 AM in Tokyo.")).toBeAttached();
+  await expect(page.getByLabel("Your message")).toHaveAttribute("placeholder", "Write to Marta");
+  await at("2027-03-12T18:00Z");
+  await expect(page.getByRole("dialog", { name: "Jonah is here" })).toBeVisible();
+  // Thứ hai 9:00 ở Tokyo là tối chủ nhật ở New York.
+  await at("2027-03-12T22:00Z");
+  await expect(page.getByRole("dialog", { name: "Nobody is at their desk" })).toBeVisible();
+  await expect(page.getByText(/^Aiko is back on Sunday at 8:00\sPM\. Write now/)).toBeVisible();
+  // Lisbon đổi sang giờ mùa hè trong lúc chờ: thứ hai 9:00 ở đó là 4 giờ sáng, không phải 5 giờ.
+  await at("2027-03-26T19:00Z", { team: [{ name: "Marta", timeZone: "Europe/Lisbon", hours: "9:00-18:00" }] });
+  await expect(page.getByText(/^Marta is back on Monday at 4:00\sAM\./)).toBeVisible();
+  // Ca qua nửa đêm, và người làm cả cuối tuần.
+  await at("2027-03-28T02:00Z", { team: [{ name: "Ravi", timeZone: "UTC", hours: "20:00-4:00", days: [6, 7] }] });
+  await expect(page.getByRole("dialog", { name: "Ravi is here" })).toBeVisible();
+  await context.close();
+});
+
+test("lend-an-ear: gõ thì hiện câu trả lời có sẵn, đóng rồi tải lại vẫn còn chữ đang viết", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto("/preview/lend-an-ear");
+  const field = page.getByLabel("Your message");
+  const questions = page.locator("dialog summary");
+  await expect(questions).toHaveCount(4);
+  // Mở sẵn thì không giành focus của trang.
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await expect(async () => {
+    await field.fill("My letter is late");
+    await expect(questions).toHaveCount(1, { timeout: 300 });
+  }).toPass();
+  await expect(questions).toHaveText("How long does a letter take?");
+  await questions.click();
+  await expect(page.getByText("Two to four days", { exact: false })).toBeVisible();
+  await field.fill("Do you have cats?");
+  await expect(questions).toHaveCount(0);
+  await expect(page.getByText("Nothing written about that yet.", { exact: false })).toBeVisible();
+  await field.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const open = page.getByRole("button", { name: /Keep writing/ });
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("Do you have cats?");
+  await page.reload();
+  await expect(field).toHaveValue("Do you have cats?");
+  await field.press("Shift+Enter");
+  await expect(field).toHaveValue(/\n/);
+  await field.press("Enter");
+  await expect(field).toHaveValue("");
+  await expect(page.getByRole("log")).toContainText("Do you have cats?");
+  await page.reload();
+  await expect(field).toHaveValue("");
+});
+
+test("lend-an-ear: không có ai thì hỏi email, có tin mới lúc đang đóng thì báo ở nút", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto("/preview/lend-an-ear");
+  await expect(async () => {
+    await tune(page, { moment: Date.parse("2027-03-13T12:00Z") });
+    await expect(page.getByRole("dialog", { name: "Nobody is at their desk" })).toBeVisible({ timeout: 300 });
+  }).toPass();
+  // Trên điện thoại nó che cả trang, nên Tab không được chạy ra ngoài.
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement!.closest("dialog")))).toBe(true);
+  }
+  await page.getByLabel("Your message").fill("Is my letter on its way?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText(/^It is on the desk of Aiko, who is back/)).toBeVisible();
+  const email = page.getByLabel("Where should the answer go?");
+  await email.fill("nope");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(email).toBeVisible();
+  await email.fill("sigrid@example.com");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("The answer goes to sigrid@example.com")).toBeVisible();
+
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const open = page.getByRole("button", { name: /^Leave a note/ });
+  await expect(open).toBeFocused();
+  const messages = [
+    { id: "a", from: "you", text: "Is my letter on its way?" },
+    { id: "b", from: "Aiko", text: "Good morning! It left on Saturday." },
+    { id: "c", from: "Aiko", text: "And the stamp has a whale on it." },
+  ];
+  await tune(page, { messages, moment: Date.parse("2027-03-13T12:00Z") });
+  await expect(page.getByRole("button", { name: "Leave a note 2 new" })).toBeVisible();
+  await expect(page.getByText("And the stamp has a whale on it.").first()).toBeVisible();
+  await page.getByRole("button", { name: "Hide the message" }).click();
+  await expect(page.getByRole("button", { name: "Hide the message" })).toHaveCount(0);
+  await open.click();
+  await expect(page.getByRole("log")).toContainText("It left on Saturday.");
+  await page.keyboard.press("Escape");
+  await expect(open).toHaveText("Leave a note");
+});

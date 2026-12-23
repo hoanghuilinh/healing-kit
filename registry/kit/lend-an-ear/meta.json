@@ -1,0 +1,30 @@
+{
+  "slug": "lend-an-ear",
+  "title": "Lend an Ear",
+  "kind": "support chat widget",
+  "description": "Help that says who is at their desk right now, by their own clock, and when an answer comes. The button you press grows into the box you write in.",
+  "category": "overlays",
+  "tags": ["chat widget", "support", "help", "live chat", "messenger", "contact", "faq", "floating button", "time zone", "customer service"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 26,
+  "tile": 820,
+  "controls": [
+    { "prop": "side", "type": "select", "options": ["right", "left"], "default": "right" },
+    { "prop": "within", "type": "text", "default": "a few minutes" },
+    {
+      "prop": "color",
+      "type": "palette",
+      "options": {
+        "Brick": "#93402c",
+        "Ivy": "#2c5a43",
+        "Harbor": "#1d4e69",
+        "Plum": "#6b3350"
+      },
+      "default": "Brick"
+    }
+  ],
+  "source": { "id": "original" }
+}

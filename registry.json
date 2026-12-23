@@ -1089,6 +1089,24 @@
       ]
     },
     {
+      "name": "lend-an-ear",
+      "type": "registry:ui",
+      "title": "Lend an Ear",
+      "description": "Help that says who is at their desk right now, by their own clock, and when an answer comes. The button you press grows into the box you write in.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/lend-an-ear/lend-an-ear.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "lens-zoom",
       "type": "registry:ui",
       "title": "Lens Zoom",
