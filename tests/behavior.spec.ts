@@ -4517,3 +4517,125 @@ test("wander-off: Tab tới đâu ảnh vào khung tới đó, bánh xe dọc v�
   await page.mouse.wheel(250, 0);
   await expect.poll(async () => (await offCentre(page, "[data-start]"))[0]).toBe(-250);
 });
+
+test("some-slack: kéo việc còn chỗ dư thì ngày xong chưa đổi, nén hết lò xo mới đẩy việc sau", async ({ page }) => {
+  await open(page, "some-slack", 1100);
+  const engine = page.locator("[data-bar=engine]");
+  const launch = page.locator("[data-bar=launch]");
+  const spring = page.locator("[data-coil=engine]");
+  await expect(spring).toHaveAttribute("d", /L/);
+  await expect(page.getByText("Afloat on Tuesday, April 20")).toBeVisible();
+  const unit = (await page.locator("[data-sheet]").boundingBox())!.width / 28;
+  // Thanh trượt về chỗ mới mất một lúc, chờ nó đứng yên rồi mới nắm.
+  const still = async () => {
+    let last = NaN;
+    await expect
+      .poll(async () => {
+        const { x } = (await engine.boundingBox())!;
+        const same = x === last;
+        last = x;
+        return same;
+      })
+      .toBe(true);
+  };
+  const grab = async () => {
+    await still();
+    const box = (await engine.boundingBox())!;
+    const [x, y] = [box.x + 12, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    return { x, y };
+  };
+  // Thứ năm 8 sang thứ sáu 16: vừa hết chỗ dư.
+  let from = await grab();
+  await page.mouse.move(from.x + 8 * unit, from.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("As planned, 8 days before high tide")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Service the engine", exact: true })).toHaveAttribute("aria-valuetext", "April 16, 2 days, no slack");
+  await expect(spring).toHaveAttribute("d", "");
+  // Kéo thêm thì chạm vào việc sau và đẩy nó đi, tay chưa thả đã thấy.
+  await expect.poll(async () => Math.round(((await launch.boundingBox())!.x - (await engine.boundingBox())!.x - (await engine.boundingBox())!.width) / 3)).toBe(0);
+  from = await grab();
+  await page.mouse.move(from.x + 3.4 * unit, from.y, { steps: 8 });
+  await expect(page.getByText("1 day later than planned, 7 days before high tide")).toBeVisible();
+  await expect.poll(async () => Math.round(((await launch.boundingBox())!.x - (await engine.boundingBox())!.x - (await engine.boundingBox())!.width) / 3)).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("As planned, 8 days before high tide")).toBeVisible();
+  await page.mouse.move(from.x + 5 * unit, from.y, { steps: 2 });
+  await page.mouse.up();
+  await expect(page.getByText("As planned, 8 days before high tide")).toBeVisible();
+  from = await grab();
+  await page.mouse.move(from.x + 3.4 * unit, from.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("Afloat on Wednesday, April 21")).toBeVisible();
+  await page.getByRole("button", { name: "Back to the plan" }).click();
+  await expect(page.getByText("Afloat on Tuesday, April 20")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Service the engine", exact: true })).toHaveAttribute("aria-valuetext", "April 8, 2 days, 6 days of slack");
+});
+
+test("some-slack: phím mũi tên dời một ngày làm việc, Shift đổi số ngày, cuối tuần không tính", async ({ page }) => {
+  await open(page, "some-slack", 1100);
+  const coats = page.getByRole("slider", { name: "Two coats of blue", exact: true });
+  await expect(async () => {
+    await coats.focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(coats).toHaveAttribute("aria-valuetext", "April 14, 4 days, no slack", { timeout: 300 });
+  }).toPass();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Shift+ArrowRight");
+  // Sáu ngày làm từ thứ tư 14: qua một cuối tuần, xong thứ tư 21, rồi còn hai việc nữa.
+  await expect(page.getByText("Afloat on Friday, April 23")).toBeVisible();
+  await expect(async () => {
+    await tune(page, { weekends: true });
+    await expect(page.getByText("Afloat on Wednesday, April 21")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await tune(page, { weekends: false });
+  await expect(page.getByText("Afloat on Friday, April 23")).toBeVisible();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.getByText("13 days later than planned, 5 days after high tide")).toBeVisible();
+  // Ngắn hết cỡ là một ngày. Việc sau vẫn đợi đúng ngày của nó, nên ở đây có chỗ dư.
+  for (let i = 0; i < 14; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect(coats).toHaveAttribute("aria-valuetext", "April 14, 1 day, 2 days of slack");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(coats).toHaveAttribute("aria-valuetext", "April 16, 1 day, no slack");
+  // Không ai chà xong trước khi cạo xong.
+  const sand = page.getByRole("slider", { name: "Sand and fill", exact: true });
+  await sand.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(sand).toHaveAttribute("aria-valuetext", /^April 8,/);
+  // Việc đã xong thì không dời được nữa.
+  await expect(page.getByRole("slider", { name: "Scrape the hull", exact: true })).toHaveCount(0);
+});
+
+test("some-slack trên màn cảm ứng: kéo ngang thì dời việc, tới mép thì lịch chạy theo, vuốt dọc vẫn cuộn trang", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 500 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/some-slack");
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, x?: number, y?: number) => cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: x === undefined ? [] : [{ x, y: y! }] }).catch(() => {});
+  const sail = page.locator("[data-bar=sail]");
+  await sail.scrollIntoViewIfNeeded();
+  const view = page.locator("[data-view]");
+  let box = (await sail.boundingBox())!;
+  let [x, y] = [box.x + 14, box.y + box.height / 2];
+  const before = await page.evaluate(() => window.scrollY);
+  await touch("touchStart", x, y);
+  for (let i = 1; i <= 10; i++) await touch("touchMove", x, y + i * 8);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before);
+  await expect(page.getByText("As planned", { exact: false })).toBeAttached();
+  await sail.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    await touch("touchEnd");
+    box = (await sail.boundingBox())!;
+    [x, y] = [box.x + 14, box.y + box.height / 2];
+    await touch("touchStart", x, y);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", x + ((352 - x) * i) / 10, y);
+    await expect(sail).toHaveAttribute("data-held", "true", { timeout: 300 });
+  }).toPass();
+  await expect.poll(() => view.evaluate((node) => node.scrollLeft)).toBeGreaterThan(60);
+  await touch("touchEnd");
+  await expect(page.getByText(/later than planned/)).toBeAttached();
+  await context.close();
+});

@@ -2674,6 +2674,24 @@
       ]
     },
     {
+      "name": "some-slack",
+      "type": "registry:ui",
+      "title": "Some Slack",
+      "description": "A plan you can push around. The room each task has is a spring: push it together, and only then the next one has to move.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/some-slack/some-slack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "source-notes",
       "type": "registry:ui",
       "title": "Source Notes",

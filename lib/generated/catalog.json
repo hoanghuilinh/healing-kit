@@ -3271,6 +3271,30 @@
     "tile": 900
   },
   {
+    "slug": "some-slack",
+    "title": "Some Slack",
+    "kind": "gantt chart",
+    "description": "A plan you can push around. The room each task has is a spring: push it together, and only then the next one has to move.",
+    "category": "data",
+    "tags": [
+      "gantt",
+      "timeline",
+      "project plan",
+      "schedule",
+      "roadmap",
+      "dependencies",
+      "critical path",
+      "drag",
+      "tasks",
+      "deadline"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 1040
+  },
+  {
     "slug": "source-notes",
     "title": "Source Notes",
     "kind": "AI citations and sources",

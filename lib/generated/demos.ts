@@ -157,6 +157,7 @@ export const demos = {
   "small-print": dynamic(() => import("@/registry/kit/small-print/demo")),
   "small-world": dynamic(() => import("@/registry/kit/small-world/demo")),
   "soft-press": dynamic(() => import("@/registry/kit/soft-press/demo")),
+  "some-slack": dynamic(() => import("@/registry/kit/some-slack/demo")),
   "source-notes": dynamic(() => import("@/registry/kit/source-notes/demo")),
   "split-action": dynamic(() => import("@/registry/kit/split-action/demo")),
   "spot-tour": dynamic(() => import("@/registry/kit/spot-tour/demo")),
