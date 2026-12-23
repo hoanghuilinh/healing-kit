@@ -1949,6 +1949,24 @@
       ]
     },
     {
+      "name": "quick-flick",
+      "type": "registry:ui",
+      "title": "Quick Flick",
+      "description": "A ring of commands around your pointer. Hold to open it, and once your hand knows the way, one flick does it without the menu.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/quick-flick/quick-flick.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "quick-word",
       "type": "registry:ui",
       "title": "Quick Word",

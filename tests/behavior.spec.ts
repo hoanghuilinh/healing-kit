@@ -4002,3 +4002,110 @@ test("elbow-room: nhớ cách xếp cho lần sau, màn hẹp thì mỗi lần m
   await expect(page.getByRole("heading", { name: "Thursday" })).toBeVisible();
   await expect(chapters).toHaveAttribute("aria-expanded", "false");
 });
+
+test("quick-flick: giữ thì mở vòng, thả ở hướng nào chọn lệnh đó; vẩy nhanh thì khỏi chờ vòng", async ({ page }) => {
+  await open(page, "quick-flick", 1100);
+  const menu = page.getByRole("menu");
+  const vase = page.getByRole("button", { name: /vase/ });
+  const pictures = page.locator("img");
+  const middle = async () => {
+    const box = (await vase.boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const [x, y] = await middle();
+  await page.mouse.move(x, y);
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.down();
+    await expect(menu).toBeVisible({ timeout: 600 });
+  }).toPass();
+  await expect(menu).toHaveAccessibleName("A vase with dry flowers");
+  await page.mouse.move(x + 70, y - 40, { steps: 3 });
+  await expect(page.getByRole("menuitem", { name: "Turn" })).toHaveAttribute("data-lit");
+  await page.mouse.move(x, y - 70, { steps: 3 });
+  await expect(page.getByRole("menuitem", { name: "Bigger" })).toHaveAttribute("data-lit");
+  await page.mouse.up();
+  await expect(menu).toHaveCount(0);
+  await expect(vase).toHaveAttribute("style", /scale\(1\.2\) rotate\(0deg\)/);
+  // Vẩy: không kịp thấy vòng, lệnh vẫn chạy.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 35, { steps: 2 });
+  await page.mouse.up();
+  await expect(menu).toHaveCount(0);
+  await expect(pictures).toHaveCount(4);
+  // Bấm rồi thả tại chỗ: vòng ở lại chờ, bấm ra ngoài thì đóng.
+  const tide = (await page.getByRole("button", { name: /beach/ }).boundingBox())!;
+  await page.mouse.click(tide.x + 60, tide.y + 60);
+  await expect(menu).toBeVisible();
+  await expect(menu).toBeFocused();
+  // Hai cú bấm cách nhau vài mili giây là một cú, nên chờ một nhịp như người thật.
+  await page.waitForTimeout(100);
+  await page.mouse.click(1000, 700);
+  await expect(menu).toHaveCount(0);
+  await expect(pictures).toHaveCount(4);
+});
+
+test("quick-flick: bàn phím mở được, phím số chọn thẳng, Escape trả focus về chỗ cũ", async ({ page }) => {
+  await open(page, "quick-flick", 1100);
+  const menu = page.getByRole("menu");
+  const vase = page.getByRole("button", { name: /vase/ });
+  await expect(async () => {
+    await vase.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(page.getByRole("menuitem", { name: "Bigger" })).toHaveAttribute("data-lit");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: "Turn" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("menuitem", { name: "Unlike" })).toBeFocused();
+  await page.keyboard.press("s");
+  await expect(page.getByRole("menuitem", { name: "Smaller" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(vase).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("3");
+  await expect(page.locator("img")).toHaveCount(4);
+  await expect(vase.first()).toBeFocused();
+  // Chuột phải cũng mở, vẫy ra ngoài lệnh bị khoá thì không có gì xảy ra.
+  for (const scale of ["1.2", "1.4"]) {
+    await vase.first().focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("1");
+    await expect(vase.first()).toHaveAttribute("style", new RegExp(`scale\\(${scale.replace(".", "\\.")}`));
+  }
+  await vase.first().click({ button: "right" });
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Bigger" })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("1");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("5");
+  await expect(page.locator("img")).toHaveCount(3);
+});
+
+test("quick-flick: ngón tay giữ thì vòng mở, tên lệnh hiện phía trên ngón tay", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await open(page, "quick-flick", 390);
+  const box = (await page.getByRole("button", { name: /vase/ }).boundingBox())!;
+  const cdp = await context.newCDPSession(page);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: [number, number]) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [{ x: at[0], y: at[1] }] : [] });
+  await expect(async () => {
+    await touch("touchEnd").catch(() => {});
+    await touch("touchStart", [x, y]);
+    await expect(page.getByRole("menu")).toBeVisible({ timeout: 700 });
+  }).toPass();
+  const ring = (await page.getByRole("menu").boundingBox())!;
+  const [cx, cy] = [ring.x + ring.width / 2, ring.y + ring.height / 2];
+  await touch("touchMove", [cx + 40, cy + 20]);
+  await touch("touchMove", [cx + 76, cy + 44]);
+  await expect(page.getByRole("menuitem", { name: "Copy" })).toHaveAttribute("data-lit");
+  await expect(page.getByRole("menu").getByText("Copy")).toHaveCount(2);
+  await touch("touchEnd");
+  await expect(page.locator("img")).toHaveCount(4);
+  await context.close();
+});

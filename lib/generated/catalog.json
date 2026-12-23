@@ -2367,6 +2367,28 @@
     "tile": 720
   },
   {
+    "slug": "quick-flick",
+    "title": "Quick Flick",
+    "kind": "radial menu",
+    "description": "A ring of commands around your pointer. Hold to open it, and once your hand knows the way, one flick does it without the menu.",
+    "category": "overlays",
+    "tags": [
+      "radial menu",
+      "pie menu",
+      "marking menu",
+      "context menu",
+      "right click",
+      "long press",
+      "gesture",
+      "shortcuts"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 25,
+    "tile": 900
+  },
+  {
     "slug": "quick-word",
     "title": "Quick Word",
     "kind": "feedback widget",

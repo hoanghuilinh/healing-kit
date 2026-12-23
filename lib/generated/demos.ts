@@ -114,6 +114,7 @@ export const demos = {
   "product-page": dynamic(() => import("@/registry/kit/product-page/demo")),
   "prompt-box": dynamic(() => import("@/registry/kit/prompt-box/demo")),
   "pull-near": dynamic(() => import("@/registry/kit/pull-near/demo")),
+  "quick-flick": dynamic(() => import("@/registry/kit/quick-flick/demo")),
   "quick-word": dynamic(() => import("@/registry/kit/quick-word/demo")),
   "quicksilver": dynamic(() => import("@/registry/kit/quicksilver/demo")),
   "quiet-dial": dynamic(() => import("@/registry/kit/quiet-dial/demo")),
