@@ -4746,3 +4746,93 @@ test("lend-an-ear: không có ai thì hỏi email, có tin mới lúc đang đó
   await page.keyboard.press("Escape");
   await expect(open).toHaveText("Leave a note");
 });
+
+test("side-talk: nhánh trả lời mở ngang hàng với câu nó trả lời, sâu hơn thì cột trượt sang trái", async ({ page }) => {
+  await open(page, "side-talk", 1100);
+  const row = (id: string) => page.locator(`[data-row="${id}"]`);
+  const branch = (id: string) => page.locator(`[data-branch="${id}"]`);
+  const level = async (id: string) => Math.round((await branch(id).boundingBox())!.y - (await row(id).boundingBox())!.y);
+  await expect(branch("ines")).toBeVisible();
+  await expect.poll(() => level("ines")).toBe(0);
+  await expect(async () => {
+    await row("joon").getByRole("button", { name: /1 reply/ }).click();
+    await expect(branch("joon")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await expect(branch("ines")).toHaveCount(0);
+  await expect.poll(() => level("joon")).toBe(0);
+  await expect(branch("joon")).toBeFocused();
+  // Cột nằm hẳn bên phải của câu được trả lời.
+  expect((await branch("joon").boundingBox())!.x).toBeGreaterThan((await row("joon").boundingBox())!.x + (await row("joon").boundingBox())!.width);
+  await page.keyboard.press("Escape");
+  await expect(branch("joon")).toHaveCount(0);
+  await expect(row("joon").locator("[data-chip]")).toBeFocused();
+  await expect(page.getByLabel("Your comment")).toBeVisible();
+
+  await row("ines").locator("[data-chip]").click();
+  await row("tomas").locator("[data-chip]").click();
+  await row("mai").locator("[data-chip]").click();
+  await expect.poll(() => level("mai")).toBe(0);
+  await expect(page.getByText("Please do. And ask him about the snails.")).toBeInViewport();
+  await expect(branch("ines")).toHaveAttribute("inert", "");
+  await expect.poll(async () => (await row("ines").boundingBox())!.x).toBeLessThan(-400);
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(branch("mai")).toHaveCount(0);
+  await expect(row("mai").locator("[data-chip]")).toBeFocused();
+  await expect(branch("ines")).not.toHaveAttribute("inert");
+});
+
+test("side-talk: một nút đi hết các bình luận mới, nằm ở nhánh nào cũng tự mở ra", async ({ page }) => {
+  await open(page, "side-talk", 1100);
+  const next = page.getByRole("button", { name: "Next new" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "4 new" }).click({ timeout: 300 });
+    await expect(page.getByRole("button", { name: "1 of 4 new" })).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await expect(page.locator('[data-row="mai"]')).toBeInViewport();
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAccessibleDescription(/^My brother built twelve/);
+  await next.press("Enter");
+  await expect(next).toHaveAccessibleDescription(/ask him about the snails/);
+  await next.press("Enter");
+  await expect(next).toHaveAccessibleDescription(/I have the projector/);
+  await next.press("Enter");
+  await expect(page.getByRole("button", { name: "4 of 4 new" })).toBeVisible();
+  await expect(next).toHaveCount(0);
+  await expect(page.locator('[data-row="tove"]')).toBeFocused();
+  await expect(page.locator("[data-branch]")).toHaveCount(0);
+});
+
+test("side-talk trên điện thoại: nhánh che cả màn hình, chữ đang viết dở vẫn còn, viết xong không bị tính là mới", async ({ page }) => {
+  await open(page, "side-talk", 375);
+  const linus = page.locator('[data-row="linus"] [data-chip]');
+  // Vừa mở trang thì không có gì che lên.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(async () => {
+    await linus.click({ timeout: 300 });
+    await expect(page.getByRole("dialog", { name: "Replies to Linus Oder" })).toBeVisible({ timeout: 300 });
+  }).toPass();
+  const dialog = page.getByRole("dialog");
+  await expect.poll(async () => Math.round((await dialog.boundingBox())!.x)).toBe(0);
+  expect(Math.round((await dialog.boundingBox())!.height)).toBe(720);
+  await expect(dialog.getByRole("blockquote")).toContainText("Somewhere to sit in the shade.");
+  await dialog.getByLabel("Your reply to Linus Oder").fill("I can bring");
+  await dialog.getByRole("button", { name: "Back" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(linus).toBeFocused();
+  await linus.click();
+  const field = dialog.getByLabel("Your reply to Linus Oder");
+  await expect(field).toHaveValue("I can bring");
+  await field.fill("I can bring a spade.");
+  await field.press("Enter");
+  await expect(field).toHaveValue("I can bring a spade.\n");
+  await field.press("Control+Enter");
+  await expect(field).toHaveValue("");
+  await expect(dialog.getByRole("article", { name: "You, just now" })).toBeInViewport();
+  await dialog.getByRole("article", { name: "You, just now" }).getByRole("button", { name: "Like, 0" }).click();
+  await expect(dialog.getByRole("button", { name: "Like, 1", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "13 comments" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "4 new" })).toBeVisible();
+  await expect(linus).toHaveText("3 replies");
+});

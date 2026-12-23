@@ -2434,6 +2434,24 @@
       ]
     },
     {
+      "name": "side-talk",
+      "type": "registry:ui",
+      "title": "Side Talk",
+      "description": "Comments where every branch opens next to the comment it answers, at full width. One button walks through everything new, wherever it is.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/side-talk/side-talk.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "sift-through",
       "type": "registry:ui",
       "title": "Sift Through",

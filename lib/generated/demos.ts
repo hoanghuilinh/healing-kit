@@ -143,6 +143,7 @@ export const demos = {
   "show-of-hands": dynamic(() => import("@/registry/kit/show-of-hands/demo")),
   "side-by-side": dynamic(() => import("@/registry/kit/side-by-side/demo")),
   "side-scroll": dynamic(() => import("@/registry/kit/side-scroll/demo")),
+  "side-talk": dynamic(() => import("@/registry/kit/side-talk/demo")),
   "sift-through": dynamic(() => import("@/registry/kit/sift-through/demo")),
   "sign-in-page": dynamic(() => import("@/registry/kit/sign-in-page/demo")),
   "sign-off": dynamic(() => import("@/registry/kit/sign-off/demo")),
