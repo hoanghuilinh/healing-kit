@@ -126,6 +126,21 @@
       ]
     },
     {
+      "name": "by-the-yard",
+      "type": "registry:ui",
+      "title": "By the Yard",
+      "description": "A silk ribbon, printed with your words, that threads itself through a headline: over one letter, under the next. Pull it and the loops run tight on one side and pile up on the other.",
+      "files": [
+        {
+          "path": "registry/kit/by-the-yard/by-the-yard.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
       "name": "call-by-name",
       "type": "registry:ui",
       "title": "Call by Name",

@@ -5671,3 +5671,101 @@ test("invoice-page: in ra một tờ có phiếu ở dưới, luôn màu sáng, 
   await expect(page.getByRole("button", { name: "I have sent it" })).toBeHidden();
   await expect.poll(await camera(page, page.getByRole("img", { name: /^Code to pay/ }), "#ffffff")).toContain("EUR2304.78");
 });
+
+/** Khung của từng chữ cái trong tiêu đề. */
+const glyphs = (page: Page, heading: Locator) =>
+  heading.evaluate((node) => {
+    const text = node.firstChild as Text;
+    return Array.from(text.data, (_, i) => {
+      const range = document.createRange();
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+  });
+/** Dò từ trên xuống xem dải lụa đang ở đâu, nhờ con trỏ đổi thành bàn tay. */
+const ribbon = async (page: Page, x: number) => {
+  const root = page.locator("main, body").getByRole("heading", { name: "Bloom" }).locator("xpath=../..");
+  for (let y = 60; y < 520; y += 5) {
+    await page.mouse.move(x, y);
+    if ((await root.evaluate((node) => node.style.cursor)) === "grab") return y + 12;
+  }
+  throw new Error(`không thấy dải lụa ở x = ${x}`);
+};
+
+test("by-the-yard: luồn trước chữ này, sau chữ kia, tiêu đề vẫn là chữ thật", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "by-the-yard", 1100);
+  const title = page.getByRole("heading", { name: "Bloom" });
+  const [b, l, , o, m] = await glyphs(page, title);
+  // Cột giữa thân chữ: trước chữ thì thấy lụa, sau chữ thì chỉ thấy mực đen.
+  const stem = (one: typeof b, at: number) => tinted(page, { x: one.x + one.width * at - 3, y: one.y + 40, width: 6, height: one.height - 80 });
+  await expect.poll(() => stem(b, 0.14)).toBeGreaterThan(0.12);
+  expect(await stem(o, 0.5)).toBeGreaterThan(0.12);
+  const inked = (one: typeof b, at: number) => tinted(page, { x: one.x + one.width * at - 3, y: one.y + one.height * 0.5, width: 6, height: one.height * 0.2 });
+  expect(await inked(l, 0.5)).toBe(0);
+  expect(await inked(m, 0.14)).toBe(0);
+  await expect(page.getByText("Tulips on Tuesday. Peonies by May. Dahlias until the frost")).toBeAttached();
+  // Bấm đúp vào chữ, ở chỗ không có lụa, vẫn chọn được chữ.
+  await page.mouse.dblclick(m.x + m.width * 0.14, m.y + m.height * 0.72);
+  expect((await page.evaluate(() => getSelection()!.toString())).trim()).toBe("Bloom");
+});
+
+/** Bao nhiêu phần của hai ảnh chụp khác nhau rõ, từ 0 tới 1. */
+const apart = (page: Page, one: Buffer, two: Buffer) =>
+  page.evaluate(
+    async (shots) => {
+      const [a, b] = await Promise.all(
+        shots.map(async (data) => {
+          const image = Object.assign(new Image(), { src: `data:image/png;base64,${data}` });
+          await image.decode();
+          const board = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+          const pen = board.getContext("2d")!;
+          pen.drawImage(image, 0, 0);
+          return pen.getImageData(0, 0, board.width, board.height).data;
+        }),
+      );
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) count++;
+      return count / (a.length / 4);
+    },
+    [one.toString("base64"), two.toString("base64")],
+  );
+
+test("by-the-yard: chữ trên lụa chạy theo tay, kéo ngược lại thì về đúng chỗ", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "by-the-yard", 1100);
+  const clip = { x: 0, y: 0, width: 1100, height: 420 };
+  await expect(async () => {
+    await page.mouse.move(5, 5);
+    expect((await page.screenshot({ clip })).equals(await page.screenshot({ clip }))).toBe(true);
+    await ribbon(page, 600);
+  }).toPass();
+  const y = await ribbon(page, 600);
+  const pull = async (from: number, to: number) => {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.move(5, 5);
+    return page.screenshot({ clip });
+  };
+  await page.mouse.move(5, 5);
+  const before = await page.screenshot({ clip });
+  expect(await apart(page, before, await pull(600, 690))).toBeGreaterThan(0.01);
+  expect(await apart(page, before, await pull(600, 510))).toBeLessThan(0.001);
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe("");
+});
+
+test("by-the-yard: không có WebGL thì vẫn đọc được chữ trên một dải phẳng", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind === "webgl2" ? null : (real as (...all: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  await open(page, "by-the-yard", 1100);
+  await expect(page.getByText(/^Tulips on Tuesday\s+•\s+Peonies by May/)).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});

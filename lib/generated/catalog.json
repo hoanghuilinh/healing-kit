@@ -145,6 +145,29 @@
     "tile": 420
   },
   {
+    "slug": "by-the-yard",
+    "title": "By the Yard",
+    "kind": "ribbon through a headline",
+    "description": "A silk ribbon, printed with your words, that threads itself through a headline: over one letter, under the next. Pull it and the loops run tight on one side and pile up on the other.",
+    "category": "text",
+    "tags": [
+      "ribbon",
+      "marquee",
+      "3d text",
+      "headline",
+      "hero",
+      "webgl",
+      "weave",
+      "drag",
+      "announcement"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 900
+  },
+  {
     "slug": "call-by-name",
     "title": "Call by Name",
     "kind": "mentions input",
