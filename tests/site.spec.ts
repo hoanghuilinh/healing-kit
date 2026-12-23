@@ -157,6 +157,27 @@ test("bộ sưu tập: một lệnh cài cả bộ, bỏ món nào thì lệnh b
   await expect(code).toContainText("lens-zoom");
 });
 
+test("trang nào chỉ tải ảnh của trang đó", async ({ page }) => {
+  // Link trong menu được tải trước. Ảnh đầu trang mà dựng ở server component thì đi kèm luôn, nên trang nào cũng phải tải nó.
+  const ahead = page.waitForResponse((response) => /\/shaders\b.*\.txt/.test(response.url()));
+  const pictures: string[] = [];
+  page.on("request", (request) => request.resourceType() === "image" && pictures.push(new URL(request.url()).pathname));
+  await page.goto("/docs");
+  await ahead;
+  await page.waitForLoadState("networkidle");
+  expect(pictures.filter((path) => /^\/(thumbs|shaders|art)\//.test(path))).toEqual([]);
+});
+
+test("shader dùng ảnh: đoạn Usage dán vào là thấy ngay, chỉnh thông số vẫn đúng chỗ", async ({ page }) => {
+  await page.goto("/shaders/halftone?frequency=40#usage");
+  await page.getByRole("tab", { name: "Usage" }).click();
+  await page.getByRole("tabpanel").getByRole("button", { name: /^Copy/ }).first().click();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toContain('{/* Shows a sample until you add yours: src="/your-photo.jpg" */}');
+  expect(code.replace(/\{\/\*.*?\*\/\}/gs, "")).not.toContain("/your-photo.jpg");
+  expect(code).toMatch(/<HalftoneShader\s[^>]*frequency=\{40\}/);
+});
+
 // Shader chạy thật thì soát ở shaders.spec.ts. Ở đây trình duyệt không có WebGPU, như một số máy của người xem.
 test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn vào URL và vào code", async ({ page }) => {
   await page.goto("/shaders/twirl");

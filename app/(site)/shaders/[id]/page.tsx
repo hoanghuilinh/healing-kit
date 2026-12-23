@@ -65,9 +65,9 @@ export default async function ShaderPage({ params }: Props) {
       {related.length > 0 && (
         <section aria-labelledby="related" className="relative mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-            <h2 id="related" className="text-title font-medium">More {group.title.toLowerCase()}</h2>
+            <h2 id="related" className="text-title font-medium">More in {group.title}</h2>
             <Link href={`/shaders?group=${shader.group}`} className="inline-flex min-h-11 items-center text-body underline-offset-4 hover:underline">
-              All {same.length + 1} {group.title.toLowerCase()}
+              All {same.length + 1} in {group.title}
             </Link>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-x-8 lg:grid-cols-4">

@@ -6,7 +6,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 - Địa chỉ thật: https://healing-kit.vercel.app. Merge vào `main` là tự lên bản mới. Đang có ba dự án Vercel cùng nối vào repo này (`healing-kit`, `healing-kit-x42f`, `healing-kit-h7l6`), nội dung giống hệt nhau.
 - Giai đoạn 1 và 2 xong: website, registry, CI, đủ 14 danh mục.
-- Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile 92 đến 99 (trung vị, đo tại máy, chưa đo trên địa chỉ thật).
+- Giai đoạn 3 xong: ảnh chia sẻ và favicon, tên trang theo cách người ta tìm, dữ liệu có cấu trúc, `llms.txt`, Lighthouse mobile trên địa chỉ thật (23/12): trang chủ 99, `/shaders` 99, Halftone 97, Aurora 94, Shader Mixer 94, Deep End 89; accessibility, best practices, SEO đều 100. Máy đo không có WebGPU, nên chưa tính phần tải engine của shader.
 - Lô 6 xong: Route Line, Side Scroll, Open Wide, Save Status, Skeleton Swap, Paper Pop, Portfolio Page, Landing Page.
 - Lô 7 xong: Source Notes, Draft Review, Voice Pebble, Ledger Table, Lane Board, Drill Menu, Glide Tooltip, Spot Tour.
 - Lô 8 xong: Stay Picker, Range Hills, Theme Wipe, Mega Nav, Fold Sidebar, Feature Loop, Word of Mouth, Sign Off.
@@ -38,13 +38,14 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
+- Đã soát trên địa chỉ thật (23/12): 2.302 địa chỉ và file đều sống, 47 trang mở bằng trình duyệt có WebGPU không lỗi console, không tràn ngang, shader nào cũng chạy; cài bằng lệnh thật vào dự án trống, build đạt, shader chạy.
 - Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
 1. Linh xem bản có khu Shaders trên địa chỉ thật, sửa theo phản hồi. Linh đã duyệt lô 24 đến 30 (23/12).
-2. Đo Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
+2. Thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
 3. Mở khu Shaders trên máy có card đồ hoạ thật (Chrome, Safari 26, Android): mọi ảnh và bài thử tới giờ đều vẽ bằng CPU.
 4. Lô component tiếp theo chỉ mở khi Linh bảo làm.
 
@@ -171,6 +172,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Thêm gói `shaders` (MIT, Shader Effects Inc.) | Linh yêu cầu đưa toàn bộ vào kho. Viết lại 201 shader bằng WebGL2 vừa phí công vừa kém bản gốc. Đánh đổi: engine khoảng 300 KB và cần WebGPU, nên mọi đoạn Usage đều nạp trễ, và luôn có ảnh chờ |
 | 23/12/2026 | Khung Shader Stage tắt số liệu sử dụng mà gói này tự gửi về shaders.com | Người dán component về không biết trang của họ đang gửi gì đi. Muốn bật thì sửa một chữ trong file |
 | 23/12/2026 | File, thông số và núm chỉnh của shader do script sinh từ gói đang cài; bố cục, màu và lời giới thiệu viết tay ở `data/shaders/` | Nâng gói là thấy ngay thông số nào đổi, không phải sửa 201 file |
+| 23/12/2026 | Đoạn Usage của shader dùng ảnh mẫu trên mạng, chỗ đặt ảnh của người dùng nằm trong ghi chú | Trỏ tới `/your-photo.jpg` thì dán xong chỉ thấy khung trắng: 90 shader từng như vậy. `generate` chặn đoạn Usage nào trỏ tới file người dùng chưa có |
 | 23/12/2026 | Shader có khu riêng, không trộn vào 14 danh mục | 201 món cùng một kiểu sẽ lấn hết 234 component; số đếm cũng để riêng để không ai hiểu nhầm |
 | 23/12/2026 | Ô shader trong lưới chạy ngay trong trang, không qua iframe như component | Shader không có lớp nổi hay breakpoint cần cô lập, và cả lưới dùng chung một engine nên rê là chạy |
 | 23/12/2026 | Shader nào kéo giãn mép thì ảnh nền phóng lên 1,002 lần | Gói gốc làm tròn số lệch ra ngoài ảnh ở khoảng một phần tư số cỡ khung, có lúc trống gần nửa khung. Đánh đổi: mất một điểm ảnh ở mép |
