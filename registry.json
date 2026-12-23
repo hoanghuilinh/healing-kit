@@ -2946,6 +2946,24 @@
       ]
     },
     {
+      "name": "two-minds",
+      "type": "registry:ui",
+      "title": "Two Minds",
+      "description": "Two answers to one question, part by part, with the numbers they do not agree on marked. Keep one whole, or take the best of both.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/two-minds/two-minds.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "unfold-card",
       "type": "registry:ui",
       "title": "Unfold Card",

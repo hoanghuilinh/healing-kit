@@ -172,6 +172,7 @@ export const demos = {
   "true-crop": dynamic(() => import("@/registry/kit/true-crop/demo")),
   "turn-it-up": dynamic(() => import("@/registry/kit/turn-it-up/demo")),
   "turn-over": dynamic(() => import("@/registry/kit/turn-over/demo")),
+  "two-minds": dynamic(() => import("@/registry/kit/two-minds/demo")),
   "unfold-card": dynamic(() => import("@/registry/kit/unfold-card/demo")),
   "voice-pebble": dynamic(() => import("@/registry/kit/voice-pebble/demo")),
   "waitlist-page": dynamic(() => import("@/registry/kit/waitlist-page/demo")),

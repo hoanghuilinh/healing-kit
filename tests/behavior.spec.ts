@@ -3636,10 +3636,39 @@ test("pecking-order trên màn cảm ứng: kéo hàng thì cuộn trang, kéo t
   await swipe(120, box.y + 200, box.y + 20);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(20);
   expect(await order()).toEqual(start);
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(async () => {
     if ((await order()).join() === start.join()) await swipe(box.x + 20, box.y + 20, box.y + 105);
     expect(await order()).toEqual(["garlic", "gate", "roofer", "line", "fence", "knives", "photos"]);
   }).toPass();
   await context.close();
+});
+
+test("two-minds: tô chỗ hai bên nói khác, giữ cả một bên rồi đổi từng ý, ghép thành một câu trả lời", async ({ page }) => {
+  await open(page, "two-minds", 1000);
+  await expect(page.locator("mark")).toHaveText(["300 g", "12%", "325 g", "2 hours", "24 hours", "with a pin", "Never use a pin", "220 °C", "12 minutes", "280 °C", "6 minutes"]);
+  const use = page.getByRole("button", { name: "Use this answer" });
+  await expect(use).toHaveAttribute("aria-disabled", "true");
+  await expect(async () => {
+    await page.getByRole("button", { name: /^Keep all of it.*Flint$/ }).click();
+    await expect(page.getByText("5 from Flint", { exact: true })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Mỗi ý là một nhóm radio, phím mũi tên đổi bên.
+  const rest = page.getByRole("group", { name: "Rest" });
+  await rest.getByRole("radio", { name: "Flint" }).focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(rest.getByRole("radio", { name: "Fern" })).toBeChecked();
+  await page.getByRole("group", { name: "Leftovers" }).getByText("Says nothing about this.").click();
+  await expect(page.getByText("2 from Fern, 3 from Flint", { exact: true })).toBeVisible();
+  await use.click();
+  const answer = page.getByText("2 from Fern, 3 from Flint", { exact: true });
+  await expect(answer).toBeFocused();
+  await expect(page.getByText("Leave it on the counter for 2 hours, under a damp cloth.")).toBeVisible();
+  await expect(page.getByText("Freeze the dough you do not use")).toHaveCount(0);
+  await expect(page.getByText("24 hours")).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare again" }).click();
+  await expect(use).toBeFocused();
+  await expect(rest.getByRole("radio", { name: "Fern" })).toBeChecked();
+  await tune(page, { marks: false });
+  await expect(page.locator("mark")).toHaveCount(0);
 });

@@ -3552,6 +3552,28 @@
     "tile": 640
   },
   {
+    "slug": "two-minds",
+    "title": "Two Minds",
+    "kind": "AI response comparison",
+    "description": "Two answers to one question, part by part, with the numbers they do not agree on marked. Keep one whole, or take the best of both.",
+    "category": "ai",
+    "tags": [
+      "compare",
+      "a/b",
+      "side by side",
+      "model comparison",
+      "pick",
+      "merge",
+      "diff",
+      "llm"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "unfold-card",
     "title": "Unfold Card",
     "kind": "expandable card",
