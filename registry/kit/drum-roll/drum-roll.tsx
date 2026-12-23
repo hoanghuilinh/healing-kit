@@ -92,8 +92,7 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
     live.current.frame = 0;
     if (wheel.current) wheel.current.style.scrollSnapType = "";
   };
-  const roll = (to: number) => {
-    const node = wheel.current!;
+  const roll = (node: HTMLElement, to: number) => {
     const aim = (live.current.aim = Math.max(0, Math.min(last, Math.round(to))));
     halt();
     const from = node.scrollTop / row;
@@ -127,10 +126,10 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
       clearTimeout(now.clock);
     };
   }, [row]);
-  const follow = React.useEffectEvent(() => {
-    if (live.current.aim !== at) roll(at);
+  const follow = React.useEffectEvent((node: HTMLElement) => {
+    if (live.current.aim !== at) roll(node, at);
   });
-  React.useEffect(() => follow(), [at]);
+  React.useEffect(() => follow(wheel.current!), [at]);
 
   /** Tells the outside what is in front, once nothing moves any more. */
   const rest = () => {
@@ -154,7 +153,7 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
     rest();
   };
 
-  const type = (key: string) => {
+  const type = (node: HTMLElement, key: string) => {
     const now = live.current;
     clearTimeout(now.typing);
     now.typing = window.setTimeout(() => (now.typed = ""), 900);
@@ -163,7 +162,7 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
     now.typed += key;
     if (find(now.typed) < 0) now.typed = key;
     const found = find(now.typed);
-    if (found >= 0) roll(found);
+    if (found >= 0) roll(node, found);
   };
 
   return (
@@ -179,11 +178,11 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
         if (event.metaKey || event.ctrlKey || event.altKey) return;
         const aim = live.current.aim;
         const to = { ArrowDown: aim + 1, ArrowUp: aim - 1, PageDown: aim + 5, PageUp: aim - 5, Home: 0, End: last }[event.key];
-        if (to !== undefined) roll(to);
+        if (to !== undefined) roll(event.currentTarget, to);
         else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
           const beside = event.key === "ArrowRight" ? wheel.current!.nextElementSibling : wheel.current!.previousElementSibling;
           if (beside?.role === "listbox") (beside as HTMLElement).focus();
-        } else if (event.key.length === 1 && event.key !== " ") type(event.key);
+        } else if (event.key.length === 1 && event.key !== " ") type(event.currentTarget, event.key);
         else return;
         event.preventDefault();
       }}
@@ -212,16 +211,16 @@ function Wheel({ name, options, share = 1, at, row, ticks, onRest }: DrumRollWhe
         if (held.moved) {
           const fresh = held.trail.filter(([, time]) => event.timeStamp - time < 90);
           const speed = fresh.length > 1 ? (fresh.at(-1)![0] - fresh[0][0]) / Math.max(8, fresh.at(-1)![1] - fresh[0][1]) : 0;
-          return roll(where - (speed * 260) / row);
+          return roll(event.currentTarget, where - (speed * 260) / row);
         }
         // A press on what is further round the drum brings it to the front.
         const box = event.currentTarget.getBoundingClientRect();
         const off = (event.clientY - box.top - box.height / 2) / row / RADIUS;
-        roll(where + (Math.asin(Math.max(-1, Math.min(1, off))) * 180) / Math.PI / TURN);
+        roll(event.currentTarget, where + (Math.asin(Math.max(-1, Math.min(1, off))) * 180) / Math.PI / TURN);
       }}
-      onPointerCancel={() => {
+      onPointerCancel={(event) => {
         hand.current = null;
-        roll(live.current.front);
+        roll(event.currentTarget, live.current.front);
       }}
       className="relative h-[calc(var(--row)*5)] min-w-0 cursor-grab snap-y snap-mandatory [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl mask-[linear-gradient(transparent,#000_28%,#000_72%,transparent)] outline-none before:pointer-events-none before:sticky before:top-[calc(var(--row)*2)] before:-mb-[var(--row)] before:block before:h-(--row) before:rounded-2xl focus-visible:before:ring-3 focus-visible:before:ring-ring/50 focus-visible:before:ring-inset active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       style={{ flex: `${share} 1 0`, "--at": first } as React.CSSProperties}

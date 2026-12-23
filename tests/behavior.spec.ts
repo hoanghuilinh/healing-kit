@@ -3589,6 +3589,8 @@ test("pecking-order: kéo lên thì vạch dời theo, phím và menu cũng xế
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
   // Kéo bằng chuột lên hàng 2, giữ thử, Esc thì về như cũ.
   const drag = async (name: string, over: string) => {
+    // Hàng còn đang trượt về chỗ thì toạ độ vừa đo đã cũ khi chuột tới nơi, và chuột nhấc nhầm hàng khác.
+    await expect.poll(() => rows.evaluateAll((all) => all.some((one) => one.getAnimations().length > 0))).toBe(false);
     const from = (await grip(name).boundingBox())!;
     const to = (await grip(over).boundingBox())!;
     await page.mouse.move(from.x - 200, from.y + 20);
@@ -4194,7 +4196,7 @@ test("step-back: vuốt ngang trên điện thoại sang tranh bên cạnh", asy
 
 test("rubber-stamp: bấm thì con dấu tự bay tới đóng, bấm Undo thì mực mờ đi", async ({ page }) => {
   await open(page, "rubber-stamp", 900);
-  const stamp = page.getByRole("button", { name: "Approve the request" });
+  const stamp = page.getByRole("button", { name: "Mark the request as approved" });
   const mark = page.getByRole("img", { name: "Approved, Office of good ideas" });
   const home = (await stamp.boundingBox())!;
   await expect(mark).toHaveCount(0);
@@ -4219,7 +4221,7 @@ test("rubber-stamp: bấm thì con dấu tự bay tới đóng, bấm Undo thì 
 
 test("rubber-stamp: kéo tới đâu đóng ở đó, thả ngoài tờ giấy thì con dấu quay về, không để lại mực", async ({ page }) => {
   await open(page, "rubber-stamp", 900);
-  const stamp = page.getByRole("button", { name: "Approve the request" });
+  const stamp = page.getByRole("button", { name: "Mark the request as approved" });
   const mark = page.getByRole("img", { name: "Approved, Office of good ideas" });
   const paper = (await page.getByRole("article").boundingBox())!;
   const home = (await stamp.boundingBox())!;
@@ -4303,4 +4305,107 @@ test("in-other-words: chữ do nơi khác viết, tới từng đoạn, thì n�
   await tune(page, { versions: undefined, text: "At noon the boat leaves" });
   await expect(words).toHaveCount(5);
   expect((await keys()).slice(3)).toEqual(before.slice(1));
+});
+
+test("fine-tune: kéo ngang thì số chạy theo thước, tay càng xa càng mịn, Esc thì trả lại", async ({ page }) => {
+  await open(page, "fine-tune", 1100);
+  const size = page.getByRole("spinbutton", { name: "Size" });
+  const field = (await size.locator("xpath=../..").boundingBox())!;
+  const [x, y] = [field.x + 40, field.y + field.height / 2];
+  const ruler = page.locator("[popover]").first();
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 30, y, { steps: 5 });
+    await expect(ruler).toBeVisible({ timeout: 300 });
+  }).toPass();
+  // 3px một nấc: đi 30px là thêm 10.
+  await expect(size).toHaveValue("74");
+  // Ra xa 220px thì mỗi nấc dài gấp mười lần, nên đi thêm 30px chỉ được một nấc.
+  await page.mouse.move(x + 30, y + 230);
+  await expect(size).toHaveValue("74");
+  await page.mouse.move(x + 60, y + 230, { steps: 5 });
+  await expect(size).toHaveValue("75");
+  await page.keyboard.press("Escape");
+  await expect(size).toHaveValue("64");
+  await expect(ruler).toBeHidden();
+  await page.mouse.move(x + 90, y);
+  await expect(size).toHaveValue("64");
+  await page.mouse.up();
+  // Kéo hết cỡ thì dừng ở giới hạn, thả ra thì giữ số mới và không nhảy vào ô.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 200, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(size).toHaveValue("96");
+  await expect(size).not.toBeFocused();
+  await expect(ruler).toBeHidden();
+});
+
+test("fine-tune: bấm thì gõ được, gõ phép tính cũng xong, phím mũi tên đi từng nấc", async ({ page }) => {
+  await open(page, "fine-tune", 1100);
+  const size = page.getByRole("spinbutton", { name: "Size" });
+  const field = (await size.locator("xpath=../..").boundingBox())!;
+  await expect(async () => {
+    await page.mouse.click(field.x + 40, field.y + field.height / 2);
+    await expect(size).toBeFocused({ timeout: 300 });
+  }).toPass();
+  await page.keyboard.type("(12+4)*2.5px");
+  await expect(page.getByText("= 40")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(size).toHaveValue("40");
+  // Sau Enter thì cả số được chọn, gõ tiếp là thay. Bắt đầu bằng dấu thì tính tiếp từ số cũ.
+  await page.keyboard.type("+8");
+  await page.keyboard.press("Enter");
+  await expect(size).toHaveValue("48");
+  await page.keyboard.type("rubbish");
+  await page.keyboard.press("Enter");
+  await expect(size).toHaveValue("48");
+  await page.keyboard.press("Shift+ArrowUp");
+  await page.keyboard.press("ArrowDown");
+  await expect(size).toHaveValue("57");
+  await page.keyboard.type("900");
+  await page.keyboard.press("Escape");
+  await expect(size).toHaveValue("57");
+  await page.keyboard.type("900");
+  await page.keyboard.press("Tab");
+  await expect(size).toHaveValue("96");
+  // Số âm hiện bằng dấu trừ thật, trình đọc màn hình vẫn nhận số.
+  const spacing = page.getByRole("spinbutton", { name: "Spacing" });
+  await spacing.fill("-7,4");
+  await page.keyboard.press("Enter");
+  await expect(spacing).toHaveValue("\u22127");
+  await expect(spacing).toHaveAttribute("aria-valuenow", "-7");
+});
+
+test("fine-tune trên màn cảm ứng: vuốt ngang thì chỉnh số, vuốt dọc vẫn cuộn trang", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 600 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/fine-tune");
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, x?: number, y?: number) => cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: x === undefined ? [] : [{ x, y: y! }] }).catch(() => {});
+  const lines = page.getByRole("spinbutton", { name: "Lines" });
+  await lines.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    await touch("touchEnd");
+    const box = (await lines.locator("xpath=../..").boundingBox())!;
+    const [x, y] = [box.x + 60, box.y + box.height / 2];
+    await touch("touchStart", x, y);
+    for (let i = 1; i <= 10; i++) await touch("touchMove", x + i * 6, y);
+    await expect(page.locator("[popover]").nth(3)).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await touch("touchEnd");
+  await expect(page.locator("[popover]").nth(3)).toBeHidden();
+  expect(Number(await lines.inputValue())).toBeGreaterThan(1.15);
+  const kept = await lines.inputValue();
+  const before = await page.evaluate(() => window.scrollY);
+  const box = (await lines.locator("xpath=../..").boundingBox())!;
+  const [x, y] = [box.x + 60, box.y + box.height / 2];
+  await touch("touchStart", x, y);
+  for (let i = 1; i <= 10; i++) await touch("touchMove", x, y + i * 8);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before);
+  await expect(lines).toHaveValue(kept);
+  await context.close();
 });

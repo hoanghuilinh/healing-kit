@@ -10,7 +10,7 @@ const ROWS = [
 export default function RubberStampDemo(props: Partial<RubberStampProps>) {
   return (
     <div className="grid min-h-svh grid-cols-[minmax(0,34rem)] content-center justify-center p-5">
-      <RubberStamp label="Approved" note="Office of good ideas" action="Approve the request" hint="Press the stamp, or drag it where you want it." spot={[72, 82]} {...props}>
+      <RubberStamp label="Approved" note="Office of good ideas" action="Mark the request as approved" hint="Press the stamp, or drag it where you want it." spot={[72, 82]} {...props}>
         <article className="rounded-md border bg-card px-6 pt-7 pb-24 text-card-foreground shadow-sm sm:px-9">
           <h2 className="text-2xl font-semibold tracking-tight text-balance">Request to bring a dog to work</h2>
           <dl className="mt-5 divide-y border-y text-sm">

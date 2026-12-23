@@ -119,7 +119,7 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
   };
 
   /** A finger has the phone's own menu above it, and near the top of the screen there is no room there. */
-  const below = (at: Box[]) => window.matchMedia("(pointer: coarse)").matches || text.current!.getBoundingClientRect().top + (at[0]?.y ?? 0) < 72;
+  const below = (host: HTMLElement, at: Box[]) => window.matchMedia("(pointer: coarse)").matches || host.getBoundingClientRect().top + (at[0]?.y ?? 0) < 72;
 
   // Reads the selection once the hand is off the mouse, so the tools never run after it.
   const read = React.useEffectEvent((host: HTMLElement) => {
@@ -134,7 +134,7 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     setWriting(null);
     setCopied(false);
     const at = lines(range, host.getBoundingClientRect());
-    setHeld({ start, end: start + range.toString().length, at, under: below(at) });
+    setHeld({ start, end: start + range.toString().length, at, under: below(host, at) });
   });
   React.useEffect(() => {
     const [node, host] = [root.current!, text.current!];
@@ -190,7 +190,7 @@ export function MarginNote({ ref, marks: controlled, defaultMarks = [], onMarksC
     setWriting(null);
     setCopied(false);
     const at = boxes[one.id] ?? [];
-    setHeld({ start: one.start, end: one.end, id: one.id, at, under: below(at) });
+    setHeld({ start: one.start, end: one.end, id: one.id, at, under: below(text.current!, at) });
   };
 
   // The tools sit over the first line, and move sideways before they leave the text.

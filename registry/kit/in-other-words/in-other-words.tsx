@@ -79,9 +79,9 @@ function Words({ text, className, style }: { text: string; className?: string; s
   const ghosts = React.useRef<HTMLDivElement>(null);
   const seats = React.useRef(new Map<string, { x: number; y: number; text: string }>());
 
-  const measure = () => new Map([...line.current!.querySelectorAll<HTMLElement>("[data-word]")].map((node) => [node.dataset.word!, { x: node.offsetLeft, y: node.offsetTop, text: node.textContent! }]));
+  const measure = (node: HTMLElement) => new Map([...node.querySelectorAll<HTMLElement>("[data-word]")].map((word) => [word.dataset.word!, { x: word.offsetLeft, y: word.offsetTop, text: word.textContent! }]));
   React.useLayoutEffect(() => {
-    const [before, after] = [seats.current, measure()];
+    const [before, after] = [seats.current, measure(line.current!)];
     seats.current = after;
     if (!before.size || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     for (const node of line.current!.querySelectorAll<HTMLElement>("[data-word]")) {
@@ -107,8 +107,9 @@ function Words({ text, className, style }: { text: string; className?: string; s
     }
   }, [now.words]);
   React.useEffect(() => {
-    const resize = new ResizeObserver(() => (seats.current = measure()));
-    resize.observe(line.current!);
+    const node = line.current!;
+    const resize = new ResizeObserver(() => (seats.current = measure(node)));
+    resize.observe(node);
     return () => resize.disconnect();
   }, []);
 

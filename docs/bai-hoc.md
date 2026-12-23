@@ -239,3 +239,19 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Đếm bằng vạch tay: từ 2000 vạch trở lên thì mỗi vạch tính cho nhiều đơn vị, và nói rõ một vạch là bao nhiêu.
 - Ô `palette` trong `controls` cần `options` dạng `{"Tên": "#mã"}` và `default` là tên.
 - `onPointerEnter` của React không chạy khi phần tử che bên trên bị gỡ ngay dưới con trỏ (lớp nền hộp thoại vừa đóng). Thứ hiện ra ngay sau một lớp phủ thì dùng `onPointerOver`. Lỗi này chỉ hiện 1 lần trong 6, test chập chờn ở CI mới lộ ra: test chập chờn thì tìm nguyên nhân, đừng chỉ chạy lại.
+
+## Từ lô 25
+
+- `mask-image` cắt cả bóng đổ. Muốn bóng tràn ra ngoài thì `mask-clip: no-clip`, kèm `mask-size: 200%` và `mask-position: center`, không thì mặt nạ lặp lại ở phần tràn ra và hiện thành các cung lạ.
+- Phần tử sẽ bị phóng to nhiều lần (máy quay bay tới một bức tranh): dàn ở cỡ gấp 4 rồi `scale: 1/4`. Trình duyệt làm tròn vị trí theo pixel của cỡ dàn, nên dàn nhỏ rồi phóng to thì khung lệch vài pixel. Vị trí thì đo bằng `getBoundingClientRect`, vì `offsetLeft` cũng bị làm tròn.
+- Chữ "in ra giấy" bằng SVG filter: độ loang vừa phải thôi. Bản đầu của Rubber Stamp ăn mất nét, chữ APPROVED thành "AI PROVED".
+- Hai trạng thái của một hàng (dòng gợi ý, rồi nút Undo) phải cùng chiều cao, không thì trang nhảy đúng lúc người ta vừa bấm.
+- Chữ tự viết lại: giữ `key` của từ cũ bằng dãy con chung dài nhất (LCS), từ dài đổi chỗ thì ghép thêm. Từ giữ nguyên trượt bằng `element.animate`, từ mới tô nền. Dấu cách nằm trong cùng khối với từ (`white-space: pre`) để vệt tô liền mạch.
+- Bảng hai chiều (XY pad) với trình đọc màn hình là hai `input type="range"`. Mũi tên nào thì focus sang thanh của chiều đó, người nhìn vẫn chỉ thấy một chấm.
+- Giá trị `borderRadius` và `borderBottomLeftRadius` cùng lúc trong `style` thì React cảnh báo khi đổi. Viết đủ bốn góc trong một chuỗi.
+- Nội dung chạy liên tục (đồng hồ hẹn giờ) nằm trong vùng `aria-live` thì bị đọc mỗi giây. Bọc nó bằng `aria-live="off"`.
+- Sửa gì sau lần `generate` cuối cũng phải chạy lại, kể cả đổi một dòng class: CI so file sinh từng byte.
+- Luật `kit/late-ref` giờ bắt cả đường vòng: hàm phụ của component đọc `ref.current!` mà được gọi từ observer, rAF hay `useEffectEvent`. Hàm phụ kiểu đó nhận phần tử làm tham số. Lần đầu bật đã tìm ra 5 chỗ ở các món cũ.
+- Test đo toạ độ của thứ vừa đổi chỗ thì chờ nó đứng yên trước (`getAnimations().length === 0`). Máy tải nặng thì chuột tới nơi sau khi hàng đã trượt đi, và nhấc nhầm hàng khác.
+- Kéo rồi bấm Esc để huỷ: nút chuột vẫn đang giữ, nên cú thả sau đó vẫn sinh ra `click`. Giữ trạng thái "đã huỷ" tới lúc thả rồi mới quên.
+- Tên của nút (aria-label) phải chứa chữ đang hiện trên nút, vì người điều khiển bằng giọng nói đọc chữ họ thấy. axe báo `label-content-name-mismatch`.

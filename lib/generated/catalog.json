@@ -793,6 +793,31 @@
     "tile": 1100
   },
   {
+    "slug": "fine-tune",
+    "title": "Fine Tune",
+    "kind": "scrubbable number input",
+    "description": "A number you set by dragging. A ruler comes out under your hand, and moving away from it brings the marks further apart. Or type a sum.",
+    "category": "forms",
+    "tags": [
+      "number",
+      "input",
+      "slider",
+      "scrub",
+      "drag",
+      "stepper",
+      "property panel",
+      "inspector",
+      "ruler",
+      "figma",
+      "calculator"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 800
+  },
+  {
     "slug": "finish-my-line",
     "title": "Finish My Line",
     "kind": "AI autocomplete textarea",

@@ -24,8 +24,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 21 xong: Frame by Frame (phim chạy theo cuộn), Turn It Up (núm vặn), Cheat Sheet (bảng phím tắt, bấm phím để hỏi), Change Hats (đổi workspace), Call by Name (ô nhắc tên), Paint and Ask (chạm một vật trong ảnh rồi nhờ AI sửa), Lucky Coin (thẻ cào), Good Company (bức tường logo khách).
 - Lô 22 xong: Open Hours (giờ mở cửa biết đang mấy giờ ở cửa), Long Distance (ô số điện thoại), Quick Word (góp ý, chỉ vào chỗ muốn nói), Who to Ask (sơ đồ tổ chức tìm theo việc cần hỏi), Look Closer (máy quay bay tới vật trong ảnh), Your Name Here (code điền tên một lần, đổi mọi chỗ), Docs Page (trang tài liệu nhớ bước đang làm), Changelog Page (trang thay đổi tính từ bản đang dùng).
 - Lô 23 xong: All Around (xem 360 độ), Life Size (xem đúng cỡ thật trên màn hình), Save The Date (thêm vào lịch), Good Seats (chọn ghế, thấy sân khấu từ chỗ ngồi), Show Of Hands (bình chọn, mỗi chấm một người), Loose Letters (chữ rơi có vật lý), Product Page (trang bán một món), Resume Page (CV theo tỉ lệ thời gian, in vừa một tờ).
-- Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn). Tổng 192 component `stable`.
-- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 20 bộ theo việc đang làm (mới: blog đồ ăn, màn hình lỗi và chờ, cộng đồng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
+- Lô 24 xong: Pool Light (nền ánh nước hồ bơi), Look Outside (24 giờ tới thành một phong cảnh: đồi là nhiệt độ, trời là thời tiết), Pecking Order (danh sách kéo để xếp thứ tự), Two Minds (so hai câu trả lời của AI theo từng ý), Still Up (tình trạng dịch vụ 90 ngày), Think Twice (hộp xác nhận xoá có vài giây đổi ý), Keep Count (con số viết bằng vạch đếm tay), Recipe Page (trang công thức tính theo số người ăn).
+- Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn). Tổng 200 component `stable`.
+- Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 21 bộ theo việc đang làm (mới: blog đồ ăn, màn hình lỗi và chờ, cộng đồng, công cụ sáng tác), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
@@ -36,7 +37,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
-3. Lô 25: bộ chọn kiểu bánh xe, khung chia đôi kéo được, ô số kéo ngang, thư viện ảnh kéo vô tận, biểu đồ gantt, bình luận theo luồng, cửa sổ hỗ trợ, trang trạng thái, cùng các ý mới.
+3. Lô 26: thư viện ảnh kéo vô tận, biểu đồ gantt, cửa sổ hỗ trợ, ô số kéo ngang, bình luận theo luồng, kéo để tải lại, chọn gradient, trang trạng thái dịch vụ. Lô 27 trở đi: radar, xem JSON, vuốt để thao tác, tìm cửa hàng gần đây, so hai bản code, trang hoá đơn, màn hình chờ mở trang.
 
 ## Chờ Linh
 

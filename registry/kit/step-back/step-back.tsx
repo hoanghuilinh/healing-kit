@@ -113,8 +113,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
     trip.current = { from: view.current, began: performance.now(), top: window.scrollY };
     setNear(to);
   };
-  const leave = () => {
-    const node = root.current!;
+  const leave = (node: HTMLElement) => {
     if (part(node, "label").contains(document.activeElement)) shots(node)[near]?.focus({ preventScroll: true });
     walk(-1);
   };
@@ -156,10 +155,10 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
     hello.inert = p > 0.1 || near >= 0;
     return t < 1;
   });
-  const scrolled = React.useEffectEvent(() => {
+  const scrolled = React.useEffectEvent((node: HTMLElement) => {
     // The page may move a little by itself when a picture gets the focus. Anything after that is someone leaving.
     if (performance.now() - trip.current.began < 250) trip.current.top = window.scrollY;
-    else if (near >= 0 && Math.abs(window.scrollY - trip.current.top) > 40) leave();
+    else if (near >= 0 && Math.abs(window.scrollY - trip.current.top) > 40) leave(node);
   });
 
   React.useEffect(() => {
@@ -174,7 +173,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
       if (visible) frame ||= requestAnimationFrame(loop);
     };
     const onScroll = () => {
-      scrolled();
+      scrolled(node);
       ask();
     };
     const seen = new IntersectionObserver(([entry]) => {
@@ -236,7 +235,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
       onKeyDown={(event) => {
         if (near < 0) return;
         const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-        if (event.key === "Escape") leave();
+        if (event.key === "Escape") leave(event.currentTarget);
         else if (way) beside(way[0], way[1]);
         else return;
         event.preventDefault();
@@ -256,7 +255,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
           data-part="wall"
           className="absolute inset-0 flex origin-top-left items-center justify-center gap-[5cqw] px-[4cqw] pt-[3cqh] pb-[15cqh] opacity-0 group-data-ready/stage:opacity-100 portrait:flex-col portrait:gap-[3.5cqh] portrait:pb-[9cqh] noscript:opacity-100"
           style={{ "--wide": wide.width / wide.height, "--tall": tall.width / tall.height, "--space": children ? "62cqw" : "88cqw", "--height": children ? "54cqh" : "80cqh" } as React.CSSProperties}
-          onClick={() => near >= 0 && leave()}
+          onClick={() => near >= 0 && leave(root.current!)}
         >
           {/* Light from the ceiling, and the floor. Both go on past the edges, in case you stand near one. */}
           <div aria-hidden className="absolute -inset-x-full top-0 h-[70%] bg-radial-[ellipse_30%_100%_at_50%_0%] from-white/60 to-transparent dark:from-white/6" />
@@ -297,7 +296,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
                       event.stopPropagation();
                       // Not every browser does this by itself, and the arrow keys need it.
                       event.currentTarget.focus({ preventScroll: true });
-                      if (near === i) leave();
+                      if (near === i) leave(root.current!);
                       else walk(i);
                     }}
                     onFocus={(event) => {
@@ -354,7 +353,7 @@ export function StepBack({ ref, pictures, opening, children, shade = 0.35, lengt
                 <Icon className="size-5" />
               </button>
             ))}
-            <button type="button" onClick={leave} className="ml-1 h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <button type="button" onClick={() => leave(root.current!)} className="ml-1 h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring">
               Step back
             </button>
           </div>

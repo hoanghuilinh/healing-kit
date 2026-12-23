@@ -231,7 +231,8 @@ export function RubberStamp({
               <button
                 ref={stamp}
                 type="button"
-                aria-label={action}
+                // People who speak to their computer say what they see on it.
+                aria-label={action.toLowerCase().includes(label.toLowerCase()) ? action : `${action}: ${label}`}
                 onClick={onClick}
                 onPointerDown={(event) => {
                   if (busy.current || event.button !== 0) return;

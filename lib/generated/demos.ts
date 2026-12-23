@@ -39,6 +39,7 @@ export const demos = {
   "feature-loop": dynamic(() => import("@/registry/kit/feature-loop/demo")),
   "file-drop": dynamic(() => import("@/registry/kit/file-drop/demo")),
   "fine-sand": dynamic(() => import("@/registry/kit/fine-sand/demo")),
+  "fine-tune": dynamic(() => import("@/registry/kit/fine-tune/demo")),
   "finish-my-line": dynamic(() => import("@/registry/kit/finish-my-line/demo")),
   "first-snow": dynamic(() => import("@/registry/kit/first-snow/demo")),
   "first-steps": dynamic(() => import("@/registry/kit/first-steps/demo")),

@@ -663,6 +663,21 @@
       ]
     },
     {
+      "name": "fine-tune",
+      "type": "registry:ui",
+      "title": "Fine Tune",
+      "description": "A number you set by dragging. A ruler comes out under your hand, and moving away from it brings the marks further apart. Or type a sum.",
+      "files": [
+        {
+          "path": "registry/kit/fine-tune/fine-tune.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "finish-my-line",
       "type": "registry:ui",
       "title": "Finish My Line",

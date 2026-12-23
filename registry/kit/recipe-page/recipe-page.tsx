@@ -358,7 +358,7 @@ export function RecipePage({ name, line, minutes, facts = [], picture, photo, pe
           <ol ref={list} className="mt-2">
             {steps.map((one, i) => (
               <li key={one.title} data-step={i} data-off={(reading !== undefined && reading !== i) || undefined} className="flex gap-5 py-7 transition-colors duration-300 motion-reduce:transition-none lg:min-h-[38svh] lg:data-off:text-muted-foreground">
-                <span aria-hidden className="w-7 shrink-0 text-2xl leading-7 font-semibold text-muted-foreground tabular-nums">
+                <span aria-hidden className="w-7 shrink-0 text-2xl leading-7 font-semibold text-muted-foreground">
                   {i + 1}
                 </span>
                 <div className="min-w-0">
@@ -408,8 +408,9 @@ export function RecipePage({ name, line, minutes, facts = [], picture, photo, pe
                   <XmarkIcon size={22} />
                 </Dialog.Close>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-8 lg:px-10">
-                <div key={step} aria-live="polite" className="my-auto transition-[opacity,translate] duration-400 ease-out motion-reduce:transition-none starting:translate-x-4 starting:opacity-0">
+              {/* Reads out each new step, but not the timer as it runs. */}
+              <div aria-live="polite" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-8 lg:px-10">
+                <div key={step} className="my-auto transition-[opacity,translate] duration-400 ease-out motion-reduce:transition-none starting:translate-x-4 starting:opacity-0">
                   <Dialog.Title className="font-medium text-muted-foreground">
                     <span className="sr-only">
                       Step {step + 1} of {steps.length}:{" "}
@@ -417,7 +418,7 @@ export function RecipePage({ name, line, minutes, facts = [], picture, photo, pe
                     {now.title}
                   </Dialog.Title>
                   <p className="mt-3 text-3xl leading-[1.35] font-medium tracking-tight text-pretty text-foreground/80 sm:text-4xl sm:leading-[1.35]">{write(now.text)}</p>
-                  {clock(now.timer, true)}
+                  <div aria-live="off">{clock(now.timer, true)}</div>
                 </div>
               </div>
               {shelf}
