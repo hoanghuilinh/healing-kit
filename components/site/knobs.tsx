@@ -132,6 +132,8 @@ interface SliderProps {
   max: number;
   step: number;
   unit?: string;
+  /** Says 0 to 1 as 0% to 100%. */
+  percent?: boolean;
   value: number | null;
   /** Where it was to begin with: marked on the track, and the thumb catches on it. */
   home: number | null;
@@ -141,10 +143,10 @@ interface SliderProps {
   onChange: (value: number) => void;
 }
 
-function Slider({ id, name, min, max, step, unit, value, home, idle = "moving", back, onChange }: SliderProps) {
+function Slider({ id, name, min, max, step, unit, percent, value, home, idle = "moving", back, onChange }: SliderProps) {
   const byHand = React.useRef(false);
   const share = (n: number) => (n - min) / (max - min);
-  const shown = value === null ? idle : `${value}${unit ? ` ${unit}` : ""}`;
+  const shown = value === null ? idle : percent ? `${Math.round(value * 100)}%` : `${value}${unit ? ` ${unit}` : ""}`;
   return (
     <div>
       <div className="-mb-2 flex items-center gap-1 text-label">

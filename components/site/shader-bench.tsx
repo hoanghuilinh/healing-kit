@@ -93,7 +93,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           src={`/preview/shader?id=${entry.id}`}
           still={<img {...shaderPicture(entry.id)} sizes="(min-width: 1024px) 60vw, 100vw" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
           until="live"
-          onReport={(report) => report === "still" && setStill(true)}
+          onReport={({ kit }) => kit === "still" && setStill(true)}
           orders={[{ kit: "props", props }, ...(src ? [{ kit: "picture" as const, src: picture! }, { kit: "original" as const, show: bare }] : [])]}
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}

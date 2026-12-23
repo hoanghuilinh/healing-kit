@@ -6,7 +6,45 @@ import type { StageOrder, StageReport } from "./preview-stage";
 import { isShader, ShaderDemo } from "./shader-demo";
 import { useUrl } from "./use-url";
 
-/** Runs one shader alone in a frame, and takes orders from the page that holds the frame. The address says which one. */
+type Report = StageReport extends infer One ? (One extends StageReport ? Omit<One, "slug"> : never) : never;
+
+/** Takes orders from the page that holds the frame, and tells it how the shader is doing. */
+export function useOrders(stage: React.RefObject<HTMLElement | null>, slug: string, onOrder: (order: StageOrder, report: (what: Report) => void) => void) {
+  const take = React.useEffectEvent(onOrder);
+  React.useEffect(() => {
+    if (!slug) return;
+    const report = (what: Report) => window.parent !== window && window.parent.postMessage({ ...what, slug }, location.origin);
+    const listen = (event: MessageEvent<StageOrder>) => {
+      if (event.origin === location.origin && event.data?.kit) take(event.data, report);
+    };
+    window.addEventListener("message", listen);
+    report({ kit: "ready" });
+
+    // The page keeps its still picture until there is something to see here, or until it is clear that there will not be.
+    const node = stage.current!;
+    const look = () => {
+      const state = node.querySelector<HTMLElement>("[data-state]")?.dataset.state;
+      if (state === "poster") report({ kit: "still" });
+      if (state && state !== "waiting") tell();
+    };
+    const watch = new MutationObserver(look);
+    const wait = setTimeout(() => tell(), node.querySelector("form, button") ? 600 : 6000);
+    const tell = () => {
+      watch.disconnect();
+      clearTimeout(wait);
+      report({ kit: "live" });
+    };
+    watch.observe(node, { subtree: true, childList: true, attributeFilter: ["data-state"] });
+    look();
+    return () => {
+      window.removeEventListener("message", listen);
+      watch.disconnect();
+      clearTimeout(wait);
+    };
+  }, [stage, slug]);
+}
+
+/** Runs one shader alone in a frame. The address says which one. */
 export function ShaderPreview() {
   const [params] = useUrl();
   const id = params.get("id") ?? "";
@@ -16,42 +54,12 @@ export function ShaderPreview() {
   const [original, setOriginal] = React.useState(false);
   const [run, setRun] = React.useState(0);
 
-  React.useEffect(() => {
-    if (!id) return;
-    const report = (kit: StageReport["kit"]) => window.parent !== window && window.parent.postMessage({ kit, slug: id }, location.origin);
-    const listen = (event: MessageEvent<StageOrder>) => {
-      const order = event.data;
-      if (event.origin !== location.origin) return;
-      if (order?.kit === "props") setLook(order.props);
-      if (order?.kit === "picture") setPicture(order.src);
-      if (order?.kit === "original") setOriginal(order.show);
-      if (order?.kit === "replay") setRun((n) => n + 1);
-    };
-    window.addEventListener("message", listen);
-    report("ready");
-
-    // The page keeps its still picture until there is something to see here, or until it is clear that there will not be.
-    const node = stage.current!;
-    const look = () => {
-      const state = node.querySelector<HTMLElement>("[data-state]")?.dataset.state;
-      if (state === "poster") report("still");
-      if (state && state !== "waiting") tell();
-    };
-    const watch = new MutationObserver(look);
-    const wait = setTimeout(() => tell(), node.querySelector("form, button") ? 600 : 6000);
-    const tell = () => {
-      watch.disconnect();
-      clearTimeout(wait);
-      report("live");
-    };
-    watch.observe(node, { subtree: true, childList: true, attributeFilter: ["data-state"] });
-    look();
-    return () => {
-      window.removeEventListener("message", listen);
-      watch.disconnect();
-      clearTimeout(wait);
-    };
-  }, [id]);
+  useOrders(stage, id, (order) => {
+    if (order.kit === "props") setLook(order.props);
+    if (order.kit === "picture") setPicture(order.src);
+    if (order.kit === "original") setOriginal(order.show);
+    if (order.kit === "replay") setRun((n) => n + 1);
+  });
 
   return (
     <main ref={stage} className="stage">

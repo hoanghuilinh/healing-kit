@@ -4,13 +4,10 @@ import * as React from "react";
 import { Tabs } from "@base-ui/react/tabs";
 
 import type { TagPiece } from "@/lib/controls";
+import { escapeHtml, mark } from "@/lib/paint";
 
 import { CopyButton } from "./copy-button";
 import { useUrl } from "./use-url";
-
-/** Marks what has been tuned. A value over several lines is marked line by line, without the space before it. */
-const mark = (text: string) => text.split("\n").map((line, i, all) => `${/^ */.exec(line)![0]}<span data-tuned${all.length > 1 ? '="many"' : ""}>${escape(line.trimStart())}</span>`).join("\n");
-const escape = (text: string) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
 interface CodeViewProps {
   html: string;
@@ -58,7 +55,7 @@ export function CodeView({ html, file, copy, onCopy, values, tag, usage }: CodeV
     if (!tag) return;
     const was = (part: string) => [...node.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)].map((piece) => piece.innerHTML).join("\n");
     const pad = first.textContent.match(/^ */)![0];
-    first.innerHTML = pad + tag.map(({ text, prop, tuned }, i) => (tuned ? mark(text) : i && !prop ? escape(text) : was(prop ?? "<"))).join("");
+    first.innerHTML = pad + tag.map(({ text, prop, tuned }, i) => (tuned ? mark(text) : i && !prop ? escapeHtml(text) : was(prop ?? "<"))).join("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, html]);
 
@@ -74,14 +71,14 @@ export function CodeView({ html, file, copy, onCopy, values, tag, usage }: CodeV
 }
 
 /** Component, usage and props, one at a time. The open one is part of the address. */
-export function CodeTabs({ tuned, code, usage, props }: { tuned: boolean; code: React.ReactNode; usage: React.ReactNode; props: React.ReactNode }) {
+export function CodeTabs({ tuned, code, usage, props }: { tuned: boolean; code: React.ReactNode; usage: React.ReactNode; props?: React.ReactNode }) {
   const [params, patch] = useUrl();
   return (
     <Tabs.Root value={params.get("tab") ?? "code"} onValueChange={(next) => patch({ tab: next === "code" ? null : String(next) })} className="mt-16">
       <div className="flex flex-wrap items-center gap-x-6">
-        <h2 className="sr-only">Code and props</h2>
-        <Tabs.List className="flex gap-1" aria-label="Code and props">
-          {[["code", "Component"], ["usage", "Usage"], ["props", "Props"]].map(([key, text]) => (
+        <h2 className="sr-only">{props ? "Code and props" : "Code"}</h2>
+        <Tabs.List className="flex gap-1" aria-label={props ? "Code and props" : "Code"}>
+          {[["code", "Component"], ["usage", "Usage"], ...(props ? [["props", "Props"]] : [])].map(([key, text]) => (
             <Tabs.Tab key={key} value={key} className="h-11 rounded-full px-4 text-body text-muted-foreground hover:text-foreground data-active:bg-secondary data-active:font-medium data-active:text-foreground">
               {text}
             </Tabs.Tab>
@@ -91,7 +88,7 @@ export function CodeTabs({ tuned, code, usage, props }: { tuned: boolean; code: 
       </div>
       <Tabs.Panel value="code" keepMounted className="mt-4">{code}</Tabs.Panel>
       <Tabs.Panel value="usage" className="mt-4">{usage}</Tabs.Panel>
-      <Tabs.Panel value="props" className="mt-4">{props}</Tabs.Panel>
+      {props && <Tabs.Panel value="props" className="mt-4">{props}</Tabs.Panel>}
     </Tabs.Root>
   );
 }

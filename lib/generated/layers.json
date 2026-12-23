@@ -219,6 +219,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -226,6 +233,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -243,6 +257,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -277,6 +298,7 @@
     ],
     "name": "Ascii",
     "needs": true,
+    "bg": "#0d0c0b",
     "start": {
       "cellSize": 22,
       "gamma": 0.35,
@@ -400,6 +422,7 @@
       "hero background"
     ],
     "name": "Aurora",
+    "bg": "#050a18",
     "start": {
       "colorA": "#7c5cff",
       "colorB": "#3ef0a5",
@@ -704,6 +727,7 @@
       "line"
     ],
     "name": "Beam",
+    "bg": "#0b0710",
     "start": {
       "startPosition": {
         "x": 0.12,
@@ -833,6 +857,7 @@
     ],
     "name": "Bend",
     "needs": true,
+    "bg": "#0d1420",
     "start": {
       "strength": 0.62,
       "falloff": 0.2
@@ -900,6 +925,7 @@
       "shape"
     ],
     "name": "Blob",
+    "bg": "#f7e6d4",
     "start": {
       "colorA": "#ffb65c",
       "colorB": "#e63963",
@@ -1711,6 +1737,13 @@
         "prop": "bladeCount",
         "label": "Aperture blades",
         "group": "Aperture",
+        "when": {
+          "bladeShape": [
+            "blades",
+            "star",
+            "flower"
+          ]
+        },
         "type": "range",
         "min": 0,
         "max": 9,
@@ -1721,6 +1754,14 @@
         "prop": "bladeRotation",
         "label": "Blade rotation",
         "group": "Aperture",
+        "when": {
+          "bladeShape": {
+            "not": [
+              "circle",
+              "ring"
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 360,
@@ -1877,6 +1918,13 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "when": {
+          "speedVariance": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1960,6 +2008,7 @@
       "logo"
     ],
     "name": "BrushedMetal",
+    "bg": "#1a1c20",
     "start": {
       "lightColor": "#f2dcc0",
       "darkColor": "#3a2415",
@@ -2291,6 +2340,7 @@
       "logo"
     ],
     "name": "CarbonFiber",
+    "bg": "#3a3d42",
     "start": {
       "weaveScale": 22,
       "fiberSheen": 1.4,
@@ -2950,6 +3000,7 @@
     ],
     "name": "ChromaFlow",
     "pointer": true,
+    "bg": "#1a1030",
     "start": {
       "baseColor": "#e4572e",
       "upColor": "#ffcf70",
@@ -3110,6 +3161,7 @@
       "logo"
     ],
     "name": "Chrome",
+    "bg": "#0f1013",
     "start": {
       "curvature": 0.8,
       "waviness": 0.3,
@@ -3435,6 +3487,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -3442,6 +3501,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -3459,6 +3525,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -4038,6 +4111,7 @@
     ],
     "name": "CornerPin",
     "needs": true,
+    "bg": "#e9dfce",
     "start": {
       "topLeft": {
         "x": 0.2,
@@ -4257,6 +4331,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -4264,6 +4345,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -4281,6 +4369,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -4430,6 +4525,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -4437,6 +4539,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -4454,6 +4563,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -4803,6 +4919,13 @@
         "prop": "tintColor",
         "label": "Tint color",
         "group": "Tint",
+        "when": {
+          "tintIntensity": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#e8e0ff"
       },
@@ -4820,6 +4943,13 @@
         "prop": "tintPreserveLuminosity",
         "label": "Preserve luminosity",
         "group": "Tint",
+        "when": {
+          "tintIntensity": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "switch",
         "default": true
       },
@@ -5089,6 +5219,7 @@
     ],
     "name": "CursorTrail",
     "pointer": true,
+    "bg": "#121019",
     "start": {
       "colorA": "#ffd27a",
       "colorB": "#e0415f",
@@ -5635,6 +5766,7 @@
       "twinkle"
     ],
     "name": "DotGrid",
+    "bg": "#0c1220",
     "start": {
       "color": "#ffcf8a",
       "density": 22,
@@ -5973,6 +6105,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -5980,6 +6119,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -5997,6 +6143,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -6462,6 +6615,7 @@
       "matrix"
     ],
     "name": "FallingLines",
+    "bg": "#120d1c",
     "start": {
       "colorA": "#ffd9a3",
       "colorB": "#ff7a4d00",
@@ -7135,6 +7289,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -7142,6 +7303,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -7159,6 +7327,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -7614,6 +7789,7 @@
     ],
     "name": "Form3D",
     "needs": true,
+    "bg": "#1b0f14",
     "start": {
       "shape3d": {
         "type": "ribbon",
@@ -7879,6 +8055,7 @@
       "logo"
     ],
     "name": "Frost",
+    "bg": "#0a1622",
     "start": {
       "iceColor": "#5cc4f2",
       "density": 3,
@@ -8478,6 +8655,13 @@
         "prop": "tintColor",
         "label": "Tint color",
         "group": "Tint",
+        "when": {
+          "tintIntensity": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#ffffff"
       },
@@ -8495,6 +8679,13 @@
         "prop": "tintPreserveLuminosity",
         "label": "Preserve luminosity",
         "group": "Tint",
+        "when": {
+          "tintIntensity": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "switch",
         "default": true
       },
@@ -8728,6 +8919,7 @@
       "atmosphere"
     ],
     "name": "Godrays",
+    "bg": "#04222b",
     "start": {
       "center": {
         "x": 0.36,
@@ -8819,6 +9011,7 @@
       "logo"
     ],
     "name": "Goo",
+    "bg": "#f3e9d6",
     "start": {
       "gooColor": "#8fce3f",
       "translucency": 0.7,
@@ -9278,6 +9471,7 @@
       "background"
     ],
     "name": "Grid",
+    "bg": "#1c4a86",
     "start": {
       "color": "#ffffff4d",
       "cellColor": "#ffffff14",
@@ -9782,6 +9976,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -9789,6 +9990,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -9806,6 +10014,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -9839,6 +10054,7 @@
       "logo"
     ],
     "name": "Heatmap",
+    "bg": "#02010f",
     "start": {
       "innerGlow": 0.6,
       "outerGlow": 0.35,
@@ -10165,6 +10381,7 @@
       "logo"
     ],
     "name": "Hologram",
+    "bg": "#02090c",
     "start": {
       "color": "#6ff2d8",
       "brightness": 2.2,
@@ -10413,6 +10630,7 @@
       "logo"
     ],
     "name": "Holographic",
+    "bg": "#ece8e1",
     "start": {
       "foilScale": 1.2,
       "saturation": 0.7,
@@ -10677,6 +10895,7 @@
     ],
     "name": "InkFlow",
     "pointer": true,
+    "bg": "#0f1418",
     "start": {
       "colorMode": "custom",
       "color1": "#e4472e",
@@ -11350,6 +11569,7 @@
     ],
     "name": "KeyFrames",
     "needs": true,
+    "bg": "#101418",
     "start": {
       "trackers": 16,
       "threshold": 0.3,
@@ -11661,6 +11881,13 @@
         "prop": "noiseFrequency",
         "label": "Frequency",
         "group": "Noise",
+        "when": {
+          "noise": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -11671,6 +11898,13 @@
         "prop": "noiseOffset",
         "label": "Seed",
         "group": "Noise",
+        "when": {
+          "noise": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 1,
@@ -11907,6 +12141,7 @@
       "logo"
     ],
     "name": "LightEdge",
+    "bg": "#0b0a10",
     "start": {
       "stops": [
         {
@@ -12762,6 +12997,7 @@
       "logo"
     ],
     "name": "LiquidMetal",
+    "bg": "#d9d6d0",
     "start": {
       "turbulence": 0.9,
       "ripple": 3,
@@ -13082,6 +13318,7 @@
     ],
     "name": "MagneticFilings",
     "pointer": true,
+    "bg": "#f1ebdf",
     "start": {
       "colorA": "#2a2c30",
       "colorB": "#c8452b",
@@ -13760,6 +13997,7 @@
       "3d"
     ],
     "name": "Nebula",
+    "bg": "#05060d",
     "start": {
       "coreColor": "#ffd9a0",
       "gasColor": "#e2543f",
@@ -14733,6 +14971,7 @@
       "logo"
     ],
     "name": "Obsidian",
+    "bg": "#17171c",
     "start": {
       "iridescence": 1.2,
       "rimWidth": 0.7,
@@ -15305,6 +15544,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -15312,6 +15558,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -15329,6 +15582,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -15363,6 +15623,7 @@
     ],
     "name": "ParticleField",
     "needs": true,
+    "bg": "#0c0a0a",
     "start": {
       "count": 26000,
       "particleSize": 0.9,
@@ -15582,6 +15843,7 @@
     ],
     "name": "ParticleFlow",
     "warmup": 1500,
+    "bg": "#10201c",
     "start": {
       "colorA": "#8fd6bd",
       "colorB": "#ffd98e",
@@ -15745,6 +16007,7 @@
       "logo"
     ],
     "name": "Particles",
+    "bg": "#0d0f14",
     "start": {
       "colorA": "#ffd08a",
       "colorB": "#ff6a4d",
@@ -16184,6 +16447,7 @@
     ],
     "name": "Perspective",
     "needs": true,
+    "bg": "#f3b27a",
     "start": {
       "tilt": 64,
       "pan": 0,
@@ -16494,6 +16758,7 @@
     ],
     "name": "Pixelate",
     "needs": true,
+    "bg": "#1b1512",
     "start": {
       "scale": 44,
       "gap": 0.12,
@@ -16673,6 +16938,7 @@
       "logo"
     ],
     "name": "Plastic",
+    "bg": "#f2c14e",
     "start": {
       "colorA": "#ff6b57",
       "colorB": "#c92a3a",
@@ -17173,6 +17439,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -17180,6 +17453,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -17197,6 +17477,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -17258,6 +17545,7 @@
       "beam"
     ],
     "name": "Prism",
+    "bg": "#0a0a0c",
     "start": {
       "position": {
         "x": 0.06,
@@ -17852,6 +18140,13 @@
         "prop": "skewAngle",
         "label": "Skew angle",
         "group": "Effect",
+        "when": {
+          "aspect": {
+            "not": [
+              1
+            ]
+          }
+        },
         "type": "range",
         "min": 0,
         "max": 360,
@@ -18047,6 +18342,7 @@
     ],
     "name": "ReactionDiffusion",
     "warmup": 4000,
+    "bg": "#0f3c42",
     "start": {
       "preset": "coral",
       "colorA": "transparent",
@@ -18967,6 +19263,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -18974,6 +19277,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -18991,6 +19301,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -19309,6 +19626,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -19316,6 +19640,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -19333,6 +19664,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -19970,6 +20308,7 @@
       "motion"
     ],
     "name": "SineWave",
+    "bg": "#0c2a3a",
     "start": {
       "color": "#ffe3b3",
       "amplitude": 0.12,
@@ -20126,6 +20465,7 @@
     ],
     "name": "Smoke",
     "warmup": 9000,
+    "bg": "#101013",
     "start": {
       "colorA": "#ffe3c2",
       "colorB": "#8c5a6e",
@@ -20320,6 +20660,7 @@
     ],
     "name": "SmokeFill",
     "warmup": 9000,
+    "bg": "#0f0e13",
     "start": {
       "colorA": "#ffd5a1",
       "colorB": "#d8432b",
@@ -20583,6 +20924,7 @@
     ],
     "name": "SmokeFlow",
     "pointer": true,
+    "bg": "#0e1016",
     "start": {
       "colorA": "#ffe0b8",
       "colorB": "#d8574a",
@@ -20887,6 +21229,7 @@
     ],
     "name": "Spherize",
     "needs": true,
+    "bg": "#120a08",
     "start": {
       "radius": 0.8,
       "depth": 1.4,
@@ -21215,6 +21558,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -21222,6 +21572,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -21239,6 +21596,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -21344,6 +21708,7 @@
       "light"
     ],
     "name": "Strands",
+    "bg": "#0a0d14",
     "start": {
       "stops": [
         {
@@ -22068,6 +22433,7 @@
     ],
     "name": "Surface3D",
     "needs": true,
+    "bg": "#0f2a3a",
     "start": {
       "amplitude": 0.34,
       "frequency": 1.3,
@@ -22539,6 +22905,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -22546,6 +22919,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -22563,6 +22943,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -22596,6 +22983,7 @@
       "mask"
     ],
     "name": "Text",
+    "bg": "#17110f",
     "start": {
       "fontFamily": "Bricolage Grotesque",
       "fontWeight": 800,
@@ -22797,6 +23185,7 @@
       "3d"
     ],
     "name": "ThinFilm",
+    "bg": "#0e1a22",
     "start": {
       "intensity": 1.6,
       "rimWidth": 1.3,
@@ -23162,6 +23551,7 @@
     ],
     "name": "TimeTrail",
     "needs": true,
+    "bg": "#0b0a12",
     "start": {
       "trailLength": 1.6,
       "diffusion": 0.6,
@@ -23507,6 +23897,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -23514,6 +23911,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -23531,6 +23935,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -24115,6 +24526,13 @@
         "prop": "strokeColor",
         "label": "Stroke color",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "color",
         "default": "#000000"
       },
@@ -24122,6 +24540,13 @@
         "prop": "strokePosition",
         "label": "Stroke position",
         "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "outside",
@@ -24139,6 +24564,13 @@
         "prop": "colorSpace",
         "label": "Color blending",
         "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
         "type": "select",
         "options": [
           "linear",
@@ -24460,6 +24892,7 @@
       "logo"
     ],
     "name": "Voxels",
+    "bg": "#bfe0dc",
     "start": {
       "colorA": "#ff8a5c",
       "colorB": "#b5304a",
@@ -24841,6 +25274,7 @@
       "logo"
     ],
     "name": "Water",
+    "bg": "#f4ecdd",
     "start": {
       "waterColor": "#1ba7c4",
       "clarity": 0.5,
@@ -25264,6 +25698,7 @@
       "voice"
     ],
     "name": "Waveform",
+    "bg": "#14110f",
     "start": {
       "colorA": "#ff7a59",
       "colorB": "#ffd37a",

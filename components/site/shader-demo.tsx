@@ -90,7 +90,7 @@ function Turns({ View, from, to, look }: { View: View; from: string; to: string;
 }
 
 /** Walks a pointer over the shader while nobody moves a real one. The engine listens on the window. For people who want less motion it only walks until there is a picture to hold. */
-function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
+export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
   React.useEffect(() => {
     if (!on) return;
     const node = box.current!;

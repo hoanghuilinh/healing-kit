@@ -33,16 +33,17 @@ export function useTuning(controls: Control[]) {
 }
 
 // Groups people reach for first, and the ones that are rarely needed.
-const ORDER = ["Shape", "Text", "Transition", "Colors", "Color", "Inks", "", "Stroke", "Interaction", "Animation", "Position"];
+const ORDER = ["Layer", "Shape", "Text", "Transition", "Colors", "Color", "Inks", "", "Stroke", "Interaction", "Animation", "Position"];
 const rank = (group = "") => (ORDER.includes(group) ? ORDER.indexOf(group) : ORDER.indexOf(""));
 const button = "flex h-11 items-center gap-1.5 rounded-full px-2 text-label hover:text-foreground";
 
 interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo"> {
   controls: Control[];
   tuning: Tuning;
+  className?: string;
 }
 
-export function Tune({ controls, tuning, ...rest }: TuneProps) {
+export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
   const { values, shown, changed, set, reset } = tuning;
   const [turn, setTurn] = React.useState(0);
   const palette = recolor(shown, turn);
@@ -64,7 +65,7 @@ export function Tune({ controls, tuning, ...rest }: TuneProps) {
   const sections = names.map((name) => ({ name, list: sorted.filter((c) => (c.group ?? "") === name), open: sorted.findIndex((c) => (c.group ?? "") === name) < 7 }));
 
   return (
-    <section aria-label="Settings" className="mt-6 border-t pt-4">
+    <section aria-label="Settings" className={cn("mt-6 border-t pt-4", className)}>
       <div className="flex h-9 items-center">
         <h2 className="mr-auto text-body font-medium">Tune it</h2>
         {changed.length > 0 && (

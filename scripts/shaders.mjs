@@ -86,13 +86,30 @@ function again(prop, kinds) {
 }
 
 /** Thông số của gói gốc, viết lại theo kiểu núm chỉnh của trang. `named`: tên mới, khi gói gốc đặt hai núm cùng tên. */
-function readControl(prop, { ui }, value, named) {
+/** Núm chỉ có tác dụng khi một núm khác đang bật. Bản gốc ghi sẵn cho một số, phần còn lại tìm ra bằng cách vặn thử từng núm rồi so ảnh. */
+const ON = { not: [0] };
+const NEEDS = {
+  strokeColor: { strokeThickness: ON },
+  strokePosition: { strokeThickness: ON },
+  colorSpace: { strokeThickness: ON },
+  tintColor: { tintIntensity: ON },
+  tintPreserveLuminosity: { tintIntensity: ON },
+  noiseFrequency: { noise: ON },
+  noiseOffset: { noise: ON },
+  seed: { speedVariance: ON },
+  skewAngle: { aspect: { not: [1] } },
+  bladeCount: { bladeShape: ["blades", "star", "flower"] },
+  bladeRotation: { bladeShape: { not: ["circle", "ring"] } },
+};
+const needs = (prop, props) => (NEEDS[prop] && Object.keys(NEEDS[prop]).every((key) => key in props) ? NEEDS[prop] : undefined);
+
+function readControl(prop, { ui }, value, named, when) {
   const kinds = [ui.type].flat();
   const group = sentence(ui.group ?? "Options");
   const own = named ?? sentence(ui.label ?? prop);
   const short = own === group && again(prop, kinds);
   const blend = kinds.includes("gradient-stops");
-  const base = { prop, label: short && blend ? short : own, group, ...(short && !blend ? { within: short } : {}), ...(ui.condition ? { when: Object.fromEntries(Object.entries(ui.condition).map(([key, v]) => [key, [v].flat()])) } : {}) };
+  const base = { prop, label: short && blend ? short : own, group, ...(short && !blend ? { within: short } : {}), ...(ui.condition || when ? { when: { ...Object.fromEntries(Object.entries(ui.condition ?? {}).map(([key, v]) => [key, [v].flat()])), ...when } } : {}) };
   // Giá trị đang tự chạy hoặc theo chuột: kéo núm là thành số cố định.
   const moving = driven(value) ? { default: null, moving: true } : { default: plainValue(value) };
   const pick = (options) => ({ ...base, type: "select", options: options.map((o) => o.value ?? o), labels: options.map((o) => (/font/i.test(prop) ? (o.label ?? String(o)) : sentence(o.label ?? String(o)))), default: options.map((o) => o.value ?? o).find((o) => String(o).toLowerCase() === String(value).toLowerCase()) ?? value });
@@ -172,7 +189,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !wired.includes(prop) && !CODE_ONLY.includes(spec.ui.type) && !look.idle?.includes(prop))
     .map(([prop, spec]) => {
       if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", default: null, moving: true, preview: true };
-      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, look.labels?.[prop]) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
+      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, look.labels?.[prop], needs(prop, definition.props)) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
     })
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
@@ -215,13 +232,14 @@ function readLayer({ name, definition, look, written }) {
   const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
-    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, look.labels?.[prop])))
+    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, look.labels?.[prop], needs(prop, definition.props))))
     .filter(Boolean);
   return {
     name,
     ...(definition.requiresChild ? { needs: true } : {}),
     ...(look.scene === "pointer" ? { pointer: true } : {}),
     ...(look.warmup ? { warmup: look.warmup } : {}),
+    ...(look.bg ? { bg: /#[\da-f]+/i.exec(look.bg)[0] } : {}),
     start,
     controls,
   };

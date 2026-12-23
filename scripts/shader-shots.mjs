@@ -1,11 +1,13 @@
 // Chụp ảnh tĩnh cho khu Shaders: ảnh lưới (public/shaders), và ảnh mờ rất nhỏ hiện trước khi shader chạy (data/shaders/posters.json).
 // node scripts/shader-shots.mjs [id...]   (BASE=http://localhost:3100, cần server đang chạy). Chụp xong thì chạy `npm run generate`.
+// `mix-<id>` là một chồng có sẵn của Shader Mixer (data/mixes.json), `mixes` là tất cả các chồng đó.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp"; // đi kèm Next; `convert` trong máy chụp bỏ qua -quality với webp
+import mixes from "../data/mixes.json" with { type: "json" };
 import shaders from "../lib/generated/shaders.json" with { type: "json" };
 import { GPU } from "./gpu.mjs";
 
@@ -13,7 +15,10 @@ const BASE = process.env.BASE ?? "http://localhost:3100";
 const OUT = process.env.OUT ?? "public/shaders";
 const POSTERS = "data/shaders/posters.json";
 const only = process.argv.slice(2);
-const queue = shaders.filter((s) => !only.length || only.includes(s.id));
+/** Chồng đầu tiên còn được chụp lúc mới có một lớp, hai lớp, để kể chuyện nó thành hình ra sao. */
+const steps = [1, 2].map((n) => ({ id: `${mixes.start[0].id}-${n}`, mix: mixes.start[0].mix.replace(/^mix=([^&]+)/, (_, ids) => `mix=${ids.split(".").slice(0, n).join(".")}`) }));
+const stacks = [...mixes.start, ...steps].map(({ id, mix }) => ({ id: `mix-${id}`, mix }));
+const queue = [...shaders, ...stacks].filter(({ id, mix }) => !only.length || only.includes(id) || (mix && only.includes("mixes")));
 /** Mực, khói cần thời gian để loang. Chuyển cảnh thì chụp lúc đang ở giữa chừng. */
 const SPECIAL = JSON.parse(readFileSync("data/shaders/shots.json", "utf8"));
 mkdirSync(`${OUT}/small`, { recursive: true });
@@ -26,7 +31,7 @@ const room = path.join(tmpdir(), "kit-camera.mjpeg");
 if (queue.some((s) => s.scene === "camera")) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-loop", "1", "-i", "public/art/corner.webp", "-t", "2", "-r", "10", "-vf", "scale=1280:960", "-q:v", "3", room]);
 const ARGS = [...GPU, "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${room}`];
 
-async function shoot(browser, { id, slug, src, scene }) {
+async function shoot(browser, { id, slug, src, scene, mix }) {
   const { wait = 1600, props, code } = SPECIAL[id] ?? {};
   const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1.5 });
   const say = (text) => failed.push(`${id}: ${text.slice(0, 220)}`);
@@ -34,7 +39,7 @@ async function shoot(browser, { id, slug, src, scene }) {
   page.on("console", (message) => message.type() === "error" && say(message.text()));
   page.on("request", (request) => /shaders\.com/.test(request.url()) && say(`gọi ra ngoài ${request.url()}`));
   try {
-    await page.goto(`${BASE}/preview/shader?id=${id}`, { waitUntil: "load" });
+    await page.goto(`${BASE}/preview/${mix ? `mix?${mix}` : `shader?id=${id}`}`, { waitUntil: "load" });
     if (scene === "camera") await page.getByRole("button", { name: "Turn on the camera" }).click();
     else await page.locator(scene === "html" ? "canvas" : "[data-state=live]").first().waitFor({ timeout: 90_000 });
     const still = props ?? (scene === "cut" ? { progress: 0.46 } : null);
@@ -51,7 +56,7 @@ async function shoot(browser, { id, slug, src, scene }) {
     }
     writeFileSync(`${OUT}/small/${id}.webp`, await webp(raw, 400, 300, 74));
     // Shader làm việc trên ảnh thì ảnh đó chính là thứ hiện trước. Shader tự vẽ thì cần một vệt màu.
-    if (!src && scene !== "html") posters[slug] = `data:image/webp;base64,${(await webp(raw, 24, 18, 60)).toString("base64")}`;
+    if (!src && !mix && scene !== "html") posters[slug] = `data:image/webp;base64,${(await webp(raw, 24, 18, 60)).toString("base64")}`;
     rmSync(raw);
   } catch (error) {
     say(error.message.split("\n")[0]);

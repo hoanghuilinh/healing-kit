@@ -24,8 +24,8 @@ interface Common {
   group?: string;
   /** Tên ngắn khi núm nằm ngay dưới tiêu đề nhóm cùng tên với nó. */
   within?: string;
-  /** Chỉ có tác dụng khi thông số khác đang mang một trong các giá trị này. */
-  when?: Record<string, Value[]>;
+  /** Chỉ có tác dụng khi thông số khác đang mang một trong các giá trị này, hoặc đang khác các giá trị này. Hình thì so bằng tên hình. */
+  when?: Record<string, Value[] | { not: Value[] }>;
   /** Mặc định là tự chạy hoặc đi theo con trỏ, `default` khi đó là null. */
   moving?: boolean;
   /** Để ngắm trên trang thôi, không viết vào code. */
@@ -33,7 +33,7 @@ interface Common {
 }
 export type Control = Common &
   (
-    | { type: "range"; min: number; max: number; step: number; default: number | null; unit?: string }
+    | { type: "range"; min: number; max: number; step: number; default: number | null; unit?: string; percent?: boolean }
     | { type: "switch"; default: boolean }
     | { type: "select"; options: (string | number)[]; labels?: string[]; default: string | number }
     | { type: "text" | "font" | "color"; default: string }
@@ -104,8 +104,9 @@ export function encode(control: Control, value: Value): string {
 }
 
 export const same = (control: Control, value: Value) => encode(control, value) === encode(control, control.default);
+const plain = (value: Value) => (value && typeof value === "object" && "type" in value ? value.type : value);
 /** Thông số này có đang tác dụng không, hay thông số khác đã tắt nó đi. */
-export const applies = (control: Control, values: Values) => Object.entries(control.when ?? {}).every(([prop, list]) => list.includes(values[prop]));
+export const applies = (control: Control, values: Values) => Object.entries(control.when ?? {}).every(([prop, test]) => (Array.isArray(test) ? test.includes(plain(values[prop])) : !test.not.includes(plain(values[prop]))));
 /** Những thông số đang có tác dụng. Dải nhiều màu thì thay chỗ cho hai màu lẻ. */
 export function inPlay(controls: Control[], values: Values) {
   const listed = controls.some((c) => c.type === "stops" && values[c.prop]);
@@ -113,7 +114,7 @@ export function inPlay(controls: Control[], values: Values) {
 }
 
 /** Giá trị thật truyền vào component. */
-export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : control.type === "picture" ? pictureSrc(value as string) : value);
+export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : control.type === "picture" ? pictureSrc(value === "own" ? control.default : (value as string)) : value);
 /** Giá trị để viết thành code: file SVG của người dùng chỉ có ở trình duyệt của họ, trong code là chỗ để điền. */
 export function written(control: Control, value: Value) {
   const real = resolve(control, value);

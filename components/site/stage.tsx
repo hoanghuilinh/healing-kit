@@ -14,6 +14,8 @@ interface StageProps {
   title: string;
   /** Address of the page that runs alone in the frame. */
   src: string;
+  /** Address to open it by itself, where a frame cannot fill the screen. */
+  alone?: string;
   /** Hangs there until the live one has arrived. */
   still: React.ReactNode;
   /** The report that says the live one is worth showing. */
@@ -23,7 +25,7 @@ interface StageProps {
   /** Width asked for in the address of this page, in pixels, or nothing to fill the frame. */
   width: string;
   onWidth: (width: string | null) => void;
-  onReport?: (report: StageReport["kit"]) => void;
+  onReport?: (report: StageReport) => void;
   /** Drawn over the frame. */
   over?: React.ReactNode;
   /** Left end of the row under the frame. */
@@ -38,7 +40,7 @@ interface StageProps {
 }
 
 /** The frame where one piece runs: it can be resized, started over and shown full screen. */
-export function Stage({ title, src, still, until = "ready", orders, width, onWidth, onReport, over, left, tools, stays, shielded, stuck }: StageProps) {
+export function Stage({ title, src, alone = src, still, until = "ready", orders, width, onWidth, onReport, over, left, tools, stays, shielded, stuck }: StageProps) {
   const wall = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
   const [awake, setAwake] = React.useState(false);
@@ -52,7 +54,7 @@ export function Stage({ title, src, still, until = "ready", orders, width, onWid
     if (event.source !== screen.current?.contentWindow || !event.data?.kit) return;
     if (event.data.kit === "ready") setReady(true);
     if (event.data.kit === until) setArrived(true);
-    onReport?.(event.data.kit);
+    onReport?.(event.data);
   });
   React.useEffect(() => {
     const resize = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
@@ -139,8 +141,8 @@ export function Stage({ title, src, still, until = "ready", orders, width, onWid
             aria-label="Full screen"
             onClick={() => {
               const node = screen.current as HTMLIFrameElement;
-              if (node.requestFullscreen) node.requestFullscreen().catch(() => window.open(node.src));
-              else window.open(node.src);
+              if (node.requestFullscreen) node.requestFullscreen().catch(() => window.open(alone));
+              else window.open(alone);
             }}
             className={tool}
           >
