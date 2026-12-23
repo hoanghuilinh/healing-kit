@@ -79,7 +79,7 @@ export default {
     layers: `<Engraving style="crosshatch" frequency={120} angle={12} relief={0.8} contrast={1.3} inkColor="#1d2b3a" paperColor="#f3ead8" {...look} />`,
   },
   FilmGrain: {
-    kind: "film grain",
+    kind: "noise of real film",
     about: "The fine noise of real film, heavier in the shadows. It also hides the bands in a gradient.",
     tags: ["grain", "noise", "film", "texture", "gradient"],
     layers: `
@@ -181,7 +181,7 @@ export default {
     layers: `<ParticleField count={26000} particleSize={0.9} depth={0.9} rotationX={-16} rotationY={{ type: "auto-animate", mode: "ping-pong", outputMin: -26, outputMax: 26, speed: 0.24 }} {...look} />`,
   },
   Pixelate: {
-    kind: "pixelate",
+    kind: "big square pixels",
     about: "Big square pixels. Round them off and leave a gap, and you get a peg board.",
     tags: ["pixel", "mosaic", "lego", "led", "8-bit"],
     src: "/art/petals.webp",

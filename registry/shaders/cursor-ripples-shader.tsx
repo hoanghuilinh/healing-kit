@@ -27,7 +27,8 @@ export function CursorRipplesShader({ ref, className, children, paused, src = ph
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <CursorRipples intensity={13} decay={7} radius={0.5} chromaticSplit={0.8} {...look} />
         </>
       }

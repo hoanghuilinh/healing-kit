@@ -42,7 +42,7 @@ export function Finder() {
         className="flex h-11 items-center gap-2.5 rounded-full text-label text-muted-foreground hover:text-foreground max-md:w-11 max-md:justify-center md:w-60 md:bg-secondary md:px-4"
       >
         <MagnifierIcon size={17} />
-        <span className="max-md:sr-only">Search components</span>
+        <span className="max-md:sr-only">Search everything</span>
         <kbd aria-hidden className="ml-auto font-sans max-md:hidden">/</kbd>
       </button>
       {Panel && <Panel open={open} onOpenChange={setOpen} />}

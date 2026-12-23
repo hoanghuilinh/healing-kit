@@ -108,7 +108,7 @@
   {
     "id": "block-dissolve",
     "title": "Block Dissolve",
-    "kind": "block dissolve",
+    "kind": "gone in blocks",
     "tags": [
       "transition",
       "dissolve",
@@ -201,7 +201,7 @@
   {
     "id": "brushed-metal",
     "title": "Brushed Metal",
-    "kind": "brushed metal",
+    "kind": "combed steel",
     "tags": [
       "metal",
       "steel",
@@ -226,7 +226,7 @@
   {
     "id": "carbon-fiber",
     "title": "Carbon Fiber",
-    "kind": "carbon fiber",
+    "kind": "woven carbon",
     "tags": [
       "carbon",
       "weave",
@@ -276,7 +276,7 @@
   {
     "id": "checkerboard",
     "title": "Checkerboard",
-    "kind": "checkerboard",
+    "kind": "check in two colors",
     "tags": [
       "pattern",
       "squares",
@@ -335,7 +335,7 @@
   {
     "id": "circle",
     "title": "Circle",
-    "kind": "circle",
+    "kind": "round shape, sharp or soft",
     "tags": [
       "circle",
       "dot",
@@ -382,7 +382,7 @@
   {
     "id": "conic-gradient",
     "title": "Conic Gradient",
-    "kind": "conic gradient",
+    "kind": "gradient around a point",
     "tags": [
       "gradient",
       "radial",
@@ -510,7 +510,7 @@
   {
     "id": "diamond-gradient",
     "title": "Diamond Gradient",
-    "kind": "diamond gradient",
+    "kind": "gradient in diamonds",
     "tags": [
       "gradient",
       "diamond",
@@ -521,7 +521,7 @@
   {
     "id": "diamond-wipe",
     "title": "Diamond Wipe",
-    "kind": "diamond wipe",
+    "kind": "diamonds that open up",
     "tags": [
       "transition",
       "diamond",
@@ -569,7 +569,7 @@
   {
     "id": "dot-grid",
     "title": "Dot Grid",
-    "kind": "dot grid",
+    "kind": "grid of blinking dots",
     "tags": [
       "dots",
       "pattern",
@@ -604,7 +604,7 @@
   {
     "id": "ellipse",
     "title": "Ellipse",
-    "kind": "ellipse",
+    "kind": "leaning circle",
     "tags": [
       "ellipse",
       "oval",
@@ -650,7 +650,7 @@
   {
     "id": "exposure",
     "title": "Exposure",
-    "kind": "exposure",
+    "kind": "more or less light",
     "tags": [
       "exposure",
       "light",
@@ -674,7 +674,7 @@
   {
     "id": "film-grain",
     "title": "Film Grain",
-    "kind": "film grain",
+    "kind": "noise of real film",
     "tags": [
       "grain",
       "noise",
@@ -878,7 +878,7 @@
   {
     "id": "godrays",
     "title": "Godrays",
-    "kind": "god rays",
+    "kind": "shafts of light",
     "tags": [
       "light",
       "rays",
@@ -1119,7 +1119,7 @@
   {
     "id": "isometric-cubes",
     "title": "Isometric Cubes",
-    "kind": "isometric cubes",
+    "kind": "stacked blocks",
     "tags": [
       "cubes",
       "isometric",
@@ -1131,7 +1131,7 @@
   {
     "id": "kaleidoscope",
     "title": "Kaleidoscope",
-    "kind": "kaleidoscope",
+    "kind": "mirrored wedges",
     "tags": [
       "kaleidoscope",
       "mandala",
@@ -1228,7 +1228,7 @@
   {
     "id": "linear-gradient",
     "title": "Linear Gradient",
-    "kind": "linear gradient",
+    "kind": "straight gradient",
     "tags": [
       "gradient",
       "color",
@@ -1251,7 +1251,7 @@
   {
     "id": "liquid-metal",
     "title": "Liquid Metal",
-    "kind": "liquid metal",
+    "kind": "flowing chrome",
     "tags": [
       "liquid",
       "metal",
@@ -1288,7 +1288,7 @@
   {
     "id": "marble",
     "title": "Marble",
-    "kind": "marble",
+    "kind": "veined green stone",
     "tags": [
       "stone",
       "marble",
@@ -1300,7 +1300,7 @@
   {
     "id": "mesh-gradient",
     "title": "Mesh Gradient",
-    "kind": "mesh gradient",
+    "kind": "drifting fields of color",
     "tags": [
       "gradient",
       "mesh",
@@ -1516,7 +1516,7 @@
   {
     "id": "pixelate",
     "title": "Pixelate",
-    "kind": "pixelate",
+    "kind": "big square pixels",
     "tags": [
       "pixel",
       "mosaic",
@@ -1565,7 +1565,7 @@
   {
     "id": "polygon",
     "title": "Polygon",
-    "kind": "polygon",
+    "kind": "three sides to twelve",
     "tags": [
       "polygon",
       "hexagon",
@@ -1626,7 +1626,7 @@
   {
     "id": "radial-gradient",
     "title": "Radial Gradient",
-    "kind": "radial gradient",
+    "kind": "gradient from a point",
     "tags": [
       "gradient",
       "radial",
@@ -1708,7 +1708,7 @@
   {
     "id": "ring",
     "title": "Ring",
-    "kind": "ring",
+    "kind": "band in a circle",
     "tags": [
       "ring",
       "donut",
@@ -1719,7 +1719,7 @@
   {
     "id": "ripple-wipe",
     "title": "Ripple Wipe",
-    "kind": "ripple wipe",
+    "kind": "rings that uncover",
     "tags": [
       "transition",
       "ripple",
@@ -1767,7 +1767,7 @@
   {
     "id": "saturation",
     "title": "Saturation",
-    "kind": "saturation",
+    "kind": "from gray to loud",
     "tags": [
       "saturation",
       "color",
@@ -2119,7 +2119,7 @@
   {
     "id": "trapezoid",
     "title": "Trapezoid",
-    "kind": "trapezoid",
+    "kind": "wide at one end",
     "tags": [
       "trapezoid",
       "lampshade",
@@ -2210,7 +2210,7 @@
   {
     "id": "vibrance",
     "title": "Vibrance",
-    "kind": "vibrance",
+    "kind": "lift for quiet colors",
     "tags": [
       "vibrance",
       "color",
@@ -2378,7 +2378,7 @@
   {
     "id": "zoom-blur",
     "title": "Zoom Blur",
-    "kind": "zoom blur",
+    "kind": "rush away from a point",
     "tags": [
       "blur",
       "zoom",

@@ -13,7 +13,7 @@ import { useDark, useTaken } from "./use-url";
 
 export type TileEntry = Pick<Entry, "slug" | "title" | "kind" | "engine" | "tile"> & { size: string };
 
-// Tối đa 6 tác phẩm chạy cùng lúc, trong đó 2 WebGL. Hết chỗ thì tác phẩm chờ và vẫn hiện ảnh.
+// Tối đa 6 tác phẩm chạy cùng lúc, trong đó 2 dùng card đồ hoạ. Hết chỗ thì tác phẩm chờ và vẫn hiện ảnh.
 const running = new Map<symbol, boolean>();
 const waiting = new Set<() => void>();
 function claim(heavy: boolean, retry: () => void) {
@@ -30,6 +30,64 @@ function claim(heavy: boolean, retry: () => void) {
       next();
     }
   };
+}
+
+/**
+ * Says when one piece should be running: under the pointer, or in the middle of a touch screen,
+ * and only while there is room for one more. `heavy` ones draw on the graphics card.
+ */
+export function useTurn(box: React.RefObject<HTMLElement | null>, run: "hover" | "seen", heavy: boolean) {
+  const [wanted, setWanted] = React.useState(false);
+  const [live, setLive] = React.useState(false);
+
+  React.useEffect(() => {
+    const node = box.current!;
+    const touch = matchMedia("(hover: none)").matches;
+    if (run === "seen" || touch) {
+      // Trên cảm ứng, chỉ tác phẩm ở giữa màn hình được chạy.
+      const seen = new IntersectionObserver(([hit]) => setWanted(hit.isIntersecting), touch ? { rootMargin: "-35% 0px -35% 0px" } : { threshold: 0.4 });
+      const start = () => seen.observe(node);
+      // Điện thoại vừa mở trang thì chưa chạy gì, để trang hiện nhanh và đỡ tốn pin. Chạm hoặc cuộn lần đầu mới bắt đầu.
+      const stop = touch ? whenStirred(start) : whenIdle(start, 2500);
+      return () => {
+        stop();
+        seen.disconnect();
+      };
+    }
+    const card = node.closest<HTMLElement>("[data-work]") ?? node;
+    let timer: ReturnType<typeof setTimeout>;
+    const enter = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setWanted(true), 80);
+    };
+    const leave = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setWanted(false), 160);
+    };
+    const events = [["pointerenter", enter], ["pointerleave", leave], ["focusin", enter], ["focusout", leave]] as const;
+    for (const [type, act] of events) card.addEventListener(type, act);
+    return () => {
+      clearTimeout(timer);
+      for (const [type, act] of events) card.removeEventListener(type, act);
+    };
+  }, [box, run]);
+
+  React.useEffect(() => {
+    if (!wanted) return;
+    let release: (() => void) | null = null;
+    const start = () => {
+      release = claim(heavy, start);
+      if (release) setLive(true);
+    };
+    start();
+    return () => {
+      waiting.delete(start);
+      release?.();
+      setLive(false);
+    };
+  }, [wanted, heavy]);
+
+  return live;
 }
 
 interface FrameProps {
@@ -53,8 +111,7 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
   const dark = useDark();
   const box = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
-  const [wanted, setWanted] = React.useState(false);
-  const [live, setLive] = React.useState(false);
+  const live = useTurn(box, run, entry.engine === "webgl" || entry.engine === "webgpu");
   const [ready, setReady] = React.useState(false);
   const [scale, setScale] = React.useState(0);
 
@@ -62,50 +119,8 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
     const node = box.current!;
     const resize = new ResizeObserver(() => setScale(node.offsetWidth / width));
     resize.observe(node);
-    const touch = matchMedia("(hover: none)").matches;
-    const cleanup = [() => resize.disconnect()];
-    if (run === "seen" || touch) {
-      // Trên cảm ứng, chỉ tác phẩm ở giữa màn hình được chạy.
-      const seen = new IntersectionObserver(([hit]) => setWanted(hit.isIntersecting), touch ? { rootMargin: "-35% 0px -35% 0px" } : { threshold: 0.4 });
-      const start = () => seen.observe(node);
-      // Điện thoại vừa mở trang thì chưa chạy gì, để trang hiện nhanh và đỡ tốn pin. Chạm hoặc cuộn lần đầu mới bắt đầu.
-      cleanup.push(touch ? whenStirred(start) : whenIdle(start, 2500), () => seen.disconnect());
-    } else {
-      const card = node.closest<HTMLElement>("[data-work]") ?? node;
-      let timer: ReturnType<typeof setTimeout>;
-      const enter = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => setWanted(true), 80);
-      };
-      const leave = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => setWanted(false), 160);
-      };
-      const events = [["pointerenter", enter], ["pointerleave", leave], ["focusin", enter], ["focusout", leave]] as const;
-      for (const [type, act] of events) card.addEventListener(type, act);
-      cleanup.push(() => {
-        clearTimeout(timer);
-        for (const [type, act] of events) card.removeEventListener(type, act);
-      });
-    }
-    return () => cleanup.forEach((stop) => stop());
-  }, [run, width]);
-
-  React.useEffect(() => {
-    if (!wanted) return;
-    let release: (() => void) | null = null;
-    const start = () => {
-      release = claim(entry.engine === "webgl", start);
-      if (release) setLive(true);
-    };
-    start();
-    return () => {
-      waiting.delete(start);
-      release?.();
-      setLive(false);
-      setReady(false);
-    };
-  }, [wanted, entry.engine]);
+    return () => resize.disconnect();
+  }, [width]);
 
   React.useEffect(() => {
     if (!live) return;
@@ -115,7 +130,10 @@ export function Frame({ entry, width = entry.tile, height = width * 0.75, still 
       if (event.data?.kit === "open") router.push(`/components/${entry.slug}`);
     };
     window.addEventListener("message", listen);
-    return () => window.removeEventListener("message", listen);
+    return () => {
+      window.removeEventListener("message", listen);
+      setReady(false);
+    };
   }, [live, router, entry.slug]);
 
   return (

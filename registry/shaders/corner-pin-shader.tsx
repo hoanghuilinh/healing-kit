@@ -28,7 +28,8 @@ export function CornerPinShader({ ref, className, children, paused, src = photo,
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <CornerPin
             topLeft={{ x: 0.2, y: 0.24 }}
             topRight={{ x: 0.8, y: 0.1 }}

@@ -5,7 +5,7 @@ import path from "node:path";
 import ts from "typescript";
 import { shaderRegistry } from "shaders/registry";
 
-import { attribute, literal, plainValue } from "../lib/jsx.mjs";
+import { attribute, literal, openTag } from "../lib/jsx.mjs";
 import { plainFile } from "./shader-files.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -25,6 +25,16 @@ const words = (name) => TITLES[name] ?? name.replace(/([a-z0-9])([A-Z])/g, "$1 $
 const kebab = (name) => words(name).toLowerCase().replaceAll(" ", "-");
 /** Chữ của gói gốc có gạch ngang dài, trang này không dùng. */
 const plain = (text = "") => text.replace(/\s*\u2014\s*/g, ", ").replace(/\u2013/g, " to ").replace(/\s+/g, " ").trim();
+/** Thông số hình khối trong gói gốc được lưu bằng chuỗi JSON, trong code thì viết thẳng object. */
+const plainValue = (value) => {
+  if (typeof value === "string" && /^[[{]/.test(value))
+    try {
+      return JSON.parse(value);
+    } catch {}
+  return value;
+};
+/** "Edge Softness" của gói gốc thành "Edge softness" như mọi chữ khác trên trang. "Color A", "UV" giữ nguyên. */
+const sentence = (text) => text.replace(/-/g, (dash, at) => (/^[a-z]+(-[a-z]+)+$/.test(text) && at ? " " : dash)).replace(/(?<=[ (/-])(?!Steinberg)[A-Z][a-z]+/g, (word) => word.toLowerCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
 const driven = (value) => value !== null && typeof value === "object" && ["auto-animate", "mouse", "mouse-position", "map"].includes(value.type);
 
 /** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. */
@@ -52,8 +62,7 @@ function readLayers(text, name) {
     if (attributes.some((a) => a.rest)) main = { tag, attributes };
     const kids = ts.isJsxElement(node) ? node.children.filter((child) => !ts.isJsxText(child)) : [];
     const space = " ".repeat(pad);
-    const flat = `${space}<${[tag, ...attributes.map((a) => a.text(-1000))].join(" ")}${kids.length ? ">" : " />"}`;
-    const head = flat.length < 128 ? flat : `${space}<${tag}\n${attributes.map((a) => `${space}  ${a.text(pad + 2)}`).join("\n")}\n${space}${kids.length ? ">" : "/>"}`;
+    const head = `${space}${openTag(tag, attributes.map((a) => a.text), pad, kids.length > 0).join("")}`;
     return kids.length ? `${head}\n${kids.map((kid) => print(kid, pad + 2)).join("\n")}\n${space}</${tag}>` : head;
   };
   const parts = tree.statements[0].expression.expression.children.filter((child) => !ts.isJsxText(child));
@@ -64,13 +73,23 @@ function readLayers(text, name) {
   return { code: single ? body : `        <>\n${body}\n        </>`, used, main };
 }
 
-/** Thông số của gói gốc, viết lại theo kiểu núm chỉnh của trang. */
-function readControl(prop, { ui }, value) {
+/** Núm trùng tên với nhóm của nó (Shape trong Shape) thì gọi theo việc nó làm. */
+function again(prop, kinds) {
+  if (/count$/i.test(prop)) return "Count";
+  if (prop === "preset") return "Preset";
+  for (const [kind, label] of [["gradient-stops", "Blend"], ["shape", "Kind"], ["shape3d", "Kind"], ["select", "Kind"], ["text", "Words"], ["position", "Place"]]) if (kinds.includes(kind)) return label;
+  return "Amount";
+}
+
+/** Thông số của gói gốc, viết lại theo kiểu núm chỉnh của trang. `named`: tên mới, khi gói gốc đặt hai núm cùng tên. */
+function readControl(prop, { ui }, value, named) {
   const kinds = [ui.type].flat();
-  const base = { prop, label: ui.label ?? prop, group: ui.group ?? "Options", ...(ui.condition ? { when: Object.fromEntries(Object.entries(ui.condition).map(([key, v]) => [key, [v].flat()])) } : {}) };
+  const group = sentence(ui.group ?? "Options");
+  const own = named ?? sentence(ui.label ?? prop);
+  const base = { prop, label: own === group ? again(prop, kinds) : own, group, ...(ui.condition ? { when: Object.fromEntries(Object.entries(ui.condition).map(([key, v]) => [key, [v].flat()])) } : {}) };
   // Giá trị đang tự chạy hoặc theo chuột: kéo núm là thành số cố định.
   const moving = driven(value) ? { default: null, moving: true } : { default: plainValue(value) };
-  const pick = (options) => ({ ...base, type: "select", options: options.map((o) => o.value ?? o), labels: options.map((o) => o.label ?? String(o)), default: options.map((o) => o.value ?? o).find((o) => String(o).toLowerCase() === String(value).toLowerCase()) ?? value });
+  const pick = (options) => ({ ...base, type: "select", options: options.map((o) => o.value ?? o), labels: options.map((o) => (/font/i.test(prop) ? (o.label ?? String(o)) : sentence(o.label ?? String(o)))), default: options.map((o) => o.value ?? o).find((o) => String(o).toLowerCase() === String(value).toLowerCase()) ?? value });
   if (kinds.includes("range")) return { ...base, type: "range", min: ui.min, max: ui.max, step: ui.step ?? 1, ...moving };
   if (kinds.includes("color")) return { ...base, type: "color", default: value };
   if (kinds.includes("checkbox")) return { ...base, type: "switch", default: value };
@@ -117,6 +136,8 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
   // Hiệu ứng cần thứ gì đó ở dưới: mặc định là một bức ảnh.
   let text = look.layers.trim();
   if (look.src && look.scene !== "cut" && !text.includes("{src}")) text = `<ImageTexture url={src} objectFit="cover" />\n${text}`;
+  // Kéo giãn mép ảnh thì gói gốc đọc đúng điểm màu ngoài cùng, và ở khoảng một phần tư số cỡ khung nó làm tròn lệch ra ngoài ảnh: chỗ đó trống trơn.
+  if ("edges" in definition.props) text = text.replace('<ImageTexture url={src} objectFit="cover" />', '{/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}\n<ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />');
   const drawn = readLayers(text, name);
   for (const tag of drawn.used) if (!known.has(tag)) say(`không có lớp ${tag}`);
 
@@ -137,18 +158,19 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
   }
 
   const source = (look.file ?? plainFile)({ name, own, look, drawn, poster: posters[slug] });
-  const { spots, params } = readFile(source, name);
+  const { spots, params, tag } = readFile(source, name);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
-  /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. */
+  /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
   const wired = drawn.main.attributes.filter((a) => a.prop && !("value" in a) && !(a.prop in params)).map((a) => a.prop);
   const controls = Object.entries(definition.props)
-    .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !wired.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
+    .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !wired.includes(prop) && !CODE_ONLY.includes(spec.ui.type) && !look.idle?.includes(prop))
     .map(([prop, spec]) => {
-      if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", default: null, moving: true };
-      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
+      if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", default: null, moving: true, preview: true };
+      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, look.labels?.[prop]) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
     })
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
+  const sample = usage({ own, slug, look });
 
   return {
     name,
@@ -162,55 +184,62 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     tags: look.tags,
     file: `registry/shaders/${slug}.tsx`,
     source,
-    spots: Object.fromEntries(Object.entries(spots).filter(([prop]) => prop === "+" || prop in defaults)),
+    spots: Object.fromEntries(Object.entries(spots).filter(([prop]) => prop in defaults)),
+    tag,
     controls,
     ...(look.src ? { src: look.src } : {}),
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
     ...(look.show ? { show: look.show } : {}),
-    uses: look.scene === "cut" ? "shader-cut" : "shader-stage",
+    uses: [...source.matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => part),
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {
       const spec = definition.props[c.prop === "progress" && drive ? drive : c.prop];
       return { name: c.prop, group: c.group, description: plain(spec.description), type: typeOf(c), default: c.moving ? "moving" : literal(c.default) };
     }),
-    usage: usage({ own, slug, look }),
+    usage: sample,
+    usageTag: readTag(sample, own).tag,
   };
 }
 
 const typeOf = (c) =>
   ({ range: "number", color: "string", switch: "boolean", text: "string", font: "string", point: "{ x: number, y: number }", stops: "{ color: string, position: number }[]", shape: "object", form: "object" })[c.type] ?? c.options.map((o) => JSON.stringify(o)).join(" | ");
 
-/**
- * Vị trí từng thông số trong file, để trang đổi đúng chỗ khi người dùng chỉnh.
- * "attr" là cả thuộc tính JSX, "value" là giá trị mặc định trong tham số hàm, "+" là chỗ chen thông số chưa có mặt.
- */
+/** Thẻ mở mang tên này trong đoạn code: vị trí cả thẻ và từng thuộc tính, để trang viết lại thẻ khi người dùng chỉnh. */
+function readTag(text, name, wanted = () => true) {
+  const tree = ts.createSourceFile("shader.tsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  if (tree.parseDiagnostics.length) throw new Error(`code sinh ra sai cú pháp: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, " ")}`);
+  let tag;
+  (function walk(node) {
+    if (!tag && ts.isJsxOpeningLikeElement(node) && node.tagName.getText(tree) === name) {
+      const parts = node.attributes.properties.map((a) => [ts.isJsxSpreadAttribute(a) ? "..." : a.name.getText(tree), a.getStart(tree), a.getEnd()]);
+      const at = [node.getStart(tree), node.getEnd()];
+      const line = text.slice(text.lastIndexOf("\n", at[0]) + 1, at[0]);
+      if (line.trim()) throw new Error(`thẻ ${name} không đứng đầu dòng`);
+      if (wanted(parts)) tag = { name, at, pad: line.length, kids: ts.isJsxOpeningElement(node), parts };
+    }
+    ts.forEachChild(node, walk);
+  })(tree);
+  if (!tag) throw new Error(`không thấy thẻ ${name}`);
+  return { tree, tag };
+}
+
+/** Thông số trong file nằm ở hai chỗ: thuộc tính của thẻ có {...look}, và giá trị mặc định của tham số hàm. */
 function readFile(source, name) {
-  const tree = ts.createSourceFile("shader.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  if (tree.parseDiagnostics.length) throw new Error(`file sinh ra sai cú pháp: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, " ")}`);
+  const { tree, tag } = readTag(source, name, (parts) => parts.some(([key]) => key === "..."));
   const spots = {};
   const params = {};
   (function walk(node) {
-    if (ts.isJsxOpeningLikeElement(node) && node.tagName.getText(tree) === name) {
-      const list = node.attributes.properties;
-      const rest = list.find((a) => ts.isJsxSpreadAttribute(a) && a.expression.getText(tree) === "look");
-      if (rest) {
-        // Dấu cách ngay trước {...look}: thông số thêm vào thay chỗ nó, xuống dòng hay không tuỳ dòng đang dài bao nhiêu.
-        spots["+"] = [rest.getStart(tree) - 1, rest.getStart(tree), "add"];
-        // Thuộc tính trỏ tới biến (text={text}) thì chỗ cần đổi là giá trị mặc định của biến đó.
-        for (const a of list) if (ts.isJsxAttribute(a) && a.pos < rest.pos && !(a.initializer && ts.isJsxExpression(a.initializer) && ts.isIdentifier(a.initializer.expression))) spots[a.name.getText(tree)] = [a.getStart(tree), a.getEnd(), "attr"];
-      }
-    }
     if (ts.isBindingElement(node) && node.initializer && ts.isParameter(node.parent.parent)) {
       const prop = node.name.getText(tree);
       try {
         params[prop] = Function(`"use strict"; return (${node.initializer.getText(tree)})`)();
-        spots[prop] = [node.initializer.getStart(tree), node.initializer.getEnd(), "value"];
+        spots[prop] = [node.initializer.getStart(tree), node.initializer.getEnd()];
       } catch {} // Mặc định trỏ tới hằng số trong file, ví dụ src = photo.
     }
     ts.forEachChild(node, walk);
   })(tree);
-  return { spots, params };
+  return { spots, params, tag };
 }
 
 /** Đoạn mẫu để dán vào trang. Engine nặng khoảng 300 KB nên nạp sau. */
@@ -220,7 +249,7 @@ function usage({ own, slug, look }) {
   const inside = look.inside ?? (look.words === false || look.src ? "" : `<h1 className="text-5xl font-medium ${look.dark === false ? "text-black" : "text-white"}">Your words here</h1>`);
   const box = file || look.wide ? "aspect-video w-full" : "h-svh";
   const src = cut ? " src={photos[index % photos.length]}" : file ? ` src="${file}"` : "";
-  const open = `<${own}${src} className="${inside && !look.inside ? "grid h-svh place-items-center" : box}" data-kit-props`;
+  const open = `<${own}${src} className="${inside && !look.inside ? "grid h-svh place-items-center" : box}"`;
   const body = inside ? `${open}>\n${inside.trim().replace(/^/gm, "        ")}\n      </${own}>` : `${open} />`;
   return `import { lazy, Suspense${cut ? ", useState" : ""} } from "react";
 

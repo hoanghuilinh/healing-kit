@@ -13,7 +13,7 @@ export default {
     layers: poster("#f3dfc1", `<Arc color="#2c6e6b" radius={0.4} aperture={262} rotation={128} {...look} />`),
   },
   Circle: {
-    kind: "circle",
+    kind: "round shape, sharp or soft",
     about: "A circle, sharp or soft, filled or outlined. Soft and large, it is a glow. Used as a mask, it is a porthole.",
     tags: ["circle", "dot", "sun", "geometry", "mask"],
     dark: false,
@@ -32,7 +32,7 @@ export default {
     layers: poster("#2d5d50", `<Cross color="#f5d9b0" radius={0.34} thickness={0.11} rounding={0.05} {...look} />`),
   },
   Ellipse: {
-    kind: "ellipse",
+    kind: "leaning circle",
     about: "A circle that leans. Two radii and an angle.",
     tags: ["ellipse", "oval", "geometry"],
     dark: false,
@@ -65,13 +65,13 @@ export default {
     layers: poster("#1f3b57", `<Parallelogram color="#ff9f5a" width={0.36} height={0.2} skew={0.18} {...look} />`),
   },
   Polygon: {
-    kind: "polygon",
+    kind: "three sides to twelve",
     about: "Three sides to twelve, with corners as round as you like.",
     tags: ["polygon", "hexagon", "triangle", "octagon", "geometry"],
     layers: poster("#d98e04", `<Polygon color="#fff3da" radius={0.4} sides={6} rounding={0.18} rotation={8} {...look} />`),
   },
   Ring: {
-    kind: "ring",
+    kind: "band in a circle",
     about: "A ring with a band as thin as a wire or as thick as a tire.",
     tags: ["ring", "donut", "circle", "geometry"],
     dark: false,
@@ -97,7 +97,7 @@ export default {
     layers: poster("#dcecee", `<Teardrop color="#1f7a9c" radius={0.21} height={0.42} rotation={14} {...look} />`),
   },
   Trapezoid: {
-    kind: "trapezoid",
+    kind: "wide at one end",
     about: "Wide at one end, narrow at the other: a lampshade, a bucket, a road going away.",
     tags: ["trapezoid", "lampshade", "geometry"],
     dark: false,

@@ -27,7 +27,8 @@ export function BulgeShader({ ref, className, children, paused, src = photo, alt
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <Bulge center={{ type: "mouse-position", smoothing: 0.2 }} strength={0.8} radius={0.8} falloff={0.4} {...look} />
         </>
       }

@@ -90,7 +90,7 @@ export default {
     layers: `<GlassTiles intensity={5} tileCount={11} roundness={0.4} {...look} />`,
   },
   Kaleidoscope: {
-    kind: "kaleidoscope",
+    kind: "mirrored wedges",
     about: "Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike.",
     tags: ["kaleidoscope", "mandala", "symmetry", "pattern", "mirror"],
     src: "/art/petals.webp",

@@ -27,7 +27,8 @@ export function MirrorShader({ ref, className, children, paused, src = photo, al
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <Mirror angle={90} center={{ x: 0.5, y: 0.6 }} {...look} />
         </>
       }

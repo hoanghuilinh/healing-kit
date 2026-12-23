@@ -149,7 +149,7 @@ for (const s of shaders)
     title: `${s.title} Shader`,
     description: s.description,
     dependencies: [PINNED.shaders],
-    registryDependencies: [`${REPO}/${s.uses}`],
+    registryDependencies: s.uses.map((part) => `${REPO}/${part}`),
     files: [{ path: s.file, type: "registry:ui" }],
     categories: ["shaders", s.group],
   });
@@ -171,7 +171,7 @@ write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\ne
 write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
 const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
-write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, props, source, usage }) => [id, { uses, controls, spots, props, code: source, usage }]))));
+write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag }]))));
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
 for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders]])

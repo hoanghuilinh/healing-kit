@@ -163,7 +163,7 @@
     "own": "BlockDissolveShader",
     "title": "Block Dissolve",
     "group": "transitions",
-    "kind": "block dissolve",
+    "kind": "gone in blocks",
     "description": "The picture goes away a block at a time, in no particular order.",
     "tags": [
       "transition",
@@ -302,7 +302,7 @@
     "own": "BrushedMetalShader",
     "title": "Brushed Metal",
     "group": "materials",
-    "kind": "brushed metal",
+    "kind": "combed steel",
     "description": "Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed.",
     "tags": [
       "metal",
@@ -338,7 +338,7 @@
     "own": "CarbonFiberShader",
     "title": "Carbon Fiber",
     "group": "materials",
-    "kind": "carbon fiber",
+    "kind": "woven carbon",
     "description": "Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns.",
     "tags": [
       "carbon",
@@ -412,7 +412,7 @@
     "own": "CheckerboardShader",
     "title": "Checkerboard",
     "group": "textures",
-    "kind": "checkerboard",
+    "kind": "check in two colors",
     "description": "Two colors, taking turns. From kitchen floor to racing flag, depending on the colors.",
     "tags": [
       "pattern",
@@ -498,7 +498,7 @@
     "own": "CircleShader",
     "title": "Circle",
     "group": "shapes",
-    "kind": "circle",
+    "kind": "round shape, sharp or soft",
     "description": "A circle, sharp or soft, filled or outlined. Soft and large, it is a glow. Used as a mask, it is a porthole.",
     "tags": [
       "circle",
@@ -567,7 +567,7 @@
     "own": "ConicGradientShader",
     "title": "Conic Gradient",
     "group": "textures",
-    "kind": "conic gradient",
+    "kind": "gradient around a point",
     "description": "Color that turns around a point, from dawn to dusk and back again without a seam.",
     "tags": [
       "gradient",
@@ -756,7 +756,7 @@
     "own": "DiamondGradientShader",
     "title": "Diamond Gradient",
     "group": "textures",
-    "kind": "diamond gradient",
+    "kind": "gradient in diamonds",
     "description": "A gradient that grows outward in diamonds. Repeat it and it becomes a tile.",
     "tags": [
       "gradient",
@@ -772,7 +772,7 @@
     "own": "DiamondWipeShader",
     "title": "Diamond Wipe",
     "group": "transitions",
-    "kind": "diamond wipe",
+    "kind": "diamonds that open up",
     "description": "A net of diamonds that open until nothing is left between them.",
     "tags": [
       "transition",
@@ -846,7 +846,7 @@
     "own": "DotGridShader",
     "title": "Dot Grid",
     "group": "textures",
-    "kind": "dot grid",
+    "kind": "grid of blinking dots",
     "description": "A quiet grid of dots. Some of them blink, and never the same ones twice in a row.",
     "tags": [
       "dots",
@@ -897,7 +897,7 @@
     "own": "EllipseShader",
     "title": "Ellipse",
     "group": "shapes",
-    "kind": "ellipse",
+    "kind": "leaning circle",
     "description": "A circle that leans. Two radii and an angle.",
     "tags": [
       "ellipse",
@@ -964,7 +964,7 @@
     "own": "ExposureShader",
     "title": "Exposure",
     "group": "color",
-    "kind": "exposure",
+    "kind": "more or less light",
     "description": "Lets in more light, or less. Blacks stay black while the highlights open up.",
     "tags": [
       "exposure",
@@ -999,7 +999,7 @@
     "own": "FilmGrainShader",
     "title": "Film Grain",
     "group": "stylize",
-    "kind": "film grain",
+    "kind": "noise of real film",
     "description": "The fine noise of real film, heavier in the shadows. It also hides the bands in a gradient.",
     "tags": [
       "grain",
@@ -1298,7 +1298,7 @@
     "own": "GodraysShader",
     "title": "Godrays",
     "group": "textures",
-    "kind": "god rays",
+    "kind": "shafts of light",
     "description": "Light that falls through a gap somewhere above, with dust moving in it.",
     "tags": [
       "light",
@@ -1652,7 +1652,7 @@
     "own": "IsometricCubesShader",
     "title": "Isometric Cubes",
     "group": "textures",
-    "kind": "isometric cubes",
+    "kind": "stacked blocks",
     "description": "Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind.",
     "tags": [
       "cubes",
@@ -1669,7 +1669,7 @@
     "own": "KaleidoscopeShader",
     "title": "Kaleidoscope",
     "group": "distortions",
-    "kind": "kaleidoscope",
+    "kind": "mirrored wedges",
     "description": "Mirrors one wedge of the picture around a point and turns it slowly, with no two moments alike.",
     "tags": [
       "kaleidoscope",
@@ -1811,7 +1811,7 @@
     "own": "LinearGradientShader",
     "title": "Linear Gradient",
     "group": "textures",
-    "kind": "linear gradient",
+    "kind": "straight gradient",
     "description": "A straight gradient with as many stops as you like, mixed in a color space that keeps the middle bright.",
     "tags": [
       "gradient",
@@ -1847,7 +1847,7 @@
     "own": "LiquidMetalShader",
     "title": "Liquid Metal",
     "group": "materials",
-    "kind": "liquid metal",
+    "kind": "flowing chrome",
     "description": "Molten chrome that keeps flowing while it holds the shape you gave it.",
     "tags": [
       "liquid",
@@ -1902,7 +1902,7 @@
     "own": "MarbleShader",
     "title": "Marble",
     "group": "textures",
-    "kind": "marble",
+    "kind": "veined green stone",
     "description": "Dark green stone with pale veins, the kind old banks are made of. The veins shift if you watch long enough.",
     "tags": [
       "stone",
@@ -1919,7 +1919,7 @@
     "own": "MeshGradientShader",
     "title": "Mesh Gradient",
     "group": "textures",
-    "kind": "mesh gradient",
+    "kind": "drifting fields of color",
     "description": "Soft swaths of color that drift past each other and never quite repeat.",
     "tags": [
       "gradient",
@@ -2238,7 +2238,7 @@
     "own": "PixelateShader",
     "title": "Pixelate",
     "group": "stylize",
-    "kind": "pixelate",
+    "kind": "big square pixels",
     "description": "Big square pixels. Round them off and leave a gap, and you get a peg board.",
     "tags": [
       "pixel",
@@ -2309,7 +2309,7 @@
     "own": "PolygonShader",
     "title": "Polygon",
     "group": "shapes",
-    "kind": "polygon",
+    "kind": "three sides to twelve",
     "description": "Three sides to twelve, with corners as round as you like.",
     "tags": [
       "polygon",
@@ -2398,7 +2398,7 @@
     "own": "RadialGradientShader",
     "title": "Radial Gradient",
     "group": "textures",
-    "kind": "radial gradient",
+    "kind": "gradient from a point",
     "description": "A gradient that spreads from a point. Low on the screen, it is a sun going down.",
     "tags": [
       "gradient",
@@ -2523,7 +2523,7 @@
     "own": "RingShader",
     "title": "Ring",
     "group": "shapes",
-    "kind": "ring",
+    "kind": "band in a circle",
     "description": "A ring with a band as thin as a wire or as thick as a tire.",
     "tags": [
       "ring",
@@ -2539,7 +2539,7 @@
     "own": "RippleWipeShader",
     "title": "Ripple Wipe",
     "group": "transitions",
-    "kind": "ripple wipe",
+    "kind": "rings that uncover",
     "description": "Rings spread from a point, and each one uncovers a little more.",
     "tags": [
       "transition",
@@ -2610,7 +2610,7 @@
     "own": "SaturationShader",
     "title": "Saturation",
     "group": "color",
-    "kind": "saturation",
+    "kind": "from gray to loud",
     "description": "From almost gray to far too much.",
     "tags": [
       "saturation",
@@ -3127,7 +3127,7 @@
     "own": "TrapezoidShader",
     "title": "Trapezoid",
     "group": "shapes",
-    "kind": "trapezoid",
+    "kind": "wide at one end",
     "description": "Wide at one end, narrow at the other: a lampshade, a bucket, a road going away.",
     "tags": [
       "trapezoid",
@@ -3264,7 +3264,7 @@
     "own": "VibranceShader",
     "title": "Vibrance",
     "group": "color",
-    "kind": "vibrance",
+    "kind": "lift for quiet colors",
     "description": "Lifts the quiet colors and leaves the loud ones where they are.",
     "tags": [
       "vibrance",
@@ -3508,7 +3508,7 @@
     "own": "ZoomBlurShader",
     "title": "Zoom Blur",
     "group": "blurs",
-    "kind": "zoom blur",
+    "kind": "rush away from a point",
     "description": "Everything rushes away from one point, the way it looks when you twist the lens during the shot.",
     "tags": [
       "blur",

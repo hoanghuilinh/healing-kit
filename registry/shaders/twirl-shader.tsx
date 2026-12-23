@@ -27,7 +27,8 @@ export function TwirlShader({ ref, className, children, paused, src = photo, alt
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <Twirl
             intensity={{ type: "auto-animate", mode: "ping-pong", outputMin: -2.4, outputMax: 2.4, speed: 0.3 }}
             {...look}

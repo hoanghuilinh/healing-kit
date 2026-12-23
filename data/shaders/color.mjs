@@ -15,7 +15,7 @@ export default {
     layers: `<Duotone colorA="#1f2a5c" colorB="#ffc9a3" blend={0.5} colorSpace="oklab" {...look} />`,
   },
   Exposure: {
-    kind: "exposure",
+    kind: "more or less light",
     about: "Lets in more light, or less. Blacks stay black while the highlights open up.",
     tags: ["exposure", "light", "photo", "bright", "hdr"],
     src: "/art/night.webp",
@@ -57,7 +57,7 @@ export default {
     layers: `<Posterize intensity={6} {...look} />`,
   },
   Saturation: {
-    kind: "saturation",
+    kind: "from gray to loud",
     about: "From almost gray to far too much.",
     tags: ["saturation", "color", "vivid", "muted", "photo"],
     src: "/art/shakshuka.webp",
@@ -92,7 +92,7 @@ export default {
     layers: `<Tritone colorA="#1d1238" colorB="#d8434e" colorC="#ffe2b0" blendMid={0.5} colorSpace="oklab" {...look} />`,
   },
   Vibrance: {
-    kind: "vibrance",
+    kind: "lift for quiet colors",
     about: "Lifts the quiet colors and leaves the loud ones where they are.",
     tags: ["vibrance", "color", "saturation", "photo"],
     src: "/art/corner.webp",

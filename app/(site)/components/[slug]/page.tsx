@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Bench } from "@/components/site/bench";
+import { PropsTable } from "@/components/site/props-table";
 import { StructuredData } from "@/components/site/structured-data";
 import { Work } from "@/components/site/work";
 import { catalog, categories, ENGINES } from "@/lib/catalog";
@@ -41,28 +42,7 @@ export default async function ComponentPage({ params }: Props) {
       <Bench data={{ entry: { ...tile(entry), description: entry.description, category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
         <div className="space-y-10">
           {info.groups.map((group) => (
-            <section key={group.name} className="overflow-x-auto" tabIndex={0} aria-label={group.name}>
-              <table className="w-full min-w-xl border-collapse text-left text-label">
-                <caption className="pb-3 text-left font-mono font-medium">{group.name}</caption>
-                <thead className="text-muted-foreground">
-                  <tr>
-                    {["Prop", "Type", "Default", "What it does"].map((name) => (
-                      <th key={name} scope="col" className="border-b py-2 pr-6 font-normal">{name}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {group.props.map((prop) => (
-                    <tr key={prop.name} className="align-top">
-                      <th scope="row" className="border-b py-3 pr-6 font-mono font-medium">{prop.name}{prop.required && <span className="font-sans font-normal text-muted-foreground"> required</span>}</th>
-                      <td className="max-w-72 border-b py-3 pr-6 font-mono text-muted-foreground">{prop.type}</td>
-                      <td className="max-w-48 border-b py-3 pr-6 font-mono break-words">{prop.default ?? ""}</td>
-                      <td className="max-w-md border-b py-3">{prop.description}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+            <PropsTable key={group.name} {...group} />
           ))}
           <p className="text-label text-muted-foreground">The root element also takes every standard HTML attribute, including className and ref.</p>
         </div>

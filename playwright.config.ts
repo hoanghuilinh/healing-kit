@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+import { GPU } from "./scripts/gpu.mjs";
+
 // Chạy trên bản đã build (thư mục out), đúng thứ người dùng nhận.
 export default defineConfig({
   testDir: "tests",
@@ -15,5 +17,10 @@ export default defineConfig({
     // Đừng thêm --use-angle=swiftshader: máy CI sẽ tưởng có card đồ hoạ và vẽ cả trang qua lớp giả lập, có trang vài giây mới được một khung.
     // Không cờ thì WebGL vẫn chạy bằng phần mềm, phần còn lại vẽ nhanh như thường.
   },
+  projects: [
+    { name: "kit", testIgnore: /shaders\.spec/ },
+    // WebGPU vẽ bằng CPU thì chậm và chiếm hết máy, nên đứng riêng để không làm lỡ nhịp các test khác.
+    { name: "shaders", testMatch: /shaders\.spec/, timeout: 120_000, use: { launchOptions: { args: [...GPU, "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] } } },
+  ],
   webServer: { command: "npm run start", url: "http://localhost:3200", reuseExistingServer: !process.env.CI },
 });

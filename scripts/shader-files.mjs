@@ -62,7 +62,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 ${small(poster)}
-type Look = Omit<ComponentProps<typeof ${name}>, "ref" | "children" | "text">;
+type Look = Omit<ComponentProps<typeof ${name}>, "ref" | "children" | "text" | "color">;
 
 export interface ${own}Props extends Look, ${FRAME} {
   /** What it says. A new line is \\n. */

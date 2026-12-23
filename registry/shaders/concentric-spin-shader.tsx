@@ -27,7 +27,8 @@ export function ConcentricSpinShader({ ref, className, children, paused, src = p
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <ConcentricSpin intensity={46} rings={7} speed={0.4} speedRandomness={0.7} smoothness={0.02} {...look} />
         </>
       }

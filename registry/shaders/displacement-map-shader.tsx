@@ -28,7 +28,8 @@ export function DisplacementMapShader({ ref, className, children, paused, src = 
       layers={
         <>
           <WorleyNoise id="bumps" visible={false} colorA="#000000" colorB="#ffffff" scale={7} speed={0.3} />
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <DisplacementMap source="bumps" amount={0.16} {...look} />
         </>
       }

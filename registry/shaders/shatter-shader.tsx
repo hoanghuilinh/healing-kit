@@ -27,7 +27,8 @@ export function ShatterShader({ ref, className, children, paused, src = photo, a
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <Shatter
             crackWidth={1.4}
             intensity={9}

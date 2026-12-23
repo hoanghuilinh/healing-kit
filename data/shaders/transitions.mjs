@@ -13,7 +13,7 @@ export default {
     layers: `<BarnDoors feather={0.04} {...look} />`,
   }),
   BlockDissolve: cut({
-    kind: "block dissolve",
+    kind: "gone in blocks",
     about: "The picture goes away a block at a time, in no particular order.",
     tags: ["transition", "dissolve", "blocks", "pixel", "slideshow"],
     src: "/art/blocks.webp",
@@ -29,7 +29,7 @@ export default {
     layers: `<CheckerWipe blockSize={0.12} softness={0.2} {...look} />`,
   }),
   DiamondWipe: cut({
-    kind: "diamond wipe",
+    kind: "diamonds that open up",
     about: "A net of diamonds that open until nothing is left between them.",
     tags: ["transition", "diamond", "wipe", "retro", "slideshow"],
     src: "/art/vase.webp",
@@ -86,7 +86,7 @@ export default {
     layers: `<RandomBars barCount={26} angle={0} softness={0.3} {...look} />`,
   }),
   RippleWipe: cut({
-    kind: "ripple wipe",
+    kind: "rings that uncover",
     about: "Rings spread from a point, and each one uncovers a little more.",
     tags: ["transition", "ripple", "rings", "drop", "slideshow"],
     src: "/art/tide.webp",

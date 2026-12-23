@@ -4,7 +4,7 @@ import { categories, type Category } from "./categories";
 export interface Findable {
   title: string;
   kind: string;
-  description: string;
+  description?: string;
   tags: string[];
   category?: Category;
 }
@@ -33,7 +33,7 @@ function rank(entry: Findable, term: string) {
   const name = words.length > 1 && words[0] === "a" ? words.slice(1) : words;
   const kind = split(entry.kind);
   const tags = [...split(entry.tags.join(" ")), ...room(entry)];
-  const text = split(entry.description);
+  const text = split(entry.description ?? "");
   if (name[0].startsWith(term)) return 100;
   if (name.some((w) => w.startsWith(term))) return 90;
   // Loại component là chữ người ta hay gõ nhất, nên đứng trên thẻ.

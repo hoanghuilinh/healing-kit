@@ -59,7 +59,7 @@ export default {
     layers: `<TiltShift intensity={62} width={0.2} falloff={0.4} center={{ x: 0.5, y: 0.6 }} {...look} />`,
   },
   ZoomBlur: {
-    kind: "zoom blur",
+    kind: "rush away from a point",
     about: "Everything rushes away from one point, the way it looks when you twist the lens during the shot.",
     tags: ["blur", "zoom", "speed", "radial", "impact"],
     src: "/art/night.webp",

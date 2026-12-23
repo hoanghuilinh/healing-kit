@@ -27,7 +27,8 @@ export function FlutedGlassShader({ ref, className, children, paused, src = phot
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <FlutedGlass frequency={12} refraction={3} softness={0.7} aberration={0.5} highlight={0.35} {...look} />
         </>
       }

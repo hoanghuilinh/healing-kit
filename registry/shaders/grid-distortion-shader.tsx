@@ -27,7 +27,8 @@ export function GridDistortionShader({ ref, className, children, paused, src = p
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <GridDistortion intensity={5} decay={0.8} radius={1} gridSize={32} {...look} />
         </>
       }

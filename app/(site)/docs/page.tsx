@@ -41,7 +41,7 @@ export default function DocsPage() {
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 md:px-10 md:pt-8">
       <h1 className="text-title font-medium">How to install</h1>
-      <p className="mt-4 mb-12 max-w-2xl text-lead text-pretty text-muted-foreground">Each component is one file that you own. There is no package to keep up to date and nothing to sign up for.</p>
+      <p className="mt-4 mb-12 max-w-2xl text-lead text-pretty text-muted-foreground">Each component is one file that you own, and there is nothing to sign up for.</p>
 
       <section aria-labelledby="cli" className={section}>
         <h2 id="cli" className={heading}>With the shadcn CLI</h2>
@@ -74,6 +74,23 @@ export default function DocsPage() {
         </div>
       </section>
 
+      <section aria-labelledby="shaders" className={section}>
+        <h2 id="shaders" className={heading}>Shaders</h2>
+        <div className={body}>
+          <p>
+            <Link href="/shaders" className={link}>Shaders</Link> install the same way. Each one is a short file that draws with the <a href="https://github.com/shader-effects-inc/shaders" className={link}>shaders</a> package by Shader Effects Inc., inside a small frame called Shader Stage that the command brings along.
+          </p>
+          <InstallLine slug="mesh-gradient-shader" />
+          <p>
+            The package is about 300 KB, so load the shader after the rest of your page. The Usage tab of every shader shows how with <code className={code}>React.lazy</code>, and <code className={code}>next/dynamic</code> does the same in Next.js. Give it a height, because a shader has no size of its own.
+          </p>
+          <p>
+            Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, Firefox has it on Windows and on recent Macs, and <a href="https://caniuse.com/webgpu" className={link}>Can I use</a> keeps the full list. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
+          </p>
+          <p>Shader Stage also holds the shader still for people who ask for less motion, stops it when it leaves the screen, and turns off the usage data that the package sends by default.</p>
+        </div>
+      </section>
+
       <section aria-labelledby="motion" className={section}>
         <h2 id="motion" className={heading}>Motion and accessibility</h2>
         <div className={body}>
@@ -89,7 +106,7 @@ export default function DocsPage() {
         <div className={body}>
           <p>MIT. Use the components in personal, client and commercial work, change them as you like, and credit us only if you want to.</p>
           <p>
-            Some components began with an idea from another library. Each page says which one, and code we adapted is listed in the <a href={`${REPO_URL}/blob/main/THIRD_PARTY_NOTICES.md`} className={link}>third-party notices</a>.
+            Some components began with an idea from another library. Each page says which one, the shaders are the work of Shader Effects Inc., and code we adapted is listed in the <a href={`${REPO_URL}/blob/main/THIRD_PARTY_NOTICES.md`} className={link}>third-party notices</a>.
           </p>
           <p>
             Need plain buttons, inputs and a full design system? That is <a href="https://healing-ui.vercel.app" className={link}>Healing UI</a>. Ready to look around? <Link href="/components" className={link}>Browse the components</Link>.

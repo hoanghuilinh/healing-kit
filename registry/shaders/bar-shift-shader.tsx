@@ -27,7 +27,8 @@ export function BarShiftShader({ ref, className, children, paused, src = photo, 
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <BarShift count={11} angle={0} intensity={0.16} seed={4} speed={0.3} {...look} />
         </>
       }

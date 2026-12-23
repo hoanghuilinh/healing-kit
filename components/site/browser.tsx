@@ -2,18 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRightIcon, MagnifierIcon, XmarkIcon } from "@healing-icons/react";
+import { ArrowRightIcon } from "@healing-icons/react";
 
 import { categories, ENGINES, type Category, type Engine, type Entry } from "@/lib/categories";
 import { search } from "@/lib/search";
 import type { Kit } from "@/lib/sets";
 import { cn } from "@/lib/utils";
 
+import { chip, chips, SearchField, sideColumn, wallGrid } from "./filters";
 import { useTaken, useUrl } from "./use-url";
 import { Work } from "./work";
 
 type Item = Entry & { size: string };
-const chip = "flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-label text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground lg:h-9 lg:justify-between lg:rounded-lg lg:px-3 lg:aria-pressed:bg-secondary lg:aria-pressed:font-medium lg:aria-pressed:text-foreground";
 
 /** The whole collection, with search and filters kept in the URL. */
 export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
@@ -37,28 +37,19 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
   const count = (key: Category) => entries.filter((e) => e.category === key).length;
 
   return (
-    <div className="mt-6 grid gap-x-12 gap-y-6 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:self-start lg:overflow-y-auto lg:pb-6">
-        <label className="flex h-11 items-center gap-2.5 rounded-full bg-secondary px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
-          <MagnifierIcon size={17} className="shrink-0 text-muted-foreground" />
-          <span className="sr-only">Search by name or purpose</span>
-          <input type="text" inputMode="search" enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => patch({ q: event.target.value })} onKeyDown={(event) => event.key === "Escape" && patch({ q: null })} placeholder="Name or purpose" className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground lg:text-label" />
-          {query && (
-            <button type="button" aria-label="Clear search" onClick={() => patch({ q: null })} className="-mr-3 grid size-11 shrink-0 place-items-center text-muted-foreground hover:text-foreground">
-              <XmarkIcon size={16} />
-            </button>
-          )}
-        </label>
-        <div role="group" aria-label="Category" className="mt-4 flex gap-1 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none] max-lg:md:-mx-10 max-lg:md:px-10 lg:flex-col">
+    <div className={wallGrid}>
+      <div className={sideColumn}>
+        <SearchField query={query} onQuery={(q) => patch({ q })} label="Search by name or purpose" />
+        <div role="group" aria-label="Category" className={cn("mt-4", chips)}>
           <button type="button" aria-pressed={!category && !fresh} onClick={() => patch({ category: null, new: null })} className={chip}>
-            All <span className="tabular-nums opacity-70">{entries.length}</span>
+            All <span className="opacity-70">{entries.length}</span>
           </button>
           <button type="button" aria-pressed={fresh} onClick={() => patch({ new: fresh ? null : "1", category: null })} className={chip}>
-            Just added <span className="tabular-nums opacity-70">{entries.filter((e) => e.batch === latest).length}</span>
+            Just added <span className="opacity-70">{entries.filter((e) => e.batch === latest).length}</span>
           </button>
           {(Object.keys(categories) as Category[]).filter(count).map((key) => (
             <button key={key} type="button" aria-pressed={category === key} onClick={() => patch({ category: category === key ? null : key, new: null })} className={chip}>
-              {categories[key]} <span className="tabular-nums opacity-70">{count(key)}</span>
+              {categories[key]} <span className="opacity-70">{count(key)}</span>
             </button>
           ))}
         </div>

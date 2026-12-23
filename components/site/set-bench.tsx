@@ -15,7 +15,7 @@ export function SetBench({ title, line, items }: { title: string; line: string; 
   const toggle = (slug: string) => {
     const next = new Set(without);
     if (!next.delete(slug)) next.add(slug);
-    patch({ without: [...next].join(",") });
+    patch({ without: [...next].join(",") || null });
   };
   const size = chosen.reduce((sum, { entry }) => sum + parseFloat(entry.size), 0);
 

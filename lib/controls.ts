@@ -1,56 +1,158 @@
-export type Control =
-  | { prop: string; type: "range"; min: number; max: number; step: number; default: number; unit?: string }
-  | { prop: string; type: "switch"; default: boolean }
-  | { prop: string; type: "select"; options: string[]; default: string }
-  | { prop: string; type: "text"; default: string }
-  | { prop: string; type: "palette"; options: Record<string, string | string[]>; default: string };
-export type Value = number | boolean | string;
+import { attribute, literal, openTag } from "./jsx.mjs";
+import { readShape, SVG_SHAPES, writeShape } from "./shapes";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+export interface Stop {
+  color: string;
+  position: number;
+}
+/** Hình trong shader: tên hình cùng các số của nó. */
+export interface Shape {
+  type: string;
+  [param: string]: unknown;
+}
+export type Value = number | boolean | string | null | Point | Stop[] | Shape;
+
+interface Common {
+  prop: string;
+  /** Tên trên trang. Không có thì viết lại từ tên prop. */
+  label?: string;
+  group?: string;
+  /** Chỉ có tác dụng khi thông số khác đang mang một trong các giá trị này. */
+  when?: Record<string, Value[]>;
+  /** Mặc định là tự chạy hoặc đi theo con trỏ, `default` khi đó là null. */
+  moving?: boolean;
+  /** Để ngắm trên trang thôi, không viết vào code. */
+  preview?: boolean;
+}
+export type Control = Common &
+  (
+    | { type: "range"; min: number; max: number; step: number; default: number | null; unit?: string }
+    | { type: "switch"; default: boolean }
+    | { type: "select"; options: (string | number)[]; labels?: string[]; default: string | number }
+    | { type: "text" | "font" | "color"; default: string }
+    | { type: "palette"; options: Record<string, string | string[]>; default: string }
+    | { type: "point"; default: Point | null }
+    | { type: "stops"; default: Stop[] | null }
+    | { type: "shape" | "form"; default: Shape }
+  );
+export type Values = Record<string, Value>;
+
+const HEX = /^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i;
+/** Màu người dùng gõ hoặc màu trên URL, có hay không có dấu #. */
+export const readColor = (text: string) => (text === "transparent" ? text : HEX.test(text.replace("#", "")) ? `#${text.replace("#", "").toLowerCase()}` : null);
+const numbers = (text: string) => text.split(" ").map((word) => (word ? Number(word) : NaN));
 
 /** Đọc thông số từ URL. Giá trị lạ hoặc ngoài khoảng thì về mặc định. */
 export function parse(control: Control, raw: string | null): Value {
   if (raw === null) return control.default;
-  if (control.type === "range") {
-    const n = Number(raw);
-    return Number.isFinite(n) ? Math.min(control.max, Math.max(control.min, n)) : control.default;
+  switch (control.type) {
+    case "range": {
+      const [n] = numbers(raw);
+      return Number.isFinite(n) ? Math.min(control.max, Math.max(control.min, n)) : control.default;
+    }
+    case "switch":
+      return raw === "true";
+    case "select":
+      return control.options.find((option) => String(option) === raw) ?? control.default;
+    case "palette":
+      return raw in control.options ? raw : control.default;
+    case "color":
+      return readColor(raw) ?? control.default;
+    case "point": {
+      const [x, y] = numbers(raw);
+      return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : control.default;
+    }
+    case "stops": {
+      const list = raw.split(" ").map((word) => ({ color: readColor(word.split("_")[0]), position: Number(word.split("_")[1]) }));
+      return list.length > 1 && list.every((stop) => stop.color && Number.isFinite(stop.position)) ? (list as Stop[]) : control.default;
+    }
+    case "shape":
+    case "form":
+      return readShape(control.default, raw);
+    default:
+      return raw;
   }
-  if (control.type === "switch") return raw === "true";
-  if (control.type === "select") return control.options.includes(raw) ? raw : control.default;
-  if (control.type === "palette") return raw in control.options ? raw : control.default;
-  return raw;
 }
+
+/** Ngược lại với `parse`: giá trị viết gọn để nằm trên URL. */
+export function encode(control: Control, value: Value): string {
+  if (value === null) return "";
+  switch (control.type) {
+    case "color":
+      return (value as string).replace("#", "");
+    case "point":
+      return `${(value as Point).x} ${(value as Point).y}`;
+    case "stops":
+      return (value as Stop[]).map((stop) => `${stop.color.replace("#", "")}_${stop.position}`).join(" ");
+    case "shape":
+    case "form":
+      return writeShape(control.default, value as Shape);
+    default:
+      return String(value);
+  }
+}
+
+export const same = (control: Control, value: Value) => encode(control, value) === encode(control, control.default);
+/** Thông số này có đang tác dụng không, hay thông số khác đã tắt nó đi. */
+export const applies = (control: Control, values: Values) => Object.entries(control.when ?? {}).every(([prop, list]) => list.includes(values[prop]));
 
 /** Giá trị thật truyền vào component. */
-export const resolve = (control: Control, value: Value) => (control.type === "palette" ? control.options[value as string] : value);
-
-/** Giá trị viết thành code. */
-export function literal(control: Control, value: Value) {
+export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : value);
+/** Giá trị để viết thành code: file SVG của người dùng chỉ có ở trình duyệt của họ, trong code là chỗ để điền. */
+export function written(control: Control, value: Value) {
   const real = resolve(control, value);
-  return Array.isArray(real) ? `[${real.map((v) => JSON.stringify(v)).join(", ")}]` : JSON.stringify(real);
+  return control.type === "shape" && SVG_SHAPES.includes((value as Shape).type) ? { ...(value as Shape), svgUrl: "/your-logo.svg" } : real;
 }
 
+/** Vị trí giá trị mặc định của từng thông số trong code. */
 export type Spots = Record<string, [number, number]>;
+/** Một thẻ JSX trong code. Mỗi phần là tên thuộc tính cùng vị trí, "..." là chỗ thông số mới được chen vào trước. */
+export interface Tag {
+  name: string;
+  at: [number, number];
+  pad: number;
+  kids: boolean;
+  parts: [string, number, number][];
+}
+export type Tuned = Record<string, unknown>;
 
-/** File component với giá trị mặc định thay bằng giá trị đang chỉnh. */
-export function tuneSource(code: string, spots: Spots, tuned: Record<string, string>) {
-  return Object.entries(tuned)
-    .map(([prop, text]) => ({ at: spots[prop], text }))
-    .sort((a, b) => b.at[0] - a.at[0])
-    .reduce((out, { at, text }) => out.slice(0, at[0]) + text + out.slice(at[1]), code);
+/** Một mảnh của thẻ. Mảnh mang thuộc tính thì có `prop`, mảnh vừa được viết lại thì `tuned`. */
+export interface TagPiece {
+  text: string;
+  prop?: string;
+  tuned?: boolean;
+}
+/** Thẻ sau khi chỉnh, cắt thành mảnh. */
+export function tuneTag(code: string, tag: Tag, tuned: Tuned): TagPiece[] {
+  const keys = tag.parts.map(([key]) => key);
+  const at = keys.indexOf("...");
+  keys.splice(at < 0 ? keys.length : at, 0, ...Object.keys(tuned).filter((key) => !keys.includes(key)));
+  const parts = keys.map((key) => (pad: number) => {
+    if (key in tuned) return attribute(key, tuned[key], pad);
+    const [, start, end] = tag.parts.find(([name]) => name === key)!;
+    return code.slice(start, end);
+  });
+  return openTag(tag.name, parts, tag.pad, tag.kids).map((text, i) => {
+    const prop = i > 1 && i % 2 === 0 ? keys[i / 2 - 1] : undefined;
+    return prop ? { text, prop, tuned: prop in tuned } : { text };
+  });
+}
+
+/** File component với giá trị đang chỉnh. */
+export function tuneSource(code: string, spots: Spots, tuned: Tuned, tag?: Tag) {
+  const inTag = Object.fromEntries(Object.entries(tuned).filter(([prop]) => !(prop in spots)));
+  const edits = Object.entries(tuned)
+    .filter(([prop]) => prop in spots)
+    .map(([prop, value]) => ({ at: spots[prop], text: literal(value) }));
+  if (tag && Object.keys(inTag).length) edits.push({ at: tag.at, text: tuneTag(code, tag, inTag).map((piece) => piece.text).join("") });
+  return edits.sort((a, b) => b.at[0] - a.at[0]).reduce((out, { at, text }) => out.slice(0, at[0]) + text + out.slice(at[1]), code);
 }
 
 export const USAGE_MARK = "data-kit-props";
-
-/** Các props đã chỉnh, viết thành JSX. */
-export function writeProps(controls: Control[], values: Record<string, Value>) {
-  return controls
-    .filter((c) => values[c.prop] !== c.default)
-    .map((c) => {
-      const value = values[c.prop];
-      if (value === true) return c.prop;
-      const text = literal(c, value);
-      return typeof resolve(c, value) === "string" && !text.includes("\\") ? `${c.prop}=${text}` : `${c.prop}={${text}}`;
-    })
-    .join(" ");
-}
-
-export const tuneUsage = (usage: string, props: string) => usage.replace(props ? USAGE_MARK : new RegExp(`\\s+${USAGE_MARK}`), props);
+/** Các props đã chỉnh, viết thành JSX trên một dòng. */
+export const writeProps = (tuned: Tuned) => Object.entries(tuned).map(([prop, value]) => attribute(prop, value, -1000)).join(" ");
+export const tuneUsage = (usage: string, props: string) => usage.replace(props ? USAGE_MARK : new RegExp(`\\s+${USAGE_MARK}`), () => props);

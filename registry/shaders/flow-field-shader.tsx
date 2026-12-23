@@ -27,7 +27,8 @@ export function FlowFieldShader({ ref, className, children, paused, src = photo,
       alt={alt}
       layers={
         <>
-          <ImageTexture url={src} objectFit="cover" />
+          {/* A hair larger than the frame, or stretched edges come out empty at some sizes. */}
+          <ImageTexture url={src} objectFit="cover" transform={{ scale: 1.002 }} />
           <FlowField strength={0.24} detail={1.6} speed={1.6} evolutionSpeed={2} {...look} />
         </>
       }

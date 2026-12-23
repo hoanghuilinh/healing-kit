@@ -4,16 +4,17 @@ const rock = (from, to, speed = 0.4) => `{ type: "auto-animate", mode: "ping-pon
 
 export default {
   BrushedMetal: {
-    kind: "brushed metal",
+    kind: "combed steel",
     about: "Metal combed in one direction, so the light smears into long streaks. Steel here, brass with two colors changed.",
     tags: ["metal", "steel", "aluminium", "brass", "3d", "logo"],
     bg: "bg-[#1a1c20]",
     layers: `<BrushedMetal lightColor="#f2dcc0" darkColor="#3a2415" brushAngle={90} anisotropy={0.6} environment={1.5} shape={{ type: "torus3D", radius: 0.27, tube: 0.12, rotX: 58, rotY: ${rock(-24, 24, 0.3)} }} {...look} />`,
   },
   CarbonFiber: {
-    kind: "carbon fiber",
+    kind: "woven carbon",
     about: "Woven carbon under a clear coat. The sheen flips from thread to thread as the shape turns.",
     tags: ["carbon", "weave", "car", "racing", "3d", "logo"],
+    labels: { lightColor: "Fiber color" },
     bg: "bg-[#3a3d42]",
     layers: `<CarbonFiber weaveScale={22} fiberSheen={1.4} shape={{ type: "cube3D", sizeX: 0.24, sizeY: 0.24, sizeZ: 0.24, rounding: 0.06, rotX: 24, rotY: ${spin(0.12)} }} {...look} />`,
   },
@@ -132,7 +133,7 @@ export default {
       />`,
   },
   LiquidMetal: {
-    kind: "liquid metal",
+    kind: "flowing chrome",
     about: "Molten chrome that keeps flowing while it holds the shape you gave it.",
     tags: ["liquid", "metal", "chrome", "mercury", "3d", "logo"],
     bg: "bg-[#d9d6d0]",

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /** What is there before the shader is. */
 const poster = "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoYABIAPpE6mEelo6KhMAgAsBIJZQDImYuk32tmyReMU0Hyh6AA/vpbiUfBu0RVWBYSZojTcAGXi0qNkub2tcD1oS7PCghrmB/chEjdAzvZikSV8OZy4lysR/TbidluyTjj+AAA";
 
-type Look = Omit<ComponentProps<typeof Text>, "ref" | "children" | "text">;
+type Look = Omit<ComponentProps<typeof Text>, "ref" | "children" | "text" | "color">;
 
 export interface TextShaderProps extends Look, Pick<ShaderStageProps, "ref" | "className" | "children" | "paused"> {
   /** What it says. A new line is \n. */

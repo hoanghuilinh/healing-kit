@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@healing-icons/react";
 
 import { SetGrid } from "@/components/site/set-grid";
+import { ShaderWall } from "@/components/site/shader-wall";
 import { TryIt } from "@/components/site/try-it";
 import { StructuredData } from "@/components/site/structured-data";
 import { Work } from "@/components/site/work";
@@ -68,6 +69,8 @@ export default function HomePage() {
       </div>
 
       <TryIt />
+
+      <ShaderWall />
 
       <section aria-labelledby="making" className="relative mt-32">
         <h2 id="making" className="text-title font-medium">What are you making?</h2>

@@ -5955,9 +5955,7 @@
       "dependencies": [
         "shaders@5"
       ],
-      "registryDependencies": [
-        "hoanghuilinh/healing-kit/shader-stage"
-      ],
+      "registryDependencies": [],
       "files": [
         {
           "path": "registry/shaders/html-in-canvas-shader.tsx",

@@ -4,6 +4,11 @@ export const picture = (folder: string, slug: string, theme: "light" | "dark") =
   src: `${folder}/${slug}-${theme}.webp`,
 });
 
+export const shaderPicture = (id: string) => ({
+  srcSet: `/shaders/small/${id}.webp 400w, /shaders/${id}.webp 800w`,
+  src: `/shaders/${id}.webp`,
+});
+
 /** Runs once the main thread is free. Returns a way to call it off. */
 export function whenIdle(run: () => void, timeout: number) {
   if (!("requestIdleCallback" in window)) {

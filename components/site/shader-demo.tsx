@@ -42,7 +42,7 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>
       {scene === "cut" ? (
-        <Turns View={View} from={photo} to={to} look={look} />
+        <Turns View={View} from={photo} to={photo === to ? src : to} look={look} />
       ) : (
         <View className="size-full" {...show} {...(photo && { src: photo })} {...look}>
           {scene === "html" && <Interface />}

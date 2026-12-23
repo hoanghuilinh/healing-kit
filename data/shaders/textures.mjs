@@ -60,7 +60,7 @@ export default {
     layers: `<BrickPattern colorBrick="#b5502f" colorMortar="#e8d3b9" cellsX={7} cellsY={12} mortar={0.08} variation={0.4} {...look} />`,
   },
   Checkerboard: {
-    kind: "checkerboard",
+    kind: "check in two colors",
     about: "Two colors, taking turns. From kitchen floor to racing flag, depending on the colors.",
     tags: ["pattern", "squares", "tiles", "retro"],
     dark: false,
@@ -79,7 +79,7 @@ export default {
     layers: `<ColorWheel mode="custom" colorA="#ff6f4e" colorB="#ffd37a" colorC="#2bb3a3" scale={1.7} angle={28} speed={0.06} {...look} />`,
   },
   ConicGradient: {
-    kind: "conic gradient",
+    kind: "gradient around a point",
     about: "Color that turns around a point, from dawn to dusk and back again without a seam.",
     tags: ["gradient", "radial", "angular", "color"],
     layers: `
@@ -115,13 +115,13 @@ export default {
       />`,
   },
   DiamondGradient: {
-    kind: "diamond gradient",
+    kind: "gradient in diamonds",
     about: "A gradient that grows outward in diamonds. Repeat it and it becomes a tile.",
     tags: ["gradient", "diamond", "geometric", "art deco"],
     layers: `<DiamondGradient colorA="#ffcf8a" colorB="#54203f" size={0.36} repeat={3} roundness={0.12} {...look} />`,
   },
   DotGrid: {
-    kind: "dot grid",
+    kind: "grid of blinking dots",
     about: "A quiet grid of dots. Some of them blink, and never the same ones twice in a row.",
     tags: ["dots", "pattern", "grid", "background", "twinkle"],
     bg: "bg-[#0c1220]",
@@ -190,7 +190,7 @@ export default {
     layers: `<GaborNoise colorA="#f3e9d8" colorB="#1f1a17" scale={1} frequency={10} contrast={2.4} speed={0.4} {...look} />`,
   },
   Godrays: {
-    kind: "god rays",
+    kind: "shafts of light",
     about: "Light that falls through a gap somewhere above, with dust moving in it.",
     tags: ["light", "rays", "sun", "underwater", "atmosphere"],
     bg: "bg-[#04222b]",
@@ -212,14 +212,14 @@ export default {
     layers: `<HexGrid colorA="#e59a1c" colorB="#fff0c2" cells={9} thickness={3} variation={0.45} {...look} />`,
   },
   IsometricCubes: {
-    kind: "isometric cubes",
+    kind: "stacked blocks",
     about: "Stacked cubes, or a floor with holes in it. Your eyes decide, then change their mind.",
     tags: ["cubes", "isometric", "pattern", "illusion", "3d"],
     dark: false,
     layers: `<IsometricCubes colorA="#f2a65a" colorB="#2c7a7b" lineColor="#fdf3e1" cells={6} thickness={2} colorVariation={0.7} {...look} />`,
   },
   LinearGradient: {
-    kind: "linear gradient",
+    kind: "straight gradient",
     about: "A straight gradient with as many stops as you like, mixed in a color space that keeps the middle bright.",
     tags: ["gradient", "color", "background", "sunset"],
     layers: `
@@ -237,13 +237,13 @@ export default {
       />`,
   },
   Marble: {
-    kind: "marble",
+    kind: "veined green stone",
     about: "Dark green stone with pale veins, the kind old banks are made of. The veins shift if you watch long enough.",
     tags: ["stone", "marble", "veins", "luxury", "texture"],
     layers: `<Marble colorA="#103c34" colorB="#0a2a25" colorC="#e8d9b0" scale={2} turbulence={16} speed={0.02} {...look} />`,
   },
   MeshGradient: {
-    kind: "mesh gradient",
+    kind: "drifting fields of color",
     about: "Soft swaths of color that drift past each other and never quite repeat.",
     tags: ["gradient", "mesh", "hero background", "color"],
     layers: `
@@ -313,7 +313,7 @@ export default {
     layers: `<Prism position={{ x: 0.06, y: 0.3 }} splitPosition={{ x: 0.42, y: 0.5 }} beamWidth={0.03} spread={0.8} intensity={1.8} endFalloff={0.9} {...look} />`,
   },
   RadialGradient: {
-    kind: "radial gradient",
+    kind: "gradient from a point",
     about: "A gradient that spreads from a point. Low on the screen, it is a sun going down.",
     tags: ["gradient", "radial", "sun", "glow"],
     layers: `
@@ -441,6 +441,8 @@ export default {
     about: "Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient.",
     tags: ["text", "type", "headline", "gradient text", "mask"],
     file: textFile,
+    // Chữ là khuôn cho dải màu bên trong, nên màu của chữ không hiện ra.
+    idle: ["color"],
     words: false,
     bg: "bg-[#17110f]",
     layers: `
