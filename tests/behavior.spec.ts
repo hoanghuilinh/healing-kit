@@ -6028,3 +6028,116 @@ test("mother-tongue: phím mũi tên đi theo đúng số cột, từ phải san
   await expect(lit).toHaveText(/हिन्दी/);
   await page.context().close();
 });
+
+test("too-many-tabs: đóng liền ba tab mà chuột đứng yên một chỗ; mở lại thì về đúng chỗ cũ", async ({ page }) => {
+  await open(page, "too-many-tabs");
+  const names = () => page.getByRole("tab", { includeHidden: true }).evaluateAll((all) => all.map((one) => one.textContent!));
+  const before = await names();
+  expect(before).toHaveLength(15);
+  const strip = page.getByRole("tablist", { name: "Lisbon in May" });
+  await expect(page.getByRole("button", { name: /more tabs/ })).toBeVisible();
+  const first = (await page.getByRole("tab", { name: "Where to eat" }).boundingBox())!;
+  const cross = { x: first.x + first.width - 18, y: first.y + 20 };
+  await page.mouse.move(cross.x, cross.y);
+  for (const [left, name] of [[14, "Where to eat"], [13, "A day in Sintra"], [12, "The tile museum"]] as const) {
+    await expect(async () => {
+      // Dưới con trỏ luôn là dấu đóng của tab kế tiếp.
+      const under = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)!.closest("[data-close]")?.parentElement?.textContent, cross);
+      expect(under).toContain(name);
+    }).toPass({ timeout: 3000 });
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect.poll(async () => (await names()).length).toBe(left);
+  }
+  await expect(page.getByRole("heading", { name: "Tram 28 without the crowd" })).toBeVisible();
+  const held = (await strip.boundingBox())!.width;
+  // Rời dãy tab thì mọi thứ giãn ra lấp chỗ trống.
+  await page.mouse.move(cross.x, 500);
+  await expect.poll(async () => (await strip.boundingBox())!.width).toBeGreaterThan(held + 60);
+  for (const name of ["The tile museum", "A day in Sintra", "Where to eat"]) {
+    await page.getByRole("button", { name: `Bring back ${name}` }).click();
+    await expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+  }
+  expect(await names()).toEqual(before);
+  await expect(page.getByRole("button", { name: /Bring back/ })).toHaveCount(0);
+});
+
+test("too-many-tabs: tab vừa dùng thì rộng, tab bị quên thì hẹp dần rồi vào xấp; lấy từ xấp ra là dùng được ngay", async ({ page }) => {
+  await open(page, "too-many-tabs");
+  const wide = async (name: string) => (await page.getByRole("tab", { name }).boundingBox())!.width;
+  const pile = page.getByRole("button", { name: /more tabs/ });
+  // Số ghi trên xấp cộng với số tab đang thấy phải đủ 15.
+  const put = async () => Number((await pile.innerText()).slice(1));
+  await expect(pile).toBeVisible();
+  expect((await put()) + (await page.getByRole("tab").count())).toBe(15);
+  expect(await wide("A few words")).toBeLessThan(80);
+  await expect(async () => {
+    await page.getByRole("tab", { name: "A few words" }).click();
+    await expect(page.getByRole("heading", { name: "A few words" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect.poll(() => wide("A few words")).toBeGreaterThan(150);
+  const sizes = [await wide("A few words"), await wide("A day in Sintra"), await wide("Where to sleep")];
+  expect(sizes).toEqual(sizes.toSorted((a, b) => b - a));
+
+  await pile.click();
+  const list = page.getByRole("dialog", { name: "Put away" });
+  await expect(list.getByRole("listitem")).toHaveCount(await put());
+  await list.getByRole("button", { name: /^Packing list/ }).click();
+  await expect(list).toBeHidden();
+  await expect(page.getByRole("tab", { name: "Packing list" })).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => wide("Packing list")).toBeGreaterThan(150);
+
+  // Đóng cả xấp một lần, rồi lấy lại cả xấp một lần.
+  const many = await put();
+  await pile.click();
+  await page.getByRole("button", { name: `Close all ${many}` }).click();
+  await expect(page.getByRole("tab", { includeHidden: true })).toHaveCount(15 - many);
+  await expect(pile).toHaveCount(0);
+  await page.getByRole("button", { name: `Bring back ${many} tabs` }).click();
+  await expect(page.getByRole("tab", { includeHidden: true })).toHaveCount(15);
+
+  // Trên điện thoại: tab đang mở vẫn đọc được tên, phần còn lại vào xấp, trang không tràn ngang.
+  await page.setViewportSize({ width: 375, height: 700 });
+  await expect.poll(() => page.locator("[role=tab][aria-selected=true]").evaluate((node) => node.getBoundingClientRect().width)).toBeGreaterThan(110);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test("too-many-tabs: kéo để đổi chỗ, không vô tình mở tab; phím mũi tên, Shift và Delete làm được mọi thứ", async ({ page }) => {
+  await open(page, "too-many-tabs");
+  const names = () => page.getByRole("tab", { includeHidden: true }).evaluateAll((all) => all.slice(1, 7).map((one) => one.textContent!));
+  const [sleep, tram, eat, sintra, tiles, words] = ["Where to sleep", "Tram 28 without the crowd", "Where to eat", "A day in Sintra", "The tile museum", "A few words"];
+  expect(await names()).toEqual([sleep, tram, eat, sintra, tiles, words]);
+  await expect(async () => {
+    await page.mouse.up();
+    const [from, to] = [(await page.getByRole("tab", { name: eat }).boundingBox())!, (await page.getByRole("tab", { name: tiles }).boundingBox())!];
+    await page.mouse.move(from.x + 50, from.y + 20);
+    await page.mouse.down();
+    // Mép phải của tab đang kéo qua giữa "The tile museum", chưa tới giữa "A few words".
+    await page.mouse.move(to.x + 25, to.y + 30, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(names, { timeout: 1500 }).toEqual([sleep, tram, sintra, tiles, eat, words]);
+  }).toPass();
+  await expect(page.getByRole("heading", { name: sintra })).toBeVisible();
+  // Sau khi thả, mọi tab nằm đúng chỗ, không còn lệch.
+  await expect.poll(() => page.locator("[data-tab]").evaluateAll((all) => all.filter((one) => !["none", "0px", ""].includes(getComputedStyle(one).translate)).length)).toBe(0);
+
+  const current = page.locator("[role=tab][aria-selected=true]");
+  await current.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(current).toHaveText(tiles);
+  await expect(current).toBeFocused();
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect.poll(names).toEqual([sleep, tram, sintra, eat, tiles, words]);
+  await expect(current).toBeFocused();
+  await page.keyboard.press("Delete");
+  await expect(page.getByRole("tab", { name: tiles })).toHaveCount(0);
+  await expect(current).toHaveText(sintra);
+  await expect(current).toBeFocused();
+  await page.keyboard.press("Control+z");
+  await expect(current).toHaveText(tiles);
+  await expect.poll(names).toEqual([sleep, tram, sintra, eat, tiles, words]);
+  // Nút giữa của chuột đóng luôn, không cần mở.
+  await page.getByRole("tab", { name: sleep }).click({ button: "middle" });
+  await expect(page.getByRole("tab", { name: sleep })).toHaveCount(0);
+  await expect(current).toHaveText(tiles);
+});

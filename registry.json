@@ -3409,6 +3409,25 @@
       ]
     },
     {
+      "name": "too-many-tabs",
+      "type": "registry:ui",
+      "title": "Too Many Tabs",
+      "description": "Tabs for work that piles up. The ones in use stay wide enough to read, the forgotten ones shrink and sink into the folder, and what no longer fits waits in a pile at the end. Close several without moving the pointer, drag them around, and bring back what you closed.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/too-many-tabs/too-many-tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "true-crop",
       "type": "registry:ui",
       "title": "True Crop",

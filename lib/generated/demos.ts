@@ -199,6 +199,7 @@ export const demos = {
   "thumb-bar": dynamic(() => import("@/registry/kit/thumb-bar/demo")),
   "tilt-card": dynamic(() => import("@/registry/kit/tilt-card/demo")),
   "toast-stack": dynamic(() => import("@/registry/kit/toast-stack/demo")),
+  "too-many-tabs": dynamic(() => import("@/registry/kit/too-many-tabs/demo")),
   "true-crop": dynamic(() => import("@/registry/kit/true-crop/demo")),
   "turn-it-up": dynamic(() => import("@/registry/kit/turn-it-up/demo")),
   "turn-over": dynamic(() => import("@/registry/kit/turn-over/demo")),
