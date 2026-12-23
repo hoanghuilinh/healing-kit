@@ -31,16 +31,23 @@ function rank(entry: Findable, term: string) {
   const words = split(entry.title);
   // "A shop" được tìm bằng chữ "shop".
   const name = words.length > 1 && words[0] === "a" ? words.slice(1) : words;
-  const tags = [...split(`${entry.kind} ${entry.tags.join(" ")}`), ...room(entry)];
+  const kind = split(entry.kind);
+  const tags = [...split(entry.tags.join(" ")), ...room(entry)];
   const text = split(entry.description);
   if (name[0].startsWith(term)) return 100;
   if (name.some((w) => w.startsWith(term))) return 90;
+  // Loại component là chữ người ta hay gõ nhất, nên đứng trên thẻ.
+  if (kind.includes(term)) return 80;
   if (tags.includes(term)) return 75;
+  if (kind.some((w) => w.startsWith(term))) return 70;
   if (tags.some((w) => w.startsWith(term))) return 65;
   if (text.some((w) => w.startsWith(term))) return 40;
   const slack = term.length > 6 ? 2 : term.length > 3 ? 1 : 0;
-  const off = Math.min(...[...name, ...tags].map((w) => distance(term, w.length > term.length + 2 ? w.slice(0, term.length) : w)));
-  return off <= slack ? 30 - off * 5 : 0;
+  // Gõ sai tên thì món mang tên đó vẫn đứng trên những món chỉ có chữ ấy trong thẻ.
+  const off = (words: string[]) => Math.min(...words.map((w) => distance(term, w.length > term.length + 2 ? w.slice(0, term.length) : w)));
+  if (off(name) <= slack) return 35 - off(name) * 5;
+  if (off(kind) <= slack) return 27 - off(kind) * 5;
+  return off(tags) <= slack ? 20 - off(tags) * 5 : 0;
 }
 
 /** Kết quả tìm kiếm. Không có gì khớp thì `exact` là false và trả về vài mục gần nhất. */

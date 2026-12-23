@@ -80,11 +80,13 @@ void main() {
   color = vec4(c, 1.);
 }`;
 
-const rgb = (color: string) => {
+const rgb = (colors: string[]) => {
   const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-  pen.fillStyle = color;
-  pen.fillRect(0, 0, 1, 1);
-  return [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value / 255);
+  return colors.map((color) => {
+    pen.fillStyle = color;
+    pen.fillRect(0, 0, 1, 1);
+    return [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value / 255);
+  });
 };
 
 /** One picture of the ribbon: what is behind the letters (-1), what is in front of them (1), or all of it (0). */
@@ -102,17 +104,8 @@ function layer(side: number) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  for (const [name, many, from] of [["aAt", 3, 0], ["aTurn", 3, 12], ["aBand", 4, 24]] as const) {
-    const place = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(place);
-    gl.vertexAttribPointer(place, many, gl.FLOAT, false, STRIDE * 4, from);
-  }
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
-  if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const card = gl.getExtension("WEBGL_debug_renderer_info");
 
   const places = new Map<string, WebGLUniformLocation | null>();
   const tell = (name: string, ...value: number[]) => {
@@ -122,12 +115,35 @@ function layer(side: number) {
     else if (value.length === 3) gl.uniform3fv(place, value);
     else gl.uniform4fv(place, value);
   };
-  tell("uSide", side);
   return {
     board,
     side,
     tell,
     most: gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
+    /** Drawn by the processor, as on a remote desktop. That keeps the whole page busy. */
+    byHand: !!card && /swiftshader|llvmpipe|basic render/i.test(gl.getParameter(card.UNMASKED_RENDERER_WEBGL) as string),
+    /** Asking for anything before it is linked makes the page wait for the graphics card. */
+    linked: () => gl.isContextLost() || !parallel || (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) as boolean),
+    start() {
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      for (const [name, many, from] of [["aAt", 3, 0], ["aTurn", 3, 12], ["aBand", 4, 24]] as const) {
+        const place = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(place);
+        gl.vertexAttribPointer(place, many, gl.FLOAT, false, STRIDE * 4, from);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      tell("uSide", side);
+    },
+    /** Tells whether the graphics card is done with everything it got so far. */
+    fence() {
+      const answer = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+      gl.flush();
+      return () => gl.isContextLost() || gl.getSyncParameter(answer, gl.SYNC_STATUS) === gl.SIGNALED;
+    },
     print(words: HTMLCanvasElement) {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, words);
@@ -189,6 +205,9 @@ function read(letters: HTMLElement, box: DOMRect) {
   return { gaps, font, middle: best.middle };
 }
 
+/** A device that cannot keep up gets ribbons that only move when you do. Once one of them knows, all of them do. */
+let slow = false;
+
 /** A ribbon that runs through letters, or hangs on its own. Returns null without WebGL2. */
 function unroll(root: HTMLElement, letters: HTMLElement | null) {
   const layers = (letters ? [-1, 1] : [0]).map(layer).filter((one) => one !== null);
@@ -215,8 +234,7 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
   let [lift, rise, spot] = [0, 0, 0];
   let [ready, visible, over, gone] = [false, false, false, false];
   let grip: { id: number; x: number; y: number; high: number; speed: number; when: number; moved: boolean } | null = null;
-  /** A device that cannot keep up gets a ribbon that only moves when you do. */
-  let [slow, awake] = [false, 0];
+  let [trying, stale, retry, awake] = [false, false, true, 0];
   let gaps: number[] | null = [];
 
   const measure = () => {
@@ -389,6 +407,10 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
   };
 
   const calm = () => still.matches;
+  /** All the way in, with every loop where it wants to be. */
+  const settle = () => {
+    [arrived, bends, rates, lift] = [1, [...rest], rest.map(() => 0), 0];
+  };
   const move = (late: number) => {
     time += late;
     const back = order.speed < 0 ? 1 : -1;
@@ -429,31 +451,34 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
   const tick = (now: number) => {
     const late = now - last;
     last = now;
-    if (gaps && now > 0) {
-      if (gaps.push(late) > 12) {
-        slow = gaps.slice(1).filter((gap) => gap > 45).length > 7;
-        gaps = null;
-        if (slow) [arrived, bends, rates] = [1, [...rest], rest.map(() => 0)];
-      }
+    // It watches the first pictures: when most of them come too late, it stops here.
+    if (gaps) {
+      slow ||= gaps.push(late) > 4 && gaps.filter((gap) => gap > 45).length > 3;
+      if (slow || gaps.length > 11) gaps = null;
     }
+    if (slow && arrived < 1) settle();
     // Late or not, it is where it should be by now.
     move(Math.min(late / 1000, 0.25));
     draw();
     frame = going() ? requestAnimationFrame(tick) : 0;
   };
   const going = () => ready && visible && !document.hidden && !gone && !calm() && (!slow || !!grip || performance.now() < awake);
-  const wake = () => {
-    awake = performance.now() + 1500;
+  const go = () => {
     if (frame || !going()) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   };
+  /** Somebody touched it, so it moves for a while, however slow the device is. */
+  const wake = () => {
+    awake = performance.now() + 1500;
+    go();
+  };
   /** One picture, for when nothing moves. */
   const refresh = () => {
     if (!ready || gone) return;
-    if (calm()) [arrived, bends, rates, lift] = [1, [...rest], rest.map(() => 0), 0];
+    if (calm() || (slow && arrived < 1)) settle();
     if (!frame) draw();
-    wake();
+    go();
   };
 
   /** The spot of the ribbon under the pointer, if there is one. */
@@ -484,7 +509,7 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
       if (event.pointerType !== "mouse") return;
       over = !!touch(event);
       root.style.cursor = over ? "grab" : "";
-      return wake();
+      return go();
     }
     const by = event.clientX - grip.x;
     if (!grip.moved && Math.hypot(by, event.clientY - grip.y) < 4) return;
@@ -522,36 +547,79 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
   const events: [string, (event: never) => void][] = [["pointerdown", down], ["pointermove", drag], ["pointerup", drop], ["pointercancel", drop], ["pointerleave", leave], ["focusin", focus], ["focusout", focus], ["selectstart", select]];
   events.forEach(([name, act]) => root.addEventListener(name, act as EventListener));
 
+  /** Waits for the graphics card, one frame at a time. The page carries on in the meantime. */
+  const until = (done: () => boolean) =>
+    new Promise<void>((resolve) => {
+      const look = () => void (gone || (done() ? resolve() : requestAnimationFrame(look)));
+      look();
+    });
+  /** The first pictures are made off stage. They also tell how fast the device is. */
+  const rehearse = async () => {
+    trying = true;
+    slow ||= layers[0].byHand;
+    // The very first one takes longer on any device. After that it asks for four at once, to tell three milliseconds
+    // from twelve, and asks again if they were late, because a busy page looks the same as a slow device.
+    for (let i = 0, each = Infinity; i < 4 && each > 12; i++) {
+      const many = i ? 4 : 1;
+      const asked = performance.now();
+      for (let k = 0; k < many; k++) draw();
+      const answers = layers.map((one) => one.fence());
+      await until(() => answers.every((done) => done()));
+      if (calm() || slow) break;
+      if (i) each = (performance.now() - asked) / many;
+      slow = i === 3 && each > 12;
+    }
+    if (letters) {
+      letters.before(layers[0].board);
+      letters.after(layers[1].board);
+    } else root.append(layers[0].board);
+    ready = true;
+    // Somebody changed something in the meantime.
+    if (stale) again();
+    else refresh();
+  };
   const resize = new ResizeObserver(() => {
-    if (ready && measure()) refresh();
+    if (!measure()) return;
+    if (ready) refresh();
+    else if (!trying) void rehearse();
   });
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    wake();
+    // A busy page can make it look slow. It gets one more try the next time it comes into view.
+    if (!visible && slow && retry && !layers[0].byHand) [slow, retry, gaps] = [false, false, []];
+    go();
   });
-  if (letters) {
-    letters.before(layers[0].board);
-    letters.after(layers[1].board);
-  } else root.append(layers[0].board);
   still.addEventListener("change", refresh);
-  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("visibilitychange", go);
   const load = async () => {
     const style = getComputedStyle(root);
     await document.fonts.load(`${style.fontWeight} 40px ${style.fontFamily}`, order.words).catch(() => null);
     await document.fonts.ready;
+    await until(() => layers.every((one) => one.linked()));
     if (gone) return;
-    ready = true;
+    layers.forEach((one) => one.start());
+    dye();
     resize.observe(root);
     if (letters) resize.observe(letters);
     seen.observe(root);
+  };
+  const again = () => {
+    dye();
+    if (!measure()) return;
+    print();
+    refresh();
+  };
+  const dye = () => {
+    const inks = rgb(order.colors);
+    layers.forEach(({ tell }) => ["uFront", "uBack", "uInk"].forEach((name, i) => tell(name, ...inks[i])));
   };
   return {
     set(next: Order) {
       const was = order;
       order = next;
-      if (next.colors.join() !== was.colors.join()) for (const { tell } of layers) ["uFront", "uBack", "uInk"].forEach((name, i) => tell(name, ...rgb(next.colors[i])));
       if (!was.words) return void load();
-      if (!ready) return;
+      if (!ready) return void (stale = true);
+      if (next.colors.join() !== was.colors.join()) dye();
       if (measure()) {
         if (next.words !== was.words) print();
         refresh();
@@ -564,7 +632,7 @@ function unroll(root: HTMLElement, letters: HTMLElement | null) {
       seen.disconnect();
       events.forEach(([name, act]) => root.removeEventListener(name, act as EventListener));
       still.removeEventListener("change", refresh);
-      document.removeEventListener("visibilitychange", wake);
+      document.removeEventListener("visibilitychange", go);
       layers.forEach((one) => one.destroy());
     },
   };
@@ -579,13 +647,26 @@ export function ByTheYard({ words, children, colors = ["#2f6b4f", "#f1c6d0", "#f
   const line = typeof words === "string" ? words : words.join("   \u2022   ");
   const through = children != null;
 
+  const tell = React.useEffectEvent(() => ribbon.current?.set({ words: line, colors, size, speed, slack }));
   React.useEffect(() => {
     const node = root.current!;
-    ribbon.current = unroll(node, letters.current);
-    node.toggleAttribute("data-flat", !ribbon.current);
-    return () => ribbon.current?.destroy();
+    const words = letters.current;
+    // The headline can be read without it, so it waits until the page has a moment.
+    const idle = typeof requestIdleCallback === "function";
+    const start = () => {
+      ribbon.current = unroll(node, words);
+      node.toggleAttribute("data-flat", !ribbon.current);
+      tell();
+    };
+    const wait = idle ? requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 50);
+    return () => {
+      if (idle) cancelIdleCallback(wait);
+      else clearTimeout(wait);
+      ribbon.current?.destroy();
+      ribbon.current = null;
+    };
   }, [through]);
-  React.useEffect(() => ribbon.current?.set({ words: line, colors, size, speed, slack }));
+  React.useEffect(() => tell());
 
   return (
     <div ref={root} className={cn("group/yard relative touch-pan-y overflow-clip font-semibold", !through && "h-72", className)} {...props}>
