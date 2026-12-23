@@ -2325,6 +2325,21 @@
       ]
     },
     {
+      "name": "rise-and-shine",
+      "type": "registry:ui",
+      "title": "Rise and Shine",
+      "description": "A preloader nobody has to wait for. The page wakes up behind a window blind that opens a little further with every picture that is ready, and a pull on the cord lets you in at once.",
+      "files": [
+        {
+          "path": "registry/kit/rise-and-shine/rise-and-shine.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "river-delta",
       "type": "registry:ui",
       "title": "River Delta",

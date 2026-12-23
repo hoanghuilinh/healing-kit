@@ -136,6 +136,7 @@ export const demos = {
   "resume-page": dynamic(() => import("@/registry/kit/resume-page/demo")),
   "right-size": dynamic(() => import("@/registry/kit/right-size/demo")),
   "ring-gallery": dynamic(() => import("@/registry/kit/ring-gallery/demo")),
+  "rise-and-shine": dynamic(() => import("@/registry/kit/rise-and-shine/demo")),
   "river-delta": dynamic(() => import("@/registry/kit/river-delta/demo")),
   "room-left": dynamic(() => import("@/registry/kit/room-left/demo")),
   "round-here": dynamic(() => import("@/registry/kit/round-here/demo")),

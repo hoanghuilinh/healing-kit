@@ -16684,6 +16684,107 @@
       "id": "original"
     }
   },
+  "rise-and-shine": {
+    "dependencies": [],
+    "kitUses": [],
+    "controls": [
+      {
+        "prop": "color",
+        "type": "palette",
+        "default": "Linen",
+        "options": {
+          "Linen": "#d9cdb8",
+          "Oak": "#b98a58",
+          "Sage": "#a3b099",
+          "Slate": "#8c98a4",
+          "Brick": "#b4644a"
+        }
+      },
+      {
+        "prop": "slats",
+        "type": "range",
+        "min": 6,
+        "max": 28,
+        "step": 1,
+        "default": 15
+      }
+    ],
+    "spots": {
+      "color": [
+        4088,
+        4097
+      ],
+      "slats": [
+        4076,
+        4078
+      ]
+    },
+    "groups": [
+      {
+        "name": "RiseAndShineProps",
+        "props": [
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "required": false,
+            "description": "The page behind the blind."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "required": false,
+            "description": "How far the loading is, from 0 to 1. Back at 0, the blind comes down again. Leave it out, and it counts the fonts and the pictures of the page by itself."
+          },
+          {
+            "name": "cover",
+            "type": "\"screen\" | \"frame\"",
+            "required": false,
+            "description": "Cover the whole screen, or only the frame around the page.",
+            "default": "\"screen\""
+          },
+          {
+            "name": "slats",
+            "type": "number",
+            "required": false,
+            "description": "How many slats.",
+            "default": "15"
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "required": false,
+            "description": "Color of the blind, by day. At night it is darker.",
+            "default": "\"#d9cdb8\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "description": "What a screen reader says while it waits.",
+            "default": "\"Loading\""
+          },
+          {
+            "name": "cord",
+            "type": "string",
+            "required": false,
+            "description": "What hangs on the cord.",
+            "default": "\"Pull to come in\""
+          },
+          {
+            "name": "onOpen",
+            "type": "() => void",
+            "required": false,
+            "description": "Called once the blind is up."
+          }
+        ]
+      }
+    ],
+    "code": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface RiseAndShineProps extends React.ComponentProps<\"div\"> {\n  /** The page behind the blind. */\n  children?: React.ReactNode;\n  /** How far the loading is, from 0 to 1. Back at 0, the blind comes down again. Leave it out, and it counts the fonts and the pictures of the page by itself. */\n  progress?: number;\n  /** Cover the whole screen, or only the frame around the page. */\n  cover?: \"screen\" | \"frame\";\n  /** How many slats. */\n  slats?: number;\n  /** Color of the blind, by day. At night it is darker. */\n  color?: string;\n  /** What a screen reader says while it waits. */\n  label?: string;\n  /** What hangs on the cord. */\n  cord?: string;\n  /** Called once the blind is up. */\n  onOpen?: () => void;\n}\n\n/** How thick one slat is in the bundle on top of the others, in px. */\nconst THICK = 3;\nconst RAIL = 14;\n\nconst calm = () => window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\n/** Counts what the page still waits for: its fonts, and the pictures that are not lazy. */\nfunction useReady(page: React.RefObject<HTMLDivElement | null>, given?: number) {\n  const [counted, setCounted] = React.useState(0);\n  const mine = given === undefined;\n  React.useEffect(() => {\n    const node = page.current;\n    if (!mine || !node) return;\n    const pictures = Array.from(node.querySelectorAll(\"img\")).filter((one) => one.loading !== \"lazy\" && !one.complete);\n    const waits: Promise<unknown>[] = [document.fonts.ready, ...pictures.map((one) => new Promise((done) => [\"load\", \"error\"].forEach((name) => one.addEventListener(name, done, { once: true }))))];\n    let live = true;\n    let ready = 0;\n    waits.forEach((one) => one.then(() => live && setCounted(++ready / waits.length)));\n    return () => {\n      live = false;\n    };\n  }, [mine, page]);\n  return Math.min(1, Math.max(0, given ?? counted));\n}\n\ntype Pull = { y: number; far: number; lift?: ReturnType<typeof lift> };\n\n/** Everything that moves when the blind goes up. Made once, then played, or pulled along by hand. */\nfunction lift(blind: HTMLElement) {\n  const tall = blind.clientHeight;\n  const slats = Array.from(blind.querySelectorAll<HTMLElement>(\"[data-slat]\"));\n  const count = slats.length;\n  const way = tall + RAIL;\n  const options: KeyframeAnimationOptions = { duration: 1000, easing: \"linear\", fill: \"both\" };\n  // The bottom rail goes up at an even pace. A slat waits until the bundle on top of the rail gets to it, and then goes along.\n  const all = slats.map((slat, i) => {\n    const gap = tall - RAIL - (count - i) * THICK - ((i + 0.56) * tall) / count;\n    const wait = Math.min(0.999, Math.max(0, gap / way));\n    return slat.animate([{ translate: \"0 0\" }, { translate: \"0 0\", offset: wait }, { translate: `0 ${(wait - 1) * way}px` }], options);\n  });\n  blind.querySelectorAll(\"[data-rail]\").forEach((rail) => all.push(rail.animate([{ translate: \"0 0\" }, { translate: `0 ${-way}px` }], options)));\n  blind.querySelectorAll(\"[data-string]\").forEach((string) => all.push(string.animate([{ scale: \"1 1\" }, { scale: `1 ${-RAIL / tall}` }], options)));\n  blind.querySelectorAll(\"[data-dawn]\").forEach((dawn) => all.push(dawn.animate([{ opacity: 1 }, { opacity: 0 }], options)));\n  all.forEach((one) => one.pause());\n  return {\n    /** How high it is now, from 0 to 1. */\n    at: () => Number(all[0].currentTime ?? 0) / 1000,\n    /** Moves it to this height at once. */\n    to: (part: number) =>\n      all.forEach((one) => {\n        one.pause();\n        one.currentTime = part * 1000;\n      }),\n    /** Lets it run up, or back down. */\n    run: (rate: number) => {\n      all.forEach((one) => {\n        one.playbackRate = rate;\n        one.play();\n      });\n      return Promise.all(all.map((one) => one.finished));\n    },\n    drop: () => all.forEach((one) => one.cancel()),\n  };\n}\n\n/** A preloader nobody has to wait for: a window blind that opens as the page gets ready, or as soon as somebody pulls the cord. */\nexport function RiseAndShine({ children, progress, cover = \"screen\", slats = 15, color = \"#d9cdb8\", label = \"Loading\", cord = \"Pull to come in\", onOpen, className, style, ref, ...props }: RiseAndShineProps) {\n  const root = React.useRef<HTMLDivElement>(null);\n  const page = React.useRef<HTMLDivElement>(null);\n  const blind = React.useRef<HTMLDivElement>(null);\n  const pull = React.useRef<Pull | null>(null);\n  React.useImperativeHandle(ref, () => root.current!);\n  const ready = useReady(page, progress);\n  // Loose is anywhere in between: in somebody's hand, or on its way down.\n  const [state, setState] = React.useState<\"shut\" | \"loose\" | \"rising\" | \"up\">(\"shut\");\n  const [pulled, setPulled] = React.useState(0);\n  const [before, setBefore] = React.useState(ready);\n  if (before !== ready) {\n    setBefore(ready);\n    if (ready === 0 && state === \"up\") setState(\"loose\");\n  }\n  const awake = React.useSyncExternalStore(\n    () => () => {},\n    () => true,\n    () => false,\n  );\n  // Open slats let the page through. Pulling the cord turns them as well.\n  const turn = state === \"shut\" ? ready : 1;\n\n  const done = React.useEffectEvent(() => {\n    setState(\"up\");\n    onOpen?.();\n  });\n  const letGo = (now: Pull) => {\n    pull.current = now;\n    now.lift?.run(-1.6).then(\n      () => {\n        // Somebody may have caught it on the way.\n        if (pull.current !== now) return;\n        now.lift?.drop();\n        pull.current = null;\n        setState(\"shut\");\n      },\n      () => {},\n    );\n  };\n  const comeDown = React.useEffectEvent((node: HTMLElement) => {\n    if (pull.current) return;\n    const moves = lift(node);\n    moves.to(1);\n    letGo({ y: 0, far: 0, lift: moves });\n  });\n\n  React.useEffect(() => {\n    if (ready < 1 || state !== \"shut\") return;\n    // A moment with the slats open, so that the light comes in before the blind goes up.\n    const timer = setTimeout(() => setState((now) => (now === \"shut\" ? \"rising\" : now)), 450);\n    return () => clearTimeout(timer);\n  }, [ready, state]);\n\n  React.useLayoutEffect(() => {\n    const node = blind.current;\n    if (!node || (state !== \"rising\" && state !== \"loose\")) return;\n    if (calm()) {\n      const fade = node.animate([{ opacity: state === \"rising\" ? 1 : 0 }, { opacity: state === \"rising\" ? 0 : 1 }], { duration: 200, fill: \"both\" });\n      fade.finished.then(\n        () => (state === \"rising\" ? done() : setState(\"shut\")),\n        () => {},\n      );\n      return () => fade.cancel();\n    }\n    if (state === \"loose\") return comeDown(node);\n    const from = pull.current?.lift;\n    const moves = from ?? lift(node);\n    let live = true;\n    const timer = setTimeout(() => moves.run(from ? 1.5 : 1).then(() => live && done(), () => {}), from ? 0 : 220);\n    return () => {\n      live = false;\n      clearTimeout(timer);\n      moves.drop();\n      pull.current = null;\n    };\n  }, [state]);\n\n  /** How far down the cord has to come to lift the blind all the way. */\n  const reach = () => (blind.current?.clientHeight ?? 600) * 0.45;\n  const loose = state === \"shut\" || state === \"loose\";\n  const down = (event: React.PointerEvent<HTMLButtonElement>) => {\n    if (event.button || !loose || calm()) return;\n    event.currentTarget.setPointerCapture(event.pointerId);\n    const moves = pull.current?.lift;\n    moves?.to(moves.at());\n    pull.current = { y: event.clientY - (moves ? moves.at() * reach() : 0), far: 0, lift: moves };\n  };\n  const move = (event: React.PointerEvent<HTMLButtonElement>) => {\n    const now = pull.current;\n    if (!now || !blind.current || !loose || !event.currentTarget.hasPointerCapture(event.pointerId)) return;\n    now.far = Math.max(0, event.clientY - now.y);\n    if (now.far < 4 && !now.lift) return;\n    now.lift ??= lift(blind.current);\n    now.lift.to(Math.min(0.96, now.far / reach()));\n    setPulled(now.far);\n    setState(\"loose\");\n  };\n  const release = () => {\n    const now = pull.current;\n    if (!now || !loose) return;\n    setPulled(0);\n    if (!now.lift) pull.current = null;\n    else if (now.far > 90 || ready === 1) setState(\"rising\");\n    else letGo(now);\n  };\n\n  return (\n    <div ref={root} className={cn(\"relative\", className)} style={{ \"--tint\": color, ...style } as React.CSSProperties} aria-busy={state !== \"up\"} {...props}>\n      <style href=\"rise-and-shine\" precedence=\"default\">{`@keyframes rise-and-shine-late{to{opacity:0;visibility:hidden}}`}</style>\n      <div ref={page} inert={awake && loose}>\n        {children}\n      </div>\n      {state !== \"up\" && (\n        <div\n          ref={blind}\n          // The room is dark until the slats open.\n          style={{ \"--now\": `color-mix(in oklab, var(--slat), #20140a ${Math.round(46 * (1 - turn))}%)` } as React.CSSProperties}\n          className={cn(\n            \"inset-0 z-50 touch-pan-y overflow-clip [perspective:1100px] [--slat:var(--tint)] dark:[--slat:color-mix(in_oklab,var(--tint)_34%,#14110d)]\",\n            cover === \"screen\" ? \"fixed\" : \"absolute\",\n            // Without JavaScript nobody can pull the cord, so after a while it gives way.\n            !awake && \"[animation:rise-and-shine-late_.6s_10s_forwards]\",\n          )}\n        >\n          <div data-dawn aria-hidden className=\"absolute inset-0 bg-linear-to-t from-[#ffd9a0]/45 via-[#ffe9c9]/20 to-transparent dark:from-[#ffb35c]/20 dark:via-transparent\" />\n          {Array.from({ length: slats }, (_, i) => (\n            <span\n              key={i}\n              data-slat\n              aria-hidden\n              style={{\n                top: `${((i * 100) / slats).toFixed(3)}%`,\n                height: `${(112 / slats).toFixed(3)}%`,\n                transitionDelay: `${i * 14}ms`,\n                transform: `rotateX(${(-7 + turn * 84).toFixed(1)}deg)`,\n                backgroundColor: \"var(--now)\",\n              }}\n              className=\"absolute inset-x-0 transition-[transform,background-color] duration-500 ease-out motion-reduce:transition-none\"\n            >\n              <span className=\"absolute inset-0 bg-linear-to-b from-black/35 via-white/15 via-30% to-black/15 dark:via-white/8 dark:to-black/30\" />\n              <span className=\"absolute inset-x-0 top-0 h-px bg-[#ffd9a0]/45\" />\n              <span className=\"absolute inset-x-0 bottom-0 h-0.5 bg-[#ffedcd] shadow-[0_0_12px_2px_rgb(255_208_138/0.55)] dark:bg-[#f7d9a8]\" />\n            </span>\n          ))}\n          {[\"12%\", \"50%\", \"88%\"].map((left) => (\n            <span key={left} data-string aria-hidden style={{ left }} className={cn(\"absolute inset-y-0 w-px origin-top bg-black/30 dark:bg-white/20\", left === \"50%\" && \"max-sm:hidden\")} />\n          ))}\n          <span data-rail aria-hidden style={{ height: RAIL }} className=\"absolute inset-x-0 bottom-0 bg-(--now) shadow-[0_6px_16px_rgb(0_0_0/0.25)] transition-colors duration-500 motion-reduce:transition-none\">\n            <span className=\"absolute inset-0 bg-linear-to-b from-white/40 to-black/20 dark:from-white/14 dark:to-black/40\" />\n          </span>\n          <span aria-hidden className=\"absolute inset-x-0 top-0 h-7 bg-(--now) shadow-[0_4px_12px_rgb(0_0_0/0.25)] transition-colors duration-500 motion-reduce:transition-none\">\n            <span className=\"absolute inset-0 bg-linear-to-b from-white/30 to-black/15 dark:from-white/10 dark:to-black/40\" />\n          </span>\n          <button\n            type=\"button\"\n            // A pull that was let go too soon is not a click. A key always is.\n            onClick={(event) => loose && (!event.detail || !pull.current?.lift) && setState(\"rising\")}\n            onPointerDown={down}\n            onPointerMove={move}\n            onPointerUp={release}\n            onPointerCancel={release}\n            style={{ translate: `0 ${pulled}px` }}\n            className={cn(\n              \"group absolute top-0 right-5 flex h-[46%] min-w-11 cursor-grab touch-none flex-col items-center justify-end outline-none active:cursor-grabbing sm:right-[4%]\",\n              !pulled && \"transition-[translate] duration-500 ease-out motion-reduce:transition-none\",\n            )}\n          >\n            <span aria-hidden className=\"absolute bottom-9 h-[200%] w-0.5 rounded-full bg-[#6d6354] shadow-[1px_0_2px_rgb(0_0_0/0.3)] dark:bg-[#8f8370]\" />\n            <span className=\"relative rounded-xl bg-[#fffdf8] px-3.5 py-2 text-sm font-medium text-[#2b261e] shadow-[0_4px_14px_rgb(0_0_0/0.25)] group-hover:bg-white group-focus-visible:ring-3 group-focus-visible:ring-ring\">{cord}</span>\n          </button>\n          <span role=\"progressbar\" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ready * 100)} className=\"sr-only\" />\n        </div>\n      )}\n    </div>\n  );\n}\n",
+    "usage": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { RiseAndShine } from \"@/components/ui/rise-and-shine\";\n\n/** Stands in for a slow connection: how far it is, and when. */\nconst loads = [\n  [350, 0.18],\n  [800, 0.36],\n  [1500, 0.62],\n  [2100, 0.8],\n  [2700, 1],\n];\n\nexport default function RiseAndShineDemo() {\n  const [round, setRound] = React.useState(0);\n  const [progress, setProgress] = React.useState(0);\n  React.useEffect(() => {\n    const steps = window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? [[0, 0.5], [2400, 1]] : loads;\n    const timers = steps.map(([at, part]) => setTimeout(() => setProgress(part), at));\n    return () => timers.forEach(clearTimeout);\n  }, [round]);\n  return (\n    <RiseAndShine progress={progress} data-kit-props>\n      <main className=\"relative isolate flex min-h-svh flex-col gap-[9svh] bg-[#f3c9a4] p-6 text-[#13232c] sm:p-10\">\n        <img src=\"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\" alt=\"\" className=\"absolute inset-0 -z-10 size-full object-cover object-[64%_50%]\" />\n        <p className=\"text-lg font-semibold\">The Boathouse</p>\n        <div className=\"max-w-xl\">\n          <h2 className=\"text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl\">Breakfast is until eleven.</h2>\n          <p className=\"mt-4 max-w-64 text-lg text-pretty sm:max-w-sm\">Nine rooms over the water, and nowhere to be before noon.</p>\n          <button\n            type=\"button\"\n            onClick={() => {\n              setProgress(0);\n              setRound(round + 1);\n            }}\n            className=\"mt-6 h-11 rounded-full bg-[#13232c] px-5 font-medium text-white outline-none hover:bg-[#22363f] focus-visible:ring-3 focus-visible:ring-[#13232c]/40\"\n          >\n            Load it again\n          </button>\n        </div>\n      </main>\n    </RiseAndShine>\n  );\n}\n",
+    "origin": {
+      "id": "original"
+    }
+  },
   "river-delta": {
     "dependencies": [],
     "kitUses": [],

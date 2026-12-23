@@ -5769,3 +5769,103 @@ test("by-the-yard: không có WebGL thì vẫn đọc được chữ trên một
   await expect(page.getByText(/^Tulips on Tuesday\s+•\s+Peonies by May/)).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
 });
+
+test("rise-and-shine: mành nghiêng dần theo tiến độ, đủ thì kéo lên và trả trang lại", async ({ page }) => {
+  await open(page, "rise-and-shine");
+  const root = page.locator("[aria-busy]");
+  const slat = page.locator("[data-slat]").nth(7);
+  const tall = async () => (await slat.boundingBox())!.height;
+  await expect(async () => {
+    // Về 0 thì mành hạ xuống lại, kể cả khi trang đã kịp mở.
+    await tune(page, { progress: 0 });
+    await expect(root).toHaveAttribute("aria-busy", "true", { timeout: 1000 });
+    await tune(page, { progress: 0.1 });
+    await expect(page.getByRole("progressbar", { name: "Loading" })).toHaveAttribute("aria-valuenow", "10", { timeout: 1000 });
+  }).toPass();
+  await expect.poll(tall).toBeGreaterThan(50);
+  await tune(page, { progress: 0.8 });
+  await expect.poll(tall).toBeLessThan(30);
+  // Chưa mở thì trang phía sau chưa bấm được, kể cả bằng bàn phím.
+  await expect(page.locator("[inert]")).toHaveCount(1);
+  await expect(root).toHaveAttribute("aria-busy", "true");
+  await tune(page, { progress: 1 });
+  await expect(root).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator("[data-slat]")).toHaveCount(0);
+  await expect(page.locator("[inert]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Load it again" })).toBeVisible();
+});
+
+test("rise-and-shine: kéo ngắn thì mành rơi lại, kéo dài hoặc bấm phím thì vào ngay", async ({ page }) => {
+  await open(page, "rise-and-shine");
+  const cord = page.getByRole("button", { name: "Pull to come in" });
+  const root = page.locator("[aria-busy]");
+  const rail = page.locator("[data-rail]");
+  const low = async () => (await rail.boundingBox())!.y;
+  await expect(async () => {
+    await tune(page, { progress: 0 });
+    await expect(root).toHaveAttribute("aria-busy", "true", { timeout: 1000 });
+    await tune(page, { progress: 0.2 });
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20", { timeout: 1000 });
+  }).toPass();
+  await expect.poll(low).toBeGreaterThan(700);
+  const box = (await cord.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height - 18];
+  const pull = async (far: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + far, { steps: 6 });
+  };
+  await pull(60);
+  await expect.poll(low).toBeLessThan(620);
+  // Các nan bị gom nằm trên thanh đáy, không cái nào rớt lại bên dưới.
+  const under = await page.locator("[data-slat]").evaluateAll((all) => Math.max(...all.map((one) => (one.getBoundingClientRect().top + one.getBoundingClientRect().bottom) / 2)));
+  expect(under).toBeLessThan((await low()) + 8);
+  await page.mouse.up();
+  await expect.poll(low).toBeGreaterThan(700);
+  await expect(root).toHaveAttribute("aria-busy", "true");
+  await expect(cord).toBeVisible();
+  await pull(150);
+  await page.mouse.up();
+  await expect(root).toHaveAttribute("aria-busy", "false");
+
+  await expect(async () => {
+    await tune(page, { progress: 0 });
+    await expect(root).toHaveAttribute("aria-busy", "true", { timeout: 1000 });
+  }).toPass();
+  await expect.poll(low).toBeGreaterThan(700);
+  await page.keyboard.press("Tab");
+  await expect(cord).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(root).toHaveAttribute("aria-busy", "false");
+});
+
+test("rise-and-shine: tự đếm ảnh và phông; không có JavaScript thì mành tự nhường chỗ", async ({ page, browser }) => {
+  let send = () => {};
+  const held = new Promise<void>((done) => (send = done));
+  await page.route("**/art/tide.webp", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto("/preview/rise-and-shine", { waitUntil: "commit" });
+  const bar = page.getByRole("progressbar", { name: "Loading" });
+  await expect(async () => {
+    await page.evaluate(() => window.postMessage({ kit: "props", props: { progress: undefined } }, location.origin));
+    // Phông xong rồi, ảnh thì chưa.
+    await expect(bar).toHaveAttribute("aria-valuenow", "50", { timeout: 600 });
+  }).toPass();
+  await page.waitForTimeout(700);
+  await expect(page.locator("[aria-busy]")).toHaveAttribute("aria-busy", "true");
+  send();
+  await expect(page.locator("[aria-busy]")).toHaveAttribute("aria-busy", "false");
+
+  const plain = await browser.newContext({ javaScriptEnabled: false, baseURL: test.info().project.use.baseURL });
+  const bare = await plain.newPage();
+  await bare.goto("/preview/rise-and-shine");
+  await expect(bare.locator("[inert]")).toHaveCount(0);
+  await expect(bare.locator("[data-rail]")).toBeVisible();
+  await bare.evaluate(() => document.getAnimations().forEach((one) => one.finish()));
+  await expect(bare.locator("[data-rail]")).toBeHidden();
+  await expect(bare.getByRole("button", { name: "Load it again" })).toBeVisible();
+  await plain.close();
+});

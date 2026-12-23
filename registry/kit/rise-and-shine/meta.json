@@ -1,0 +1,19 @@
+{
+  "slug": "rise-and-shine",
+  "title": "Rise and Shine",
+  "kind": "preloader",
+  "description": "A preloader nobody has to wait for. The page wakes up behind a window blind that opens a little further with every picture that is ready, and a pull on the cord lets you in at once.",
+  "category": "feedback",
+  "tags": ["preloader", "loading screen", "splash screen", "intro", "page transition", "blind", "progress", "reveal", "loader"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 28,
+  "tile": 900,
+  "controls": [
+    { "prop": "color", "type": "palette", "default": "Linen", "options": { "Linen": "#d9cdb8", "Oak": "#b98a58", "Sage": "#a3b099", "Slate": "#8c98a4", "Brick": "#b4644a" } },
+    { "prop": "slats", "type": "range", "min": 6, "max": 28, "step": 1, "default": 15 }
+  ],
+  "source": { "id": "original" }
+}
