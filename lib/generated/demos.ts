@@ -154,6 +154,7 @@ export const demos = {
   "slide-over": dynamic(() => import("@/registry/kit/slide-over/demo")),
   "slide-tray": dynamic(() => import("@/registry/kit/slide-tray/demo")),
   "sliding-tabs": dynamic(() => import("@/registry/kit/sliding-tabs/demo")),
+  "slow-fade": dynamic(() => import("@/registry/kit/slow-fade/demo")),
   "small-cheer": dynamic(() => import("@/registry/kit/small-cheer/demo")),
   "small-cinema": dynamic(() => import("@/registry/kit/small-cinema/demo")),
   "small-island": dynamic(() => import("@/registry/kit/small-island/demo")),

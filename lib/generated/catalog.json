@@ -3214,6 +3214,27 @@
     "tile": 640
   },
   {
+    "slug": "slow-fade",
+    "title": "Slow Fade",
+    "kind": "gradient picker",
+    "description": "Gradient picker with a map of the way the colors take. Where a fade would turn gray in the middle, pull it around, and copy CSS that works in every browser.",
+    "category": "forms",
+    "tags": [
+      "gradient generator",
+      "css gradient",
+      "color picker",
+      "color stops",
+      "oklab",
+      "palette",
+      "design tool"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 820
+  },
+  {
     "slug": "small-cheer",
     "title": "Small Cheer",
     "kind": "like button animation",

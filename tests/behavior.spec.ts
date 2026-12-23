@@ -4938,3 +4938,103 @@ test("fresh-catch bằng ngón tay: ở đầu danh sách thì kéo ra nước, 
   await expect(page.getByRole("status")).toHaveText(/^2 new, /);
   await context.close();
 });
+
+test("slow-fade: đường thẳng xuyên qua vùng xám thì báo, bấm một nút là vòng ra và CSS copy được không còn xám", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "slow-fade", 820);
+  /** Màu xỉn nhất trong đoạn đầu của CSS vừa copy: chênh lệch giữa kênh lớn nhất và nhỏ nhất. */
+  const dullest = async () => {
+    await page.getByRole("button", { name: /Copy CSS|Copied/ }).click();
+    const css = await page.evaluate(() => navigator.clipboard.readText());
+    expect(css).toMatch(/^background: linear-gradient\(90deg, #ffb45e 0%, .*#111b3d 100%\);$/);
+    const stops = [...css.matchAll(/#(\w\w)(\w\w)(\w\w) ([\d.]+)%/g)].filter((one) => +one[4] <= 72);
+    expect(stops.length).toBeLessThan(16);
+    return Math.min(...stops.map((one) => Math.max(...one.slice(1, 4).map((hex) => parseInt(hex, 16))) - Math.min(...one.slice(1, 4).map((hex) => parseInt(hex, 16)))));
+  };
+  await expect(page.getByRole("status")).toHaveText(/^It goes around the gray/);
+  await expect(async () => {
+    await page.getByRole("button", { name: "Go straight" }).click({ timeout: 300 });
+    await expect(page.getByRole("status")).toHaveText(/^It turns gray around 3\d%\.$/, { timeout: 300 });
+  }).toPass();
+  expect(await dullest()).toBeLessThan(40);
+  await page.getByRole("button", { name: "Go around it" }).click();
+  await expect(page.getByRole("status")).toHaveText(/^It goes around the gray/);
+  expect(await dullest()).toBeGreaterThan(70);
+
+  // Đổi hẳn màu thì đường vòng tự tìm lại, không dẫn vào chỗ xám.
+  await page.getByRole("textbox", { name: "Stop 1" }).fill("#61e833");
+  await expect(page.getByRole("status")).toHaveText(/^It goes around the gray/);
+  await page.getByRole("button", { name: /^The way from .*green to blue/ }).press("ArrowRight");
+  await page.getByRole("textbox", { name: "Stop 1" }).fill("nope");
+  await expect(page.getByRole("textbox", { name: "Stop 1" })).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("textbox", { name: "Stop 1" }).blur();
+  await expect(page.getByRole("textbox", { name: "Stop 1" })).toHaveValue("#61e833");
+});
+
+test("slow-fade: hạt không vượt qua nhau, kéo hẳn khỏi dây thì rời ra, hai hạt cuối thì ở lại", async ({ page }) => {
+  await open(page, "slow-fade", 820);
+  const stops = page.getByRole("slider", { name: /^Stop / });
+  const drag = async (n: number, dx: number, dy: number) => {
+    const box = (await stops.nth(n).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 8 });
+    await page.mouse.up();
+  };
+  await expect(async () => {
+    await drag(1, 400, 0);
+    expect(await stops.nth(1).getAttribute("aria-valuenow")).toBe("99");
+  }).toPass();
+  await expect(stops).toHaveCount(3);
+  await stops.nth(1).focus();
+  await page.keyboard.press("PageDown");
+  await page.keyboard.press("ArrowLeft");
+  await expect(stops.nth(1)).toHaveAttribute("aria-valuenow", "88");
+  await page.keyboard.press("Home");
+  await expect(stops.nth(1)).toHaveAttribute("aria-valuenow", "1");
+  await page.keyboard.press("End");
+  // Kéo chệch một chút thì hạt về lại dây.
+  await drag(1, -200, 40);
+  await expect(stops).toHaveCount(3);
+  await drag(1, 0, 130);
+  await expect(stops).toHaveCount(2);
+  await drag(1, 0, 130);
+  await expect(stops).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Remove stop 2" })).toHaveAttribute("aria-disabled", "true");
+
+  // Bấm lên dải màu thì thêm một hạt đúng màu ở đó, và Delete thì bỏ nó đi.
+  const strip = (await stops.first().locator("..").boundingBox())!;
+  await page.mouse.click(strip.x + strip.width / 2, strip.y + 20);
+  await expect(stops).toHaveCount(3);
+  await expect(stops.nth(1)).toHaveAttribute("aria-valuenow", "50");
+  await stops.nth(1).focus();
+  await page.keyboard.press("Delete");
+  await expect(stops).toHaveCount(2);
+  await expect(stops.nth(1)).toBeFocused();
+});
+
+test("slow-fade: bấm vào đâu trên bản đồ là được đúng màu ở đó, kể cả màu phải đổi độ sáng mới có", async ({ page }) => {
+  await open(page, "slow-fade", 820);
+  const map = page.locator("canvas");
+  const hex = page.getByRole("textbox", { name: /^Stop \d$/ });
+  const light = page.getByRole("slider", { name: "Lightness" });
+  await expect(hex).toHaveValue("#ffb45e");
+  const box = (await map.boundingBox())!;
+  const before = Number(await light.inputValue());
+  // Góc tím chỉ có ở những màu tối hơn hẳn màu cam.
+  await expect(async () => {
+    await page.mouse.click(box.x + box.width * 0.72, box.y + box.height * 0.8);
+    await expect(hex).toHaveValue(/^#[89a-f][0-9a-f][0-4][0-9a-f][ef][0-9a-f]$/, { timeout: 300 });
+  }).toPass();
+  expect(Number(await light.inputValue())).toBeLessThan(before - 10);
+  await page.getByRole("slider", { name: "Hue" }).focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+  await expect(hex).toHaveValue(/^#[0-9a-f]{6}$/);
+  await light.fill("90");
+  await expect(hex).toHaveValue(/^#[ef]/);
+  await tune(page, { value: { stops: [{ color: "#aa0000", at: 10 }, { color: "#00aa00", at: 90 }] } });
+  await expect(hex).toHaveValue("#aa0000");
+  await expect(page.getByRole("slider", { name: /^Stop / })).toHaveCount(2);
+  await expect(page.getByRole("slider", { name: "Stop 2 of 2, green" })).toHaveAttribute("aria-valuenow", "90");
+});

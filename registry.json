@@ -2629,6 +2629,24 @@
       ]
     },
     {
+      "name": "slow-fade",
+      "type": "registry:ui",
+      "title": "Slow Fade",
+      "description": "Gradient picker with a map of the way the colors take. Where a fade would turn gray in the middle, pull it around, and copy CSS that works in every browser.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/slow-fade/slow-fade.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "small-cheer",
       "type": "registry:ui",
       "title": "Small Cheer",
