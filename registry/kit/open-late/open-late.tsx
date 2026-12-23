@@ -98,7 +98,7 @@ function bend(line: string, space = SPACE) {
       x += 34;
       continue;
     }
-    const [plain, ...marks] = name.replace("\u0110", "D\u0335").replace(/[‘’]/g, "'").replace(/[–—]/g, "-").normalize("NFD");
+    const [plain, ...marks] = name.replace("\u0110", "D\u0335").replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, "-").normalize("NFD");
     const [wide, ...glass] = GLASS[plain] ?? GLASS["?"];
     const tubes = glass.map((d) => ({ d, x: 0, y: 0 }));
     let high = 0;
