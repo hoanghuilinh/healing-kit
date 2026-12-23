@@ -987,6 +987,28 @@
     "tile": 1100
   },
   {
+    "slug": "fresh-catch",
+    "title": "Fresh Catch",
+    "kind": "pull to refresh",
+    "description": "Pull a list down and a float goes down on its line. When it touches the water you can let go. A bite means news, and the new rows come up out of the water.",
+    "category": "feedback",
+    "tags": [
+      "pull to refresh",
+      "swipe to refresh",
+      "mobile",
+      "feed",
+      "list",
+      "loading",
+      "gesture",
+      "touch"
+    ],
+    "engine": "canvas",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 26,
+    "tile": 640
+  },
+  {
     "slug": "full-circle",
     "title": "Full Circle",
     "kind": "rotating circular text",

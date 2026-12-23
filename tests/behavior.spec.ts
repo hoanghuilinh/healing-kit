@@ -4836,3 +4836,105 @@ test("side-talk trên điện thoại: nhánh che cả màn hình, chữ đang v
   await expect(page.getByRole("button", { name: "4 new" })).toBeVisible();
   await expect(linus).toHaveAccessibleName("3 replies");
 });
+
+test("fresh-catch: kéo chưa tới mặt nước thì về chỗ cũ, tới rồi thả ra thì đi tìm và dòng mới nằm trên cùng", async ({ page }) => {
+  await open(page, "fresh-catch", 480);
+  const sheet = page.locator("[data-part=sheet]");
+  const status = page.getByRole("status");
+  const down = async () => Math.round((await sheet.boundingBox())!.y - (await page.locator("[data-part=pit]").boundingBox())!.y);
+  const box = (await sheet.boundingBox())!;
+  const [x, y] = [box.x + box.width * 0.6, box.y + 60];
+  const pull = async (by: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + by, { steps: 8 });
+  };
+  await expect(async () => {
+    await pull(70);
+    expect(await down()).toBeGreaterThan(30);
+  }).toPass();
+  await expect(page.locator("[data-part=note]")).toHaveText("");
+  await page.mouse.up();
+  await expect.poll(down).toBe(0);
+  await expect(status).toHaveText("");
+
+  await pull(150);
+  await expect(page.locator("[data-part=note]")).toHaveText("Let go");
+  await page.mouse.up();
+  await expect(status).toHaveText("Checking");
+  await expect(page.getByRole("button", { name: "Check for new ones" })).toHaveAttribute("aria-disabled", "true");
+  await expect(status).toHaveText(/^2 new, \d/);
+  await expect.poll(down).toBe(0);
+  await expect(sheet.getByRole("listitem").first()).toContainText("Squid");
+  await expect(sheet.getByRole("listitem").first()).toBeInViewport({ ratio: 1 });
+  await expect(sheet.getByRole("listitem")).toHaveCount(11);
+
+  // Bắt đầu ngay trên chữ thì là bôi chọn chữ, không phải kéo.
+  const word = (await page.getByText("Plaice").boundingBox())!;
+  await page.mouse.move(word.x + 4, word.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(word.x + 30, word.y + 90, { steps: 6 });
+  expect(await down()).toBe(0);
+  expect(await page.evaluate(() => String(getSelection()))).not.toBe("");
+  await page.mouse.up();
+});
+
+test("fresh-catch: nút làm được y như kéo, không có gì mới hay mất mạng đều nói rõ", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "fresh-catch", 480);
+  const button = page.getByRole("button", { name: "Check for new ones" });
+  const status = page.getByRole("status");
+  const note = page.locator("[data-part=note]");
+  await expect(async () => {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(status).toHaveText("Checking", { timeout: 300 });
+  }).toPass();
+  await expect(button).toBeFocused();
+  for (const [said, water] of [[/^2 new, /, "2 new"], [/^Nothing new, /, "Nothing biting"], [/^Could not check, /, "The line snapped"], [/^1 new, /, "1 new"]] as const) {
+    await page.clock.runFor(1950);
+    await expect(status).toHaveText(said);
+    await expect(note).toHaveText(water);
+    await page.clock.runFor(4000);
+    await expect(note).toHaveText("");
+    await page.keyboard.press("Enter");
+    await expect(status).toHaveText("Checking");
+  }
+  await expect(page.getByRole("listitem").first()).toContainText("Lobster");
+});
+
+test("fresh-catch bằng ngón tay: ở đầu danh sách thì kéo ra nước, ở giữa danh sách thì cuộn như thường", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 560 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/fresh-catch");
+  const touch = await context.newCDPSession(page);
+  const sheet = page.locator("[data-part=sheet]");
+  const down = async () => Math.round((await sheet.boundingBox())!.y - (await page.locator("[data-part=pit]").boundingBox())!.y);
+  const swipe = async (from: number, to: number, hold = false) => {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: from }] });
+    for (let i = 1; i <= 10; i++) {
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: from + ((to - from) * i) / 10 }] });
+      await page.waitForTimeout(16);
+    }
+    if (!hold) await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await expect(async () => {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }).catch(() => {});
+    await swipe(180, 240, true);
+    expect(await down()).toBeGreaterThan(20);
+  }).toPass();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(down).toBe(0);
+  await swipe(400, 250);
+  await expect.poll(() => sheet.evaluate((node) => node.scrollTop)).toBeGreaterThan(40);
+  await page.waitForTimeout(300);
+  await swipe(250, 300, true);
+  expect(await down()).toBe(0);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await sheet.evaluate((node) => node.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await swipe(180, 340);
+  await expect(page.getByRole("status")).toHaveText("Checking");
+  await expect(page.getByRole("status")).toHaveText(/^2 new, /);
+  await context.close();
+});

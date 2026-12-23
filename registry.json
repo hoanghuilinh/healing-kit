@@ -814,6 +814,24 @@
       ]
     },
     {
+      "name": "fresh-catch",
+      "type": "registry:ui",
+      "title": "Fresh Catch",
+      "description": "Pull a list down and a float goes down on its line. When it touches the water you can let go. A bite means news, and the new rows come up out of the water.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fresh-catch/fresh-catch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "feedback"
+      ]
+    },
+    {
       "name": "full-circle",
       "type": "registry:ui",
       "title": "Full Circle",
