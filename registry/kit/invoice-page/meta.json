@@ -1,0 +1,20 @@
+{
+  "slug": "invoice-page",
+  "title": "Invoice Page",
+  "kind": "invoice template",
+  "description": "A bill that is easy to pay. Bank apps scan it, and the slip comes off once the money is sent, so nobody pays twice. When it arrives, the sheet gets its stamp.",
+  "category": "pages",
+  "tags": ["invoice", "bill", "payment", "bank transfer", "sepa qr", "iban", "print", "pdf", "freelance"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 27,
+  "tile": 1200,
+  "controls": [
+    { "prop": "ink", "type": "palette", "options": { "Vermilion": "#c8321f", "Violet": "#5b3f9e", "Harbor": "#1f5f8b", "Moss": "#3f7a4a" }, "default": "Vermilion" },
+    { "prop": "pen", "type": "palette", "options": { "Yellow": "#ffc21a", "Pink": "#ff8fb1", "Mint": "#7ddcab", "Sky": "#86c8ff" }, "default": "Yellow" },
+    { "prop": "paper", "type": "select", "options": ["A4", "Letter"], "default": "A4" }
+  ],
+  "source": { "id": "original" }
+}

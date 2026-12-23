@@ -63,6 +63,37 @@ function Rubber({ label, note, className, ...props }: { label: string; note?: st
   );
 }
 
+/** The ink on the paper, without the stamp that made it. For a page that only shows what was stamped. */
+export function StampInk({ label, note, ink = "#c8321f", seed = 7, dry = 0.3, className, style, ...props }: { label: string } & Pick<RubberStampProps, "note" | "ink" | "dry"> & Partial<Pick<StampMark, "seed">> & React.ComponentProps<"div">) {
+  const id = React.useId();
+  return (
+    <div role="img" aria-label={[label, note].filter(Boolean).join(", ")} className={cn("w-fit text-(--ink) dark:text-[color-mix(in_oklab,var(--ink),#fff_35%)]", className)} style={{ ...style, "--ink": ink } as React.CSSProperties} {...props}>
+      {/* Wet ink is darker. It dries in a second or two. */}
+      <style href="rubber-stamp" precedence="default">{`@keyframes rubber-stamp-dry{from{filter:brightness(0.72) saturate(1.3)}}`}</style>
+      <div className="motion-safe:animate-[rubber-stamp-dry_1.6s_ease-out]">
+        <Rubber label={label} note={note} style={{ filter: `url(#${id})`, maskImage: `linear-gradient(${seed % 360}deg, rgb(0 0 0 / ${1 - dry * 0.75}), #000 65%)` }} />
+      </div>
+      <svg aria-hidden className="absolute size-0">
+        <filter id={id} x="-6%" y="-12%" width="112%" height="124%" colorInterpolationFilters="sRGB">
+          {/* Rubber is never quite straight along the edge. */}
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={2} seed={seed} result="fine" />
+          <feDisplacementMap in="SourceGraphic" in2="fine" scale={2.2} xChannelSelector="R" yChannelSelector="G" result="cut" />
+          {/* The ink is pushed outward, so the middle of a line is lighter than its rim. */}
+          <feMorphology in="cut" operator="erode" radius={0.9} result="core" />
+          <feGaussianBlur in="core" stdDeviation={0.7} result="core" />
+          <feComposite in="cut" in2="core" operator="arithmetic" k2={1} k3={-0.24} result="print" />
+          {/* Here and there the pad was dry, and paper is rough. */}
+          <feTurbulence type="fractalNoise" baseFrequency="0.028 0.045" numOctaves={3} seed={seed + 1} result="patches" />
+          <feColorMatrix in="patches" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 ${0.22 - dry * 1.05}`} result="patches" />
+          <feColorMatrix in="fine" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 6 0 ${-0.7 - dry * 2.2}`} result="grain" />
+          <feComposite in="print" in2="patches" operator="in" result="print" />
+          <feComposite in="print" in2="grain" operator="in" />
+        </filter>
+      </svg>
+    </div>
+  );
+}
+
 /** A short, dull knock: a falling tone with a bit of noise on top. */
 function thump() {
   const audio = new AudioContext();
@@ -108,7 +139,6 @@ export function RubberStamp({
   // The last one stays around while it fades.
   const [last, setLast] = React.useState(mark);
   if (mark && mark !== last) setLast(mark);
-  const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!);
   const page = React.useRef<HTMLDivElement>(null);
@@ -175,37 +205,17 @@ export function RubberStamp({
         {/* Ink that misses the page is not on the page. */}
         <div className="pointer-events-none absolute inset-0 overflow-clip">
           {last && (
-            <div
+            <StampInk
               key={last.seed}
-              role="img"
-              aria-label={[label, note].filter(Boolean).join(", ")}
+              label={label}
+              note={note}
+              ink={ink}
+              seed={last.seed}
+              dry={dry}
               aria-hidden={!mark}
-              className="absolute -translate-1/2 text-(--ink) transition-opacity duration-400 dark:text-[color-mix(in_oklab,var(--ink),#fff_35%)]"
+              className="absolute -translate-1/2 transition-opacity duration-400"
               style={{ left: `${last.x}%`, top: `${last.y}%`, rotate: `${last.turn}deg`, opacity: mark ? 1 : 0 }}
-            >
-              {/* Wet ink is darker. It dries in a second or two. */}
-              <style href="rubber-stamp" precedence="default">{`@keyframes rubber-stamp-dry{from{filter:brightness(0.72) saturate(1.3)}}`}</style>
-              <div className="motion-safe:animate-[rubber-stamp-dry_1.6s_ease-out]">
-                <Rubber label={label} note={note} style={{ filter: `url(#${id})`, maskImage: `linear-gradient(${last.seed % 360}deg, rgb(0 0 0 / ${1 - dry * 0.75}), #000 65%)` }} />
-              </div>
-              <svg aria-hidden className="absolute size-0">
-                <filter id={id} x="-6%" y="-12%" width="112%" height="124%" colorInterpolationFilters="sRGB">
-                  {/* Rubber is never quite straight along the edge. */}
-                  <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={2} seed={last.seed} result="fine" />
-                  <feDisplacementMap in="SourceGraphic" in2="fine" scale={2.2} xChannelSelector="R" yChannelSelector="G" result="cut" />
-                  {/* The ink is pushed outward, so the middle of a line is lighter than its rim. */}
-                  <feMorphology in="cut" operator="erode" radius={0.9} result="core" />
-                  <feGaussianBlur in="core" stdDeviation={0.7} result="core" />
-                  <feComposite in="cut" in2="core" operator="arithmetic" k2={1} k3={-0.24} result="print" />
-                  {/* Here and there the pad was dry, and paper is rough. */}
-                  <feTurbulence type="fractalNoise" baseFrequency="0.028 0.045" numOctaves={3} seed={last.seed + 1} result="patches" />
-                  <feColorMatrix in="patches" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 ${0.22 - dry * 1.05}`} result="patches" />
-                  <feColorMatrix in="fine" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 6 0 ${-0.7 - dry * 2.2}`} result="grain" />
-                  <feComposite in="print" in2="patches" operator="in" result="print" />
-                  <feComposite in="print" in2="grain" operator="in" />
-                </filter>
-              </svg>
-            </div>
+            />
           )}
         </div>
       </div>

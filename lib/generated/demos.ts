@@ -61,6 +61,7 @@ export const demos = {
   "image-accordion": dynamic(() => import("@/registry/kit/image-accordion/demo")),
   "in-other-words": dynamic(() => import("@/registry/kit/in-other-words/demo")),
   "inbox-page": dynamic(() => import("@/registry/kit/inbox-page/demo")),
+  "invoice-page": dynamic(() => import("@/registry/kit/invoice-page/demo")),
   "keep-count": dynamic(() => import("@/registry/kit/keep-count/demo")),
   "lamp-lit": dynamic(() => import("@/registry/kit/lamp-lit/demo")),
   "landing-page": dynamic(() => import("@/registry/kit/landing-page/demo")),

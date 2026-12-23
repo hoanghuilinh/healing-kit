@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Hành vi riêng của từng component, nhất là những chỗ đã từng hỏng.
 const open = async (page: Page, slug: string, width = 900) => {
@@ -1959,26 +1959,33 @@ test("small-world: đúng giờ từng nơi, chọn thì quay tới, kéo thì x
   await expect(place).toHaveAttribute("aria-pressed", "false");
 });
 
+/** Đọc mã QR từ ảnh chụp màn hình, như camera điện thoại. */
+const camera = async (page: Page, code: Locator, paper: string) => {
+  await page.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
+  return async () => {
+    const shot = (await code.screenshot()).toString("base64");
+    return page.evaluate(
+      async ([data, paper]) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement("canvas"), { width: image.width + 40, height: image.height + 40 });
+        const pen = canvas.getContext("2d")!;
+        pen.fillStyle = paper;
+        pen.fillRect(0, 0, canvas.width, canvas.height);
+        pen.drawImage(image, 20, 20);
+        const read = (window as unknown as { jsQR: (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null }).jsQR;
+        return read(pen.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
+      },
+      [shot, paper],
+    );
+  };
+};
+
 test("point-here: máy đọc được mã, đổi link thì mã đổi, tải file về được", async ({ page }) => {
   await open(page, "point-here", 1100);
-  await page.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
   const code = page.getByRole("img", { name: "Code that opens tonight's menu" });
-  /** Đọc mã từ ảnh chụp màn hình, như camera điện thoại. */
-  const scan = async () => {
-    const shot = (await code.screenshot()).toString("base64");
-    return page.evaluate(async (data) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const canvas = Object.assign(document.createElement("canvas"), { width: image.width + 40, height: image.height + 40 });
-      const pen = canvas.getContext("2d")!;
-      pen.fillStyle = "#fbf0e0";
-      pen.fillRect(0, 0, canvas.width, canvas.height);
-      pen.drawImage(image, 20, 20);
-      const read = (window as unknown as { jsQR: (data: Uint8ClampedArray, width: number, height: number) => { data: string } | null }).jsQR;
-      return read(pen.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
-    }, shot);
-  };
+  const scan = await camera(page, code, "#fbf0e0");
   await expect.poll(scan).toBe("https://example.com/tonight");
   await page.getByLabel("Where should it lead?").fill("https://example.com/a-much-longer-address?table=12&lang=vi");
   await expect.poll(scan).toBe("https://example.com/a-much-longer-address?table=12&lang=vi");
@@ -5586,4 +5593,81 @@ test("status-page: một nút trả lời là do bạn hay do họ", async ({ pa
   await check.click();
   await expect(status).toContainText("It is your connection.");
   await expect(page.getByText("Out of reach")).toHaveCount(4);
+});
+
+test("invoice-page: cộng đúng, mã chuyển khoản đọc được, chép đúng thứ cần dán", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "invoice-page", 1200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/€2,304\.78\s*by Friday, December 18\./);
+  await expect(page.getByText("That is in 8 days.")).toBeVisible();
+  const sums = page.getByRole("article").locator("dl > div");
+  await expect(sums).toHaveText([/Subtotal\s*€2,318\.00/, /VAT 21%\s*€486\.78/, /Paid on November 2\s*-€500\.00/, /To pay\s*€2,304\.78/]);
+  // App ngân hàng cần đúng thứ tự từng dòng này.
+  const code = page.getByRole("img", { name: "Code to pay €2,304.78 with a bank app" });
+  await expect.poll(await camera(page, code, "#ffffff")).toBe("BCD\n002\n1\nSCT\n\nIda Moreau\nBE68539007547034\nEUR2304.78\n\n\n2026-041");
+  for (const [name, text] of [["IBAN", "BE68539007547034"], ["Amount", "2304.78"], ["Reference", "2026-041"]]) {
+    const row = page.getByRole("button", { name: new RegExp(`^${name}`) });
+    await row.click();
+    await expect(row.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+  }
+  // Trễ thì nói trễ, không phải euro thì không có mã.
+  await tune(page, { today: "2026-12-21", currency: "USD" });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/\$2,304\.78\s*is 3 days late\./);
+  await expect(page.getByRole("img", { name: /^Code to pay/ })).toHaveCount(0);
+});
+
+test("invoice-page: đánh dấu dòng để hỏi, gửi rồi thì phiếu rời ra, tiền tới thì đóng dấu", async ({ page }) => {
+  await open(page, "invoice-page", 1200);
+  const line = page.getByRole("button", { name: /^Focus and cues/ });
+  await expect(async () => {
+    if ((await line.getAttribute("aria-pressed")) !== "true") await line.click();
+    await expect(line).toHaveAttribute("aria-pressed", "true", { timeout: 300 });
+  }).toPass();
+  const mail = new URL((await page.getByRole("link", { name: "Ask about this line" }).getAttribute("href"))!);
+  expect([mail.pathname, mail.searchParams.get("subject"), mail.searchParams.get("body")!.trim()]).toEqual(["ida@example.com", "Invoice 2026-041", "Focus and cues, on site, €840.00"]);
+  await page.getByRole("button", { name: /^Lamps, on loan/ }).click();
+  await expect(page.getByRole("link", { name: "Ask about these 2 lines" })).toBeVisible();
+
+  const slip = page.getByRole("complementary", { name: "Pay it from your bank" });
+  const sheet = page.getByRole("article", { name: "Invoice 2026-041" });
+  const place = (await sheet.boundingBox())!;
+  const send = page.getByRole("button", { name: "I have sent it" });
+  await send.click();
+  await expect(page.getByRole("heading", { name: "What happens now" })).toBeFocused();
+  await expect(slip).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/is on its way\./);
+  expect((await sheet.boundingBox())!.y).toBeCloseTo(place.y, 0);
+  // Chưa gửi thật thì phiếu gắn lại, và tiền không tự tới.
+  await page.getByRole("button", { name: "Not sent after all" }).click();
+  await expect(send).toBeVisible();
+  await page.waitForTimeout(5500);
+  await expect(page.getByRole("img", { name: /^Paid/ })).toHaveCount(0);
+  await send.click();
+  await expect(page.getByRole("img", { name: "Paid, Dec 11, 2026" })).toBeVisible({ timeout: 9000 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/is paid\. Thank you\./);
+});
+
+test("invoice-page: in ra một tờ có phiếu ở dưới, luôn màu sáng, kèm số của khách", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.goto("/preview/invoice-page?theme=dark");
+  const own = page.getByLabel("Your reference");
+  await expect(async () => {
+    await own.fill("PO 7718");
+    await tune(page, { paper: "A4" });
+    await expect(own).toHaveValue("PO 7718", { timeout: 300 });
+  }).toPass();
+  const sheets = async () => (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
+  expect(await sheets()).toBe(1);
+  await tune(page, { paper: "Letter" });
+  expect(await sheets()).toBe(1);
+  await tune(page, {});
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+  const [sheet, slip] = [page.getByRole("article"), page.getByRole("complementary")];
+  expect(await sheet.evaluate((node) => [getComputedStyle(node.firstElementChild!).backgroundColor, getComputedStyle(node.firstElementChild!).color])).toEqual(["rgb(255, 255, 255)", "rgb(17, 17, 17)"]);
+  expect((await slip.boundingBox())!.y).toBeGreaterThanOrEqual((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height - 1);
+  await expect(own).toBeVisible();
+  await expect(page.getByRole("button", { name: "I have sent it" })).toBeHidden();
+  await expect.poll(await camera(page, page.getByRole("img", { name: /^Code to pay/ }), "#ffffff")).toContain("EUR2304.78");
 });

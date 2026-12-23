@@ -1035,6 +1035,28 @@
       ]
     },
     {
+      "name": "invoice-page",
+      "type": "registry:ui",
+      "title": "Invoice Page",
+      "description": "A bill that is easy to pay. Bank apps scan it, and the slip comes off once the money is sent, so nobody pays twice. When it arrives, the sheet gets its stamp.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/point-here",
+        "hoanghuilinh/healing-kit/rubber-stamp"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/invoice-page/invoice-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "keep-count",
       "type": "registry:ui",
       "title": "Keep Count",
