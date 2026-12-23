@@ -2,60 +2,15 @@
 
 import * as React from "react";
 
-import { ShaderStage } from "@/components/ui/shader-stage";
-import { layerViews } from "@/lib/generated/layer-views";
-import { drawn as visible, layerKinds, layerProps, readMix } from "@/lib/mix";
+import { drawn as visible, layerProps, readMix } from "@/lib/mix";
 
 import type { MixLayer } from "./preview-stage";
-import { useWanderer } from "./shader-demo";
 import { useOrders } from "./shader-preview";
+import { useGpu } from "./use-gpu";
 import { useUrl } from "./use-url";
 
-type View = React.ComponentType<Record<string, unknown>>;
-const views = new Map<string, View>();
-/** Each shader is fetched once, the first time a mix has it. One that does not arrive is left out. */
-const fetchView = async (id: string) => {
-  if (views.has(id)) return;
-  try {
-    views.set(id, (await (layerViews as unknown as Record<string, () => Promise<View>>)[id]()) as View);
-  } catch (error) {
-    console.error(`The layer ${id} could not be loaded`, error);
-  }
-};
-
-/** A stack of shaders in one frame. Every new `nudge` changes the top layer by less than anyone can see, which has the engine draw once more. */
-export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLayer[]; bg?: string; nudge?: number; className?: string }) {
-  const box = React.useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = React.useState<MixLayer[]>([]);
-  // The old picture stays until every new layer is here.
-  React.useEffect(() => {
-    let off = false;
-    void Promise.all(layers.map(({ id }) => fetchView(id))).then(() => !off && setDrawn(layers));
-    return () => {
-      off = true;
-    };
-  }, [layers]);
-  useWanderer(box, drawn.some(({ id }) => layerKinds[id].pointer));
-
-  const seen: Record<string, number> = {};
-  return (
-    <div ref={box} className={className}>
-      <ShaderStage
-        className="size-full"
-        style={{ background: bg }}
-        warmup={Math.max(600, ...drawn.map(({ id }) => layerKinds[id].warmup ?? 0))}
-        layers={drawn.map(({ id, props }, i) => {
-          const View = views.get(id);
-          seen[id] = (seen[id] ?? 0) + 1;
-          // The engine looks at the page to find the order only once, when a layer comes in. Here they change places.
-          // Never back to a full 1: a layer that is not see-through at all is another program to the engine, and that takes time to build.
-          const over = nudge > 0 && i === drawn.length - 1 && { opacity: ((props.opacity as number | undefined) ?? 1) * (nudge % 2 ? 0.99999 : 0.99998) };
-          return View && <View key={`${id} ${seen[id]}`} {...props} {...over} renderOrder={i} />;
-        })}
-      />
-    </div>
-  );
-}
+// Everything that draws comes in once it is known that it can.
+const MixStage = React.lazy(() => import("./mix-stage").then(({ MixStage }) => ({ default: MixStage })));
 
 /** A copy of what is on screen, as a file. What the engine draws lasts until the end of the frame, so it is taken right after the engine has had its turn. */
 async function shoot(stage: HTMLElement, bg: string, wake: () => void, width?: number) {
@@ -84,6 +39,7 @@ async function shoot(stage: HTMLElement, bg: string, wake: () => void, width?: n
 export function MixPreview() {
   const [params] = useUrl();
   const stage = React.useRef<HTMLElement>(null);
+  const gpu = useGpu();
   const [told, setTold] = React.useState<{ layers: MixLayer[]; bg: string }>();
   const [run, setRun] = React.useState(0);
   const [nudge, setNudge] = React.useState(0);
@@ -110,7 +66,12 @@ export function MixPreview() {
   return (
     <main ref={stage} className="stage">
       <h1 className="sr-only">Preview</h1>
-      <MixStage key={run} {...mix} nudge={nudge} className="h-svh" />
+      {gpu && (
+        <React.Suspense fallback={null}>
+          <MixStage key={run} {...mix} nudge={nudge} className="h-svh" />
+        </React.Suspense>
+      )}
+      {gpu === false && <div data-state="poster" className="h-svh" style={{ background: mix.bg }} />}
     </main>
   );
 }

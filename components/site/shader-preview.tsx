@@ -3,7 +3,9 @@
 import * as React from "react";
 
 import type { StageOrder, StageReport } from "./preview-stage";
+import { shaderPicture } from "./load";
 import { isShader, ShaderDemo } from "./shader-demo";
+import { useGpu } from "./use-gpu";
 import { useUrl } from "./use-url";
 
 type Report = StageReport extends infer One ? (One extends StageReport ? Omit<One, "slug"> : never) : never;
@@ -49,6 +51,7 @@ export function ShaderPreview() {
   const [params] = useUrl();
   const id = params.get("id") ?? "";
   const stage = React.useRef<HTMLElement>(null);
+  const gpu = useGpu();
   const [look, setLook] = React.useState<Record<string, unknown>>({});
   const [picture, setPicture] = React.useState<string>();
   const [original, setOriginal] = React.useState(false);
@@ -64,7 +67,8 @@ export function ShaderPreview() {
   return (
     <main ref={stage} className="stage">
       <h1 className="sr-only">Preview</h1>
-      {isShader(id) && <ShaderDemo key={run} id={id} look={look} picture={picture} original={original} className="h-svh" />}
+      {isShader(id) && gpu && <ShaderDemo key={run} id={id} look={look} picture={picture} original={original} className="h-svh" />}
+      {isShader(id) && gpu === false && <img data-state="poster" {...shaderPicture(id)} sizes="100vw" alt="" className="h-svh w-full object-cover" />}
     </main>
   );
 }

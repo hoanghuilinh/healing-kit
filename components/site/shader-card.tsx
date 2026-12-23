@@ -7,6 +7,7 @@ import type { ShaderEntry } from "@/lib/shader-groups";
 import { cn } from "@/lib/utils";
 
 import { shaderPicture } from "./load";
+import { useGpu } from "./use-gpu";
 import { useTaken } from "./use-url";
 import { useTurn } from "./work";
 
@@ -30,7 +31,8 @@ interface ShaderCardProps {
 export function ShaderCard({ entry, as: Tag = "h3", run = "hover", eager, tall, sizes = "(min-width: 1280px) 18vw, (min-width: 1024px) 24vw, (min-width: 640px) 33vw, 50vw", className }: ShaderCardProps) {
   const box = React.useRef<HTMLDivElement>(null);
   const [taken] = useTaken();
-  const live = useTurn(box, run, true) && "gpu" in navigator && !QUIET.includes(entry.id) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const due = useTurn(box, run, true) && !QUIET.includes(entry.id) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const live = useGpu(due) && due;
 
   return (
     <article data-work className={cn("group relative text-label", tall && "lg:flex lg:flex-col", className)}>

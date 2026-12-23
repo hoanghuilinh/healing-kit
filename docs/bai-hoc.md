@@ -326,6 +326,7 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 
 - Lỗi chỉ hiện ở một số cỡ khung thì ảnh chụp một cỡ không bao giờ thấy. Hiệu ứng nào đọc màu ở mép ảnh phải thử nhiều cỡ; đếm điểm ảnh trống trên nền hồng nhanh và chắc hơn nhìn bằng mắt.
 - Turbopack không tỉa được `import("shaders/react")` viết thẳng trong `lazy`: cả engine nặng gấp nhiều lần. Phải có một file nhỏ `import` tĩnh đúng thứ cần, rồi `lazy` cái file nhỏ đó.
+- Hỏi `navigator.gpu.requestAdapter()` trước khi tải engine (`components/site/use-gpu.ts`). Có `navigator.gpu` chưa chắc chạy được, và tải 300 KB chỉ để biết là không vẽ được thì kéo trang shader trên điện thoại từ 95 điểm Lighthouse xuống 80.
 - `convert` của ImageMagick 6 bỏ qua `-quality` với webp mà không báo. Nén webp thì dùng `sharp` (có sẵn nhờ Next).
 - WebGPU chạy được trên máy không có card đồ hoạ nhờ các cờ trong `scripts/gpu.mjs`, nhưng chậm và ăn hết CPU: test shader đứng riêng một `project` của Playwright, và một máy riêng trên CI.
 - Kiểm tra màu thì đo: vẽ một mảng một màu rồi đọc mã của điểm ảnh. Test đếm số màu đã lộ ra Solid Color không phải màu mình chọn, trong khi nhìn 201 ảnh bằng mắt thì không ai thấy.

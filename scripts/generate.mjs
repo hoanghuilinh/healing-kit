@@ -188,10 +188,12 @@ write("lib/generated/shaders.json", json(shaders.map(brief)));
 write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix }]))));
 
 write("lib/generated/layers.json", json(Object.fromEntries(layers.map(({ id, title, kind, group, tags, layer }) => [id, { title, kind, group, tags, ...layer }]))));
-write("lib/generated/layer-views.ts", `/* eslint-disable */\nexport const layerViews = {\n${layers.map(({ id, layer }) => `  ${JSON.stringify(id)}: async () => { const { ${layer.name} } = await import("shaders/react"); return ${layer.name}; },`).join("\n")}\n};\n`);
+// Mỗi lớp một file nhỏ: `import()` thẳng gói shaders thì Turbopack đưa về cả 201 shader dù chồng chỉ có một lớp.
+for (const { id, layer } of layers) write(`lib/generated/layers/${id}.ts`, `import { ${layer.name} } from "shaders/react";\n\nexport default ${layer.name};\n`);
+write("lib/generated/layer-views.ts", `export const layerViews = {\n${layers.map(({ id }) => `  ${JSON.stringify(id)}: () => import("./layers/${id}"),`).join("\n")}\n};\n`);
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
-for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders]])
+for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders], ["lib/generated/layers", ".ts", layers.map(({ id }) => ({ slug: id }))]])
   for (const f of existsSync(path.join(ROOT, dir)) ? readdirSync(path.join(ROOT, dir)) : [])
     if (f.endsWith(ext) && !keep.some((c) => c.slug + ext === f)) {
       if (CHECK) stale.push(`${dir}/${f}`);
