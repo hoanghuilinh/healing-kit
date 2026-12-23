@@ -2016,6 +2016,25 @@
       ]
     },
     {
+      "name": "recipe-page",
+      "type": "registry:ui",
+      "title": "Recipe Page",
+      "description": "Does the arithmetic for as many as eat, and the pan fills up along. Press Start cooking for big letters, timers, and a screen that stays on.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/recipe-page/recipe-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
       "name": "resume-page",
       "type": "registry:ui",
       "title": "Resume Page",

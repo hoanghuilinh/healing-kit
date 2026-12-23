@@ -118,6 +118,7 @@ export const demos = {
   "range-hills": dynamic(() => import("@/registry/kit/range-hills/demo")),
   "rating-input": dynamic(() => import("@/registry/kit/rating-input/demo")),
   "reading-trail": dynamic(() => import("@/registry/kit/reading-trail/demo")),
+  "recipe-page": dynamic(() => import("@/registry/kit/recipe-page/demo")),
   "resume-page": dynamic(() => import("@/registry/kit/resume-page/demo")),
   "right-size": dynamic(() => import("@/registry/kit/right-size/demo")),
   "ring-gallery": dynamic(() => import("@/registry/kit/ring-gallery/demo")),

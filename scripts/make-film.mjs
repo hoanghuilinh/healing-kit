@@ -2,7 +2,7 @@
 // node scripts/make-film.mjs lamp            dựng cả phim vào public/art/lamp.{webm,mp4,webp}
 // node scripts/make-film.mjs lamp 0.3 0.8    chỉ vẽ thử vài khung (từ 0 tới 1) vào thư mục tạm, để xem trước khi dựng
 // node scripts/make-film.mjs corner --still=2000x1500    một tấm ảnh tĩnh, ra public/art/corner.webp (thêm --try: chỉ vẽ thử, không khử răng cưa)
-// Shader có nhiều kiểu thì đặt bằng --V=1 --K=2..., tên file ra bằng --as=radio-sage, cỡ phim bằng --size=960x720, một vòng xoay kín bằng --loop=72, độ nén webm bằng --crf=34
+// Shader có nhiều kiểu thì đặt bằng --V=1 --K=2..., tên file ra bằng --as=radio-sage, cỡ phim bằng --size=960x720, một vòng xoay kín bằng --loop=72, độ nén webm bằng --crf=34, độ nén ảnh tĩnh bằng --q=74
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -68,7 +68,7 @@ for (const [i, time] of times.entries()) writeFileSync(`${dir}/${String(i).padSt
 await browser.close();
 
 if (still && !draft) {
-  execFileSync("convert", [`${dir}/0000.png`, "-quality", "86", path.join(import.meta.dirname, `../public/art/${as}.webp`)]);
+  execFileSync("convert", [`${dir}/0000.png`, "-quality", pair("q") ?? "86", path.join(import.meta.dirname, `../public/art/${as}.webp`)]);
   rmSync(dir, { recursive: true });
   console.log(`Xem public/art/${as}.webp`);
 } else if (tries.length) console.log(dir);

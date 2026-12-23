@@ -3776,3 +3776,67 @@ test("keep-count: mỗi vạch là một, trỏ vào đâu đếm tới đó, s�
   // 30 trên 50: vạch chỉ dài bằng 6 phần 10.
   await expect(rows.last().locator("[data-group] path")).toHaveAttribute("stroke-dasharray", "0.6 2");
 });
+
+test("recipe-page: đổi số người thì lượng và số trứng đổi theo, đánh dấu đã có, copy phần còn thiếu", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "recipe-page", 1280);
+  const need = page.getByRole("region", { name: /^For / });
+  await expect(need.getByRole("listitem").nth(1)).toHaveText("1 onion");
+  const more = page.getByRole("button", { name: "One more" });
+  await expect(async () => {
+    await more.click();
+    await expect(page.getByRole("heading", { name: "For 3 people" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(need.getByRole("listitem").nth(1)).toHaveText("1½ onions");
+  await expect(need.getByRole("listitem").nth(6)).toHaveText(/^600\sg whole tomatoes, from a can$/);
+  await expect(page.getByRole("img", { name: /and 6 eggs$/ })).toBeVisible();
+  await need.getByText("US", { exact: true }).click();
+  await expect(need.getByRole("listitem").nth(6)).toHaveText(/^21\soz whole tomatoes, from a can$/);
+  await more.click();
+  await expect(more).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("img", { name: /and 8 eggs$/ })).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "One less" }).click();
+  await expect(need.getByRole("listitem").nth(1)).toHaveText("½ onion");
+  await expect(need.getByRole("listitem").nth(7)).toHaveText("2 eggs");
+  for (const one of [0, 1, 2, 3, 4, 5]) await need.getByRole("listitem").nth(one).click();
+  await need.getByRole("button", { name: "Copy what is missing" }).click();
+  await expect(need.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\s*\n/g, "|").replace(/\u00a0/g, " ")).toBe("7 oz whole tomatoes, from a can|2 eggs|1 oz feta|Parsley, a good handful|Bread, more than you think");
+  const facts = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect([facts["@type"], facts.recipeYield, facts.recipeInstructions.length]).toEqual(["Recipe", "2 people", 5]);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: "Start cooking" })).toBeHidden();
+  await expect(page.getByText("Make the sauce", { exact: true })).toBeVisible();
+});
+
+test("recipe-page: ảnh theo bước đang đọc, chế độ nấu có hẹn giờ reo đúng lúc", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "recipe-page", 1280);
+  const pan = page.getByRole("img", { name: /pan with/ });
+  await expect(pan).toHaveAccessibleName(/4 eggs/);
+  const middle = (step: number) => page.locator(`[data-step="${step}"]`).evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - innerHeight / 2 + 60));
+  await expect(async () => {
+    await middle(1);
+    await expect(pan).not.toHaveAccessibleName(/eggs/, { timeout: 500 });
+  }).toPass();
+  await middle(3);
+  await expect(pan).toHaveAccessibleName(/4 eggs/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Start cooking" }).click();
+  const kitchen = page.getByRole("dialog");
+  await expect(kitchen).toHaveAccessibleName("Step 1 of 5: Start slow");
+  await kitchen.getByRole("button", { name: "Start 10 min" }).click();
+  await expect(kitchen.getByRole("list", { name: "Timers" })).toHaveCount(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(kitchen).toHaveAccessibleName("Step 2 of 5: Wake up the spices");
+  await expect(kitchen.getByRole("list", { name: "Timers" })).toContainText(/Onions: (10:00|9:5\d)/);
+  await page.clock.fastForward("10:00");
+  await expect(kitchen.getByRole("alert")).toHaveText("Onions: time is up");
+  await kitchen.getByRole("button", { name: "Put away the timer for Onions" }).click();
+  await expect(kitchen.getByRole("alert")).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await expect(kitchen).toHaveAccessibleName("Step 5 of 5: Take the pan to the table");
+  await kitchen.getByRole("button", { name: "Eat" }).click();
+  await expect(kitchen).toBeHidden();
+  await expect(page.getByRole("button", { name: "Start cooking" })).toBeFocused();
+});
