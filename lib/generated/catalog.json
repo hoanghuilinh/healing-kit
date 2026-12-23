@@ -2019,6 +2019,28 @@
     "tile": 720
   },
   {
+    "slug": "open-book",
+    "title": "Open Book",
+    "kind": "JSON viewer",
+    "description": "Data you can read. Lists of things that look alike turn into a table, a closed branch says what is in it, the branch you are in stays in sight as you scroll, and whatever you point at tells its path, ready to copy.",
+    "category": "data",
+    "tags": [
+      "json",
+      "tree",
+      "object inspector",
+      "api response",
+      "developer",
+      "table",
+      "search",
+      "debug"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 760
+  },
+  {
     "slug": "open-frame",
     "title": "Open Frame",
     "kind": "photo gallery with lightbox",
@@ -2692,6 +2714,28 @@
     "tile": 1440
   },
   {
+    "slug": "red-line",
+    "title": "Red Line",
+    "kind": "code diff review",
+    "description": "What changed in a file, and why, one change at a time. Keep it or undo it, and the rest closes up around it. Lines that only moved say so, instead of posing as new ones.",
+    "category": "ai",
+    "tags": [
+      "diff viewer",
+      "code review",
+      "ai code",
+      "agent",
+      "pull request",
+      "accept",
+      "reject",
+      "compare"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 820
+  },
+  {
     "slug": "resume-page",
     "title": "Resume Page",
     "kind": "resume template",
@@ -2968,6 +3012,28 @@
     "addedAt": "2026-12-22",
     "batch": 14,
     "tile": 860
+  },
+  {
+    "slug": "short-work",
+    "title": "Short Work",
+    "kind": "swipe actions",
+    "description": "Pull a row to the side to deal with it, and the further you pull, the longer it goes away. What you did stays in its place for a moment, with the way back in it.",
+    "category": "buttons",
+    "tags": [
+      "swipe to delete",
+      "swipeable list",
+      "snooze",
+      "archive",
+      "undo",
+      "touch",
+      "mobile",
+      "to-do list"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 480
   },
   {
     "slug": "show-of-hands",
@@ -3674,6 +3740,28 @@
     "addedAt": "2026-12-22",
     "batch": 20,
     "tile": 1040
+  },
+  {
+    "slug": "strong-suit",
+    "title": "Strong Suit",
+    "kind": "radar chart",
+    "description": "A radar chart that opens up. As a shape it shows what something is like, and one press unrolls the same rings into straight bars, for when you want to know exactly.",
+    "category": "data",
+    "tags": [
+      "spider chart",
+      "compare",
+      "skills",
+      "profile",
+      "bar chart",
+      "tasting notes",
+      "morph",
+      "rating"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 27,
+    "tile": 720
   },
   {
     "slug": "strong-word",

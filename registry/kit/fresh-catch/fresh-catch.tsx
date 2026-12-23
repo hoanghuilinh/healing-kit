@@ -322,7 +322,7 @@ export function FreshCatch({ heading, onRefresh, reach = 88, colors = ["#1d6478"
       ink = { water, deep: `color-mix(in oklab, ${water}, #000 22%)`, float: style.getPropertyValue("--float"), line: `color-mix(in oklab, ${style.color} 62%, transparent)`, night };
     };
     const tick = (now: number) => {
-      const passed = Math.min(0.034, Math.max(0.001, (now - before) / 1000));
+      const passed = Math.min(0.3, Math.max(0.001, (now - before) / 1000));
       before = now;
       const steps = Math.ceil(passed * 120);
       for (let i = 0; i < steps; i++) {

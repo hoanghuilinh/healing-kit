@@ -1651,6 +1651,24 @@
       ]
     },
     {
+      "name": "open-book",
+      "type": "registry:ui",
+      "title": "Open Book",
+      "description": "Data you can read. Lists of things that look alike turn into a table, a closed branch says what is in it, the branch you are in stays in sight as you scroll, and whatever you point at tells its path, ready to copy.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/open-book/open-book.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
       "name": "open-frame",
       "type": "registry:ui",
       "title": "Open Frame",
@@ -2197,6 +2215,24 @@
       ]
     },
     {
+      "name": "red-line",
+      "type": "registry:ui",
+      "title": "Red Line",
+      "description": "What changed in a file, and why, one change at a time. Keep it or undo it, and the rest closes up around it. Lines that only moved say so, instead of posing as new ones.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/red-line/red-line.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
       "name": "resume-page",
       "type": "registry:ui",
       "title": "Resume Page",
@@ -2419,6 +2455,24 @@
       ],
       "categories": [
         "cards"
+      ]
+    },
+    {
+      "name": "short-work",
+      "type": "registry:ui",
+      "title": "Short Work",
+      "description": "Pull a row to the side to deal with it, and the further you pull, the longer it goes away. What you did stays in its place for a moment, with the way back in it.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/short-work/short-work.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {
@@ -3000,6 +3054,21 @@
       ],
       "categories": [
         "media"
+      ]
+    },
+    {
+      "name": "strong-suit",
+      "type": "registry:ui",
+      "title": "Strong Suit",
+      "description": "A radar chart that opens up. As a shape it shows what something is like, and one press unrolls the same rings into straight bars, for when you want to know exactly.",
+      "files": [
+        {
+          "path": "registry/kit/strong-suit/strong-suit.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {

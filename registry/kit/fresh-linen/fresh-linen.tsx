@@ -335,6 +335,10 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
   let [wide, tall, size, per] = [0, 0, 0, 1];
   let [linked, open, gone, visible] = [false, false, false, true];
   let [night, time, last, owed, frame, slow, shown, since, calm] = [0, 7, 0, 0, 0, 0, 0, 0, 0];
+  /** Milliseconds it takes to work out one step. */
+  let cost = 0.4;
+  /** On a device that hardly keeps up the wind stands still, and only blows while somebody is busy with it: until this time. */
+  let [weak, rest, fine, enough] = [false, 0, 0, 40];
   /** How far the line has been pulled along, how fast it goes, and where it is heading. */
   let [travel, speed, goal, index, thrown] = [0, 0, 0, start, false];
   /** How far the rope hangs down at every knot, and how fast it moves there. */
@@ -394,10 +398,12 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
       });
     }
     travel = goal = aim(index);
-    speed = 0;
+    speed = calm = 0;
     cloths.forEach((cloth) => place(cloth, true));
     settleRope();
     cloths.forEach(drape);
+    cloths.forEach(face);
+    report();
   };
   /** Weighs the rope down with everything that hangs from it, all at once. */
   const settleRope = () => {
@@ -535,8 +541,9 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
 
   /** What only has to happen once for every picture: the wind, the pegs in the air, and the way the cloth faces. */
   const look = (late: number) => {
-    time += late;
+    time += late * (weak ? clamp((rest - performance.now()) / 1200, 0, 1) : 1);
     const { wind } = weather;
+    const fade = Math.exp(-late * 9);
     for (let i = 0; i < gusts.length; i++) {
       // Gusts come in from the left and take a while to get across.
       const t = time - i * 0.055;
@@ -565,13 +572,12 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
         for (let i = 0; i < cloth.at.length; i += 3) {
           const near = 1 - Math.hypot(cloth.at[i] - hand.x, cloth.at[i + 1] - hand.y) / 90;
           if (near <= 0 || !cloth.free[i / 3]) continue;
-          const by = near * near * late * 6;
+          const by = near * near * (1 - fade) * 0.67;
           cloth.was[i] -= clamp(hand.vx, -1400, 1400) * by * STEP;
           cloth.was[i + 1] -= clamp(hand.vy, -1400, 1400) * by * 0.4 * STEP;
           cloth.was[i + 2] += Math.min(quick, 1400) * by * 0.7 * STEP;
         }
     }
-    const fade = Math.exp(-late * 9);
     hand.vx *= fade;
     hand.vy *= fade;
     if (grip?.cloth && grip.strain > HOLD && !still.matches) letGo(grip.cloth);
@@ -619,7 +625,7 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
   };
 
   const draw = () => {
-    if (!linked || !wide) return;
+    if (!wide) return;
     if (shown++ % 30 === 0) night = +getComputedStyle(yard).getPropertyValue("--night") || 0;
     const awake = cloths.map((cloth, i) => ({ cloth, dye: dyes[i] })).filter(({ cloth }) => cloth.awake);
     gl.viewport(0, 0, board.width, board.height);
@@ -694,6 +700,13 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
   const run = () => {
     if (!frame && !gone && visible && !document.hidden) frame = requestAnimationFrame(tick);
   };
+  /** Lets it move for a while, also where it otherwise hangs still. */
+  const stir = () => {
+    const now = performance.now();
+    if (!frame) last = now;
+    rest = now + 2000;
+    run();
+  };
   /** Takes over from the flat pictures as soon as there is something on every cloth in sight. */
   const unveil = (now: number) => {
     if (open || (now - since < 3000 && cloths.some((cloth, i) => cloth.awake && !dyes[i]))) return;
@@ -701,48 +714,90 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
     board.style.opacity = "1";
     on.ready();
   };
+
+  /** Waits for the graphics card, one frame at a time. The page carries on in the meantime. */
+  const until = (done: () => boolean) =>
+    new Promise<void>((resolve) => {
+      const look = () => {
+        if (gone || gl.isContextLost()) return;
+        if (done()) resolve();
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+  /** Draws off stage, and tells how many milliseconds that took. */
+  const rehearse = async (many: number) => {
+    const asked = performance.now();
+    for (let i = 0; i < many; i++) draw();
+    const answer = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+    gl.flush();
+    await until(() => gl.getSyncParameter(answer, gl.SYNC_STATUS) === gl.SIGNALED);
+    return performance.now() - asked;
+  };
+  const begin = async () => {
+    await until(() => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return on.fail();
+    yard.append(board);
+    layOut();
+    // The first picture gets everything ready. The next ones tell whether this device can keep up.
+    if (!still.matches) {
+      const least = Math.min(await rehearse(1), await rehearse(0));
+      const each = async () => ((await rehearse(3)) - least) / 3;
+      if ((await each()) > 8) {
+        trim();
+        weak = (await each()) > 10;
+      }
+    }
+    linked = true;
+    if (yard.clientWidth !== wide || yard.clientHeight !== tall) layOut();
+    since = last = performance.now();
+    // Whatever is on the cloths by then has to do.
+    setTimeout(run, 3050);
+    run();
+  };
+  /** Half the pixels, for a device that needs the time. */
+  const trim = () => {
+    per = 1;
+    [board.width, board.height] = [wide, tall];
+  };
   const tick = (now: number) => {
     frame = 0;
-    if (!linked) {
-      if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return run();
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return on.fail();
-      linked = true;
-      yard.append(board);
-      layOut();
-      report();
-      cloths.forEach(face);
-      last = since = now;
-    }
-    if (still.matches) {
+    if (!linked) return;
+    if (still.matches || (weak && now > rest + 800)) {
       // Nothing moves: it hangs itself up behind the scenes, and shows one picture.
-      if (calm < 240) {
-        for (const until = calm + 60; calm < until; calm++) {
-          if (calm % 4 === 0) {
-            look(1 / 120);
-            cloths.forEach(face);
-          }
-          step();
+      for (const begun = performance.now(); calm < 240 && performance.now() - begun < 8; calm++) {
+        if (calm % 4 === 0) {
+          look(1 / 120);
+          cloths.forEach(face);
         }
-        return run();
+        step();
       }
+      if (calm < 240) return run();
       draw();
-      unveil(now);
-      return open ? undefined : run();
+      return unveil(now);
     }
-    const late = Math.min((now - last) / 1000, 0.05);
+    if (grip || Math.abs(goal - travel) > 0.5 || cloths.some((cloth) => cloth.pegs.some((peg) => !peg.on))) rest = now + 2000;
+    // After a slow frame it catches up, unless working out the cloth is what was slow.
+    const late = Math.min((now - last) / 1000, clamp((STEP * 30) / cost, 0.05, 0.3));
     last = now;
     look(late);
     owed += late;
+    const [begun, many] = [performance.now(), Math.floor(owed / STEP)];
     for (; owed >= STEP; owed -= STEP) step();
+    if (many) cost += ((performance.now() - begun) / many - cost) * 0.2;
     cloths.forEach((cloth) => cloth.awake && face(cloth));
     draw();
     unveil(now);
-    // Too much for this device: half the pixels from here on.
-    slow = late > 0.03 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 40 && per > 1) {
-      per = 1;
-      [board.width, board.height] = [wide, tall];
+    // Too much for this device: half the pixels from here on, and after that no more wind of its own.
+    slow = late > 0.04 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 30) {
+      if (per > 1) trim();
+      else if (!weak) [weak, rest, calm] = [true, now + 1200, 240];
+      slow = 0;
     }
+    // Or it was only the rest of the page that kept it busy.
+    fine = weak && late < 0.025 ? fine + 1 : 0;
+    if (fine > enough) [weak, enough] = [false, enough * 4];
     run();
   };
 
@@ -765,7 +820,7 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
         face(cloth);
       }
       run();
-    }
+    } else stir();
   };
 
   const spot = (event: PointerEvent | MouseEvent): [number, number] => {
@@ -802,6 +857,7 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
     const [x, y] = spot(event);
     const hit = find(x, y);
     grip = { cloth: hit?.cloth ?? null, picks: [], u: hit?.u ?? 0, v: hit?.v ?? 0, x, y, from: [x, y], travel, moved: false, strain: 0, fast: 0, when: event.timeStamp };
+    stir();
     if (!hit) return;
     const { cloth, u, v } = hit;
     for (let i = 0; i < cloth.free.length; i++) {
@@ -817,8 +873,9 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
     if (gap < 0.1 && event.pointerType === "mouse") [hand.vx, hand.vy] = [(x - hand.x) / gap, (y - hand.y) / gap];
     Object.assign(hand, { x, y, when: event.timeStamp });
     if (!grip) {
-      if (event.pointerType === "mouse") yard.style.cursor = find(x, y) || Math.abs(y - ropeAt(x)) < 26 ? "grab" : "";
-      return;
+      if (event.pointerType !== "mouse" || !linked) return;
+      yard.style.cursor = find(x, y) || Math.abs(y - ropeAt(x)) < 26 ? "grab" : "";
+      return stir();
     }
     if (!grip.moved && Math.hypot(x - grip.from[0], y - grip.from[1]) > 5) {
       grip.moved = true;
@@ -906,7 +963,7 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
       if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       picture.close();
       dyes[i] = dye;
-      if (still.matches) run();
+      run();
     } catch {
       on.fail();
     }
@@ -921,9 +978,6 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
   const resize = new ResizeObserver(() => {
     if (!linked || (yard.clientWidth === wide && yard.clientHeight === tall)) return;
     layOut();
-    report();
-    cloths.forEach(face);
-    calm = 0;
     run();
   });
   const seen = new IntersectionObserver(([entry]) => {
@@ -938,6 +992,7 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
     run();
   };
   board.addEventListener("webglcontextlost", () => gone || on.fail());
+  begin();
   resize.observe(yard);
   seen.observe(yard);
   document.addEventListener("visibilitychange", wake);
@@ -946,9 +1001,10 @@ function hang(yard: HTMLElement, prints: LinenPrint[], start: number, on: { arri
   return {
     goTo,
     set(next: Weather) {
+      if (linked && next.wind !== weather.wind) stir();
       weather = next;
       colors = { peg: rgb(next.peg), cloth: rgb(next.cloth) };
-      if (still.matches) run();
+      run();
     },
     destroy() {
       gone = true;

@@ -4850,8 +4850,9 @@ test("fresh-catch: kéo chưa tới mặt nước thì về chỗ cũ, tới r�
     await page.mouse.move(x, y + by, { steps: 8 });
   };
   await expect(async () => {
+    await page.mouse.up();
     await pull(70);
-    expect(await down()).toBeGreaterThan(30);
+    await expect.poll(down, { timeout: 1500 }).toBeGreaterThan(30);
   }).toPass();
   await expect(page.locator("[data-part=note]")).toHaveText("");
   await page.mouse.up();
@@ -5144,4 +5145,301 @@ test("fresh-linen: khăn có link thì bấm là mở, kéo thì không", async 
   expect(page.url()).not.toContain("#");
   await page.mouse.click(x, y);
   await expect(page).toHaveURL(/#vase$/);
+});
+
+test("open-book: danh sách cùng dạng thành bảng, xếp được theo cột, chỗ trống luôn ở cuối", async ({ page }) => {
+  await open(page, "open-book");
+  const table = page.getByRole("grid", { name: "books" });
+  const titles = () => table.locator("tbody tr td:nth-child(3)").allTextContents();
+  const head = (name: string) => table.getByRole("columnheader", { name });
+  await expect(async () => {
+    await head("pages").getByRole("button").click();
+    await expect(head("pages")).toHaveAttribute("aria-sort", "ascending", { timeout: 300 });
+  }).toPass();
+  expect(await titles()).toEqual(["A Field Guide to Fog", "Eleven Kettles", "Night Bakers", "The Long Thaw", "Salt Ledger"]);
+  await head("due").getByRole("button").click();
+  expect(await titles()).toEqual(["A Field Guide to Fog", "Eleven Kettles", "Night Bakers", "The Long Thaw", "Salt Ledger"]);
+  await head("due").getByRole("button").click();
+  expect(await titles()).toEqual(["Night Bakers", "Eleven Kettles", "A Field Guide to Fog", "The Long Thaw", "Salt Ledger"]);
+  await head("due").getByRole("button").click();
+  await expect(head("due")).not.toHaveAttribute("aria-sort", /./);
+  expect((await titles())[0]).toBe("The Long Thaw");
+  await page.getByRole("button", { name: "Show as a list" }).click();
+  await expect(page.getByRole("grid")).toHaveCount(0);
+  await expect(page.getByRole("treeitem", { name: /^4: \{ id: 4120/ })).toBeVisible();
+});
+
+test("open-book: tìm thì mở đúng nhánh, đường dẫn và giá trị chép ra đúng", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "open-book");
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  const field = page.getByLabel("Search response");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Close all" }).click();
+    await expect(page.getByRole("grid")).toHaveCount(0, { timeout: 300 });
+  }).toPass();
+  await expect(page.getByText("5 × { id, title, pages, spine, lent, due }")).toBeVisible();
+  // Gõ xong Enter ngay, không chờ kết quả hiện ra.
+  await field.fill("kettles");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("1 of 1");
+  await expect(page.getByRole("gridcell", { name: "Eleven Kettles" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Copy path" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await copied()).toBe("response.books[1].title");
+  await page.getByRole("button", { name: "Copy value" }).click();
+  await expect.poll(copied).toBe("Eleven Kettles");
+  // Đi ngược lên bằng chính đường dẫn.
+  await page.getByRole("button", { name: "Go to response.books", exact: true }).click();
+  await expect(page.getByText("List, 5 items")).toBeVisible();
+  await page.getByRole("button", { name: "Copy value" }).click();
+  await expect.poll(async () => JSON.parse(await copied()).length).toBe(5);
+  await field.fill("en");
+  await expect(page.getByRole("status")).toHaveText("8 found");
+  await page.getByRole("button", { name: "Close all" }).click();
+  await expect(page.getByText("6 in here")).toBeVisible();
+  await field.fill("no such thing");
+  await expect(page.getByRole("status")).toHaveText("Not in here");
+});
+
+test("open-book: đi bằng bàn phím vào tận ô trong bảng, nhánh đang đọc dính lại ở trên", async ({ page }) => {
+  await open(page, "open-book");
+  const item = (name: string) => page.locator(`[role=treeitem][data-id='${name}']`);
+  await item("[]").focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
+  await expect(item('["librarian"]')).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(item('["librarian"]')).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(item('["librarian","name"]')).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(item('["librarian"]')).toBeFocused();
+  await page.keyboard.press("b");
+  await expect(item('["books"]')).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("gridcell", { name: "Eleven Kettles" })).toBeFocused();
+  await expect(page.getByText("Text, 14 characters")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(item('["books"]')).toBeFocused();
+  // Khung thấp, cuộn vào giữa bảng: hai dòng cha vẫn nằm ngay đầu khung.
+  await page.setViewportSize({ width: 900, height: 420 });
+  const tree = page.getByRole("tree");
+  await tree.evaluate((node) => node.scrollTo(0, 320));
+  const top = (await tree.boundingBox())!.y;
+  await expect.poll(async () => Math.round((await item("[]").locator("[data-line]").first().boundingBox())!.y - top)).toBe(0);
+  await expect.poll(async () => Math.round((await item('["books"]').locator("[data-line]").first().boundingBox())!.y - top)).toBe(28);
+});
+
+test("open-book: danh sách rất dài chia thành từng quãng, tìm tới đâu mở quãng đó", async ({ page }) => {
+  await open(page, "open-book");
+  const data = { stops: Array.from({ length: 250 }, (_, i) => `Stop ${i + 1000}`) };
+  await expect(async () => {
+    await tune(page, { data, name: "route" });
+    await expect(page.getByLabel("Search route")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await expect(page.getByRole("treeitem", { name: /^100 to 199/ })).toBeVisible();
+  await expect(page.getByRole("treeitem", { name: /^200 to 249/ })).toBeVisible();
+  await page.getByLabel("Search route").fill("stop 1230");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("treeitem", { name: '230: "Stop 1230"' })).toBeInViewport();
+  await expect(page.getByRole("treeitem", { name: '30: "Stop 1030"', exact: true })).toHaveCount(0);
+});
+
+test("red-line: nhận ra đoạn bị dời chỗ, giữ hay bỏ từng thay đổi rồi chép ra đúng file", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "red-line", 1000);
+  /** Những dòng đang thấy, bỏ dòng đã gập lại. */
+  const seen = () => page.evaluate(() => [...document.querySelectorAll("code")].filter((one) => !one.closest("[inert]")).map((one) => one.textContent!.replace(/\n$/, "")));
+  const show = (name: string) => page.getByRole("radio", { name }).check();
+  await expect(async () => {
+    await show("before");
+    await expect(page.getByRole("radio", { name: "before" })).toBeChecked({ timeout: 300 });
+    expect(await seen()).toHaveLength(27);
+  }).toPass();
+  const before = await seen();
+  await show("changes");
+  await expect(page.getByText("6 lines moved up, not changed")).toBeVisible();
+  await expect(page.getByText("6 lines moved to line 6")).toBeVisible();
+  // Đúng phần chữ thêm vào được tô đậm, không phải cả dòng.
+  await expect(page.locator("ins", { hasText: "ferry.seats" }).locator("code > span", { hasText: "CREW" })).toHaveText("+ CREW ");
+
+  await page.getByRole("button", { name: "Keep", exact: true }).first().click();
+  await page.getByRole("button", { name: "Undo", exact: true }).first().click();
+  await expect(page.getByRole("status")).toHaveText("2 of 4 looked at");
+  await page.getByRole("button", { name: "Keep the rest" }).click();
+  await expect(page.getByRole("status")).toHaveText("All 4 looked at");
+  await page.getByRole("button", { name: "Copy file" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  await show("after");
+  expect((await seen()).join("\n") + "\n").toBe(copied);
+  expect(copied).toContain("if (people > ferry.seats) return false;");
+  expect(copied).toContain("return water >= ferry.draft;");
+  expect(copied.indexOf("function announce")).toBeLessThan(copied.indexOf("function canBoard"));
+
+  // Đổi ý với đoạn bị dời: nó về đúng chỗ cũ.
+  await show("changes");
+  await page.getByRole("button", { name: "Undo instead" }).first().click();
+  await expect(page.getByText("Back from line 6")).toBeVisible();
+  await show("after");
+  const now = await seen();
+  expect(now.findIndex((line) => line.includes("function announce"))).toBeGreaterThan(now.findIndex((line) => line.includes("function canBoard")));
+  await show("before");
+  expect(await seen()).toEqual(before);
+});
+
+test("red-line: quyết xong chỗ này thì bàn phím sang ngay chỗ kế tiếp, phần giống nhau mở ra được", async ({ page }) => {
+  await open(page, "red-line", 1000);
+  const first = page.getByText('import { minutes, now } from "./clock";');
+  await expect(first).not.toBeInViewport();
+  await expect(async () => {
+    await page.getByRole("button", { name: "3 lines the same" }).click({ timeout: 300 });
+    await expect(first).toBeInViewport({ timeout: 300 });
+  }).toPass();
+  const keep = page.getByRole("button", { name: "Keep", exact: true });
+  await keep.first().focus();
+  for (let left = 3; left > 0; left--) {
+    await page.keyboard.press("Enter");
+    await expect(keep).toHaveCount(left);
+    await expect(keep.first()).toBeFocused();
+  }
+  await expect(page.getByText("Leaving early used to count")).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("All 4 looked at");
+  await expect(page.getByRole("button", { name: "Undo instead" }).last()).toBeFocused();
+});
+
+test("short-work: kéo gần là việc này, kéo xa là việc khác, thả ra vẫn Undo được", async ({ page }) => {
+  await open(page, "short-work");
+  const row = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+  /** Chữ hiện ra ở chỗ hàng vừa trượt khỏi. */
+  const says = (name: string, text: string) => row(name).locator("span.grid > span", { hasText: text });
+  const pull = async (name: string, by: number) => {
+    const box = (await row(name).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + by, y, { steps: 8 });
+    // Đứng tay một lúc để không bị tính là hất.
+    await page.waitForTimeout(120);
+  };
+  await expect(async () => {
+    await page.mouse.up();
+    await pull("roofer", -90);
+    await expect(says("roofer", "Tomorrow")).toHaveCSS("opacity", "1", { timeout: 300 });
+    await expect(says("roofer", "Next week")).toHaveCSS("opacity", "0", { timeout: 300 });
+  }).toPass();
+  await page.mouse.up();
+  await expect(page.getByRole("status").filter({ hasText: "Tomorrow: Call the roofer back" })).toHaveCount(1);
+  await expect(page.getByText("5 to go")).toBeVisible();
+  await page.getByRole("button", { name: "Undo: Call the roofer back" }).click();
+  await expect(page.getByText("6 to go")).toBeVisible();
+  await expect(row("roofer").getByText("About the drip above the stairs")).toBeInViewport();
+
+  await pull("bread knife", -190);
+  await expect(says("bread knife", "Next week")).toHaveCSS("opacity", "1");
+  // Kéo ngược lại quá điểm đầu thì là không làm gì.
+  const box = (await row("bread knife").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2 - 20, box.y + 20, { steps: 8 });
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await expect(page.getByText("6 to go")).toBeVisible();
+
+  await pull("bread knife", 100);
+  await page.mouse.up();
+  await page.mouse.move(5, 5);
+  await expect(page.getByRole("status").filter({ hasText: "Done: Get the bread knife sharpened" })).toHaveCount(1);
+  // Hết giờ thì hàng biến mất khỏi danh sách.
+  await expect(row("bread knife")).toHaveCount(0, { timeout: 9000 });
+  await expect(page.getByRole("listitem")).toHaveCount(5);
+});
+
+test("short-work: dùng bàn phím, và Undo thì về đúng chỗ đang đứng", async ({ page }) => {
+  await open(page, "short-work");
+  const done = page.getByRole("button", { name: "Done: Pick up the flour" }).first();
+  const undo = page.getByRole("button", { name: "Undo: Pick up the flour" });
+  await expect(async () => {
+    await done.focus();
+    await page.keyboard.press("Enter");
+    await expect(undo).toBeFocused({ timeout: 400 });
+  }).toPass();
+  // Đang đứng ở Undo thì thời gian dừng lại.
+  await page.waitForTimeout(5600);
+  await expect(undo).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(done).toBeFocused();
+  await expect(page.getByText("6 to go")).toBeVisible();
+});
+
+test("short-work: trên điện thoại thì hất nhẹ là đủ, vuốt dọc không làm hàng trôi, nút ba chấm mở đủ việc", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/short-work");
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const row = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Actions for Book the van for Saturday" }).tap();
+    await expect(page.getByRole("button", { name: "Next week: Book the van for Saturday" }).last()).toBeInViewport({ ratio: 1, timeout: 600 });
+  }).toPass();
+  await page.getByRole("button", { name: "Next week: Book the van for Saturday" }).last().tap();
+  await expect(page.getByText("5 to go")).toBeVisible();
+
+  const box = (await row("bread knife").boundingBox())!;
+  const [x, y] = [box.x + 200, box.y + 30];
+  await touch("touchStart", x, y);
+  for (let i = 1; i <= 6; i++) await touch("touchMove", x - i * 2, y - i * 9);
+  expect(Math.round((await row("bread knife").getByText("Ask for the long one too").boundingBox())!.x)).toBe(20);
+  await touch("touchEnd");
+  await expect(page.getByText("5 to go")).toBeVisible();
+
+  // Hất: ngắn hơn đoạn phải kéo, nhưng nhanh.
+  await touch("touchStart", x, y);
+  for (const far of [20, 66]) await touch("touchMove", x + far, y);
+  await touch("touchEnd");
+  await expect(page.getByRole("status").filter({ hasText: "Done: Get the bread knife sharpened" })).toHaveCount(1);
+  await context.close();
+});
+
+test("strong-suit: gỡ hình tròn thành thanh ngang đúng tỉ lệ, rồi cuộn lại được", async ({ page }) => {
+  await open(page, "strong-suit");
+  const bars = () =>
+    page.locator("figure svg g").first().evaluate((group) => [...group.querySelectorAll<SVGPathElement>("path[fill^='#']:not([fill-opacity])")].map((one) => one.getBBox()).map(({ width, height }) => [+width.toFixed(1), +height.toFixed(1)]));
+  expect(await bars()).toHaveLength(0);
+  await expect(async () => {
+    await page.getByRole("radio", { name: "bars" }).check();
+    await expect(page.getByRole("radio", { name: "bars" })).toBeChecked({ timeout: 300 });
+    const all = await bars();
+    expect(all).toHaveLength(7);
+    // Low Road: 6, 9, 7, 8, 2, 3, 5 trên thang 10, dài nhất là 64.
+    expect(all.map(([width]) => Math.round((width / 64) * 10))).toEqual([6, 9, 7, 8, 2, 3, 5]);
+    expect(new Set(all.map(([, height]) => height)).size).toBe(1);
+  }).toPass();
+  const label = page.getByRole("button", { name: "Fruity: Low Road 9, Old Ferry 3" });
+  const figure = (await page.locator("figure").boundingBox())!;
+  expect((await label.boundingBox())!.x).toBeLessThan(figure.x + figure.width * 0.26);
+  // Rê vào hàng nào thì chân hình nói số của hàng đó.
+  const box = (await label.boundingBox())!;
+  await page.mouse.move(figure.x + figure.width / 2, box.y + box.height / 2);
+  await expect(page.getByText("Fruity Low Road 9, Old Ferry 3")).toBeVisible();
+  await page.getByRole("radio", { name: "shape" }).check();
+  await expect.poll(bars).toHaveLength(0);
+});
+
+test("strong-suit: bỏ bớt một thứ thì nói điểm mạnh nhất của thứ còn lại, và luôn còn ít nhất một", async ({ page }) => {
+  await open(page, "strong-suit");
+  await expect(page.getByText("Furthest apart: fruity")).toBeVisible();
+  const [road, ferry] = ["Low Road", "Old Ferry"].map((name) => page.getByRole("button", { name, exact: true }));
+  await expect(async () => {
+    await road.click();
+    await expect(road).toHaveAttribute("aria-pressed", "false", { timeout: 300 });
+  }).toPass();
+  await expect(page.getByText("Strongest: body")).toBeVisible();
+  await ferry.click();
+  await expect(ferry).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Finish: Old Ferry 8" }).focus();
+  await expect(page.getByText("Finish Old Ferry 8")).toBeVisible();
 });

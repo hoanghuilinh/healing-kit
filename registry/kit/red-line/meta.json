@@ -1,0 +1,19 @@
+{
+  "slug": "red-line",
+  "title": "Red Line",
+  "kind": "code diff review",
+  "description": "What changed in a file, and why, one change at a time. Keep it or undo it, and the rest closes up around it. Lines that only moved say so, instead of posing as new ones.",
+  "category": "ai",
+  "tags": ["diff viewer", "code review", "ai code", "agent", "pull request", "accept", "reject", "compare"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 27,
+  "tile": 820,
+  "controls": [
+    { "prop": "around", "type": "range", "min": 0, "max": 6, "step": 1, "default": 2 },
+    { "prop": "review", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}
