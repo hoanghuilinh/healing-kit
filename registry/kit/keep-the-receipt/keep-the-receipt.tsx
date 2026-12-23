@@ -90,9 +90,7 @@ export function KeepTheReceipt({ shop, details = [], items, extras = [], currenc
         set(rest, 9);
         return setState("done");
       }
-      const tick = (now: number) => {
-        const passed = Math.min(now - last, 40);
-        last = now;
+      const move = (passed: number) => {
         wait -= passed;
         if (wait <= 0 && at < ends.length) {
           out = Math.min(ends[at], out + passed * 0.36 * speed);
@@ -106,6 +104,11 @@ export function KeepTheReceipt({ shop, details = [], items, extras = [], currenc
         // Every jolt runs up to the loose end, which is a spring.
         swing += ((9 - curl) * 0.012 - swing * 0.09) * (passed / 16);
         curl += swing * (passed / 16) * 4;
+      };
+      const tick = (now: number) => {
+        // A slow machine sees fewer pictures of it, not a slower printer.
+        for (let left = Math.min(now - last, 400); left > 0; left -= 16) move(Math.min(left, 16));
+        last = now;
         set(tall - out, curl);
         if (at < ends.length || Math.abs(swing) > 0.002) frame = requestAnimationFrame(tick);
       };

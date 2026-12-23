@@ -328,7 +328,7 @@ export function OneOfThoseWeeks({ value, defaultValue, onValueChange, defaultMon
                   key={key}
                   type="button"
                   data-event={event.id}
-                  aria-label={`${event.title}, ${full(from)}${long ? ` to ${full(to)}` : ""}${event.time ? `, ${clock(event.time)}` : ""}`}
+                  aria-label={`${event.time ? `${clock(event.time)} ` : ""}${event.title}, ${full(from)}${long ? ` to ${full(to)}` : ""}`}
                   title={event.title}
                   tabIndex={active >= from && active <= to && active >= week.start && active < week.start + 7 ? 0 : -1}
                   style={place}
@@ -385,8 +385,8 @@ export function OneOfThoseWeeks({ value, defaultValue, onValueChange, defaultMon
                     held?.id === event.id && !lifted && "opacity-40",
                   )}
                 >
-                  <span className="relative flex h-full items-center gap-1.5 text-sm">
-                    <span className="w-13 shrink-0 text-muted-foreground opacity-(--pfull) @2xl:hidden">{!again && `${write({ weekday: "short" }, from)} ${Number(iso(from).slice(8))}`}</span>
+                  <span className="relative flex h-full items-center gap-1.5 overflow-hidden text-sm">
+                    <span aria-hidden className="w-13 shrink-0 text-muted-foreground opacity-(--pfull) @2xl:hidden">{!again && `${write({ weekday: "short" }, from)} ${Number(iso(from).slice(8))}`}</span>
                     <span
                       aria-hidden
                       className={cn(
@@ -398,7 +398,7 @@ export function OneOfThoseWeeks({ value, defaultValue, onValueChange, defaultMon
                       style={{ "--from": list ? "3.5rem" : "0rem" } as React.CSSProperties}
                     />
                     <span className={cn("relative flex min-w-0 grow items-baseline gap-1.5 pl-3 opacity-(--pfull) motion-safe:transition-opacity @2xl:pl-2.5 @2xl:opacity-(--full)", to < now && "text-muted-foreground")}>
-                      {event.time && <span className="shrink-0 text-xs text-muted-foreground @2xl:hidden @5xl:inline">{clock(event.time)}</span>}
+                      {event.time && <span className="shrink-0 text-xs text-muted-foreground @2xl:hidden @5xl:inline">{clock(event.time)} </span>}
                       <span className="truncate font-medium">{event.title}</span>
                     </span>
                   </span>

@@ -12,7 +12,7 @@ export interface ByCandlelightProps extends React.ComponentProps<"section"> {
   wall?: string;
   /** How far the letters stand off the wall. More makes longer shadows. */
   lift?: number;
-  /** Where the candle stands while nobody holds it, as a share of the width and the height. Lower down on a phone, if you leave it out. */
+  /** Where the candle stands while nobody holds it, as a share of the width and the height. Leave it out, and it stands lower on a phone. */
   home?: [x: number, y: number];
   lit?: boolean;
   defaultLit?: boolean;
@@ -55,7 +55,7 @@ export function ByCandlelight({
   const lit = litProp ?? litState;
   React.useImperativeHandle(ref, () => root.current!);
   const again = React.useRef<() => void>(undefined);
-  const now = React.useEffectEvent(() => ({ lit, lift, home, wall: hex(wall) }));
+  const now = React.useEffectEvent(() => ({ lit, lift, wall: hex(wall) }));
 
   const toggle = () => {
     setLitState(!lit);
@@ -67,13 +67,16 @@ export function ByCandlelight({
     const [host, stick] = [root.current!, candle.current!];
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     let [wide, tall, frame, last, seen] = [0, 0, 0, 0, false];
-    let [x, y, glow, speed] = [NaN, 0, 0, 0];
+    let [x, y, restX, restY, glow, speed] = [NaN, 0, 0, 0, 0, 0];
     let goal: [number, number] | null = null;
     let letters: { front: HTMLElement; back: HTMLElement; x: number; y: number }[] = [];
 
     const measure = () => {
       const box = host.getBoundingClientRect();
       [wide, tall] = [box.width, box.height];
+      // Where the styles have put it, without where it has been carried since.
+      [restX, restY] = [stick.offsetLeft + 44, stick.offsetTop + 32];
+      if (Number.isNaN(x)) [x, y] = [restX, restY];
       const [front, back] = ["front", "back"].map((name) => [...host.querySelectorAll<HTMLElement>(`[data-${name}] [data-letter]`)]);
       letters = front.map((node, i) => {
         const own = node.getBoundingClientRect();
@@ -83,27 +86,26 @@ export function ByCandlelight({
 
     const draw = (time: number) => {
       frame = 0;
-      const { lit, lift, home, wall } = now();
+      const { lit, lift, wall } = now();
       const quiet = calm.matches;
       // Standing still, thirty pictures a second are plenty for a flicker.
       if (!goal && time - last < 30) return ask();
       const step = Math.min(50, time - last || 16);
       last = time;
-      const [restX, restY] = home ?? (wide > 640 ? [0.78, 0.5] : [0.8, 0.77]);
-      const at = goal ?? [restX * wide, restY * tall];
+      const at = goal ?? [restX, restY];
       const to = [Math.min(wide - 34, Math.max(34, at[0])), Math.min(tall - 150, Math.max(46, at[1]))];
-      const ease = quiet || Number.isNaN(x) ? 1 : 1 - Math.exp(-step / (goal ? 85 : 420));
+      const ease = quiet ? 1 : 1 - Math.exp(-step / (goal ? 85 : 420));
       const before = x;
-      x = Number.isNaN(x) ? to[0] : x + (to[0] - x) * ease;
-      y += (to[1] - y) * (Number.isNaN(before) ? 1 : ease);
-      speed += ((Number.isNaN(before) ? 0 : (x - before) / step) - speed) * 0.2;
+      x += (to[0] - x) * ease;
+      y += (to[1] - y) * ease;
+      speed += ((x - before) / step - speed) * 0.2;
       glow += ((lit ? 1 : 0) - glow) * (quiet ? 1 : 1 - Math.exp(-step / 110));
 
       // A flame is never still, so neither is any shadow.
       const [shakeX, shakeY] = quiet ? [0, 0] : [Math.sin(time / 173) * 1.6 + Math.sin(time / 61) * 0.9, Math.sin(time / 127) * 2.1 + Math.sin(time / 47) * 0.8];
       const flicker = quiet ? 1 : 1 + 0.035 * Math.sin(time / 97) + 0.03 * Math.sin(time / 231);
       const [fx, fy] = [x + shakeX - speed * 14, y + shakeY];
-      stick.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      stick.style.transform = `translate(${(x - restX).toFixed(1)}px, ${(y - restY).toFixed(1)}px)`;
       stick.style.setProperty("--lean", `${(Math.max(-46, Math.min(46, -speed * 34)) + shakeX * 1.1).toFixed(1)}deg`);
       stick.style.setProperty("--tall", (flicker + Math.abs(speed) * 0.05).toFixed(3));
       host.style.setProperty("--x", `${fx.toFixed(1)}px`);
@@ -220,7 +222,7 @@ export function ByCandlelight({
         className="absolute inset-0 -z-10"
         style={{
           opacity: "var(--glow, 1)",
-          background: `radial-gradient(circle at var(--x, 78%) var(--y, 50%), color-mix(in oklab, ${wall}, #ffbf73 46%), color-mix(in oklab, ${wall}, #f0964a 33%) max(9rem, 12cqw), color-mix(in oklab, ${wall}, #d8762f 16%) max(18rem, 27cqw), color-mix(in oklab, ${wall}, #000 12%) max(32rem, 52cqw), color-mix(in oklab, ${wall}, #000 46%) max(56rem, 96cqw))`,
+          background: `radial-gradient(circle at var(--x, ${(home?.[0] ?? 0.78) * 100}%) var(--y, ${(home?.[1] ?? 0.5) * 100}%), color-mix(in oklab, ${wall}, #ffbf73 46%), color-mix(in oklab, ${wall}, #f0964a 33%) max(9rem, 12cqw), color-mix(in oklab, ${wall}, #d8762f 16%) max(18rem, 27cqw), color-mix(in oklab, ${wall}, #000 12%) max(32rem, 52cqw), color-mix(in oklab, ${wall}, #000 46%) max(56rem, 96cqw))`,
         }}
       />
       <span aria-hidden className="absolute inset-0 -z-10 opacity-45 mix-blend-overlay" style={{ backgroundImage: PLASTER }} />
@@ -241,7 +243,8 @@ export function ByCandlelight({
         aria-label={lit ? outLabel : litLabel}
         onClick={toggle}
         onPointerDown={(event) => event.pointerType !== "mouse" && event.currentTarget.setPointerCapture(event.pointerId)}
-        className="pointer-events-none absolute top-0 left-0 z-10 -mt-8 -ml-11 h-44 w-22 touch-none rounded-3xl outline-none focus-visible:ring-3 focus-visible:ring-[#ffd9a0] pointer-coarse:pointer-events-auto"
+        style={home && { left: `${home[0] * 100}%`, top: `${home[1] * 100}%` }}
+        className="pointer-events-none absolute top-[77%] left-4/5 z-10 -mt-8 -ml-11 h-44 w-22 touch-none rounded-3xl outline-none focus-visible:ring-3 focus-visible:ring-[#ffd9a0] pointer-coarse:pointer-events-auto @2xl:top-1/2 @2xl:left-[78%]"
       >
         {/* Everything hangs from the middle of the flame. */}
         <span aria-hidden className="absolute top-8 left-11">

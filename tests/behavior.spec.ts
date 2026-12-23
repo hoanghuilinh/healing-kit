@@ -6447,3 +6447,328 @@ test("event-page: trên điện thoại lịch xếp theo giờ, hoàng hôn n�
   await expect(bar).not.toBeInViewport();
   await context.close();
 });
+
+/** Các con số trên thanh chia phần, theo thứ tự. */
+const shares = (page: Page) => page.getByRole("spinbutton").evaluateAll((all) => all.map((one) => Number((one as HTMLInputElement).value)));
+
+test("give-and-take: gõ số, kéo vạch, giữ phần nào thì phần đó đứng yên, tổng luôn đủ 100", async ({ page }) => {
+  await open(page, "give-and-take", 1000);
+  const food = page.getByRole("spinbutton", { name: "Food, percent" });
+  await expect(async () => {
+    await food.fill("40");
+    await food.press("Enter");
+    expect((await shares(page))[1]).toBe(40);
+  }).toPass();
+  let now = await shares(page);
+  expect(now[0], "tiền nhà đang giữ").toBe(38);
+  expect(now.reduce((a, b) => a + b)).toBe(100);
+  // Kéo vạch giữa Food và Savings sang trái: Food nhường, Savings nhận.
+  const edge = (await page.getByRole("separator", { name: "Between Food and Savings" }).boundingBox())!;
+  await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x - 90, edge.y + edge.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const after = await shares(page);
+  expect(after[1]).toBeLessThan(now[1]);
+  expect(after[2]).toBeGreaterThan(now[2]);
+  expect(after[0]).toBe(38);
+  expect(after.reduce((a, b) => a + b)).toBe(100);
+  await page.getByRole("button", { name: "Undo" }).click();
+  expect(await shares(page)).toEqual(now);
+  await page.getByRole("button", { name: "Split evenly" }).click();
+  now = await shares(page);
+  expect(now[0]).toBe(38);
+  expect(Math.max(...now.slice(1)) - Math.min(...now.slice(1))).toBeLessThanOrEqual(1);
+});
+
+test("give-and-take: dùng được bằng bàn phím, mọi phần khác đều bị giữ thì nói rõ lý do, tiền cộng lại đúng từng xu", async ({ page }) => {
+  await open(page, "give-and-take", 1000);
+  const edge = page.getByRole("separator", { name: "Between Savings and Travel" });
+  const before = await shares(page);
+  await expect(async () => {
+    await edge.focus();
+    await page.keyboard.press("ArrowRight");
+    expect((await shares(page))[2]).toBeGreaterThan(before[2]);
+  }).toPass();
+  await expect(edge).toHaveAttribute("aria-valuetext", /Savings \d+%, Travel \d+%/);
+  const money = await page.getByRole("group", { name: /^(Rent|Food|Savings|Travel|Fun)$/ }).evaluateAll((all) => all.map((one) => Number(one.querySelectorAll("p")[1].textContent!.replace(/[$,]/g, ""))));
+  expect(Math.round(money.reduce((a, b) => a + b) * 100)).toBe(640000);
+  for (const part of ["Food", "Savings", "Travel"]) await page.getByRole("button", { name: `Hold ${part}` }).click();
+  const fun = page.getByRole("spinbutton", { name: "Fun, percent" });
+  const stuck = await shares(page);
+  await fun.fill("50");
+  await fun.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Every other part is held. Let go of one first.");
+  expect(await shares(page)).toEqual(stuck);
+});
+
+test("before-i-begin: chỗ đoán đổi được bằng menu hoặc tự gõ, bớt dần số chỗ đoán, rồi bắt đầu theo đúng lựa chọn", async ({ page }) => {
+  await open(page, "before-i-begin", 780);
+  await expect(page.getByRole("button", { name: "Start with 4 guesses" })).toBeVisible();
+  const what = page.locator("[aria-label^='What is the trip for?']");
+  await expect(async () => {
+    await what.click();
+    await expect(page.getByRole("menuitemradio", { name: "the sea" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.getByRole("menuitemradio", { name: "the sea" }).click();
+  await expect(what).toHaveText("the sea");
+  // Trả lời xong thì con trỏ bàn phím sang chỗ đoán kế tiếp.
+  await expect(page.locator("[aria-label^='How far do you like to go?']")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Start with 3 guesses" })).toBeVisible();
+  // Không có cách nào đúng ý thì tự nói.
+  await page.locator("[aria-label^='What can a day cost?']").press("Enter");
+  await page.getByRole("menuitem", { name: "Say it yourself" }).click();
+  const own = page.getByRole("textbox", { name: "What can a day cost?" });
+  await expect(own).toBeFocused();
+  await own.fill("next to nothing");
+  await own.press("Enter");
+  await expect(page.locator("[aria-label^='What can a day cost?']")).toHaveText("next to nothing");
+  await page.getByRole("button", { name: "Start with 2 guesses" }).click();
+  await expect(page.getByText("The early train to the beach")).toBeVisible();
+  await page.getByRole("button", { name: "Change" }).click();
+  await expect(page.locator("[aria-label^='What can a day cost?']")).toHaveText("next to nothing");
+});
+
+test("any-time-but-monday: kéo trên một ngày là tô, giờ hợp cả nhóm tự nổi lên đầu", async ({ page }) => {
+  await open(page, "any-time-but-monday", 1000);
+  const first = page.getByRole("group", { name: "What suits you all" }).locator("label").first();
+  await expect(first).toContainText("Tuesday, 10:30 to 11:30 AM");
+  await expect(first).toContainText("Everyone can");
+  const cell = async (d: number, r: number) => (await page.locator(`[data-cell="${d}-${r}"]`).boundingBox())!;
+  // Thứ Năm, từ 1 giờ chiều tới 5 giờ: mỗi ô nửa tiếng, tính từ 9 giờ.
+  const [from, to] = [await cell(3, 8), await cell(3, 15)];
+  await expect(async () => {
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.locator('[data-cell="3-15"]')).toHaveAttribute("aria-selected", "true", { timeout: 500 });
+  }).toPass();
+  await expect(first).toContainText("Thursday, 2 to 4 PM");
+  await expect(first).toContainText("Everyone can");
+  // Hẹn dài hơn thì khung ngắn không còn được mời.
+  await tune(page, { length: 2 });
+  await expect(page.locator("label").filter({ hasText: "10:30 to 11:30 AM" })).toHaveCount(0);
+});
+
+test("any-time-but-monday: bàn phím đi từng ô, giữ Shift thì tô theo, màn hình đọc nghe được ai rảnh", async ({ page }) => {
+  await open(page, "any-time-but-monday", 1000);
+  const at = (d: number, r: number) => page.locator(`[data-cell="${d}-${r}"]`);
+  await expect(at(3, 8)).toHaveAttribute("aria-label", /^Thursday, 1.PM, .*can$/);
+  await at(4, 0).focus();
+  const was = await at(4, 0).getAttribute("aria-selected");
+  await expect(async () => {
+    if ((await at(4, 0).getAttribute("aria-selected")) === was) await page.keyboard.press("Space");
+    await expect(at(4, 0)).not.toHaveAttribute("aria-selected", was!, { timeout: 500 });
+  }).toPass();
+  await page.keyboard.press("Shift+ArrowDown");
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(at(4, 2)).toBeFocused();
+  const now = await at(4, 0).getAttribute("aria-selected");
+  await expect(at(4, 2)).toHaveAttribute("aria-selected", now!);
+  await page.keyboard.press("ArrowLeft");
+  await expect(at(3, 2)).toBeFocused();
+});
+
+test("one-of-those-weeks: kéo việc sang ngày khác, bấm ngày trống rồi gõ giờ là hiểu, tuần bận cao hơn tuần rảnh", async ({ page }) => {
+  await open(page, "one-of-those-weeks", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const [day, thing] = [(n: number) => page.locator(`[data-day="${n}"]`), (id: string) => page.locator(`[data-event="${id}"]`)];
+  const tall = async (week: string) => (await page.getByRole("group", { name: week }).boundingBox())!.height;
+  expect(await tall("March 14 to March 20")).toBeGreaterThan((await tall("March 21 to March 27")) * 1.5);
+  // Dời "Book the van" từ thứ Sáu 12 sang thứ Năm 25.
+  const [van, there] = [(await thing("van").boundingBox())!, (await day(20902).boundingBox())!];
+  await expect(async () => {
+    await page.mouse.move(van.x + 30, van.y + van.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(there.x + there.width / 2, there.y + 14, { steps: 8 });
+    await page.mouse.up();
+    await expect(thing("van")).toHaveAttribute("aria-label", "Book the van, Thursday, March 25", { timeout: 800 });
+  }).toPass();
+  await day(20896).click({ position: { x: 90, y: 12 } });
+  await page.keyboard.type("2:30pm Long walk");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-event]").filter({ hasText: "Long walk" })).toHaveAttribute("aria-label", "2:30pm Long walk, Friday, March 19");
+});
+
+test("one-of-those-weeks: bàn phím dời việc từng ngày, sửa rồi xoá, tuần đã qua mở ra được, điện thoại mở từng tuần", async ({ page }) => {
+  await open(page, "one-of-those-weeks", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const haircut = page.locator('[data-event="haircut"]');
+  await expect(async () => {
+    await haircut.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(haircut).toHaveAttribute("aria-label", "5:30pm Haircut, Thursday, March 11", { timeout: 500 });
+  }).toPass();
+  await page.keyboard.press("ArrowDown");
+  await expect(haircut).toHaveAttribute("aria-label", "5:30pm Haircut, Thursday, March 18");
+  await expect(haircut).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Remove Haircut" }).click();
+  await expect(haircut).toHaveCount(0);
+  await expect(page.locator('[data-day="20895"]')).toBeFocused();
+  const past = page.getByRole("group", { name: "February 28 to March 6" });
+  const thin = (await past.boundingBox())!.height;
+  await past.locator("[data-day]").nth(2).click();
+  await expect.poll(async () => (await past.boundingBox())!.height).toBeGreaterThan(thin + 20);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  await expect(async () => {
+    await page.locator('[data-day="20895"]').click();
+    await expect(page.getByRole("button", { name: "Add to Thursday" })).toBeVisible({ timeout: 800 });
+  }).toPass();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("keep-the-receipt: in từng dòng, kéo chưa tới thì giấy về chỗ, kéo quá thì xé, in lại được", async ({ page }) => {
+  await open(page, "keep-the-receipt", 840);
+  await tune(page, { speed: 4 });
+  const roll = page.locator("[data-state]");
+  await expect(roll).toHaveAttribute("data-state", "done", { timeout: 15000 });
+  await expect(page.getByText("$32.02")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Order CT-20418" })).toBeVisible();
+  const pull = async (far: number) => {
+    const box = (await page.getByText("Corner Table").boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + 120);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + 120 - far, { steps: 6 });
+    await page.mouse.up();
+  };
+  await pull(40);
+  await expect(roll).toHaveAttribute("data-state", "done");
+  await pull(130);
+  await expect(roll).toHaveAttribute("data-state", "torn");
+  await page.getByRole("button", { name: "Print it again" }).click();
+  await expect(roll).toHaveAttribute("data-state", "printing");
+  await expect(roll).toHaveAttribute("data-state", "done", { timeout: 15000 });
+  await page.getByRole("button", { name: "Tear it off" }).click();
+  await expect(roll).toHaveAttribute("data-state", "torn");
+});
+
+test("who-said-what: bấm chữ là nghe từ chữ đó, chọn một người thì chỉ còn lời của họ, kể cả khi phát", async ({ page }) => {
+  await open(page, "who-said-what", 1000);
+  const time = () => page.locator("audio").evaluate((sound) => (sound as HTMLAudioElement).currentTime);
+  await expect(async () => {
+    await page.getByText("dough", { exact: false }).or(page.getByText("Dough")).first().click();
+    expect(await time()).toBeGreaterThan(12);
+  }).toPass();
+  expect(await time()).toBeLessThan(16);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: /^Jonas/ }).click();
+  // Đang ở giữa lời của Mika, nên nhảy tới câu kế tiếp của Jonas.
+  await expect.poll(time).toBeCloseTo(22, 0);
+  await expect(page.locator("li[inert]").filter({ hasText: "The oven is on every Monday" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Speed, 1x" }).click();
+  await page.getByRole("button", { name: "Speed, 1.5x" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  // Câu của Jonas hết ở giây 27.6, câu kế ở 34.4: phần của người khác không được phát.
+  const heard: number[] = [];
+  for (let i = 0; i < 24; i++) {
+    heard.push(await time());
+    if (heard.at(-1)! > 34.5) break;
+    await page.waitForTimeout(200);
+  }
+  expect(heard.at(-1)).toBeGreaterThan(34.3);
+  expect(heard.filter((one) => one > 28.6 && one < 34.3)).toEqual([]);
+});
+
+test("who-said-what: danh sách quyết định nhảy tới đúng chỗ, thanh thời gian dùng được bằng bàn phím", async ({ page }) => {
+  await open(page, "who-said-what", 1000);
+  const slider = page.getByRole("slider", { name: "Where in the meeting" });
+  await expect(async () => {
+    await page.getByRole("button", { name: /^Decision, Ama All right/ }).click();
+    await expect(slider).toHaveAttribute("aria-valuetext", /^0:3\d, Ama is talking$/, { timeout: 800 });
+  }).toPass();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await slider.focus();
+  const before = Number(await slider.inputValue());
+  await page.keyboard.press("PageDown");
+  expect(Number(await slider.inputValue())).toBeLessThan(before);
+  await page.keyboard.press("Home");
+  await expect(page.getByText("0:00 of 1:02")).toBeVisible();
+});
+
+/** Cuộn tới khi một chặng nằm giữa màn hình. */
+const sink = (page: Page, depth: number) =>
+  page.locator(`[data-depth="${depth}"]`).evaluate((stop) => {
+    const box = stop.getBoundingClientRect();
+    window.scrollTo(0, scrollY + box.top + box.height / 2 - innerHeight / 2);
+  });
+const rgb = (node: Locator) => node.evaluate((one) => getComputedStyle(one).backgroundColor.match(/\d+/g)!.map(Number));
+
+test("deep-end: tới chặng nào số dừng đúng ở đó, đỏ mất trước xanh, bấm thẻ thì đèn trả lại màu", async ({ page }) => {
+  await open(page, "deep-end", 1000);
+  const [count, zone, card] = [page.locator("[data-count]"), page.locator("[data-zone]"), page.locator("[data-card]")];
+  const chip = (i: number) => rgb(page.locator("[data-chip]").nth(i));
+  expect((await chip(0))[0]).toBeGreaterThan(200);
+  for (const [depth, name] of [[40, "Sunlight"], [1000, "Midnight"], [10935, "The trenches"]] as const) {
+    await sink(page, depth);
+    await expect(count).toHaveText(depth.toLocaleString("en-US"));
+    await expect(zone).toHaveText(name);
+  }
+  await sink(page, 40);
+  await expect.poll(async () => Math.max(...(await chip(4)))).toBeGreaterThan(110);
+  expect((await chip(0))[0]).toBeLessThan(20);
+  await sink(page, 10935);
+  await expect.poll(async () => Math.max(...(await chip(4)))).toBeLessThan(60);
+  // Thẻ đung đưa theo nước, nên bấm bằng phím thay vì chờ nó đứng yên.
+  await card.press("Enter");
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => (await chip(0))[0]).toBeGreaterThan(180);
+  await tune(page, { unit: "feet" });
+  await expect(count).toHaveText("35,876");
+});
+
+test("deep-end: nút trồi lên đưa về mặt nước, chữ luôn hiện khi nằm giữa màn hình, không tràn ngang", async ({ page }) => {
+  await open(page, "deep-end", 375);
+  for (const depth of [200, 2992, 10935]) {
+    await sink(page, depth);
+    await expect.poll(() => page.locator(`[data-depth="${depth}"] > div`).evaluate((one) => Number(getComputedStyle(one).opacity))).toBe(1);
+  }
+  await page.getByRole("button", { name: "Come up for air" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.locator("[data-gauge]")).toHaveCSS("opacity", "0");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test("by-candlelight: bóng chữ đổ về phía ngược ngọn nến, bấm tường thì thổi tắt, bấm link thì không", async ({ page }) => {
+  await open(page, "by-candlelight", 1000);
+  /** Bóng dài nhất của một chữ: lệch bao nhiêu theo ngang và dọc. */
+  const shadow = (i: number) =>
+    page.locator("[data-back] [data-letter]").nth(i).evaluate((node) => {
+      const all = [...getComputedStyle(node).textShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px/g)].map((one) => [Number(one[1]), Number(one[2])]);
+      return all.toSorted((a, b) => Math.hypot(...(b as [number, number])) - Math.hypot(...(a as [number, number])))[0];
+    });
+  // Nến đứng bên phải, nên bóng của chữ đầu đổ sang trái.
+  await expect.poll(async () => (await shadow(0))?.[0] ?? 0).toBeLessThan(-20);
+  await page.mouse.move(30, 700);
+  await page.mouse.move(12, 700, { steps: 4 });
+  await expect.poll(async () => (await shadow(0))[0]).toBeGreaterThan(0);
+  expect((await shadow(0))[1], "nến ở dưới thì bóng đổ lên").toBeLessThan(-10);
+  await page.mouse.click(500, 60);
+  const relight = page.getByRole("button", { name: "Light the candle" });
+  await expect(relight).toHaveCount(1);
+  await page.getByRole("link", { name: "Save a seat" }).click();
+  await expect(relight).toHaveCount(1);
+  await relight.press("Enter");
+  await expect(page.getByRole("button", { name: "Blow out the candle" })).toBeFocused();
+});
+
+test("by-candlelight: phím mũi tên cầm nến đi, nến không ra khỏi khung, tắt nến vẫn đọc được chữ", async ({ page }) => {
+  await open(page, "by-candlelight", 1000);
+  const candle = page.getByRole("button", { name: /candle/ });
+  const at = async () => (await candle.boundingBox())!;
+  await candle.focus();
+  const before = await at();
+  await expect(async () => {
+    await page.keyboard.press("ArrowLeft");
+    expect((await at()).x).toBeLessThan(before.x - 30);
+  }).toPass();
+  for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowDown");
+  await expect.poll(async () => Math.round((await at()).y + (await at()).height)).toBeLessThanOrEqual(720);
+  await page.keyboard.press("Enter");
+  // Chữ xám xanh trên tường tối: phải sáng hơn tường nhiều.
+  await expect.poll(() => page.locator("[data-front] [data-letter]").first().evaluate((one) => Math.min(...getComputedStyle(one).color.match(/\d+/g)!.map(Number)))).toBeGreaterThan(140);
+});

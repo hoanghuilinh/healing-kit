@@ -28,12 +28,14 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 25 xong: First Snow (nền tuyết đọng lại trên chữ và nút), Open Late (chữ đèn neon), Drum Roll (bánh xe chọn ngày), Elbow Room (các khung kéo đẩy nhau), Quick Flick (vòng lệnh quanh con trỏ), Step Back (bắt đầu sát một bức tranh, cuộn thì lùi ra thấy cả tường), Rubber Stamp (con dấu gỗ để duyệt), In Other Words (kéo để đổi giọng văn).
 - Lô 26 xong: Fine Tune (ô số kéo để chỉnh, gõ được phép tính), Wander Off (bức tường ảnh không có mép), Some Slack (biểu đồ gantt có khoảng nghỉ như lò xo), Lend an Ear (cửa sổ hỗ trợ biết ai đang ngồi ở bàn), Side Talk (bình luận mở nhánh sang cột bên), Fresh Catch (kéo để tải lại, phao câu), Slow Fade (chọn gradient trên bản đồ màu), Fresh Linen (ảnh in trên khăn vải phơi dây).
 - Lô 27 xong: Open Book (xem JSON), Red Line (so code, giữ hoặc bỏ từng chỗ), Short Work (vuốt để thao tác), Strong Suit (biểu đồ radar mở ra thành thanh), Round Here (tìm cửa hàng bằng kim la bàn, không cần bản đồ), Status Page (trang trạng thái dịch vụ), Invoice Page (hoá đơn có phiếu chuyển khoản), By the Yard (dải lụa in chữ luồn qua tiêu đề).
-- Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần). Tổng 224 component `stable`.
+- Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần).
+- Lô 29 xong: Shader Stage và Shader Cut, hai khung để dùng 201 shader của Shader Effects Inc. (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
+- Lô 30 xong: Give and Take (chia phần trăm, tổng luôn đủ 100), Before I Begin (AI nói ra chỗ nó đang đoán trước khi làm), Any Time but Monday (tô giờ rảnh của cả nhóm), One of Those Weeks (lịch tháng, tuần bận thì cao hơn), Keep the Receipt (hoá đơn in ra từ khe, xé được), Who Said What (bản ghi cuộc họp, bấm chữ là nghe từ chữ đó), Deep End (trang cuộn xuống 11 km dưới biển, màu mất dần theo độ sâu), By Candlelight (tiêu đề đổ bóng theo ngọn nến cầm trên tay). Tổng 234 component `stable`.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 194 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 201 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
@@ -41,7 +43,6 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 1. Sửa theo phản hồi của Linh ở trang xem lại.
 2. Khi Vercel đã nối: đo lại Lighthouse trên địa chỉ thật, thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
 3. **Ưu tiên của Linh (23/12/2026):** đưa toàn bộ shader của https://github.com/shader-effects-inc/shaders vào kho. Linh báo đội ngũ đã cho phép, kể cả thương mại, và giống bản gốc cũng được.
-4. Lô 29: chia phần trăm luôn đủ 100, hoá đơn in ra từ khe, tô giờ rảnh cả nhóm, bản ghi cuộc họp theo người nói, AI hỏi lại trước khi làm, lịch tháng mà tuần bận thì cao hơn, trang cuộn theo độ sâu, nền ánh nến.
 
 ## Chờ Linh
 
@@ -154,3 +155,9 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Fresh Catch kéo được cả bằng chuột, và luôn có nút tải lại | Kéo để tải lại vốn chỉ có trên cảm ứng, người dùng bàn phím và chuột không có đường nào |
 | 23/12/2026 | Slow Fade chép ra mã hex từng bước, không dùng `linear-gradient(in oklab)` | Đường cong vòng qua vùng xám không viết được bằng CSS gradient thường, và trình duyệt cũ không hiểu `in oklab`. Đánh đổi: chuỗi CSS dài hơn, khoảng 10 đến 30 mốc |
 | 23/12/2026 | Fresh Linen tự viết mô phỏng vải và vẽ bằng WebGL2 thuần, không dùng three.js | Một file dán vào là chạy, khoảng 2,5 ms mỗi khung hình trên màn rộng (đo ở máy cloud). Đánh đổi: ảnh từ trang khác phải cho phép CORS, không thì về ảnh phẳng |
+| 23/12/2026 | Before I Begin làm luôn với chỗ đoán được tô vàng, không hỏi từng câu | Hỏi năm câu trước khi làm là bắt người dùng làm thay. Đánh đổi: AI phải trả về bản tóm tắt có đánh dấu chỗ đoán |
+| 23/12/2026 | Any Time but Monday chỉ đề nghị khung giờ đủ dài, và luôn nói ai vắng | Lưới màu đậm nhạt bắt người dùng tự dò; ba lựa chọn có tên người thì quyết được ngay |
+| 23/12/2026 | Give and Take: phần nào tăng thì phần kế bên nhường, khoá phần nào thì phần đó đứng yên | Ô nhập riêng lẻ luôn dẫn tới "còn thiếu 3%". Đánh đổi: đổi một số là số khác đổi theo, nên có nút Undo |
+| 23/12/2026 | Keep the Receipt tự vẽ mã vạch Code 39 | Quét được thật (đã đọc lại bằng `zxing`), không thêm thư viện; đánh đổi: mã dài hơn Code 128 |
+| 23/12/2026 | Tiếng demo của Who Said What là giọng ngân nga tổng hợp (`scripts/make-voices.mjs`), không phải giọng người | Không mượn giọng ai; dòng thời gian khớp từng chữ với lời |
+| 23/12/2026 | Số trong Deep End tra từ NOAA, WHOI, PADI và Guinness | Nguồn ghi ở `docs/nguon-tham-khao.md`. Tốc độ mất màu của nước là số gần đúng |

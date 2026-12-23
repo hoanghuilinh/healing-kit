@@ -145,7 +145,7 @@ export function WhoSaidWhat({ src, length, heading, people, lines, marksLabel = 
         </div>
         <button
           type="button"
-          aria-label={`Speed, ${rate} times`}
+          aria-label={`Speed, ${rate}x`}
           onClick={() => {
             const next = rates[(rates.indexOf(rate) + 1) % rates.length];
             setRate(next);
