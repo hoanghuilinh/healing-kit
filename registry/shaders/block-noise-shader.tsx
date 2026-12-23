@@ -6,7 +6,7 @@ import { BlockNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAAAQBgCdASoYABIAPpFAmUmlo6IhKAqosBIJQBOmXZ/u7twkgDovFRx2m2Bm2V3mG/AjlZ0nfO6jYFAA/ut5843f2XoepXt8Q0OsLh04s0OSb8Me/vVT3fC/qe7YeTO8uWOqkBAeH+d67z8j/2O4/DqzH7D9Hk90MwgiXIjaYf3vfaBfps+sqD4DDBRh5+nIiPezse/RocuuaZYDfFdW4/i9eI8Yy49KpgpxXTczLshZTzh4YKIUxFztsdEdqpkCpr2ytaE3+kf/8k11rUaGcywCvQaXFQSMB10k8hZBO3Cl288/6640f3g9akWt69TfLzZM9yukDIue57nc6PVPfl/+JOjP43bhhY06us+G8n5J81jlHMGfEUT9XWTHkYAA";
 
 type Look = Omit<ComponentProps<typeof BlockNoise>, "ref" | "children">;
 

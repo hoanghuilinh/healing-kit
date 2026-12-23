@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoYABIAPpE8mEiloyIhMBgIALASCWUAACnFk6dSKQdBIoqJwADiAgPUKzW8EVY5dCgIuHF3sbUB8xD/gMjwKDTa/2G78E5z4E+Nk9K4c/Sddv+cArjpxUXNRrMVzjZFB54AAA==";
 
 type Look = Omit<ComponentProps<typeof Aurora>, "ref" | "children">;
 

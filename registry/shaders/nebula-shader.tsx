@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABwBACdASoYABIAPpE8mEiloyIhMBgIALASCWcAvzgQ3ky+i5EOIyM8PDBUAAD++90lXJCK/3+DYEWdDRzczQHb1VBcNUtwvvqm9EXQwXCug8Yu3kHLCdOUYBWqrvuB4PwaMAqh1C8jSKPQNL7iSPNVsCe9PzHzZrHfK564/AAAAA==";
 
 type Look = Omit<ComponentProps<typeof Nebula>, "ref" | "children">;
 

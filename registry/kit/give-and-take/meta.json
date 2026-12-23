@@ -1,0 +1,16 @@
+{
+  "slug": "give-and-take",
+  "title": "Give and Take",
+  "kind": "percentage split input",
+  "description": "Percentages that cannot help but add up to 100. Drag an edge, type a number or split it evenly: whatever one part gains, the others give, and the type grows with the share. Hold a part and it stays out of it. The money comes out right to the last cent.",
+  "category": "forms",
+  "tags": ["allocation", "budget", "split", "slider", "percent", "portfolio", "revenue share", "weights", "lock"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-23",
+  "batch": 30,
+  "tile": 860,
+  "controls": [{ "prop": "step", "type": "range", "min": 1, "max": 10, "step": 1, "default": 1, "unit": "%" }],
+  "source": { "id": "original" }
+}

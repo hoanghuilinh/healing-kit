@@ -6,7 +6,7 @@ import { TriangularGrid } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAAAQBQCdASoYABIAPpFCnEolo6KhqAgAsBIJZQC7ABDMYja3aTxNmXGdbsfnL5u2b1oAAP7uqYNPVcEhhTPGdJQ3bnr7EEnRmina2sR2S+BnOLVjgr1V7QtlAnrf69aW5uE9UfpYidgR/WGjurhUSQfX3fIP/z56v5/hHWYcYGKGtXWVpKn2QEgvC8rGqqsyKSJ2xY2hA1Xh1fWXh4H2iVYz/0nGH21dDII05BZBVTAAAA==";
 
 type Look = Omit<ComponentProps<typeof TriangularGrid>, "ref" | "children">;
 

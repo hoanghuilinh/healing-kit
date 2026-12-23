@@ -6,7 +6,7 @@ import { ErosionNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAwBgCdASoYABIAPpE2mEeloqKhMBgMALASCWIAnTKDGDXAf9UAoVdd1GPxL3hmu5toYH/4fIQ8buU8AP7v1rRtAdc7N4db5eLUCs4Qd+mKfz/8/kEDFJdbvEUOeBRYmXhWY2n2a7oMCunbiXm3YTMtLvNgAfQhrCZ4jS1j6y1jKl8wQ5k0/OvePQ/nA6937Wlg86FhozEfMQuVrP0kMYzo2+i0Qo+OV3pryIa2K0XsduUbf4amKlGoHHPyp4ZR7eiJZDZyAAA=";
 
 type Look = Omit<ComponentProps<typeof ErosionNoise>, "ref" | "children">;
 

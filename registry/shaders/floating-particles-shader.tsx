@@ -6,7 +6,7 @@ import { FloatingParticles, LinearGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoYABIAPpFCnEqlo6KhqAgAsBIJZ2UWYAjRgQ3tJhxzvRoGm80ZAAD+9S9zGxDPmLW9xNIOTlBe1PQHe5Zd/XJfVSP3uxWqKyKwZowfsYRGsi7pKF+tCJZbRrv4PalycyO7J7EtxhyNaAAA";
 
 type Look = Omit<ComponentProps<typeof FloatingParticles>, "ref" | "children">;
 

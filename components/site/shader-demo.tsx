@@ -1,0 +1,132 @@
+"use client";
+
+import * as React from "react";
+
+import { shaderDemos } from "@/lib/generated/shader-demos";
+import { cn } from "@/lib/utils";
+
+type Look = Record<string, unknown>;
+type View = React.ComponentType<Look>;
+interface Scene {
+  View: View;
+  /** The picture it works on. */
+  src?: string;
+  /** The second one, for a change between two pictures. */
+  to?: string;
+  scene?: "cut" | "pointer" | "html" | "camera";
+  /** Anything else it needs on this site. */
+  show?: Look;
+}
+
+const scenes = shaderDemos as unknown as Record<string, Scene>;
+export const isShader = (id: string) => id in scenes;
+
+export interface ShaderDemoProps {
+  id: string;
+  /** Settings that differ from the ones in the file. */
+  look?: Look;
+  /** Another picture to work on. */
+  picture?: string;
+  /** Shows the picture without the shader, to compare. */
+  original?: boolean;
+  className?: string;
+}
+
+/** One shader with everything it takes to see it work: a picture, a second one to change to, a pointer that moves. */
+export function ShaderDemo({ id, look, picture, original, className }: ShaderDemoProps) {
+  const { View, src = "", to = "", scene, show } = scenes[id];
+  const box = React.useRef<HTMLDivElement>(null);
+  const photo = picture ?? src;
+  useWanderer(box, scene === "pointer");
+
+  return (
+    <div ref={box} className={cn("relative overflow-hidden", className)}>
+      {scene === "cut" ? (
+        <Turns View={View} from={photo} to={to} look={look} />
+      ) : (
+        <View className="size-full" {...show} {...(photo && { src: photo })} {...look}>
+          {scene === "html" && <Interface />}
+        </View>
+      )}
+      {original && photo && <img src={photo} alt="" className="absolute inset-0 size-full object-cover" />}
+    </div>
+  );
+}
+
+/** Goes back and forth between two pictures, until someone takes over with the progress setting. */
+function Turns({ View, from, to, look }: { View: View; from: string; to: string; look?: Look }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [turn, setTurn] = React.useState(0);
+  const byHand = look?.progress !== undefined;
+
+  React.useEffect(() => {
+    if (byHand) return;
+    let near = false;
+    const eye = new IntersectionObserver(([entry]) => (near = entry.isIntersecting));
+    eye.observe(box.current!);
+    const next = () => near && document.visibilityState === "visible" && setTurn((n) => n + 1);
+    const soon = setTimeout(next, 700);
+    const later = setInterval(next, 3000);
+    return () => {
+      eye.disconnect();
+      clearTimeout(soon);
+      clearInterval(later);
+    };
+  }, [byHand]);
+
+  return (
+    <div ref={box} className="size-full">
+      <View className="size-full" src={!byHand && turn % 2 ? to : from} to={to} {...look} />
+    </div>
+  );
+}
+
+/** Walks a pointer over the shader while nobody moves a real one. The engine listens on the window. */
+function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
+  React.useEffect(() => {
+    if (!on || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const node = box.current!;
+    let touched = -Infinity;
+    let frame = 0;
+    const real = (event: Event) => {
+      if (event.isTrusted) touched = performance.now();
+    };
+    const walk = (now: number) => {
+      frame = requestAnimationFrame(walk);
+      if (now - touched < 2500) return;
+      const { left, top, width, height } = node.getBoundingClientRect();
+      const t = now / 1000;
+      const clientX = left + width * (0.5 + 0.33 * Math.sin(t * 1.5));
+      const clientY = top + height * (0.5 + 0.29 * Math.sin(t * 2.2 + 0.6));
+      window.dispatchEvent(new MouseEvent("mousemove", { clientX, clientY, bubbles: true }));
+    };
+    const signs = ["mousemove", "touchstart", "touchmove"] as const;
+    signs.forEach((sign) => window.addEventListener(sign, real, { passive: true }));
+    frame = requestAnimationFrame(walk);
+    return () => {
+      cancelAnimationFrame(frame);
+      signs.forEach((sign) => window.removeEventListener(sign, real));
+    };
+  }, [box, on]);
+}
+
+/** Something real to press and type into, for the shader that draws HTML. */
+function Interface() {
+  const [name, setName] = React.useState("");
+  const [greeted, setGreeted] = React.useState("");
+  return (
+    <form
+      className="grid size-full place-content-center justify-items-start gap-5 p-8 text-white"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setGreeted(name.trim() || "stranger");
+      }}
+    >
+      <p role="status" className="max-w-md text-5xl font-medium text-balance">{greeted ? `Good evening, ${greeted}` : "Who goes there?"}</p>
+      <div className="flex w-full max-w-md gap-2">
+        <input value={name} onChange={(event) => setName(event.target.value)} aria-label="Your name" placeholder="Your name" autoComplete="off" className="h-12 min-w-0 flex-1 rounded-full border border-white/50 bg-transparent px-5 text-base placeholder:text-white/70" />
+        <button type="submit" className="h-12 rounded-full bg-white px-6 text-base font-medium text-black">Answer</button>
+      </div>
+    </form>
+  );
+}

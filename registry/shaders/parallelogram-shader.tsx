@@ -6,7 +6,7 @@ import { FilmGrain, Parallelogram, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBQCdASoYABIAPpE6l0eloyIhMAgAsBIJZgCxBuAt/+yVQMZKCuNe/SobjvaC488YAP70H/7bEyB/wCif6iRmulYZulU4g9tOhtR0fKt/H4aGAdQLWoELMMOY0+LCLIrHytmzaAnkIoEMpfLJMo0MIfm/yFMvrwfIhK1hSgNj4w5C4XI4j+4ZNn7KqapQAAA=";
 
 type Look = Omit<ComponentProps<typeof Parallelogram>, "ref" | "children">;
 

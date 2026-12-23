@@ -474,6 +474,7 @@ export default {
     about: "A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press.",
     tags: ["video", "media", "layer", "loop"],
     file: videoFile,
+    show: { src: "/art/one-day-out.webm", poster: "/art/one-day-out.webp" },
     sample: "/your-video.mp4",
     words: false,
     layers: `
@@ -522,6 +523,7 @@ export default {
     about: "The visitor's camera as a layer, once they have said yes. Here it comes out in two colors of dots.",
     tags: ["camera", "webcam", "video", "live", "photo booth"],
     file: webcamFile,
+    scene: "camera",
     wide: true,
     words: false,
     bg: "bg-[#17110f]",
@@ -548,6 +550,7 @@ export default {
     about: "Real buttons and text under a shader, and they still work. Where the browser cannot do that yet, they show as plain HTML.",
     tags: ["html", "dom", "interface", "glitch", "experimental"],
     file: htmlFile,
+    scene: "html",
     inside: `
 <div className="grid size-full place-content-center justify-items-center gap-4 text-white">
   <h1 className="text-5xl font-medium">Your words here</h1>

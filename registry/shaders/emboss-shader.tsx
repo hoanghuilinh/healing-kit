@@ -6,7 +6,7 @@ import { Emboss, Paper, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwAwCdASoYABIAPpFAmUmlo6IhKAqosBIJZwAALnRf2j5tOEAA/vi3P3xFinVKHddn2+9oAcqLLQwFazAtpTfP0NGn4WKvTXlldJyJ++GIhWUpVgTgAAAA";
 
 type Look = Omit<ComponentProps<typeof Emboss>, "ref" | "children">;
 

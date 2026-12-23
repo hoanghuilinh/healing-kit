@@ -165,10 +165,10 @@ write(
 write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, kind: c.kind, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, batch: c.batch, tile: c.tile ?? 800 }))));
 write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
-write(
-  "lib/generated/shader-demos.ts",
-  `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${shaders.map((s) => `  "${s.slug}": dynamic(() => import("@/registry/shaders/${s.slug}")),`).join("\n")}\n};\n`,
-);
+/** Thứ mỗi shader cần để được nhìn thấy trên trang: ảnh, ảnh thứ hai, con trỏ. Ảnh lấy ngay trên trang này, không qua GitHub. */
+const scenes = shaders.map(({ id, slug, src, to, scene, show }) => `  ${JSON.stringify(id)}: { View: dynamic(() => import("@/registry/shaders/${slug}"))${Object.entries({ src, to, scene, show }).filter(([, value]) => value).map(([key, value]) => `, ${key}: ${JSON.stringify(value)}`).join("")} },`);
+write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${scenes.join("\n")}\n};\n`);
+write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
 const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
 write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, props, source, usage }) => [id, { uses, controls, spots, props, code: source, usage }]))));

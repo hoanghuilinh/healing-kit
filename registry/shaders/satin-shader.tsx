@@ -6,7 +6,7 @@ import { Satin } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBACdASoYABIAPpE+l0kloyIhKA1QsBIJYwDKAptIJJEksp3nUtv7/BoAAP7eDnGufBPPy/uOJxOWr2p3ELsefebhbEBIXoYj5aNB95w+BnV+oemaTvUx/f7oeUPQMU9+6J6N/yai5nmjk8HGUOZW0mjGa6xX7BiMoCiGgHWg/2UoHXNM1YJFFW7+HdJh3SYYzLStAAA=";
 
 type Look = Omit<ComponentProps<typeof Satin>, "ref" | "children">;
 

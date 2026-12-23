@@ -6,7 +6,7 @@ import { Crystal, MeshGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACQBQCdASoYABIAPpE6mEeloyKhMAgAsBIJagCdMoR4966yQDJAAIMz5n+s52Fp8ehnQTVJgAD+37OPoy9rFMI2Fk+x/f+GV5keN6dQmxuvZTmqvgqKLrDoEFWptJ1EBNGlVD4BbYRut4lfWO5h53WHSLNLHZ4vVZmZ0OWV/xX+Ck6Y2ynRMNJXIH9r4f8jL1++GP+SG1vzVyT8dSmMur09xsDegAAA";
 
 type Look = Omit<ComponentProps<typeof Crystal>, "ref" | "children">;
 

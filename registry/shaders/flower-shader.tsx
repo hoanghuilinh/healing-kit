@@ -6,7 +6,7 @@ import { FilmGrain, Flower, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACwBACdASoYABIAPpE4mEiloyIhMBgIALASCWgAuy85e6BVge6ggx1OS0qTK7KAAPxOZsULivsosUtuAo65wtm51t0qUWCXF6aPG9019iL5HIPIjoX7+LS/W+st+4sekTAr8SzI4Nn/+B6aUGuIxZZK6bfvDCy2YMgO63i1aZvdB+AKTHfilJIR7eDyokk0xDhvsifvdusNbRz5o4AAAA==";
 
 type Look = Omit<ComponentProps<typeof Flower>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { FilmGrain, Polygon, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwBQCdASoYABIAPpE6l0eloyIhMAgAsBIJbACdMoRwN4tEgNsBdsAE7je3GrSawJWRDt2vLgeBQAD+VGpXwlD2wNdPYQhh0e8aWAAEbHox9YxcLt4dMyD/4ZsARUiHV9OMJL/G5W7+6eUYp82mLgmbY/ZmHVTD3AHn9/8SpbKs7MUjy3hpjEAkMdJntadOSGBy6tPErtAVHr8GaDAAAA==";
 
 type Look = Omit<ComponentProps<typeof Polygon>, "ref" | "children">;
 

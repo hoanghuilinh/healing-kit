@@ -6,7 +6,7 @@ import { Circle, FilmGrain, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASoYABIAPpE+mEilo6IhMBgIALASCWwAnTKEe0EABT3heXKSsh43OBOWPysGAAD++XMcMCrUZJlUkk46canA74rhgEdCPyyE/ZHyQ5x2X0n6KqX9BIOBYWbeMjuN9rTq4eArjE7oR/um9VtREOxAKA2Ha+wjo3ZRCQNpgp2fJPWUu+n4TV9Y/QpPfPMeyy6TKM4B7Pv7/9wj6GoRq7T3hwM5sAA=";
 
 type Look = Omit<ComponentProps<typeof Circle>, "ref" | "children">;
 

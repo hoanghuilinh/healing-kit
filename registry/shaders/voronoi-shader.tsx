@@ -6,7 +6,7 @@ import { Voronoi } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASoYABIAPpFAmEmlo6IhKAqosBIJZQ3ERUgqAAIJhojeA8AA/us2/8Qu9jbf6iIgpJUGj4xX+3RVhjiXIx+Pti0ZfAiE1qfQBUjBw4p5DJHIvYBPeAKHtxjkUgxxGhYAAAA=";
 
 type Look = Omit<ComponentProps<typeof Voronoi>, "ref" | "children">;
 

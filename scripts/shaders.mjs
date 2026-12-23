@@ -167,6 +167,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     ...(look.src ? { src: look.src } : {}),
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
+    ...(look.show ? { show: look.show } : {}),
     uses: look.scene === "cut" ? "shader-cut" : "shader-stage",
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {
@@ -194,7 +195,8 @@ function readFile(source, name) {
       const list = node.attributes.properties;
       const rest = list.find((a) => ts.isJsxSpreadAttribute(a) && a.expression.getText(tree) === "look");
       if (rest) {
-        spots["+"] = [rest.getStart(tree), rest.getStart(tree), "add"];
+        // Dấu cách ngay trước {...look}: thông số thêm vào thay chỗ nó, xuống dòng hay không tuỳ dòng đang dài bao nhiêu.
+        spots["+"] = [rest.getStart(tree) - 1, rest.getStart(tree), "add"];
         // Thuộc tính trỏ tới biến (text={text}) thì chỗ cần đổi là giá trị mặc định của biến đó.
         for (const a of list) if (ts.isJsxAttribute(a) && a.pos < rest.pos && !(a.initializer && ts.isJsxExpression(a.initializer) && ts.isIdentifier(a.initializer.expression))) spots[a.name.getText(tree)] = [a.getStart(tree), a.getEnd(), "attr"];
       }

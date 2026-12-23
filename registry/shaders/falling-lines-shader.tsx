@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwBACdASoYABIAPpFAmUmlo6IhKAqosBIJaV2AAB7QEb1lhpVmd+vZP+gA/vZFoLWS0pWjcHikeX5pB7EOMuVR+mLzQmnUVlqf/ViYRqN5ZGN145yf33AAAAA=";
 
 type Look = Omit<ComponentProps<typeof FallingLines>, "ref" | "children">;
 

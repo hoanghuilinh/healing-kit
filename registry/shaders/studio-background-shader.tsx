@@ -6,7 +6,7 @@ import { StudioBackground } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQBACdASoYABIAPpE+nEkloyMhKAqosBIJQBOmUAArmyTXuuY9saC6no+ZHR0zqAD+wCQ2bYkyGhUZqEfIdHxHInmNQftkxITFys5OFFWL5J1bQdt9GExtzTIELITeYfNJyG0DbvyGaX1FQQd80AXxNmYNIAAA";
 
 type Look = Omit<ComponentProps<typeof StudioBackground>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { Chevron } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRkABAABXRUJQVlA4IDQBAACQCACdASoYABIAPpE+mUkloyIhKAqosBIJQAlwB2xZU3/bLhl/YvuK+IjOL/feoB/ovOq9QH6zewt+gATMJFoPUTlGtpcep9/I+GHQAAD9LA79hkywLueEkM1+tkvK8eoX6Mzs89XFUgNxb/8II/B/x9Ji9DFBSOcNq8WR8awfZHWt1md18u2GPY5G+jfOXtSbBmhm7IjE4n/k51PY7+kDVE//rG65OuNKP41FV4QzZ8Yv4RrzoitdI4r7Go3GJXFhxtF0aC9eDfhYf7GzfDrY4obRHkzworfmJtOjZz8KDfTga6sGy29S1f7xAqHUsoVhnzfcizGilnnJMz6OB3QqKDHJCU6qBMur/M51rUd4hZSZeNlyPnPmJbnkXx8GrP004mQ3TMDA03Ms5lGmPg51EgAAAA==";
 
 type Look = Omit<ComponentProps<typeof Chevron>, "ref" | "children">;
 

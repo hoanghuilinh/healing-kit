@@ -50,7 +50,8 @@ jobs:
         with:
           name: out
           path: out
-      - run: npx playwright install --with-deps chromium
+      # Máy của GitHub có sẵn thư viện cho Chromium. Thêm --with-deps thì mỗi lần tải 22 MB font từ kho Ubuntu, có hôm kho chậm tới mức hết 15 phút.
+      - run: npx playwright install chromium
       - run: npm run test -- --shard=${{ matrix.shard }}/4
 
   # Cài mọi component bằng shadcn CLI vào một dự án trống rồi build, đúng như người dùng làm.

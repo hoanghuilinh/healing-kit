@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQBACdASoYABIAPpE+mUilo6KhMBgIALASCWkAwoGLVG+11t3NxcA8c+GAAP70ytu399NJkvm1BljnYF5GZ0svOw/jQpXG3DMWyNQfCtVhab6HOMV4pr1dFIxAsLjYe6Bbl4dcWXYAAA==";
 
 type Look = Omit<ComponentProps<typeof LiquidMetal>, "ref" | "children">;
 

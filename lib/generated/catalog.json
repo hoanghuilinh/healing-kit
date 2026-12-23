@@ -41,6 +41,28 @@
     "tile": 960
   },
   {
+    "slug": "any-time-but-monday",
+    "title": "Any Time but Monday",
+    "kind": "group availability picker",
+    "description": "Finds an hour for a whole group. Everybody has a lane in every day, you paint your own, and the times that suit you all come forward by themselves, with the name of whoever could not make it.",
+    "category": "forms",
+    "tags": [
+      "meeting",
+      "schedule",
+      "poll",
+      "calendar",
+      "time slots",
+      "availability",
+      "team",
+      "drag to select"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 940
+  },
+  {
     "slug": "arms-reach",
     "title": "Arm's Reach",
     "kind": "floating action button",
@@ -102,6 +124,29 @@
     "addedAt": "2026-12-22",
     "batch": 12,
     "tile": 560
+  },
+  {
+    "slug": "before-i-begin",
+    "title": "Before I Begin",
+    "kind": "AI clarifying questions",
+    "description": "Before a long job, the assistant says what it understood in one sentence and marks what it guessed. Click a guess to put it right, or write your own words in the middle of the sentence. Or just start: the button tells how many guesses it is about to run with.",
+    "category": "ai",
+    "tags": [
+      "assistant",
+      "agent",
+      "assumptions",
+      "confirm",
+      "plan",
+      "questions",
+      "prompt",
+      "form",
+      "mad libs"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 780
   },
   {
     "slug": "bento-wall",
@@ -1214,6 +1259,29 @@
     "addedAt": "2026-12-23",
     "batch": 28,
     "tile": 900
+  },
+  {
+    "slug": "give-and-take",
+    "title": "Give and Take",
+    "kind": "percentage split input",
+    "description": "Percentages that cannot help but add up to 100. Drag an edge, type a number or split it evenly: whatever one part gains, the others give, and the type grows with the share. Hold a part and it stays out of it. The money comes out right to the last cent.",
+    "category": "forms",
+    "tags": [
+      "allocation",
+      "budget",
+      "split",
+      "slider",
+      "percent",
+      "portfolio",
+      "revenue share",
+      "weights",
+      "lock"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-23",
+    "batch": 30,
+    "tile": 860
   },
   {
     "slug": "glide-tooltip",

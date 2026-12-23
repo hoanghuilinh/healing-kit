@@ -6,7 +6,7 @@ import { FilmGrain, Line, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAwBACdASoYABIAPpE8mEelo6KhMAgAsBIJZwDDNYs232xyK/mNj+C8ROAA/vitVcqeaxs5urj+pWujDjpsLV8pMoAoeEziNUhBC1Ut+VKh8rtudqBMT6Q4SjOLtNzAZxPHP9ZlZ3r89uwnO62aZfS/LoKTwgqOGQAAAA==";
 
 type Look = Omit<ComponentProps<typeof Line>, "ref" | "children">;
 

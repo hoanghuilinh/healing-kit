@@ -6,7 +6,7 @@ import { RadialGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBQCdASoYABIAPpE8mEelo6KhMAgAsBIJZgCxHtOVEBND0zEZ7H59mMGDFOdunczpVOAA/vbfw5Hn0Q+0J7K6UeRvbW9Zz1+ELbK60pvfYSDhaEeqBOvT77BGAvYGlZzgyDOuBZLuJwAUwgYPNzXPV7uVfPV7ubION73WTdJ4AAAA";
 
 type Look = Omit<ComponentProps<typeof RadialGradient>, "ref" | "children">;
 

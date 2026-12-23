@@ -1534,6 +1534,7 @@
       "glitch",
       "experimental"
     ],
+    "scene": "html",
     "pointer": false
   },
   {
@@ -3463,6 +3464,7 @@
       "live",
       "photo booth"
     ],
+    "scene": "camera",
     "pointer": false
   },
   {

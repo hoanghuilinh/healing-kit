@@ -7,8 +7,12 @@ import { demos } from "@/lib/generated/demos";
 export type StageOrder =
   | { kit: "props"; props: Record<string, unknown> }
   | { kit: "theme"; dark: boolean }
-  | { kit: "replay" };
-export type StageReport = { kit: "ready" | "open"; slug: string };
+  | { kit: "replay" }
+  /** For shaders: another picture to work on, and the picture without the shader. */
+  | { kit: "picture"; src: string }
+  | { kit: "original"; show: boolean };
+/** `live` and `still` come from shaders, which take a moment to start or cannot run here. */
+export type StageReport = { kit: "ready" | "open" | "live" | "still"; slug: string };
 
 const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]";
 

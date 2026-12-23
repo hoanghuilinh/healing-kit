@@ -6,7 +6,7 @@ import { CurlNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRkABAABXRUJQVlA4IDQBAABwBwCdASoYABIAPpFCm0olo6IhqAgAsBIJQBOmUJBX7F4Zto283ioYzJPJuP7BdpVCBk0HJRgUmOFjkdHSSNoiNwfnoAD+YWRLPKc6YUdG9i/5O7uOz9sbGEOOmpbsWeJ5CSa8No81X5ra4iHIXXTwRlNyUYLTVAnPc2p7wJih+S+fCUnp7L7vwFMRuvu1XSWgWoh25xjG/XwmLyg56oNw6P6m8r7H/z2G5ZYY1/DYsn8FvWJvzBRlSz8gX1ur/CVx1a7NxVR2ULcHUhMTiczYulH5GqdolM7uQdLaIXNvQnbEKbQdcoqSdfAYft6mVvRToh4GBmrDdkftkgYGafz8GHZKfgHIKkKJGg5bTwAQMxmN2n7q1onbLHCUeNwey8CO3SY56COwbtmTwQ7GZd0jVTcgAA==";
 
 type Look = Omit<ComponentProps<typeof CurlNoise>, "ref" | "children">;
 

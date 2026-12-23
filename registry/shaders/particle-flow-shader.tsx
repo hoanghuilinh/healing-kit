@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABwBACdASoYABIAPpE+mEmloyIhKAqosBIJZzyFHWADWx/Fl3DfkRDZruR54AD+7+NzxIvUI6bEwl2AM7/hl2ZDQuqSPawcZYNqULGva++3la5GkDg7gfyiKqgofjeWWE8RldTn5nbHdWoxwY5/zQa1lRXKCa6aFeRLU5A2pBv8AAAA";
 
 type Look = Omit<ComponentProps<typeof ParticleFlow>, "ref" | "children">;
 

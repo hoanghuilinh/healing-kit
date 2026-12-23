@@ -6,7 +6,7 @@ import { IsometricCubes } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRgQBAABXRUJQVlA4IPgAAABQBgCdASoYABIAPpFCnEolo6KhqAgAsBIJYwCdMoM0HSBbXe6jMm5ugcuEhWYfpBde8cuq5O1CNof1AAD+xRrzsnYmlIpT09jnB6rZYsWEEqa2rWR0ZI1GlDXW43GFhMvuy3rO+IBgLv5OOmqNANnwalrjWQGKdicvR8jNTtG4AzrNvrf2qQgjsGbr8FIpd0FUEF008KUC1D8xgT5LYVxu3YYzTf0Ga3s+xpJ8Ma5U/hZAWenG9Z2/PXg6YXhpkZgGyXbRY75U72vyeUJGAObgorM11ppN9V8QA6yYzjwhIMxfNXi/EK1Dxu0V+zDw2fuGlYdRSV4AAA==";
 
 type Look = Omit<ComponentProps<typeof IsometricCubes>, "ref" | "children">;
 

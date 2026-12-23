@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADQBACdASoYABIAPpE6lkeloyIhMBgMALASCWUAwc2LSnAs0PuxL42GOyi3CUGTAAD++RD2RklrBnmBtGJgzkfvZo3biTKIk2FXyB4xT3Fou50iVr2Dd+eT26/zuxcfa5nq1mJFb8f9aVKbkXYqY6jk1xlKg8JSDqSWW6u6pT1sfbP1kiVwmGOUt+PvDgU6Od65z8OwofBAAAAA";
 
 type Look = Omit<ComponentProps<typeof BrushedMetal>, "ref" | "children">;
 

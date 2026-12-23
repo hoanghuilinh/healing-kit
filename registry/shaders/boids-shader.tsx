@@ -6,7 +6,7 @@ import { Boids, LinearGradient } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwBACdASoYABIAPok2lUelIyIhN/VYAKARCUAY5HIUgAHGWHVCh+v0QhhbLbAAAP7xDCFDhrm+KnjDrOfZFlke1w0xL92exG7AVoMZu7XsqSQHIP90LQgr4NWuAm9WpShyoAms9bPAN/wA";
 
 type Look = Omit<ComponentProps<typeof Boids>, "ref" | "children">;
 

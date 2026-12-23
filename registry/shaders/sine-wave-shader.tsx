@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAACQBgCdASoYABIAPpFAmkmlo6IhKAqosBIJZACxHuNwJoK8BhOQB4aoC0ElPuPucUk3S9lerz4edj/iijWQAP7y6q+MxXumSQXj3a/UMBI+4IB3FptXYSvvlN7IXaRwQjSGo0UXQguFkFtbe/eoLxO8mqesTd5Ejufa6kdds7rwns4VjpzSv6cRT8A4R5ibEO1tcdvvQMMA4tX2UZfuR/n+9fFcuqdZOZdAJV6NaXsf7LxkuJzs4wlowaES40guX16R4AuX15sr6ZYOv+HpobIpJePs5C3gPECfLd8BC2tG9rpvz4WYAA==";
 
 type Look = Omit<ComponentProps<typeof SineWave>, "ref" | "children">;
 

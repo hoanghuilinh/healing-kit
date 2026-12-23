@@ -37,6 +37,21 @@
       ]
     },
     {
+      "name": "any-time-but-monday",
+      "type": "registry:ui",
+      "title": "Any Time but Monday",
+      "description": "Finds an hour for a whole group. Everybody has a lane in every day, you paint your own, and the times that suit you all come forward by themselves, with the name of whoever could not make it.",
+      "files": [
+        {
+          "path": "registry/kit/any-time-but-monday/any-time-but-monday.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "arms-reach",
       "type": "registry:ui",
       "title": "Arm's Reach",
@@ -85,6 +100,25 @@
       "files": [
         {
           "path": "registry/kit/ask-first/ask-first.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
+      ]
+    },
+    {
+      "name": "before-i-begin",
+      "type": "registry:ui",
+      "title": "Before I Begin",
+      "description": "Before a long job, the assistant says what it understood in one sentence and marks what it guessed. Click a guess to put it right, or write your own words in the middle of the sentence. Or just start: the button tells how many guesses it is about to run with.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/before-i-begin/before-i-begin.tsx",
           "type": "registry:ui"
         }
       ],
@@ -983,6 +1017,24 @@
       ],
       "categories": [
         "navigation"
+      ]
+    },
+    {
+      "name": "give-and-take",
+      "type": "registry:ui",
+      "title": "Give and Take",
+      "description": "Percentages that cannot help but add up to 100. Drag an edge, type a number or split it evenly: whatever one part gains, the others give, and the type grows with the share. Hold a part and it stays out of it. The money comes out right to the last cent.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/give-and-take/give-and-take.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
       ]
     },
     {

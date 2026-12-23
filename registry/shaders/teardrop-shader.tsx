@@ -6,7 +6,7 @@ import { FilmGrain, SolidColor, Teardrop } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASoYABIAPpE+mkkloyKhKAqosBIJYwAD4tEK/uUg/dHPY0AA/vitt5Vy+Vq/KHbGzXmpPjM2kT9Y7VVVg5oDOKCoj4z9li1AzYKRyWGKqbiEFRznK4Ex15BRXsrsYQvNIcSiAAAA";
 
 type Look = Omit<ComponentProps<typeof Teardrop>, "ref" | "children">;
 

@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAwAwCdASoYABIAPpFCnEolo6KiKAgAsBIJaWuVWVuLCOsAAP71s6TcLtDDr+/sTOYSTP7CHwMP+Lf/NaSQxOIWFgAAAA==";
 
 type Look = Omit<ComponentProps<typeof DotGrid>, "ref" | "children">;
 

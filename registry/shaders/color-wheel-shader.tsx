@@ -6,7 +6,7 @@ import { ColorWheel } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQBACdASoYABIAPpE4lkeloyIhMAgAsBIJZACdMoSBSCnKr2p2fu1P3pVSR70PgAD+1otRfAqrb//hWtgdgd4/+Ag9Bah499HOLOA2t8TYwbtMqkM6rnuf27x/RIz9dH5DP+LdrRQe3ugGUhzBBoAA";
 
 type Look = Omit<ComponentProps<typeof ColorWheel>, "ref" | "children">;
 

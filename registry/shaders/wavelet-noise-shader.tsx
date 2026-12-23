@@ -6,7 +6,7 @@ import { WaveletNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAACQBQCdASoYABIAPpFAm0olo6IhqAgAsBIJZQC91AgOSt9KhUZQD6uO+4SrDYYLDMlQmTXgWAD+RHjJK3+cmgGJmNjSHHZbYk+kTvFlLdnPeKmmjt8M4f++qZezmmvjh3sJN/lPt5TS4Fab0B5U+6NpDYkbzvtyprUmRQgS0cFPP3NYNdmqARolAk41qJ2ND35aL9feUOxMIhJ3PJ6qLXQQTcM/gri4RHqa3vhW4chSIYhNjQ/yHp1wzl/ebuZiGtXs/253qUgj5S051bGEgDF8GwCXL/eC5so7wVdUH1nHhjg5aA5nCszb/HQsJogbC5xqLHrSEKAERuARh5ct3G/GSzPy4lSP7z+Vm3Cxxl10HZbBnQVAAA==";
 
 type Look = Omit<ComponentProps<typeof WaveletNoise>, "ref" | "children">;
 

@@ -6,7 +6,7 @@ import { Circle, Flower, Repeater, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAABQBwCdASoYABIAPpFCm0olo6IhqAgAsBIJZgCdMt1uzRhbcJGASoHs41AAumpNYYZTK93+oy/+iAU6TXFhCsucwLCwAP7rWGHonPtK/niunGv7kW64TbAIENtLdzmrxq+GrOwGX6UFw+FoKtAdMsTr4mCfDNPLiWWgiMCO2jHXCUHWE6NiufNFnMsR5xYztr/9bGA9b0KNPk5j1n82QlfU7FUyyCVJETa197axf9eiV3OnfmJgJegN08UQWq9fwTo8L9H5VIvLLWTnaxB8lOWT9RmtW0yUmSb7QaD4OBa7kDNZiaicTPAMHJ99lt1h4efk8OStt6Kw9y3lNXzGIAUqbf+za1q1kDNws0k03fPxAcr+0jrIhFDOQklSNvmVCmj9kqlbniev0RcwKC9ZdbxwUSmevbADbSXBFFZJ4IMDaAAA";
 
 type Look = Omit<ComponentProps<typeof Repeater>, "ref" | "children">;
 

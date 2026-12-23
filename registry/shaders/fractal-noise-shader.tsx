@@ -6,7 +6,7 @@ import { FractalNoise } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACQBQCdASoYABIAPpE8mUgloyKhKA1QsBIJQBOmbthTAp9MEcoZyPGy3sWlpxmcysYb5q8UAAD+8EyD7y8lAw7+qVCkuNQJZs5tO6bFOMgcCUQtL4llEwz7+EGIMLiN0Zzfq2IS8JtQ/9tuB2bJAIJentGmTbFymJe9PPGZgGHrpCa2eY614CSMSsM4LueSMo3at+YgAYBzBYWsAAA=";
 
 type Look = Omit<ComponentProps<typeof FractalNoise>, "ref" | "children">;
 

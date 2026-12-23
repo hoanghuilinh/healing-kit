@@ -6,7 +6,7 @@ import { FilmGrain, Heart, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABQBACdASoYABIAPpE+mUiloyKhMBgIALASCUAPGcBF89Cxx/sGgDXK4JgAAP72AuXlHxDWj0i+VvZkA4WmlzUyGyeolGUs38h/cBG5jjf6Pn/a2YF/uljg2sHaKr7Eg9eyw4szwngAW+uTVYTmgIrWAAA=";
 
 type Look = Omit<ComponentProps<typeof Heart>, "ref" | "children">;
 

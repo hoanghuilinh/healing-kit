@@ -6,7 +6,7 @@ import { Cross, FilmGrain, SolidColor } from "shaders/react";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAAAQBQCdASoYABIAPok2lkelIyIhN/VYAKARCWIANQAAc1lriqDUHJImtUBjmZmQEHQAAP7oz8ZlX6fQddEF3h+baqy9k3fAcSup4XOL+wwmY2pkTTtJDGSM0nZLIs+b+d/bWv5pj711fXnA75XX/xL3RbPJLweJ90yR2AGe9MYx/7iOEt2or83rBsuZOzVzoonSG4pW8hXQAAAA";
 
 type Look = Omit<ComponentProps<typeof Cross>, "ref" | "children">;
 
