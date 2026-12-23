@@ -33,6 +33,7 @@ export const demos = {
   "drill-menu": dynamic(() => import("@/registry/kit/drill-menu/demo")),
   "drum-roll": dynamic(() => import("@/registry/kit/drum-roll/demo")),
   "dry-run": dynamic(() => import("@/registry/kit/dry-run/demo")),
+  "elbow-room": dynamic(() => import("@/registry/kit/elbow-room/demo")),
   "face-stack": dynamic(() => import("@/registry/kit/face-stack/demo")),
   "fair-slice": dynamic(() => import("@/registry/kit/fair-slice/demo")),
   "feature-loop": dynamic(() => import("@/registry/kit/feature-loop/demo")),

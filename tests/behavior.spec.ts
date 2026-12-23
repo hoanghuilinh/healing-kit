@@ -3929,3 +3929,76 @@ test("drum-roll: kéo, bấm, gõ chữ và phím đều chọn được, ngày 
   await page.mouse.wheel(0, 56);
   await expect(at(year)).toHaveText("1990");
 });
+
+test("elbow-room: kéo thì đẩy khung bên cạnh, quá hẹp thì gập, bấm gáy là mở lại", async ({ page }) => {
+  await open(page, "elbow-room", 1280);
+  const wide = (id: string) => page.locator(`[data-panel="${id}"]`).evaluate((node) => Math.round(node.getBoundingClientRect().width));
+  const title = (name: string) => page.getByRole("button", { name, exact: true });
+  const edges = page.getByRole("separator");
+  const drag = async (edge: number, by: number) => {
+    const box = (await edges.nth(edge).boundingBox())!;
+    await page.mouse.move(box.x + 4, 300);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 4 + by, 300, { steps: 6 });
+    await page.mouse.up();
+  };
+  await expect.poll(() => wide("chapters")).toBeGreaterThan(200);
+  const first = await wide("chapters");
+  const page0 = await wide("page");
+  await expect(async () => {
+    await drag(0, -30);
+    expect(await wide("chapters")).toBe(first - 30);
+  }).toPass();
+  expect(await wide("page")).toBe(page0 + 30);
+  // Kéo tiếp thì dừng ở bề rộng nhỏ nhất, kéo nữa thì gập thành gáy.
+  await drag(0, -80);
+  await expect.poll(() => wide("chapters")).toBe(170);
+  await drag(0, -90);
+  await expect.poll(() => wide("chapters")).toBe(44);
+  await expect(title("Chapters")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator('[data-panel="chapters"] > [inert]')).toHaveCount(1);
+  await title("Chapters").click();
+  await expect.poll(() => wide("chapters")).toBe(170);
+  // Bàn phím: hết chỗ thì phím mũi tên gập khung sát bên, rồi tới khung sau nó.
+  await edges.nth(1).focus();
+  await page.keyboard.press("End");
+  await expect.poll(async () => [await wide("notes"), await wide("pictures")]).toEqual([180, 160]);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => [await wide("notes"), await wide("pictures")]).toEqual([44, 160]);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => [await wide("notes"), await wide("pictures")]).toEqual([44, 44]);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => wide("notes")).toBeGreaterThanOrEqual(180);
+  await title("Pictures").click();
+  await edges.nth(0).dblclick();
+  await expect.poll(async () => [await wide("chapters"), await wide("page")]).toEqual([first, page0]);
+  await expect(page.locator("[data-shut]")).toHaveCount(0);
+});
+
+test("elbow-room: nhớ cách xếp cho lần sau, màn hẹp thì mỗi lần mở một khung", async ({ page }) => {
+  await open(page, "elbow-room", 1280);
+  const notes = page.getByRole("button", { name: "Notes", exact: true });
+  /** Gọi lại tới khi trang nhận thông số: lớp "kept" là dấu hiệu. */
+  const remember = () =>
+    expect(async () => {
+      await tune(page, { remember: "test", className: "kept" });
+      await expect(page.locator(".kept")).toHaveCount(1, { timeout: 300 });
+    }).toPass();
+  await remember();
+  await notes.click();
+  await expect(notes).toHaveAttribute("aria-expanded", "false");
+  expect(await page.evaluate(() => localStorage.getItem("elbow-room:test"))).toContain('["notes",');
+  await page.reload();
+  await expect(notes).toHaveAttribute("aria-expanded", "true");
+  await remember();
+  await expect(notes).toHaveAttribute("aria-expanded", "false");
+  await page.setViewportSize({ width: 375, height: 720 });
+  const chapters = page.getByRole("button", { name: "Chapters", exact: true });
+  await expect(page.locator("[data-shut]")).toHaveCount(3);
+  await chapters.click();
+  await expect(chapters).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("[data-shut]")).toHaveCount(3);
+  await page.getByRole("button", { name: "Thursday" }).click();
+  await expect(page.getByRole("heading", { name: "Thursday" })).toBeVisible();
+  await expect(chapters).toHaveAttribute("aria-expanded", "false");
+});

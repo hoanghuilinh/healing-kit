@@ -564,6 +564,21 @@
       ]
     },
     {
+      "name": "elbow-room",
+      "type": "registry:ui",
+      "title": "Elbow Room",
+      "description": "Panels that push each other around. Squeeze one too far and it folds into a spine with its name on it. Click the spine, and it is back.",
+      "files": [
+        {
+          "path": "registry/kit/elbow-room/elbow-room.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ]
+    },
+    {
       "name": "face-stack",
       "type": "registry:ui",
       "title": "Face Stack",
