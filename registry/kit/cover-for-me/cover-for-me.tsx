@@ -200,7 +200,7 @@ export function CoverForMe({ people: given, defaultPeople, onPeopleChange, needs
   const marks = Array.from({ length: Math.floor(hours / (hours > 9 ? 2 : 1)) + 1 }, (_, i) => day[0] + i * (hours > 9 ? 2 : 1));
 
   return (
-    <section className={cn("@container [--hole:#d9480f] [--on:#5f9c79] [--shift:#d3e6d9] [--shift-text:#173d2a] dark:[--hole:#ff8a57] dark:[--on:#5b9b77] dark:[--shift:#27402f] dark:[--shift-text:#d5eddd]", className)} {...props}>
+    <section className={cn("@container [--hole:#d9480f] [--hole-text:#ac390a] [--on:#5f9c79] [--shift:#d3e6d9] [--shift-text:#173d2a] dark:[--hole:#ff8a57] dark:[--hole-text:#ff9a6c] dark:[--on:#5b9b77] dark:[--shift:#27402f] dark:[--shift-text:#d5eddd]", className)} {...props}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 @3xl:grid-cols-[minmax(0,1fr)_17rem] @3xl:grid-rows-[auto_1fr] @3xl:gap-y-2.5 @4xl:gap-x-12">
         <div className="min-w-0">
           {/* How many are there, half hour by half hour. */}
@@ -235,7 +235,7 @@ export function CoverForMe({ people: given, defaultPeople, onPeopleChange, needs
                   type="button"
                   aria-pressed={one === gap}
                   onClick={() => setPicked(one.from)}
-                  className="absolute inset-y-0 flex justify-center rounded-lg pt-1 text-sm font-semibold whitespace-nowrap text-(--hole) outline-none focus-visible:ring-3 focus-visible:ring-ring/60 not-aria-pressed:hover:underline"
+                  className="absolute inset-y-0 flex justify-center rounded-lg pt-1 text-sm font-semibold whitespace-nowrap text-(--hole-text) outline-none focus-visible:ring-3 focus-visible:ring-ring/60 not-aria-pressed:hover:underline"
                   style={span(one.from, one.to)}
                 >
                   <span className="sr-only">{until(one.from, one.to)}: </span>
@@ -272,7 +272,7 @@ export function CoverForMe({ people: given, defaultPeople, onPeopleChange, needs
                       <span className="min-w-0 grow">
                         <span className="font-medium">{one.name}</span>
                         <span className="block text-sm text-pretty">{one.was ? (one.from < one.was[0] ? `Starts at ${time(one.from)}, not ${time(one.was[0])}` : `Stays until ${time(one.to)}, not ${time(one.was[1])}`) : `Comes in, ${until(one.from, one.to)}`}</span>
-                        <span className={cn("block text-sm", one.over ? "font-medium text-(--hole)" : "text-muted-foreground")}>
+                        <span className={cn("block text-sm", one.over ? "font-medium text-(--hole-text)" : "text-muted-foreground")}>
                           {count(one.hours)} this week{one.over > 0 && `, ${count(one.over)} over`}
                         </span>
                       </span>
