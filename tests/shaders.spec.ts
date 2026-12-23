@@ -44,6 +44,28 @@ for (const { id } of shaders)
     expect(list).toEqual([]);
   });
 
+for (const [path, picture] of [["/shaders/aurora", "aurora"], ["/shaders/mix", "mix-honey"]])
+  test(`${path}: mạng chậm thì ảnh tĩnh ở lại tới khi shader vẽ được`, async ({ page }) => {
+    let arrive = () => {};
+    const engine = new Promise<void>((done) => (arrive = done));
+    await page.route(/\.js(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes("GpuUnavailableError")) await engine;
+      await route.fulfill({ response, body });
+    });
+    await page.goto(path);
+    const still = page.locator(`img[src="/shaders/${picture}.webp"][fetchpriority="high"]`);
+    await expect(page.frameLocator("iframe").locator("main")).toBeAttached();
+    await page.waitForTimeout(7000);
+    await expect(still).toBeVisible();
+    arrive();
+    await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 60_000 });
+    await expect(still).toHaveCount(0);
+    // Trang còn đang tải thêm file khi test đã xong.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  });
+
 // Khung Shader Stage lo việc đứng yên cho mọi shader, nên thử mỗi kiểu một món.
 for (const id of ["aurora", "twirl", "ink-flow", "page-peel", "video-texture"])
   test(`${id}: giảm chuyển động thì đứng yên`, async ({ page }) => {

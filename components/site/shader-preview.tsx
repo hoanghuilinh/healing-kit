@@ -22,15 +22,17 @@ export function useOrders(stage: React.RefObject<HTMLElement | null>, slug: stri
     window.addEventListener("message", listen);
     report({ kit: "ready" });
 
-    // The page keeps its still picture until there is something to see here, or until it is clear that there will not be.
+    // The page keeps its still picture until there is something to see here. On a slow connection that takes a while, and without the engine it stays for good.
     const node = stage.current!;
+    let wait: ReturnType<typeof setTimeout> | undefined;
     const look = () => {
       const state = node.querySelector<HTMLElement>("[data-state]")?.dataset.state;
       if (state === "poster") report({ kit: "still" });
       if (state && state !== "waiting") tell();
+      // The one that draws real HTML has no state to go by, and can be seen as soon as it is here.
+      if (!state && !wait && node.querySelector("form")) wait = setTimeout(tell, 600);
     };
     const watch = new MutationObserver(look);
-    const wait = setTimeout(() => tell(), node.querySelector("form, button") ? 600 : 6000);
     const tell = () => {
       watch.disconnect();
       clearTimeout(wait);
