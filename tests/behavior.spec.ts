@@ -3701,3 +3701,54 @@ test("still-up: rê theo ngày để đọc từng dịch vụ, phím đi từng
   await expect(page.getByRole("heading", { name: "Everything is working" })).toBeVisible();
   await expect(page.getByText("Nothing went wrong in 90 days.")).toBeVisible();
 });
+
+test("think-twice: hỏi rõ mất gì, còn gì; xoá rồi vẫn hoàn tác được; việc lớn phải gõ tên", async ({ page }) => {
+  await open(page, "think-twice", 960);
+  const bin = page.getByRole("button", { name: "Delete October by the sea" });
+  const dialog = page.getByRole("alertdialog", { name: "Delete October by the sea?" });
+  await expect(async () => {
+    await bin.click();
+    await expect(dialog).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // Nút an toàn được chọn sẵn, Esc là giữ lại.
+  await expect(dialog.getByRole("button", { name: "Keep the album" })).toBeFocused();
+  await expect(dialog).toContainText("Gone for good214 photos and their captions12 comments from Minh and BảoStaysThe 8 prints you ordered");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(bin).toBeFocused();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+
+  await bin.click();
+  await dialog.getByRole("button", { name: "Delete 214 photos" }).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await expect(page.getByRole("listitem").first()).toHaveClass(/opacity-25/);
+  await page.keyboard.press("Control+z");
+  await expect(page.getByRole("status")).toHaveText("Nothing was deleted");
+  await expect(page.getByRole("listitem").first()).not.toHaveClass(/opacity-25/);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
+
+  await tune(page, { grace: 1 });
+  await bin.click();
+  await dialog.getByRole("button", { name: "Delete 214 photos" }).click();
+  // Trỏ vào thì đồng hồ dừng.
+  await page.getByRole("button", { name: "Undo" }).hover();
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await page.mouse.move(5, 5);
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Albums" })).toBeFocused();
+
+  await page.getByRole("button", { name: "Delete every album" }).click();
+  const all = page.getByRole("button", { name: "Delete everything" });
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await expect(all).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.type("every");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.keyboard.type(" Album ");
+  await expect(all).toHaveAttribute("aria-disabled", "false");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Put the albums back" })).toBeVisible();
+});

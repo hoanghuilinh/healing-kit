@@ -2828,6 +2828,25 @@
       ]
     },
     {
+      "name": "think-twice",
+      "type": "registry:ui",
+      "title": "Think Twice",
+      "description": "Says what will be gone and what stays, on a button named after what it does. Say yes, and there are still a few seconds to undo.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/think-twice/think-twice.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
+      ]
+    },
+    {
       "name": "thinking-steps",
       "type": "registry:ui",
       "title": "Thinking Steps",

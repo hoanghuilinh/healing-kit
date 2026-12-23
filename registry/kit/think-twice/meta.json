@@ -1,0 +1,19 @@
+{
+  "slug": "think-twice",
+  "title": "Think Twice",
+  "kind": "delete confirmation dialog",
+  "description": "Says what will be gone and what stays, on a button named after what it does. Say yes, and there are still a few seconds to undo.",
+  "category": "overlays",
+  "tags": ["confirm", "alert dialog", "delete", "undo", "destructive", "modal", "danger", "type to confirm"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-22",
+  "batch": 24,
+  "tile": 960,
+  "controls": [
+    { "prop": "grace", "type": "range", "min": 0, "max": 15, "step": 1, "default": 6 },
+    { "prop": "width", "type": "range", "min": 320, "max": 560, "step": 10, "default": 420 }
+  ],
+  "source": { "id": "original" }
+}

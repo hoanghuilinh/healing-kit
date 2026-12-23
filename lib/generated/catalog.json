@@ -3412,6 +3412,28 @@
     "tile": 640
   },
   {
+    "slug": "think-twice",
+    "title": "Think Twice",
+    "kind": "delete confirmation dialog",
+    "description": "Says what will be gone and what stays, on a button named after what it does. Say yes, and there are still a few seconds to undo.",
+    "category": "overlays",
+    "tags": [
+      "confirm",
+      "alert dialog",
+      "delete",
+      "undo",
+      "destructive",
+      "modal",
+      "danger",
+      "type to confirm"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-22",
+    "batch": 24,
+    "tile": 960
+  },
+  {
     "slug": "thinking-steps",
     "title": "Thinking Steps",
     "kind": "AI reasoning steps",

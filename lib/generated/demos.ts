@@ -165,6 +165,7 @@ export const demos = {
   "tall-grass": dynamic(() => import("@/registry/kit/tall-grass/demo")),
   "tear-ticket": dynamic(() => import("@/registry/kit/tear-ticket/demo")),
   "theme-wipe": dynamic(() => import("@/registry/kit/theme-wipe/demo")),
+  "think-twice": dynamic(() => import("@/registry/kit/think-twice/demo")),
   "thinking-steps": dynamic(() => import("@/registry/kit/thinking-steps/demo")),
   "through-letters": dynamic(() => import("@/registry/kit/through-letters/demo")),
   "thumb-bar": dynamic(() => import("@/registry/kit/thumb-bar/demo")),
