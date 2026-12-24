@@ -5,24 +5,25 @@ import { CircleWarningIcon, EyeIcon, LayersPlusIcon, PenWritingIcon, RedoIcon, U
 import dynamic from "next/dynamic";
 import Link from "next/link";
 
-import { placeOf, tuneSource, tuneTag, written, type Control, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
+import { placeOf, spotsOf, tuneSource, tuneTag, written, type Control, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
 import { literal } from "@/lib/jsx.mjs";
 import type { Live } from "@/lib/live";
 import { toMixer, type MixStart } from "@/lib/mix-link";
-import { pictureSrc, SAMPLES } from "@/lib/pictures";
+import { FRAME } from "@/lib/pixels";
+import { pictureSrc, SAMPLES, VIDEOS, videoSrc } from "@/lib/pictures";
 import type { ShaderEntry } from "@/lib/shader-groups";
-import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
+import { shapeOf, typeFor } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
 import { CopyBar, CopyCode, Heading, Needs } from "./bench";
 import { CodeTabs, CodeView } from "./code-view";
 import { InstallLine } from "./install-line";
-import type { OwnFile } from "./knobs";
 import type { LiveBar, LiveHead, Tries } from "./live-bar";
 import { shaderPicture } from "./load";
-import { useDrop, useOwnPicture } from "./own-files";
+import { real, useDrop, useOwnFiles } from "./own-files";
 import { Pictures } from "./pictures";
 import { Stage, tool } from "./stage";
+import { Trouble } from "./trouble";
 import { Tune, useTuning } from "./tune";
 import type { LiveCode } from "./use-live-code";
 import { useTaken } from "./use-url";
@@ -34,6 +35,8 @@ export interface ShaderBenchData {
   src?: string;
   /** Whether it goes from one picture to another. */
   turns: boolean;
+  /** The video it plays, by the name of the sample. */
+  film?: string;
   /** What to do with it, when it answers to somebody. */
   hint?: string;
   controls: Control[];
@@ -72,33 +75,32 @@ export function ShaderBench({ data, editor, children }: { data: ShaderBenchData;
   const tuning = useTuning(controls);
   const { params, patch, values, changed, set } = tuning;
   const [taken, take] = useTaken();
-  const own = useOwnPicture();
-  const [logo, setLogo] = React.useState<OwnFile>();
+  const own = useOwnFiles();
   const [held, hold] = React.useState<string | null>(null);
+  const [frame, setFrame] = React.useState(FRAME);
   const [bare, setBare] = React.useState(false);
   const [still, setStill] = React.useState(false);
 
+  /** What it works on: a picture, or a video of its own. */
+  const on = src ? "picture" : data.film ? "video" : null;
+  const [first, samples] = on === "video" ? [data.film!, VIDEOS] : [nameOf(src ?? ""), SAMPLES];
   const asked = params.get("picture") ?? "";
-  const sample = asked in SAMPLES ? pictureSrc(asked) : src;
-  const picture = own.on && own.picture ? own.picture.url : sample;
+  const mine = on && own.on[on] ? own.files[on] : undefined;
+  const sample = Object.hasOwn(samples, asked) ? asked : first;
   const shape = controls.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
-  const kind = shape && (values[shape.prop] as Shape).type;
-  /** A logo dropped on glass becomes glass, as solid as the shape it takes the place of. */
-  const pour = (file: File) => {
-    setLogo({ name: file.name, url: URL.createObjectURL(file) });
-    if (shape && !SVG_SHAPES.includes(kind!)) set({ [shape.prop]: shapeOf(shape.default, kind!.endsWith("SDF") ? "svg" : "svgExtrude3D") });
-  };
-  const dropping = useDrop(Boolean(src || shape), (file) => {
-    if (shape && file.type === "image/svg+xml") pour(file);
-    else if (src) own.bring(file);
+  const takes = (["logo", "model", "picture", "video"] as const).filter((what) => what === on || (shape && (what === "logo" || (what === "model" && shape.models !== false))));
+  const dropping = useDrop(takes.length > 0, async (file, kind) => {
+    // Without a shape to take its form, a logo is a picture like any other.
+    const what = kind === "logo" && !shape ? "picture" : kind;
+    if (!takes.includes(what)) return own.refuse(entry.title, what, takes);
+    // A logo dropped on glass becomes glass, as solid as the shape it takes the place of.
+    if ((await own.bring(what, file)) && shape && (what === "logo" || what === "model")) set({ [shape.prop]: shapeOf(shape.default, typeFor(what, values[shape.prop] as Shape)) });
   });
 
-  const props = Object.fromEntries(
-    changed.map((c) => {
-      const value = values[c.prop];
-      return [c.prop, logo && c === shape && SVG_SHAPES.includes((value as Shape).type) ? { ...(value as Shape), svgUrl: logo.url } : value];
-    }),
-  );
+  const props = {
+    ...(on === "video" && (mine || sample !== first) && { src: mine?.url ?? videoSrc(sample), poster: mine ? "" : pictureSrc(sample) }),
+    ...Object.fromEntries(changed.map((c) => [c.prop, real(own.files, c, values[c.prop])])),
+  };
   // What goes into the code. Dragging the progress of a transition is only for looking.
   const tuned = Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, written(c, values[c.prop])]));
   const any = Object.keys(tuned).length > 0;
@@ -107,9 +109,10 @@ export function ShaderBench({ data, editor, children }: { data: ShaderBenchData;
   const inUse = any ? tuneTag(data.usage, data.usageTag, tuned) : undefined;
   const source = () => tuneSource(data.code, data.spots, tuned, data.tag, live?.spans);
   const got = () => take(entry.slug);
-  const shown = held && placeOf(values[held]);
+  const shown = held && spotsOf(controls, values).find(({ key }) => key === held);
+  const lit = shown && placeOf(shown.value, { ...frame, origin: values.origin });
   // Everything set here goes along into the Mixer, the picture too.
-  const mixer = data.mix && toMixer(data.mix, Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, params.get(c.prop)!])), src && (own.on && own.picture ? "own" : nameOf(sample!)));
+  const mixer = data.mix && toMixer(data.mix, { ...Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, params.get(c.prop)!])), ...(on === "video" && { url: mine ? "own" : sample }) }, on === "picture" ? (mine ? "own" : sample) : undefined);
 
   const open = live?.editing ?? false;
   const yours = live?.edited ?? false;
@@ -154,20 +157,22 @@ export function ShaderBench({ data, editor, children }: { data: ShaderBenchData;
               if (report.kit === "still") setStill(true);
               live?.hear(report);
             }}
-            orders={[{ kit: "props", props }, ...(src ? [{ kit: "picture" as const, src: picture! }, { kit: "original" as const, show: bare }] : []), ...(live?.orders ?? [])]}
+            orders={[{ kit: "props", props }, ...(src ? [{ kit: "picture" as const, src: mine?.url ?? pictureSrc(sample) }, { kit: "original" as const, show: bare }] : []), ...(live?.orders ?? [])]}
             width={params.get("w") ?? ""}
             onWidth={(w) => patch({ w })}
+            onSize={setFrame}
             shielded={dropping}
             stuck={still && "This browser has no WebGPU, so here is a still picture. The code still follows your settings."}
             over={
               <>
-                {shown && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
-                {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">{src ? "Drop it to see it like this" : "Drop an SVG to use its shape"}</p>}
+                {lit && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${lit.x * 100}%`, top: `${lit.y * 100}%` }} />}
+                <Trouble />
+                {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 px-8 text-center text-lead font-medium">{!shape ? "Drop it to see it like this" : `Drop an SVG ${takes.includes("model") ? "or a .glb model " : ""}to use its shape${on ? ", or a picture to work on" : ""}`}</p>}
               </>
             }
             left={
-              src ? (
-                <Pictures first={nameOf(src)} value={own.on && own.picture ? "own" : nameOf(sample!)} onPick={(name) => (own.show(name === "own"), name !== "own" && patch({ picture: name === nameOf(src) ? null : name }))} className="max-lg:-ml-1 lg:px-2" />
+              on ? (
+                <Pictures what={on} first={first} value={mine ? "own" : sample} onPick={(name) => (own.show(on, name === "own"), name !== "own" && patch({ picture: name === first ? null : name }))} className="max-lg:-ml-1 lg:px-2" />
               ) : (
                 data.hint && <p className="px-3 text-label text-muted-foreground max-lg:hidden">{data.hint}</p>
               )
@@ -223,7 +228,7 @@ export function ShaderBench({ data, editor, children }: { data: ShaderBenchData;
                 </div>
               </>
             )}
-            <Tune moves controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} className={cn(open && "max-lg:hidden")} />
+            <Tune moves controls={controls} tuning={tuning} frame={frame} onHold={hold} className={cn(open && "max-lg:hidden")} />
           </aside>
         </div>
 

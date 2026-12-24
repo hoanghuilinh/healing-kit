@@ -52,9 +52,10 @@ export function CodeView({ html, file, copy, onCopy, values, tag, usage, live, o
       }
     });
     node.querySelectorAll<HTMLElement>("[data-usage]").forEach((spot) => {
-      spot.textContent = usage ?? "";
-      if (usage) spot.dataset.tuned = "";
-      else delete spot.dataset.tuned;
+      // The space in front of it comes and goes with it, and so does a line with nothing else on it.
+      spot.innerHTML = usage ? spot.dataset.usage + mark(usage) : "";
+      const line = spot.closest<HTMLElement>(".line")!;
+      line.hidden = !line.textContent;
     });
 
     // A tag can take fewer or more lines once it is tuned. Its first line takes them all, the others step aside.

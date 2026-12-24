@@ -6,6 +6,8 @@ import ts from "typescript";
 
 import { buildShaders } from "./shaders.mjs";
 
+const { HERE } = await import("../lib/layer-kinds.ts");
+
 const ROOT = path.join(import.meta.dirname, "..");
 const KIT = path.join(ROOT, "registry/kit");
 const CHECK = process.argv.includes("--check");
@@ -48,6 +50,27 @@ function usage(demo) {
     .replace("{...props}", "data-kit-props")
     // Ảnh minh hoạ không đi theo component, nên bản copy trỏ thẳng tới ảnh trong repo để dán vào là thấy ngay.
     .replaceAll("/art/", "https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/");
+}
+
+/** Những prop chỉnh được mà đoạn mẫu đã ghi sẵn: trang sửa ngay tại chỗ, vì ghi thêm lần nữa thì JSX báo lỗi trùng tên. */
+function usageSpots(code, props) {
+  const tree = ts.createSourceFile("usage.tsx", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const spots = {};
+  const late = [];
+  (function walk(node) {
+    if (ts.isJsxAttributes(node)) {
+      const at = node.properties.findIndex((a) => a.getText(tree) === "data-kit-props");
+      if (at >= 0)
+        node.properties.forEach((a, i) => {
+          const prop = a.name?.getText(tree);
+          if (!props.includes(prop)) return;
+          spots[prop] = [a.getStart(tree), a.getEnd()];
+          if (i > at) late.push(prop);
+        });
+    }
+    ts.forEachChild(node, walk);
+  })(tree);
+  return { spots, late };
 }
 
 /** Thẻ vừa có ref riêng vừa nhận {...props}: người dùng truyền ref vào là đè mất ref của component, nên phải tách ref ra. */
@@ -110,14 +133,17 @@ const catalog = slugs.map((slug) => {
   }
   for (const group of groups) for (const prop of group.props) prop.default = findDefault(source, tree, prop.name)?.text.replace(/\s+/g, " ");
   if (/\bprops\b/.test(demo.replace("{...props}", "").replace(/\(props: Partial<\w+>\)/, ""))) problems.push(`${slug}: demo chỉ được dùng props ở một chỗ {...props}`);
-  const lost = usage(demo).match(/\b\w+Props\b/);
+  const sample = usage(demo);
+  const lost = sample.match(/\b\w+Props\b/);
   if (lost) problems.push(`${slug}: demo dùng type ${lost[0]}, mà đoạn Usage đưa cho người dùng không import type này`);
   if (!demo.includes("{...props}")) problems.push(`${slug}: demo thiếu {...props}`);
+  const set = usageSpots(sample, (meta.controls ?? []).map(({ prop }) => prop));
+  if (set.late.length) problems.push(`${slug}: demo ghi ${set.late.join(", ")} sau {...props}, nên núm đó vặn không thấy gì`);
   const used = [...source.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
   const packages = [...new Set(used.filter((p) => !p.startsWith("@/") && !["react", "react-dom"].includes(p)).map((p) => p.split("/").slice(0, p.startsWith("@") ? 2 : 1).join("/")))].sort();
   if (JSON.stringify(packages) !== JSON.stringify([...(meta.dependencies ?? [])].sort())) problems.push(`${slug}: dependencies trong meta khác import thật (${packages.join(", ") || "không có"})`);
   const kitUses = used.filter((p) => p.startsWith("@/components/ui/")).map((p) => p.split("/").at(-1));
-  return { ...meta, file, source, demo, spots, groups, kitUses };
+  return { ...meta, file, source, demo, spots, groups, kitUses, usage: sample, usageSpots: set.spots };
 });
 
 const shaders = await buildShaders(problems);
@@ -131,13 +157,13 @@ for (const [where, mix] of [...mixes.start.map(({ id, mix }) => [id, mix]), ...m
   const stack = (params.get("mix") ?? "").split(".").map((id) => layers.find((s) => s.id === id)?.layer ?? void problems.push(`data/mixes.json, ${where}: không có lớp "${id}"`));
   for (const key of params.keys()) {
     const [, at, prop] = /^(\d+)\.(\w+)$/.exec(key) ?? [];
-    if (key !== "mix" && key !== "bg" && !(at && ["opacity", "blendMode", "place", "grow", "turn", "beyond", "mask", "maskType", "off", ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
+    if (!["mix", "bg", "tone", "p3"].includes(key) && !(at && ["opacity", "blendMode", "off", "in", ...HERE, ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
   }
 }
 for (const { id } of mixes.start) if (!existsSync(path.join(ROOT, `public/shaders/small/mix-${id}.webp`))) problems.push(`data/mixes.json, ${id}: thiếu ảnh, chạy node scripts/shader-shots.mjs mix-${id}`);
 
 // Đoạn Usage dán vào là phải thấy ngay. Trỏ tới file người dùng chưa có thì họ chỉ thấy khung trống.
-for (const [name, text] of [...catalog.map((c) => [c.slug, usage(c.demo)]), ...shaders.map((s) => [s.slug, s.usage])]) {
+for (const [name, text] of [...catalog.map((c) => [c.slug, c.usage]), ...shaders.map((s) => [s.slug, s.usage])]) {
   const lost = /["'`](\/[^"'`\s]+\.(?:jpe?g|png|webp|avif|svg|gif|mp4|webm|mp3|wav|json))["'`]/.exec(text.replace(/\/\*.*?\*\//gs, ""));
   if (lost) problems.push(`${name}: đoạn Usage trỏ tới ${lost[1]}, file mà người dùng chưa có. Dùng ảnh mẫu trên mạng, ghi chú chỗ đặt ảnh của họ`);
 }
@@ -183,13 +209,13 @@ write(
   `import dynamic from "next/dynamic";\n\nexport const demos = {\n${catalog.map((c) => `  "${c.slug}": dynamic(() => import("@/registry/kit/${c.slug}/demo")),`).join("\n")}\n};\n`,
 );
 write("lib/generated/catalog.json", json(catalog.map((c) => ({ slug: c.slug, title: c.title, kind: c.kind, description: c.description, category: c.category, tags: c.tags, engine: c.engine, status: c.status, addedAt: c.addedAt, batch: c.batch, tile: c.tile ?? 800 }))));
-write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: usage(c.demo), origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
+write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [c.slug, { dependencies: c.dependencies ?? [], kitUses: c.kitUses, controls: c.controls ?? [], spots: c.spots, groups: c.groups, code: c.source, usage: c.usage, usageSpots: c.usageSpots, origin: c.source && JSON.parse(read(`registry/kit/${c.slug}/meta.json`)).source }]))));
 
 /** Thứ mỗi shader cần để được nhìn thấy trên trang: ảnh, ảnh thứ hai, con trỏ. Ảnh lấy ngay trên trang này, không qua GitHub. */
 const scenes = shaders.map(({ id, slug, src, to, scene, show }) => `  ${JSON.stringify(id)}: { View: dynamic(() => import("@/registry/shaders/${slug}"))${Object.entries({ src, to, scene, show }).filter(([, value]) => value).map(([key, value]) => `, ${key}: ${JSON.stringify(value)}`).join("")} },`);
 write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${scenes.join("\n")}\n};\n`);
 write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
-const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin });
+const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, film, scene, pointer, origin }) => ({ id, slug, own, title, group, kind, description, tags, src, to, film, scene, pointer, origin });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
 write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix, live }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix, ...(live ? { live: { ir: live.ir, parts: live.parts, tries: live.tries } } : {}) }]))));
 /** Shader sửa được ngay trên trang: mỗi món thêm một bản mà mã shader lấy từ ô sửa code. */

@@ -304,6 +304,11 @@ for (const [name, mix, dark, light] of [
   ["mask: chỉ hiện ở chỗ tối", "solid-color.invert.stripes&2.mask=3&2.maskType=luminanceInverted&3.off=1&3.angle=0&3.density=1&3.colorA=000000&3.colorB=ffffff", [0.2, 0.5], [0.55, 0.5]],
   ["chỗ đứng: dời sang trái", "solid-color.circle&2.color=000000&2.radius=0.4&2.place=0.2+0.5", [0.2, 0.5], [0.5, 0.5]],
   ["chỗ đứng: phóng to ra khỏi hình cũ", "solid-color.circle&2.color=000000&2.radius=0.4&2.grow=3", [0.5, 0.12], [0.02, 0.02]],
+  ["ô riêng: bám góc trên bên phải, đo bằng pixel", "solid-color.solid-color&2.color=000000&2.room=fixed&2.pin=top-right&2.away=24&2.down=24&2.across=120&2.tall=80", [0.71, 0.08], [0.69, 0.08]],
+  ["số theo lớp khác: chỉ nhuộm chỗ lớp đó có hình", "solid-color.circle.tint&2.off=1&2.radius=0.4&3.color=000000&3.amount=by+2+alpha+0+1", [0.5, 0.5], [0.04, 0.06]],
+  ["nhóm: hiệu ứng chỉ đụng lớp nằm trong nó", "solid-color.circle.invert&2.color=ffffff&2.radius=0.4&2.in=1", [0.5, 0.5], [0.04, 0.06]],
+  ["nhóm: hai ô xếp hàng ngang, cách nhau 40px", "solid-color.rounded-rect.rounded-rect.group&2.color=000000&2.width=80px&2.height=80px&2.rounding=0&2.rotation=0&3.color=ffffff&3.width=80px&3.height=80px&2.in=1&3.in=1&4.lines=row&4.apart=40", [0.3, 0.5], [0.5, 0.5]],
+  ["đẩy theo lớp khác: sọc dời đi một phần tư khung", "stripes.solid-color.displacement-map&1.angle=0&1.density=1&1.colorA=000000&1.colorB=ffffff&1.speed=0&2.off=1&2.color=ffffff&3.source=2&3.amount=0.25&3.angle=0", [0.7, 0.5], [0.2, 0.5]],
 ] as const)
   test(`mixer, ${name}`, async ({ page }) => {
     const list = errors(page);
@@ -314,6 +319,68 @@ for (const [name, mix, dark, light] of [
     expect(await ink(page, light)).toBe("sáng");
     expect(list).toEqual([]);
   });
+
+test("đo bằng pixel: khung to hay nhỏ thì hình vẫn đúng cỡ đó, cách mép đúng chừng đó", async ({ page }) => {
+  const list = errors(page);
+  for (const [width, height] of [[480, 360], [900, 600]]) {
+    await page.setViewportSize({ width, height });
+    // Vòng tròn rộng 200px, cách mép trái và mép dưới 20px: tâm ở 120px, mép bên kia ở 220px.
+    await page.goto("/preview/mix?mix=solid-color.circle&1.color=ffffff&2.color=000000&2.radius=200px&2.origin=bottom-left&2.center=20px+20px");
+    await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+    const at = (x: number) => ink(page, [x / width, (height - 120) / height]);
+    await expect.poll(() => at(120), { timeout: 20_000 }).toBe("tối");
+    expect([await at(12), await at(28), await at(212), await at(228)]).toEqual(["sáng", "tối", "tối", "sáng"]);
+  }
+  expect(list).toEqual([]);
+});
+
+test("mixer: tone mapping và P3 đổi màu thật", async ({ page }) => {
+  const list = errors(page);
+  await page.setViewportSize({ width: 480, height: 360 });
+  const seen: string[] = [];
+  for (const scene of ["", "&tone=hable", "&p3=1"]) {
+    await page.goto(`/preview/mix?mix=solid-color&1.color=ff7733${scene}`);
+    await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+    await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBe(1);
+    seen.push(await ink(page, [0.5, 0.5]));
+  }
+  expect(seen[0]).toBe("255 119 51");
+  expect(new Set(seen).size).toBe(3);
+  expect(list).toEqual([]);
+});
+
+test("file 3D: hình của model hiện ra trong vật liệu", async ({ page }) => {
+  const list = errors(page);
+  await page.setViewportSize({ width: 480, height: 360 });
+  const [model] = await Promise.all([page.waitForResponse(/pear\.glb/), page.goto("/preview/mix?mix=plastic&1.shape=mesh3D&bg=ffffff")]);
+  expect(model.ok()).toBe(true);
+  await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  // Quả lê ở giữa, quanh nó trống. Hình vẽ sẵn của chất liệu này có lỗ ở giữa.
+  await expect.poll(async () => `${await ink(page, [0.03, 0.04])}, ${(await ink(page, [0.5, 0.55])) !== "sáng"}`, { timeout: 30_000 }).toBe("sáng, true");
+  expect((await colors(page)).length).toBeGreaterThan(5);
+  expect(list).toEqual([]);
+});
+
+test("mixer: video và camera làm lớp được; camera chỉ bật khi người xem bấm", async ({ page }) => {
+  const list = errors(page);
+  await page.addInitScript(() => {
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (wants) => ((document.documentElement.dataset.asked = "1"), real(wants));
+  });
+  await page.setViewportSize({ width: 480, height: 360 });
+  await page.goto("/preview/mix?mix=video-texture.pixelate&1.url=lamp");
+  await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await expect.poll(async () => (await colors(page)).length, { timeout: 30_000 }).toBeGreaterThan(8);
+  await page.goto("/preview/mix?mix=webcam-texture.pixelate");
+  const allow = page.getByRole("button", { name: "Turn on the camera" });
+  await expect(allow).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-asked");
+  await allow.click();
+  await expect(page.locator("html")).toHaveAttribute("data-asked");
+  await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await expect.poll(async () => (await colors(page)).length, { timeout: 30_000 }).toBeGreaterThan(2);
+  expect(list).toEqual([]);
+});
 
 test("mixer: một vị trí đi theo con trỏ; giảm chuyển động thì đứng ở chỗ đã đặt", async ({ page }) => {
   const path = "/preview/mix?mix=solid-color.circle&1.color=ffffff&2.color=000000&2.radius=0.4&2.center=follow+0.5+0.5";

@@ -12,6 +12,8 @@
   "batch": 29,
   "tile": 1100,
   "controls": [
+    { "prop": "toneMapping", "type": "select", "options": ["linear", "aces", "agx", "neutral", "cineon", "reinhard", "hable", "unreal"], "default": "linear" },
+    { "prop": "colorSpace", "type": "select", "options": ["srgb", "p3-linear"], "default": "srgb" },
     { "prop": "paused", "type": "switch", "default": false }
   ],
   "source": { "id": "shaders", "url": "https://github.com/shader-effects-inc/shaders", "author": "Shader Effects Inc." }

@@ -16,6 +16,8 @@ export interface Shader extends ShaderEntry {
   description: string;
   src?: string;
   to?: string;
+  /** Tên video mẫu mà nó chạy. */
+  film?: string;
   scene?: "cut" | "pointer" | "press" | "html" | "camera";
   pointer: boolean;
   /** Tên trong thư mục ví dụ của bản gốc, khi cả mã shader nằm trong file. */

@@ -199,7 +199,7 @@ export default {
   },
   SoftGel: {
     kind: "shiny gel shape",
-    about: "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG.",
+    about: "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, your own SVG or a 3D model.",
     tags: ["gel", "candy", "button", "gloss", "shape"],
     dark: false,
     bg: "bg-[#f1e4d3]",

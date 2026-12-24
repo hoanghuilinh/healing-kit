@@ -14,6 +14,8 @@ export interface Detail {
   groups: { name: string; props: { name: string; type: string; required: boolean; description: string; default?: string }[] }[];
   code: string;
   usage: string;
+  /** Vị trí những prop chỉnh được mà đoạn mẫu đã ghi sẵn. */
+  usageSpots: Spots;
   origin: { id: string; url?: string; author?: string; relation?: "idea" };
 }
 

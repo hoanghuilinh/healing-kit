@@ -1,12 +1,12 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { Circle, FilmGrain, Group, Polygon, SolidColor, Star } from "shaders/react";
+import { Circle, FilmGrain, Group, RoundedRect, SolidColor, Star } from "shaders/react";
 
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQBACdASoYABIAPrVQoEwnJKMiKAqo4BaJQBdhxAG7/kUwF/oLugs5BiH8gSJWmAD+83AJw2inPUFHV21K1L7bqlO5HpA+T6wwSP6xdd/KdK9ZsWE2S/wQWhK7V8DpDoHkq6IuNnSKsV6gTXVcQcW22wxfY14D7KNkSQ1xKmSiK/Icj9W5Q/woAAA=";
+const poster = "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoYABIAPrVOpEunJCOhqAqo4BaJQBYfRAACnBBmzyKoeMSnwAAA/vNwIj+w7iG9MEe1GRZ01yrJFkdNZnSQgVHp+jEWmQIc/EvDoKxwuy4udtOEst1VE/ioGxS4b2488YyEwowCrGJjSA8YCM0uXx99BhuKILkkbU8RcQAA";
 
 type Look = Omit<ComponentProps<typeof Group>, "ref" | "children">;
 
@@ -23,10 +23,10 @@ export function GroupShader({ ref, className, children, paused, ...look }: Group
       layers={
         <>
           <SolidColor color="#f2e3c6" />
-          <Group flow={{ mode: "row", gap: { unit: "uv", value: 0.12 }, align: "center" }} {...look}>
+          <Group flow={{ mode: "row", gap: 48, align: "center" }} {...look}>
             <Circle color="#d8472f" radius={0.3} />
-            <Polygon color="#1f5f6b" radius={0.13} sides={4} rotation={45} />
-            <Star color="#eaa52c" radius={0.16} sides={5} rotation={-90} />
+            <RoundedRect color="#1f5f6b" width={0.15} height={0.15} rounding={0.04} />
+            <Star color="#eaa52c" radius={0.16} sides={5} rotation={270} />
           </Group>
           <FilmGrain strength={0.3} />
         </>

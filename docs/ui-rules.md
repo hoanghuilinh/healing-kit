@@ -35,6 +35,9 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Kéo một núm thì chỉ dòng code của núm đó được tô, để biết mình vừa đổi gì.
 - Vòng focus ôm đúng thứ đang cầm (núm kéo), không ôm cả vùng chạm 44px: vùng ấy đè lên dòng tên.
 - Hai núm không được trùng tên trong cùng một nhóm, và núm không có tác dụng thì bỏ (`idle` trong `data/shaders/`).
+- Nút thước cạnh một cỡ hay một vị trí đổi cách đo, không đổi hình: bấm vào là ra đúng số pixel đang thấy, bấm lần nữa thì về phần trăm. Số pixel vừa kéo vừa gõ được. Cỡ tính bằng pixel là cả bề của hình, nên ghi rõ "px across", "px tall".
+- Thả file nào lên khung hình cũng tự hiểu là ảnh, logo, model 3D hay video. File không dùng được thì nói lý do và cách xuất lại, hình đang xem đứng yên. Không file nào rời khỏi trình duyệt.
+- Camera chỉ bật sau khi người ta bấm "Turn on the camera", kể cả khi mở link người khác gửi.
 
 ## Sửa code trên trang (nhóm Starters)
 
@@ -59,6 +62,15 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Phím mũi tên dời 1%, thêm Shift thì 10%.
 - Điện thoại phải bấm nút mới kéo được, vì lúc đó ngón tay trên hình không cuộn trang nữa. Hai ngón để dời, phóng và xoay cùng lúc. Xong thì bấm Done.
 - Con trỏ vẫn tới được shader ở dưới, nên hiệu ứng nghe con trỏ vẫn chạy khi khung bao đang bật.
+
+## Nhóm lớp và số đi theo lớp khác (Shader Mixer)
+
+- Lớp nằm trong lớp khác thì thụt vào một bậc. Kéo sang phải, hay phím mũi tên phải, là đưa vào trong; sang trái là đưa ra ngoài.
+- Thêm Group thì nó ôm luôn lớp đang nằm dưới nó, không ra một nhóm trống. Thêm lớp khi đang mở một nhóm thì lớp mới vào nhóm đó.
+- Nhân đôi hay kéo một nhóm là làm với cả những lớp bên trong. Bỏ một nhóm thì lớp bên trong ở lại, chỉ ra ngoài một bậc.
+- Lớp nào đang điều khiển lớp khác thì hàng của nó ghi "Drives ...", lớp đi theo thì ghi "Driven by ...". Xoá lớp nguồn thì số đó về mặc định, không để hình vỡ.
+- "Covers" hỏi lớp này nằm ở đâu theo ba mức: cả khung, một phần của khung, một ô đo bằng pixel. Đổi giữa phần trăm và pixel thì ô nằm yên, số tự tính lại. Lớp đang phủ kín mà chọn mức khác thì bắt đầu bằng một ô nhỏ hơn khung để thấy ngay là nó đã thành ô. Chọn lại cả khung thì phủ kín trở lại.
+- Tone mapping và màu P3 là của cả khung, nằm ở mục "Light and color" ngay dưới hàng Background, không nằm trong lớp nào.
 
 ## Lưới
 

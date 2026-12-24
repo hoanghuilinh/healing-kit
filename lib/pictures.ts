@@ -6,5 +6,11 @@ export const SAMPLES: Record<string, string> = { corner: "Reading corner", petal
 export const MORE_SAMPLES: Record<string, string> = { lamp: "Desk lamp", meadow: "Meadow", radio: "Radio", silk: "Silk" };
 export const isSample = (name: string) => Object.hasOwn(SAMPLES, name) || Object.hasOwn(MORE_SAMPLES, name);
 export const pictureSrc = (name: string) => `/art/${name}.webp`;
-/** Địa chỉ dùng trong code mang về, để dán vào dự án nào cũng thấy ảnh ngay. */
-export const pictureOnline = (name: string) => (name === "own" ? "/your-photo.jpg" : `https://raw.githubusercontent.com/${REPO}/main/public${pictureSrc(name)}`);
+/** Địa chỉ dùng trong code mang về, để dán vào dự án nào cũng thấy ngay. */
+const online = (src: string) => `https://raw.githubusercontent.com/${REPO}/main/public${src}`;
+export const pictureOnline = (name: string) => (name === "own" ? "/your-photo.jpg" : online(pictureSrc(name)));
+
+/** Video mẫu, không có tiếng. */
+export const VIDEOS: Record<string, string> = { "one-day-out": "One day out", lamp: "Desk lamp", radio: "Radio" };
+export const videoSrc = (name: string) => `/art/${name}.webm`;
+export const videoOnline = (name: string) => (name === "own" ? "/your-video.mp4" : online(videoSrc(name)));

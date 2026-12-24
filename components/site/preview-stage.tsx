@@ -14,8 +14,8 @@ export type StageOrder =
   /** For the starters: their shader as somebody has changed it, and where the number is that somebody holds. */
   | { kit: "code"; turn: number; ir: unknown }
   | { kit: "dial"; props: Record<string, number> }
-  /** For the mixer: every layer that shows, the lowest one first, and the color of the frame. */
-  | { kit: "mix"; layers: MixLayer[]; bg: string }
+  /** For the mixer: every layer that shows, the lowest one first, the color of the frame, and how the light of it all is shown. */
+  | ({ kit: "mix" } & MixScene)
   /** Where the pointer is over the frame, from 0 to 1 each way, while the page keeps the real one to itself. */
   | { kit: "point"; x: number; y: number; press?: boolean }
   /** Asks for what is on screen now as a file. With a width it is a tiny one. */
@@ -24,6 +24,14 @@ export type StageOrder =
 export interface MixLayer {
   id: string;
   props: Record<string, unknown>;
+  /** The layers inside it, the lowest one first. */
+  kids: MixLayer[];
+}
+export interface MixScene {
+  layers: MixLayer[];
+  bg: string;
+  tone?: string;
+  p3?: boolean;
 }
 /** `live` and `still` come from shaders, which take a moment to start or cannot run here. */
 export type StageReport =

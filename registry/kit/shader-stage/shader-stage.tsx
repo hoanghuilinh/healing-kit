@@ -16,6 +16,10 @@ export interface ShaderStageProps extends React.ComponentProps<"div"> {
   paused?: boolean;
   /** How long it runs before it is held still, in milliseconds. Smoke and ink need time to spread. */
   warmup?: number;
+  /** What becomes of light that is brighter than the screen can show. "linear" leaves every color as it is and cuts off the rest. The others roll it off, each in its own way. */
+  toneMapping?: React.ComponentProps<typeof Shader>["toneMapping"];
+  /** By default a hex color comes out as exactly that color. "p3-linear" also reaches the richer colors of a wide gamut screen, and mutes a hex color a little. */
+  colorSpace?: React.ComponentProps<typeof Shader>["colorSpace"];
 }
 
 const CALM = "(prefers-reduced-motion: reduce)";
@@ -53,7 +57,7 @@ const withKinds = (layers: React.ReactNode): React.ReactNode =>
 const developed = async (photo: HTMLImageElement | null) => photo?.decode().catch(() => {});
 
 /** A frame for WebGPU shaders: a poster first, the shader once it is ready, a still picture for people who want less motion. */
-export function ShaderStage({ ref, layers, poster, alt = "", paused = false, warmup = 600, className, children, ...props }: ShaderStageProps) {
+export function ShaderStage({ ref, layers, poster, alt = "", paused = false, warmup = 600, toneMapping = "linear", colorSpace = "srgb", className, children, ...props }: ShaderStageProps) {
   const root = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => root.current!);
   const photo = React.useRef<HTMLImageElement>(null);
@@ -66,7 +70,7 @@ export function ShaderStage({ ref, layers, poster, alt = "", paused = false, war
   const [held, setHeld] = React.useState(false);
   const [missing, setMissing] = React.useState(false);
   const [size, setSize] = React.useState("");
-  const scene = still ? describe(layers) : "";
+  const scene = still ? `${toneMapping} ${colorSpace} ${describe(layers)}` : "";
   const state = missing ? "poster" : !shown && (still || !since) ? "waiting" : held ? "held" : "live";
 
   React.useEffect(() => {
@@ -124,8 +128,8 @@ export function ShaderStage({ ref, layers, poster, alt = "", paused = false, war
         <div aria-hidden className={cn(sheet, !drawn && "opacity-0")}>
           <Shader
             disableTelemetry
-            // A hex color comes out as exactly that color. The engine would mute it a little by default.
-            colorSpace="srgb"
+            colorSpace={colorSpace}
+            toneMapping={toneMapping}
             className={cn("size-full", held && "translate-x-[-200%] [&>canvas]:translate-x-[200%]")}
             onReady={async () => {
               await developed(photo.current);

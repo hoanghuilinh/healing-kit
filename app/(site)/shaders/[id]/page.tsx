@@ -40,6 +40,7 @@ export default async function ShaderPage({ params }: Props) {
           entry: { ...shaderEntry(shader), slug: shader.slug, description: shader.description, groupTitle: group.title },
           facts: `WebGPU, ${shaderSize(shader.id)} plus an engine of about 300 KB that loads after the page`,
           src: shader.src,
+          film: shader.film,
           turns: shader.scene === "cut",
           hint: shader.scene === "press" ? "Press anywhere on it." : shader.pointer || shader.scene === "pointer" ? "Move your pointer over it." : undefined,
           controls,
