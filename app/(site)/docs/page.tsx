@@ -88,7 +88,14 @@ export default function DocsPage() {
             Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, except on some Linux and older Android devices. Firefox has it on Windows and on Macs with Apple silicon. The WebGPU group keeps <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status" className={link}>the full list</a>. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
           </p>
           <p>
-            To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it.
+            Most numbers can move by themselves or follow the pointer, and so can a position. Press the small mark next to a setting and choose how. In your file the number then reads like this:
+          </p>
+          <Snippet name="A radius that breathes" text={`radius={{\n  type: "auto-animate",\n  mode: "ping-pong",\n  outputMin: 0.4,\n  outputMax: 0.8,\n}}`} />
+          <p>
+            To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it. Any layer can be moved, scaled and turned, and one layer can mask another.
+          </p>
+          <p>
+            To write a shader of your own, begin with one of the <Link href="/shaders?group=starters" className={link}>Starters</Link>. All of their shader code is in the file, short enough to read in one sitting.
           </p>
           <p>Shader Stage also holds the shader still for people who ask for less motion, stops it when it leaves the screen, and turns off the usage data that the package sends by default.</p>
         </div>

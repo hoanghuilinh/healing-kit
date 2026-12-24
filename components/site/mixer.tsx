@@ -4,12 +4,14 @@ import * as React from "react";
 import { DiceIcon, DownloadIcon, DuplicateIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { describeMix, drawn, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
+import { LAID, layerKinds } from "@/lib/layer-kinds";
+import { arrange, controlsOf, masksIn } from "@/lib/masks";
+import { describeMix, drawn, filesOf, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix, type Shown } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
 import { pictureSrc } from "@/lib/pictures";
-import type { Control, Point, Shape } from "@/lib/controls";
+import { placeOf, type Control, type Shape } from "@/lib/controls";
 import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
@@ -52,17 +54,23 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const above = picked < 0 ? stack.length : at + 1;
   const layer = stack.at(at) as Layer | undefined;
   const kind = layer && layerKinds[layer.id];
+  const controls = layer ? controlsOf(stack, at) : [];
   const full = stack.length >= MOST;
   const tuning =
     layer &&
     kind &&
-    tuningOf(kind.controls, layerValues(layer), (changes) => {
+    tuningOf(controls, layerValues(layer), (changes) => {
       const set = Object.fromEntries(Object.entries({ ...layer.set, ...changes }).filter((entry): entry is [string, string] => entry[1] !== null));
-      put({ layers: stack.with(at, { ...layer, set }) }, `${at} ${Object.keys(changes)}`);
+      // A layer that fills the frame has no outside. What it has is light and dark.
+      const by = changes.mask && stack[Number(changes.mask) - 1];
+      if (by && !set.maskType && layerKinds[by.id].fills) set.maskType = "luminance";
+      put({ layers: arrange(stack.with(at, { ...layer, set }), undefined, stack) }, `${at} ${Object.keys(changes)}`);
     });
+  /** Every layer by its number, to say which one goes where. */
+  const order: (number | Layer)[] = [...stack.keys()];
 
   /** The mix with a shader added over the open layer, or put in its place. */
-  const withKind = (id: string): Mix => (!layer ? mixFrom(id) : { ...mix, layers: picking === "swap" ? stack.with(at, { id, set: keep(layer) }) : stack.toSpliced(above, 0, { id, set: {} }) });
+  const withKind = (id: string): Mix => (!layer ? mixFrom(id) : { ...mix, layers: picking === "swap" ? arrange(stack.with(at, { id, set: keep(layer), ...(layer.off && masksIn(stack).has(at) && { off: true }) }), undefined, stack) : arrange(stack, order.toSpliced(above, 0, { id, set: {} })) });
   const shown = trial ? withKind(trial) : mix;
   const text = writeMix(shown).toString();
 
@@ -88,7 +96,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     open(!layer ? next.layers.length - 1 : picking === "swap" ? at : above, true);
   };
   const remove = (i: number) => {
-    put({ layers: stack.toSpliced(i, 1) });
+    put({ layers: arrange(stack, order.toSpliced(i, 1)) });
     open(Math.max(0, i > at ? at : at - 1), stack.length > 1);
   };
   const load = (next: string) => {
@@ -103,16 +111,15 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     load(draw(deck.current));
   };
 
-  const real = ({ id, ...rest }: Layer): MixLayer => {
-    const mine = { id, ...rest };
-    const values = layerValues(mine);
-    const props = layerProps(mine);
-    for (const control of layerKinds[id].controls) {
+  const real = (layer: Shown): MixLayer => {
+    const values = layerValues(layer);
+    const props = layerProps(layer);
+    for (const control of layerKinds[layer.id].controls) {
       const value = values[control.prop];
       if (control.type === "picture" && value === "own") props[control.prop] = own.picture?.url ?? pictureSrc(control.default);
       if (control.type === "shape" && logo && SVG_SHAPES.includes((value as Shape).type)) props[control.prop] = { ...(value as Shape), svgUrl: logo.url };
     }
-    return { id, props };
+    return { id: layer.id, props };
   };
   const layers = drawn(shown.layers).map(real);
 
@@ -131,7 +138,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     // Under the first effect, so that every effect works on it.
     const first = stack.findIndex(({ id }) => layerKinds[id].needs);
     const spot = first < 0 ? stack.length : first;
-    put({ layers: stack.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } }) });
+    put({ layers: arrange(stack, order.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } })) });
     pick(spot);
   });
 
@@ -155,8 +162,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   };
 
   const preset = presets.get(text);
-  const spot = held && tuning && (tuning.values[held] as Point | null);
+  const spot = held && tuning && placeOf(tuning.values[held]);
   const pieces = mixCode(mix, poster);
+  const files = filesOf(stack);
   const code = () => pieces.map((piece) => piece.text).join("");
 
   return (
@@ -191,12 +199,11 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
           shielded={dropping}
-          stuck={still}
+          stuck={still && "This browser has no WebGPU, so the mix cannot run here. The code still follows your layers."}
           over={
             <>
               {spot && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }} />}
               {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : "An effect needs a layer below it to work on."}</p>}
-              {still && layers.length > 0 && !dropping && <p role="status" className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-popover px-4 py-2 text-center text-label text-popover-foreground shadow-work">This browser has no WebGPU, so the mix cannot run here. The code still follows your layers.</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">Drop it into the mix</p>}
             </>
           }
@@ -236,7 +243,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                   at={at}
                   onPick={pick}
                   onMove={(from, to) => {
-                    put({ layers: stack.toSpliced(from, 1).toSpliced(to, 0, stack[from]) });
+                    put({ layers: arrange(stack, order.toSpliced(from, 1).toSpliced(to, 0, from)) });
                     pick(to);
                   }}
                   onHide={(i) => put({ layers: stack.with(i, { ...stack[i], off: !stack[i].off || undefined }) })}
@@ -254,12 +261,13 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                       <p className="truncate text-label text-muted-foreground first-letter:uppercase">{kind.kind}</p>
                     </div>
                     <button type="button" aria-label={`Swap ${kind.title} for another shader`} title="Swap for another shader" onClick={() => openPicker("swap")} className={small}><ShuffleIcon size={17} /></button>
-                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: stack.toSpliced(at + 1, 0, structuredClone(layer)) }), pick(at + 1))} className={small}><DuplicateIcon size={17} /></button>
+                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: arrange(stack, order.toSpliced(at + 1, 0, structuredClone(layer))) }), pick(at + 1))} className={small}><DuplicateIcon size={17} /></button>
                     <button type="button" aria-label={`Remove ${kind.title}`} title="Remove" onClick={() => remove(at)} className={cn(small, "lg:-mr-2")}><TrashIcon size={17} /></button>
                   </div>
                   <Tune
+                    moves
                     key={`${layer.id} ${at}`}
-                    controls={kind.controls}
+                    controls={controls}
                     tuning={tuning}
                     onHold={hold}
                     logo={logo}
@@ -278,9 +286,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
         <div className="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <ol className="space-y-8 text-body">
             <li>
-              <h3 className="font-medium">1. Add the frame it runs in</h3>
-              <p className="mt-1 mb-3 text-label text-muted-foreground"><Link href="/components/shader-stage" className="text-foreground underline underline-offset-4">Shader Stage</Link> starts the engine when it is about to be seen, holds still for people who want less motion, and stays put without WebGPU.</p>
-              <InstallLine slug="shader-stage" />
+              <h3 className="font-medium">1. Add {files.length > 1 ? "what it needs" : "the frame it runs in"}</h3>
+              <p className="mt-1 mb-3 text-label text-muted-foreground"><Link href="/components/shader-stage" className="text-foreground underline underline-offset-4">Shader Stage</Link> starts the engine when it is about to be seen, holds still for people who want less motion, and stays put without WebGPU.{files.length > 1 && ` ${files.length > 2 ? "The other files hold" : "The other file holds"} shader code that is yours to change.`}</p>
+              <InstallLine slug={files} />
             </li>
             <li>
               <h3 className="font-medium">2. Paste your mix</h3>
@@ -300,5 +308,5 @@ export function Mixer({ children }: { children: React.ReactNode }) {
 
 /** Takes any one out of a list. */
 const draw = (from: string[]) => from.splice(Math.floor(Math.random() * from.length), 1)[0];
-/** What a layer keeps when another shader takes its place: how it lies on the others. */
-const keep = ({ set }: Layer) => Object.fromEntries(Object.entries(set).filter(([prop]) => prop === "opacity" || prop === "blendMode"));
+/** What a layer keeps when another shader takes its place: where it is, and how it lies on the others. */
+const keep = ({ set }: Layer) => Object.fromEntries(Object.entries(set).filter(([prop]) => LAID.includes(prop)));

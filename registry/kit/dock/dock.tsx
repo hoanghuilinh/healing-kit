@@ -15,7 +15,7 @@ export interface DockItem {
 
 export interface DockProps extends Omit<React.ComponentProps<"nav">, "children"> {
   items: DockItem[];
-  /** Size of an item at rest, in pixels. */
+  /** Size of an item at rest, in pixels. Smaller when the screen is too narrow for the whole row. */
   size?: number;
   /** Size of the item under the pointer, relative to rest. */
   magnify?: number;
@@ -24,6 +24,11 @@ export interface DockProps extends Omit<React.ComponentProps<"nav">, "children">
   /** Space between items, in pixels. */
   gap?: number;
 }
+
+const onResize = (notify: () => void) => {
+  window.addEventListener("resize", notify);
+  return () => window.removeEventListener("resize", notify);
+};
 
 /** A row of shortcuts that swells under the pointer, a finger or the arrow keys. */
 export function Dock({
@@ -42,7 +47,9 @@ export function Dock({
   const [near, setNear] = React.useState(-1);
   const [stop, setStop] = React.useState(0);
   const count = items.length;
-  const step = size + gap;
+  const screen = React.useSyncExternalStore(onResize, () => document.documentElement.clientWidth, () => Infinity);
+  const tile = Math.min(size, Math.floor((screen - 24 - (count - 1) * gap) / count));
+  const step = tile + gap;
   const width = count * step - gap;
 
   React.useEffect(() => {
@@ -58,14 +65,14 @@ export function Dock({
     const paint = () => {
       // Place items by their size at rest, then push neighbors apart. No layout is read or written per item.
       const scales = nodes.map((_, i) => {
-        const away = Math.min(1, Math.abs(i * step + size / 2 - x) / (reach * step));
+        const away = Math.min(1, Math.abs(i * step + tile / 2 - x) / (reach * step));
         return 1 + (magnify - 1) * on * Math.cos((away * Math.PI) / 2) ** 2;
       });
-      const grown = scales.reduce((sum, s) => sum + (s - 1) * size, 0);
+      const grown = scales.reduce((sum, s) => sum + (s - 1) * tile, 0);
       let edge = -grown * Math.min(1, Math.max(0, x / width));
       const start = edge;
       nodes.forEach((node, i) => {
-        const w = size * scales[i];
+        const w = tile * scales[i];
         node.style.transform = `translateX(${(edge - i * step).toFixed(2)}px) scale(${scales[i].toFixed(4)})`;
         edge += w + gap;
       });
@@ -100,7 +107,7 @@ export function Dock({
     };
     paint();
     return () => cancelAnimationFrame(frame);
-  }, [count, size, gap, step, width, magnify, reach]);
+  }, [count, tile, gap, step, width, magnify, reach]);
 
   const follow = (event: React.PointerEvent) => {
     const x = event.clientX - row.current!.getBoundingClientRect().left;
@@ -126,7 +133,7 @@ export function Dock({
         role="toolbar"
         aria-label={label}
         className="relative flex items-end"
-        style={{ width, height: size, gap }}
+        style={{ width, height: tile, gap }}
         onPointerMove={follow}
         onPointerDown={follow}
         onPointerLeave={leave}
@@ -150,10 +157,10 @@ export function Dock({
                 setStop(i);
                 if (!event.currentTarget.matches(":focus-visible")) return;
                 setNear(i);
-                aim.current(i * step + size / 2);
+                aim.current(i * step + tile / 2);
               }}
               className="group relative grid shrink-0 origin-bottom place-items-center rounded-[28%] outline-none focus-visible:ring-3 focus-visible:ring-ring"
-              style={{ width: size, height: size }}
+              style={{ width: tile, height: tile }}
             >
               <span className="grid size-full place-items-center overflow-hidden rounded-[inherit] transition-[scale] duration-150 group-active:scale-92">
                 {item.icon}

@@ -442,6 +442,7 @@ export default {
     about: "Type from any Google font, drawn by the shader so every other layer can work on it. Here it holds a moving gradient.",
     tags: ["text", "type", "headline", "gradient text", "mask"],
     file: textFile,
+    says: "text",
     // Chữ là khuôn cho dải màu bên trong, nên màu của chữ không hiện ra.
     idle: ["color"],
     words: false,

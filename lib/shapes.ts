@@ -1,4 +1,5 @@
 import type { Shape } from "./controls";
+import { isMotion, readMotion, spanOf, writeMotion, type Swing } from "./motion";
 
 /** Một núm của hình. `default` là số gói shaders tự dùng khi code không ghi. */
 export interface Param {
@@ -8,6 +9,8 @@ export interface Param {
   max: number;
   step: number;
   default: number;
+  /** Chính nó là tốc độ, không tự chạy được. */
+  still?: boolean;
 }
 interface Kind {
   label: string;
@@ -15,18 +18,20 @@ interface Kind {
   params: Param[];
   /** Hình tự xoay khi vừa chọn. Khối tròn đều thì xoay cũng như không. */
   turns?: boolean;
+  /** Từng số của hình có tự chạy hay đi theo con trỏ được không. Gói shaders chỉ làm vậy với khối đặc. */
+  moves?: boolean;
 }
 
 const size = (key: string, label: string, value: number, max = 0.6, min = 0.02): Param => ({ key, label, min, max, step: 0.01, default: value });
 const angle = (key: string, label: string, value = 0): Param => ({ key, label, min: -180, max: 180, step: 1, default: value });
 const count = (key: string, label: string, value: number, min: number, max: number): Param => ({ key, label, min, max, step: 1, default: value });
 const part = (key: string, label: string, value: number, max = 100, min = 0, step = 1): Param => ({ key, label, min, max, step, default: value });
-const pace = part("speed", "Shape speed", 1, 4, 0, 0.1);
+const pace: Param = { ...part("speed", "Shape speed", 1, 4, 0, 0.1), still: true };
 const tilt = (x = 0, y = 0, z = 0) => [angle("rotX", "Lean", x), angle("rotY", "Turn", y), angle("rotZ", "Roll", z)];
 
 const flat = (label: string, ...params: Param[]): Kind => ({ label, family: "Flat", params: [...params, { ...angle("rotation", "Rotation"), min: 0, max: 360 }] });
-const solid = (label: string, ...params: Param[]): Kind => ({ label, family: "Solid", params, turns: true });
-const still = (label: string, ...params: Param[]): Kind => ({ label, family: "Solid", params });
+const still = (label: string, ...params: Param[]): Kind => ({ label, family: "Solid", params, moves: true });
+const solid = (label: string, ...params: Param[]): Kind => ({ ...still(label, ...params), turns: true });
 
 /** Hình của các shader vật liệu. */
 const MATERIAL: Record<string, Kind> = {
@@ -68,21 +73,22 @@ const MATERIAL: Record<string, Kind> = {
   gyroscope3D: still("Gyroscope", size("radius", "Radius", 0.34), size("width", "Ring width", 0.1, 0.25), { ...size("thickness", "Ring thickness", 0.028, 0.08, 0.004), step: 0.002 }, size("core", "Core", 0.14, 0.3, 0), pace, ...tilt(15)),
 
   svg: { label: "Your SVG, flat", family: "Your own", params: [] },
-  svgExtrude3D: { label: "Your SVG, solid", family: "Your own", turns: true, params: [size("depth", "Depth", 0.12, 0.4), { ...size("bevel", "Bevel", 0.02, 0.08, 0), step: 0.005 }, ...tilt(15, 30)] },
+  svgExtrude3D: { label: "Your SVG, solid", family: "Your own", turns: true, moves: true, params: [size("depth", "Depth", 0.12, 0.4), { ...size("bevel", "Bevel", 0.02, 0.08, 0), step: 0.005 }, ...tilt(15, 30)] },
 };
 
 const spin = (value: number) => part("spinY", "Spin", value, 1, -1, 0.01);
+const form = (label: string, ...params: Param[]): Kind => ({ label, family: "Solid", params });
 /** Hình của Form 3D, dùng thang số riêng từ 0 tới 100. */
 const WRAPPED: Record<string, Kind> = {
-  ribbon: still("Ribbon", part("angle", "Angle", 0, 360), part("twist", "Twist", 50), part("width", "Width", 40), part("thickness", "Thickness", 20), part("seed", "Seed", 0)),
-  sphere: still("Sphere", part("radius", "Radius", 60), spin(0.1)),
-  torus: still("Torus", part("outerRadius", "Radius", 60), part("tubeRadius", "Tube", 25), angle("rotX", "Lean", -90), spin(0.05)),
-  box: still("Box", part("sizeX", "Width", 50), part("sizeY", "Height", 50), part("sizeZ", "Depth", 50), part("rounding", "Rounding", 20), angle("rotX", "Lean", 15), spin(0.1)),
-  capsule: still("Capsule", part("radius", "Radius", 25), part("height", "Length", 80), angle("rotX", "Lean"), spin(0.1)),
-  mobius: still("Mobius strip", part("ringRadius", "Radius", 60), part("halfWidth", "Width", 30), part("thickness", "Thickness", 8), angle("rotX", "Lean", -30), spin(0.05)),
+  ribbon: form("Ribbon", part("angle", "Angle", 0, 360), part("twist", "Twist", 50), part("width", "Width", 40), part("thickness", "Thickness", 20), part("seed", "Seed", 0)),
+  sphere: form("Sphere", part("radius", "Radius", 60), spin(0.1)),
+  torus: form("Torus", part("outerRadius", "Radius", 60), part("tubeRadius", "Tube", 25), angle("rotX", "Lean", -90), spin(0.05)),
+  box: form("Box", part("sizeX", "Width", 50), part("sizeY", "Height", 50), part("sizeZ", "Depth", 50), part("rounding", "Rounding", 20), angle("rotX", "Lean", 15), spin(0.1)),
+  capsule: form("Capsule", part("radius", "Radius", 25), part("height", "Length", 80), angle("rotX", "Lean"), spin(0.1)),
+  mobius: form("Mobius strip", part("ringRadius", "Radius", 60), part("halfWidth", "Width", 30), part("thickness", "Thickness", 8), angle("rotX", "Lean", -30), spin(0.05)),
 };
 
-const TURNING = { type: "auto-animate", mode: "loop", outputMin: 0, outputMax: 360, speed: 0.1, easing: "linear" };
+const TURNING: Swing = { type: "auto-animate", mode: "loop", outputMin: 0, outputMax: 360, speed: 0.1, easing: "linear" };
 
 export const SVG_SHAPES = ["svg", "svgExtrude3D"];
 /** Mẫu để thử, trước khi người dùng chọn file của mình. */
@@ -104,21 +110,28 @@ export function shapeOf(base: Shape, type: string): Shape {
   };
 }
 
-/** "torus3D radius_0.3 tube_0.1": tên hình rồi những số khác với lúc vừa chọn. */
+/** Thước của một con số trong hình, để núm chuyển động dùng. */
+export const trackOf = ({ key: prop, min, max, step }: Param) => ({ prop, min, max, step });
+
+const word = (value: unknown) => (isMotion(value) ? writeMotion(value).replaceAll(" ", "~") : String(value));
+/** "torus3D radius_0.3 rotY_loop~0~360~0.1~linear": tên hình rồi những số khác với lúc vừa chọn. */
 export function writeShape(base: Shape, shape: Shape) {
   const start = shapeOf(base, shape.type);
-  const changed = paramsOf(shape).filter(({ key, default: own }) => typeof shape[key] === "number" && shape[key] !== (start[key] ?? own));
-  return [shape.type, ...changed.map(({ key }) => `${key}_${shape[key]}`)].join(" ");
+  const changed = paramsOf(shape).filter(({ key, default: own }) => word(shape[key] ?? own) !== word(start[key] ?? own));
+  return [shape.type, ...changed.map(({ key }) => `${key}_${word(shape[key])}`)].join(" ");
 }
 
 export function readShape(base: Shape, text: string): Shape {
   const [type, ...words] = text.split(" ");
   if (!Object.hasOwn(shapesLike(base), type)) return base;
   const shape = { ...shapeOf(base, type) };
-  for (const word of words) {
-    const [key, number] = word.split("_");
+  for (const one of words) {
+    const [key, raw] = one.split("_");
     const param = paramsOf(shape).find((p) => p.key === key);
-    if (param && number && Number.isFinite(Number(number))) shape[key] = Math.min(param.max, Math.max(param.min, Number(number)));
+    if (!param || !raw) continue;
+    const motion = shapesLike(base)[type].moves && !param.still && readMotion(raw.replaceAll("~", " "), spanOf(trackOf(param)));
+    if (motion) shape[key] = motion;
+    else if (Number.isFinite(Number(raw))) shape[key] = Math.min(param.max, Math.max(param.min, Number(raw)));
   }
   return shape;
 }

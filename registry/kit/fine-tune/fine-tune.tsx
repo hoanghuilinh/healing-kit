@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -199,8 +200,9 @@ export function FineTune({ label, value, defaultValue = 0, onValueChange, min = 
       setTyped(null);
       set(to);
     } else if (event.key === "Enter") {
-      enter();
-      requestAnimationFrame(() => input.current?.select());
+      // Selected at once, or the next key someone types comes before the selection and is lost to it.
+      flushSync(enter);
+      input.current!.select();
     } else if (event.key === "Escape" && typed !== null) {
       event.stopPropagation();
       setTyped(null);

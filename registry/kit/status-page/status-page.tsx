@@ -357,7 +357,7 @@ export function StatusPage({ brand, home = "/", services, incidents, checked, as
           const late = one.next ? now - Date.parse(one.next) : 0;
           const told = [...(one.news ?? []), { at: one.from, text: "It began." }].toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at));
           return (
-            <section key={one.from} aria-label={one.title} className="mt-16 grid gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_18rem]">
+            <section key={one.from} aria-label={one.title} className="mt-16 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_18rem]">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-balance">{one.what}</h2>
                 <ol className="mt-6">

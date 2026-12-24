@@ -347,6 +347,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -766,6 +771,7 @@
         "prop": "curtainCount",
         "label": "Curtains",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 4,
@@ -776,6 +782,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": -10,
         "max": 10,
@@ -826,6 +833,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1035,6 +1043,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1045,6 +1054,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -1195,7 +1205,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -1842,6 +1851,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1852,6 +1862,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -2095,7 +2106,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -2327,6 +2337,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -2337,6 +2348,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -2552,6 +2564,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -2840,6 +2853,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Flock",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -3351,6 +3365,124 @@
       "picture": 1
     }
   },
+  "break-and-mend": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "period",
+        "label": "Cycle",
+        "group": "Options",
+        "type": "range",
+        "min": 2,
+        "max": 12,
+        "step": 0.1,
+        "default": 6
+      },
+      {
+        "prop": "shards",
+        "label": "Shards",
+        "group": "Options",
+        "type": "range",
+        "min": 3,
+        "max": 20,
+        "step": 1,
+        "default": 7
+      },
+      {
+        "prop": "spread",
+        "label": "Spread",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.3,
+        "step": 0.01,
+        "default": 0.25
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "BreakAndMend",
+      "at": [
+        4647,
+        4673
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "...",
+          4661,
+          4670
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "period",
+        "group": "Options",
+        "description": "How long it takes to break and mend once, in seconds",
+        "type": "number",
+        "default": "6"
+      },
+      {
+        "name": "shards",
+        "group": "Options",
+        "description": "How many shards there are from top to bottom",
+        "type": "number",
+        "default": "7"
+      },
+      {
+        "name": "spread",
+        "group": "Options",
+        "description": "How far they fly apart",
+        "type": "number",
+        "default": "0.25"
+      },
+      {
+        "name": "speed",
+        "group": "Animation",
+        "description": "How fast time runs. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { cycle, easeInOut, hash22, rotate2 } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/arches.webp\";\n\n// Adapted from Shatter, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// The pane is cut into cells around scattered points. Every cycle gets a new `seed`, so it never breaks the same way twice.\n// For each pixel, the loop asks which shard has moved on top of it, and reads the picture where that shard came from.\nconst breakAndMend = defineShader({\n  name: \"BreakAndMend\",\n  props: {\n    period: { default: 6, description: \"How long it takes to break and mend once, in seconds\", ui: { type: \"range\", min: 2, max: 12, step: 0.1, label: \"Cycle\" } },\n    shards: { default: 7, description: \"How many shards there are from top to bottom\", ui: { type: \"range\", min: 3, max: 20, step: 1, label: \"Shards\" } },\n    spread: { default: 0.25, description: \"How far they fly apart\", ui: { type: \"range\", min: 0, max: 0.3, step: 0.01, label: \"Spread\" } },\n  },\n  inputs: { cycle, easeInOut, hash22, rotate2 },\n  helpers: wgsl`\n    // The cell nearest to q, and how close q is to its edge.\n    fn nearestCell(q: vec2f, seed: f32) -> vec3f {\n      let base = floor(q);\n      var best = vec2f(0.0);\n      var d1 = 1e9;\n      var d2 = 1e9;\n      for (var j = -1; j <= 1; j++) {\n        for (var i = -1; i <= 1; i++) {\n          let c = base + vec2f(f32(i), f32(j));\n          let d = length(q - (c + hash22(c + seed)));\n          if (d < d1) { d2 = d1; d1 = d; best = c; } else if (d < d2) { d2 = d; }\n        }\n      }\n      return vec3f(best, d2 - d1);\n    }\n  `,\n  effect: wgsl`\n    let c = cycle(time, period);\n    let k = easeInOut(sin(c.phase * 3.14159265));\n    let scale = vec2f(aspect, 1.0) * shards;\n    let gp = uv * scale;\n    let base = floor(gp);\n    var out = vec4f(0.0);\n    var nearest = 1e9;\n    // How many cells away a shard can have come from.\n    let reach = 2 + i32(ceil(spread * shards * k * 1.4));\n    for (var j = -reach; j <= reach; j++) {\n      for (var i = -reach; i <= reach; i++) {\n        let q = base + vec2f(f32(i), f32(j));\n        let fp = q + hash22(q + c.seed);\n        let rnd = hash22(q * 1.7 + c.seed);\n        let away = normalize(fp - scale * 0.5 + vec2f(1e-4));\n        let offset = away * spread * shards * k * (0.4 + rnd.y);\n        // A cheap test first: no part of a shard is further than this from its point.\n        let fromSeed = gp - fp - offset;\n        if (dot(fromSeed, fromSeed) > 2.0) { continue; }\n        let angle = (rnd.x - 0.5) * 2.5 * k;\n        let local = rotate2(fromSeed, -angle) + fp;\n        let cell = nearestCell(local, c.seed);\n        if (all(cell.xy == q) && rnd.y < nearest) {\n          nearest = rnd.y;\n          let tilt = vec2f(cos(angle), sin(angle)) * k * 0.02;\n          let px = textureSampleLevel(childTexture, childSampler, local / scale + tilt, 0.0);\n          let edge = 1.0 - smoothstep(0.0, 0.06, cell.z);\n          out = vec4f(px.rgb + edge * 0.35 * k, px.a);\n        }\n      }\n    }\n    return out;\n  `,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof breakAndMend extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function BreakAndMend(props: Look) {\n  return <CustomShader src={breakAndMend} {...props} />;\n}\n\nexport interface BreakAndMendShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** The picture breaks into shards, they drift apart, and then it all goes back together. Never the same cracks twice. */\nexport function BreakAndMendShader({ ref, className, children, paused, src = photo, alt, ...look }: BreakAndMendShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#14110f]\", className)}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <BreakAndMend {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default BreakAndMendShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst BreakAndMendShader = lazy(() => import(\"@/components/ui/break-and-mend-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <BreakAndMendShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "BreakAndMendShader",
+      "at": [
+        399,
+        453
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          419,
+          450
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.break-and-mend&1.url=arches&bg=14110f",
+      "at": 2,
+      "picture": 1
+    }
+  },
   "brick-pattern": {
     "uses": [
       "shader-stage"
@@ -3434,6 +3566,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -3454,6 +3587,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -3471,6 +3605,7 @@
             ]
           }
         },
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -3673,6 +3808,7 @@
         "prop": "brightness",
         "label": "Brightness",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -3683,6 +3819,7 @@
         "prop": "contrast",
         "label": "Contrast",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -3919,6 +4056,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Surface",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -4153,7 +4291,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.27,\n  tube: 0.12,\n  rotX: 58,\n  rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -24, outputMax: 24, speed: 0.3 },\n}"
       }
@@ -4191,8 +4329,10 @@
         "label": "Center",
         "group": "Position",
         "type": "point",
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "mouse-position",
+          "smoothing": 0.2
+        }
       },
       {
         "prop": "strength",
@@ -4287,7 +4427,7 @@
         "group": "Position",
         "description": "The center point of the bulge effect",
         "type": "{ x: number, y: number }",
-        "default": "moving"
+        "default": "{ type: \"mouse-position\", smoothing: 0.2 }"
       },
       {
         "name": "strength",
@@ -4748,7 +4888,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"cube3D\",\n  sizeX: 0.24,\n  sizeY: 0.24,\n  sizeZ: 0.24,\n  rounding: 0.06,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.12, easing: \"linear\" },\n}"
       }
@@ -5101,7 +5241,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -5451,6 +5590,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -6158,6 +6298,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Studio",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -6358,7 +6499,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"blob3D\", radius: 0.31, wobble: 0.08, wobbliness: 4, speed: 0.6 }"
       }
@@ -6514,6 +6655,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -6651,6 +6797,139 @@
       "at": 2
     }
   },
+  "click-ripples": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Options",
+        "type": "color",
+        "default": "#d8432c"
+      },
+      {
+        "prop": "width",
+        "label": "Width",
+        "group": "Options",
+        "type": "range",
+        "min": 0.002,
+        "max": 0.08,
+        "step": 0.001,
+        "default": 0.012
+      },
+      {
+        "prop": "fill",
+        "label": "Fill",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.4
+      },
+      {
+        "prop": "speed",
+        "label": "Ring speed",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.25
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "ClickRipples",
+      "at": [
+        2828,
+        2908
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "color",
+          2842,
+          2857
+        ],
+        [
+          "width",
+          2858,
+          2871
+        ],
+        [
+          "fill",
+          2872,
+          2882
+        ],
+        [
+          "speed",
+          2883,
+          2895
+        ],
+        [
+          "...",
+          2896,
+          2905
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "color",
+        "group": "Options",
+        "description": "Color of the rings",
+        "type": "string",
+        "default": "\"#d8432c\""
+      },
+      {
+        "name": "width",
+        "group": "Options",
+        "description": "How wide a ring is, as a part of the height",
+        "type": "number",
+        "default": "0.012"
+      },
+      {
+        "name": "fill",
+        "group": "Options",
+        "description": "How much color stays inside a ring",
+        "type": "number",
+        "default": "0.4"
+      },
+      {
+        "name": "speed",
+        "group": "Options",
+        "description": "How fast a ring grows",
+        "type": "number",
+        "default": "0.25"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, events, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAwCdASoYABIAPrVMoEsnJCMhsBgIAOAWiWUAs4AVRJi7SBAUAAD+8NGY9FGLf6Hjfblb0vTDKS6XIZVft+CKdvNiCREBMQvH0XQglm4LlzIj9v8wAA==\";\n\n// Adapted from ClickRipples, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `events` keeps the last eight presses. For each one, e.xy is where it was and e.z how many seconds ago.\nconst clickRipples = defineShader({\n  name: \"ClickRipples\",\n  props: {\n    color: { default: \"#ffffff\", description: \"Color of the rings\", ui: { type: \"color\", label: \"Color\" } },\n    width: { default: 0.006, description: \"How wide a ring is, as a part of the height\", ui: { type: \"range\", min: 0.002, max: 0.08, step: 0.001, label: \"Width\" } },\n    fill: { default: 0, description: \"How much color stays inside a ring\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Fill\" } },\n    speed: { default: 0.5, description: \"How fast a ring grows\", ui: { type: \"range\", min: 0.1, max: 2, step: 0.01, label: \"Ring speed\" } },\n  },\n  inputs: { clicks: events(\"click\", { max: 8, maxAge: 3 }) },\n  paint: wgsl`\n    var c = 0.0;\n    for (var i = 0; i < 8; i++) {\n      let e = clicks(i);\n      if (e.z < 0.0) { continue; }\n      let d = length((uv - e.xy) * vec2f(aspect, 1.0)) - e.z * speed;\n      let ring = 1.0 - smoothstep(width * 0.5, width * 0.5 + 0.003, abs(d));\n      let inside = 1.0 - smoothstep(0.0, 0.003, d);\n      c += max(ring, inside * fill) * exp(-e.z * 1.5);\n    }\n    return vec4f(color.rgb, clamp(c, 0.0, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof clickRipples extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function ClickRipples(props: Look) {\n  return <CustomShader src={clickRipples} {...props} />;\n}\n\nexport interface ClickRipplesShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Press anywhere and a ring opens from there. Eight at once, so a drumroll works too. */\nexport function ClickRipplesShader({ ref, className, children, paused, ...look }: ClickRipplesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f3e2cb]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <ClickRipples color=\"#d8432c\" width={0.012} fill={0.4} speed={0.25} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ClickRipplesShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst ClickRipplesShader = lazy(() => import(\"@/components/ui/click-ripples-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <ClickRipplesShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </ClickRipplesShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "ClickRipplesShader",
+      "at": [
+        312,
+        374
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          332,
+          373
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=click-ripples&bg=f3e2cb",
+      "at": 1
+    }
+  },
   "color-wheel": {
     "uses": [
       "shader-stage"
@@ -6732,6 +7011,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -7010,6 +7290,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -7020,6 +7301,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -7030,6 +7312,7 @@
         "prop": "speedRandomness",
         "label": "Speed randomness",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -7981,6 +8264,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -8309,6 +8597,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -9136,7 +9429,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"gem3D\",\n  radius: 0.34,\n  height: 0.34,\n  facets: 8,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -9264,6 +9557,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -9274,6 +9568,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -9399,6 +9694,77 @@
     "mix": {
       "text": "mix=curl-noise",
       "at": 1
+    }
+  },
+  "cursor-heat": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "strength",
+        "label": "Heat",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "CursorHeat",
+      "at": [
+        2256,
+        2293
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "strength",
+          2268,
+          2280
+        ],
+        [
+          "...",
+          2281,
+          2290
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "strength",
+        "group": "Options",
+        "description": "How hot it gets",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, pointerTrail, wgsl } from \"shaders/std\";\nimport { blackbody } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\";\n\n// Adapted from CursorHeat, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `pointerTrail` remembers where the pointer has been and lets it fade. `blackbody` turns that into the colors of hot metal: red, then orange, then nearly white.\nconst cursorHeat = defineShader({\n  name: \"CursorHeat\",\n  props: {\n    strength: { default: 0.8, description: \"How hot it gets\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Heat\" } },\n  },\n  inputs: { blackbody, trail: pointerTrail({ decay: 0.7, radius: 0.05 }) },\n  effect: wgsl`\n    let h = trail(uv).x * strength;\n    return vec4f(child.rgb + blackbody(h) * h, child.a);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof cursorHeat extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function CursorHeat(props: Look) {\n  return <CustomShader src={cursorHeat} {...props} />;\n}\n\nexport interface CursorHeatShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** The pointer is a hot poker. Whatever it passes over glows red, then orange, then cools down again. */\nexport function CursorHeatShader({ ref, className, children, paused, src = photo, alt, ...look }: CursorHeatShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <CursorHeat strength={1} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CursorHeatShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst CursorHeatShader = lazy(() => import(\"@/components/ui/cursor-heat-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <CursorHeatShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "CursorHeatShader",
+      "at": [
+        394,
+        446
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          412,
+          443
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.cursor-heat&1.url=night",
+      "at": 2,
+      "picture": 1
     }
   },
   "cursor-ripples": {
@@ -9782,6 +10148,134 @@
       "at": 1
     }
   },
+  "curtain": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "wind",
+        "label": "Wind",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.6
+      },
+      {
+        "prop": "gather",
+        "label": "Gather",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.4,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "sheen",
+        "label": "Sheen",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "Curtain",
+      "at": [
+        5008,
+        5053
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "gather",
+          5017,
+          5029
+        ],
+        [
+          "wind",
+          5030,
+          5040
+        ],
+        [
+          "...",
+          5041,
+          5050
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "wind",
+        "group": "Options",
+        "description": "How strong the breeze is",
+        "type": "number",
+        "default": "0.6"
+      },
+      {
+        "name": "gather",
+        "group": "Options",
+        "description": "How much of its width goes into folds. It hangs itself again when this changes",
+        "type": "number",
+        "default": "0.3"
+      },
+      {
+        "name": "sheen",
+        "group": "Options",
+        "description": "How much light runs along the folds",
+        "type": "number",
+        "default": "0.3"
+      },
+      {
+        "name": "speed",
+        "group": "Animation",
+        "description": "How fast time runs. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, op, rasterize, simulate, wgsl } from \"shaders/std\";\nimport { fresnel, noise3 } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/tide.webp\";\n\n// Adapted from Curtain, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// The cloth is a grid of 48 by 36 points. The first kernel lets each point fall, sway and be pushed. The second runs twelve times a frame and keeps neighbors at the right distance.\n// A point holds its place in x and y, its depth in z, and in w whether it is pinned. The top row is.\nconst cloth = simulate.grid({\n  resolution: [48, 36],\n  history: 2,\n  precision: \"full\",\n  init: wgsl`\n    // Pinned closer together than the cloth is wide, the rest of it has to go somewhere: into folds.\n    let x = 0.5 + (cellUV.x - 0.5) * 0.92 * (1.0 - gather);\n    let z = 0.5 + sin(cellUV.x * 30.0) * 0.06 * sqrt(gather * (1.0 - gather));\n    return vec4f(x, 0.02 + cellUV.y * 0.9, z, select(0.0, 1.0, cell.y == 0));\n  `,\n  step: [\n    op.kernel(wgsl`\n      let c = read(cell);\n      if (c.w > 0.5) { return c; }\n      let before = readPrev(cell);\n      let breeze = wind * noise3(vec3f(c.xy * 3.0, time * 0.3));\n      var push = vec3f(0.0);\n      let toPointer = c.xy - pointer;\n      let d = length(toPointer * vec2f(aspect, 1.0));\n      if (d < 0.2) { push = vec3f(normalize(toPointer + vec2f(1e-5)) * 0.4, 0.6) * pow(1.0 - d / 0.2, 2.0) * length(pointerVelocity); }\n      let accel = vec3f(breeze * 0.3, 0.9, breeze) + push * 20.0;\n      let next = c.xyz + (c.xyz - before.xyz) * 0.985 + accel * dt * dt;\n      return vec4f(next, c.w);\n    `),\n    op.kernel(\n      wgsl`\n        let c = read(cell);\n        if (c.w > 0.5) { return c; }\n        let restX = 0.92 / f32(gridSize.x - 1);\n        let restY = 0.9 / f32(gridSize.y - 1);\n        var shift = vec3f(0.0);\n        var n = 0.0;\n        var sides = array<vec2i, 4>(vec2i(1, 0), vec2i(-1, 0), vec2i(0, 1), vec2i(0, -1));\n        for (var k = 0; k < 4; k++) {\n          let other = cell + sides[k];\n          if (other.x < 0 || other.y < 0 || other.x >= gridSize.x || other.y >= gridSize.y) { continue; }\n          let rest = select(restY, restX, sides[k].y == 0);\n          let apart = read(other).xyz - c.xyz;\n          let far = max(length(apart), 1e-5);\n          shift += apart * (1.0 - rest / far) * 0.5;\n          n += 1.0;\n        }\n        return vec4f(c.xyz + shift / max(n, 1.0), c.w);\n      `,\n      { iterations: 12 },\n    ),\n  ],\n});\n\nconst curtain = defineShader({\n  name: \"Curtain\",\n  props: {\n    wind: { default: 0.4, description: \"How strong the breeze is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Wind\" } },\n    gather: { default: 0.12, description: \"How much of its width goes into folds. It hangs itself again when this changes\", ui: { type: \"range\", min: 0, max: 0.4, step: 0.01, label: \"Gather\" } },\n    sheen: { default: 0.3, description: \"How much light runs along the folds\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Sheen\" } },\n  },\n  inputs: { noise3, fresnel, cloth, sheet: rasterize(cloth) },\n  effect: wgsl`\n    let s = sheet(uv);\n    if (s.w < 0.5) { return vec4f(0.0); }\n    let n = sheet.normal(uv).xyz;\n    let base = textureSampleLevel(childTexture, childSampler, s.xy, 0.0);\n    let lit = 0.45 + 0.6 * max(dot(n, normalize(vec3f(-0.5, 0.4, 0.8))), 0.0);\n    let rim = fresnel(abs(n.z), 0.04) * sheen;\n    return vec4f(base.rgb / max(base.a, 0.0001) * lit + rim, 1.0);\n  `,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof curtain extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function Curtain(props: Look) {\n  return <CustomShader src={curtain} {...props} />;\n}\n\nexport interface CurtainShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Your picture printed on a cloth that hangs from its top edge. It sways a little, and it gives way when you brush past. */\nexport function CurtainShader({ ref, className, children, paused, src = photo, alt, ...look }: CurtainShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#d9c7ae]\", className)}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <Curtain gather={0.3} wind={0.6} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CurtainShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst CurtainShader = lazy(() => import(\"@/components/ui/curtain-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <CurtainShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "CurtainShader",
+      "at": [
+        387,
+        436
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          402,
+          433
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.curtain&1.url=tide&bg=d9c7ae",
+      "at": 2,
+      "picture": 1
+    }
+  },
   "data-mosh": {
     "uses": [
       "shader-stage"
@@ -9851,6 +10345,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -10214,7 +10709,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -10384,6 +10878,7 @@
         "prop": "chromatic",
         "label": "Chromatic",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -10864,6 +11359,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -10874,6 +11370,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -11000,6 +11497,111 @@
     "mix": {
       "text": "mix=dot-grid&bg=0c1220",
       "at": 1
+    }
+  },
+  "dreamy-focus": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "focus",
+        "label": "Focus height",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.62
+      },
+      {
+        "prop": "softness",
+        "label": "Softness",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 40
+      },
+      {
+        "prop": "glow",
+        "label": "Glow",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.6
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "DreamyFocus",
+      "at": [
+        2673,
+        2711
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "focus",
+          2686,
+          2698
+        ],
+        [
+          "...",
+          2699,
+          2708
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "focus",
+        "group": "Options",
+        "description": "Where the sharp band is, from 0 at the top to 1 at the bottom",
+        "type": "number",
+        "default": "0.62"
+      },
+      {
+        "name": "softness",
+        "group": "Options",
+        "description": "How blurred everything else is",
+        "type": "number",
+        "default": "40"
+      },
+      {
+        "name": "glow",
+        "group": "Options",
+        "description": "How much the bright parts glow outside the band",
+        "type": "number",
+        "default": "0.6"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { bloom, blur, child, defineShader, p, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/corner.webp\";\n\n// Adapted from DreamyFocus, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `blur` and `bloom` are done by the engine, once each. The rest is one question per pixel: how far is it from the sharp band?\nconst dreamyFocus = defineShader({\n  name: \"DreamyFocus\",\n  props: {\n    focus: { default: 0.5, description: \"Where the sharp band is, from 0 at the top to 1 at the bottom\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Focus height\" } },\n    softness: { default: 40, description: \"How blurred everything else is\", ui: { type: [\"range\", \"map\"], min: 0, max: 100, step: 1, label: \"Softness\" } },\n    glow: { default: 0.6, description: \"How much the bright parts glow outside the band\", ui: { type: \"range\", min: 0, max: 2, step: 0.01, label: \"Glow\" } },\n  },\n  inputs: { soft: blur(child, { radius: p(\"softness\") }), halo: bloom(child, { threshold: 0.7, radius: 40 }) },\n  effect: wgsl`\n    let band = smoothstep(0.05, 0.3, abs(uv.y - focus));\n    let base = mix(child, soft(uv), band);\n    return vec4f(base.rgb + halo(uv).rgb * glow * band, base.a);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof dreamyFocus extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function DreamyFocus(props: Look) {\n  return <CustomShader src={dreamyFocus} {...props} />;\n}\n\nexport interface DreamyFocusShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** One band of the picture stays sharp, the rest goes soft and glows. Large things start to look like toys. */\nexport function DreamyFocusShader({ ref, className, children, paused, src = photo, alt, ...look }: DreamyFocusShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <DreamyFocus focus={0.62} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default DreamyFocusShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst DreamyFocusShader = lazy(() => import(\"@/components/ui/dreamy-focus-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <DreamyFocusShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "DreamyFocusShader",
+      "at": [
+        396,
+        449
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          415,
+          446
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.dreamy-focus&1.url=corner",
+      "at": 2,
+      "picture": 1
     }
   },
   "drop-shadow": {
@@ -11463,6 +12065,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -11844,7 +12451,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"flowerSDF\", radius: 0.36, sides: 8, innerRatio: 0.55 }"
       }
@@ -12220,6 +12827,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -12344,6 +12952,7 @@
         "prop": "exposure",
         "label": "Exposure",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 8,
@@ -12462,6 +13071,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -12472,6 +13082,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -12966,6 +13577,131 @@
       "picture": 1
     }
   },
+  "fireflies": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffd966"
+      },
+      {
+        "prop": "size",
+        "label": "Size",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 3,
+        "step": 0.05,
+        "default": 0.7
+      },
+      {
+        "prop": "pull",
+        "label": "Pull",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "Fireflies",
+      "at": [
+        3708,
+        3766
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "size",
+          3719,
+          3729
+        ],
+        [
+          "blendMode",
+          3730,
+          3753
+        ],
+        [
+          "...",
+          3754,
+          3763
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "color",
+        "group": "Options",
+        "description": "Color of the light",
+        "type": "string",
+        "default": "\"#ffd966\""
+      },
+      {
+        "name": "size",
+        "group": "Options",
+        "description": "How large the lights are",
+        "type": "number",
+        "default": "0.7"
+      },
+      {
+        "name": "pull",
+        "group": "Options",
+        "description": "How much they want to be near the pointer. 0 and they do not care",
+        "type": "number",
+        "default": "0.5"
+      },
+      {
+        "name": "speed",
+        "group": "Animation",
+        "description": "How fast time runs. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { buffer, defineShader, kernel, pass, struct, wgsl } from \"shaders/std\";\nimport { hash22, noise2 } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/meadow.webp\";\n\n// Adapted from Fireflies, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// Sixty four flies live in a `buffer` on the graphics card. `seed` puts them down once, `move` flies them every frame, and `lights` draws them at half the size.\n// Everything around them is black, so `blendMode=\"linearDodge\"` or \"screen\" leaves only the light.\nconst Fly = struct(\"Fly\", { pos: \"vec2f\", vel: \"vec2f\", glow: \"f32\" });\n\nconst fireflies = defineShader({\n  name: \"Fireflies\",\n  props: {\n    color: { default: \"#ffd966\", description: \"Color of the light\", ui: { type: \"color\", label: \"Color\" } },\n    size: { default: 1, description: \"How large the lights are\", ui: { type: \"range\", min: 0.2, max: 3, step: 0.05, label: \"Size\" } },\n    pull: { default: 0.5, description: \"How much they want to be near the pointer. 0 and they do not care\", ui: { type: \"range\", min: 0, max: 2, step: 0.01, label: \"Pull\" } },\n  },\n  inputs: {\n    hash22,\n    noise2,\n    flies: buffer(Fly, 64),\n    seed: kernel(\n      wgsl`\n        let r = hash22(vec2f(f32(index), 3.7));\n        flies[index] = Fly(r, vec2f(0.0), hash22(r).x);\n      `,\n      { over: \"flies\", when: \"init\" },\n    ),\n    move: kernel(\n      wgsl`\n        var f = flies[index];\n        let wander = vec2f(noise2(f.pos * 3.0 + time * 0.2), noise2(f.pos * 3.0 - time * 0.2));\n        f.vel = f.vel * 0.96 + (wander * 0.3 + (pointer - f.pos) * pull * 0.2) * dt;\n        f.pos = clamp(f.pos + f.vel * dt, vec2f(0.0), vec2f(1.0));\n        f.glow = 0.5 + 0.5 * sin(time * 3.0 + f32(index));\n        flies[index] = f;\n      `,\n      { over: \"flies\" },\n    ),\n    lights: pass(\n      wgsl`\n        var c = 0.0;\n        let near = 0.0004 * size * size;\n        for (var i = 0u; i < 64u; i++) {\n          let f = flies[i];\n          let d = length((uv - f.pos) * vec2f(aspect, 1.0));\n          c += f.glow * near / (d * d + near);\n        }\n        return vec4f(color.rgb * c, 1.0);\n      `,\n      { scale: 0.5 },\n    ),\n  },\n  paint: wgsl`return lights(uv);`,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof fireflies extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function Fireflies(props: Look) {\n  return <CustomShader src={fireflies} {...props} />;\n}\n\nexport interface FirefliesShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Sixty four fireflies over a meadow at night. They drift about on their own and come to see what the pointer is. */\nexport function FirefliesShader({ ref, className, children, paused, src = photo, alt, ...look }: FirefliesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      warmup={2500}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <Fireflies size={0.7} blendMode=\"linearDodge\" {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default FirefliesShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst FirefliesShader = lazy(() => import(\"@/components/ui/fireflies-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <FirefliesShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "FirefliesShader",
+      "at": [
+        391,
+        442
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          408,
+          439
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.fireflies&1.url=meadow",
+      "at": 2,
+      "picture": 1
+    }
+  },
   "flip": {
     "uses": [
       "shader-stage"
@@ -13380,6 +14116,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -13390,6 +14127,7 @@
         "prop": "evolutionSpeed",
         "label": "Evolution speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -13400,6 +14138,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -13689,6 +14428,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -13922,6 +14666,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 10,
@@ -13942,6 +14687,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -14158,6 +14904,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -14431,6 +15178,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Field",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 999,
@@ -14751,6 +15499,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -10,
         "max": 10,
@@ -14809,7 +15558,7 @@
       {
         "name": "shape3d",
         "group": "Shape",
-        "description": "3D shape and its parameters",
+        "description": "3D shape and its parameters. If its type changes while it runs, set shape3dType to the new one too",
         "type": "object",
         "default": "{ type: \"ribbon\", angle: 18, twist: 46, width: 58, thickness: 12, seed: 0 }"
       },
@@ -14923,6 +15672,7 @@
         "prop": "octaves",
         "label": "Octaves",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 8,
@@ -14953,6 +15703,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -14973,6 +15724,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -15341,6 +16093,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -15552,7 +16305,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"octahedron3D\",\n  radius: 0.42,\n  rotX: 14,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -15673,6 +16426,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -15683,6 +16437,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -15832,6 +16587,190 @@
       "at": 1
     }
   },
+  "galaxy-drift": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "stars",
+        "label": "Stars",
+        "group": "Options",
+        "type": "range",
+        "min": 5000,
+        "max": 100000,
+        "step": 1000,
+        "default": 80000
+      },
+      {
+        "prop": "twist",
+        "label": "Arm twist",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 8,
+        "step": 0.1,
+        "default": 3
+      },
+      {
+        "prop": "width",
+        "label": "Arm width",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.8
+      },
+      {
+        "prop": "tilt",
+        "label": "Tilt",
+        "group": "Options",
+        "type": "range",
+        "min": 4,
+        "max": 90,
+        "step": 1,
+        "default": 30
+      },
+      {
+        "prop": "clouds",
+        "label": "Clouds",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.6
+      },
+      {
+        "prop": "core",
+        "label": "Middle",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffd9a6"
+      },
+      {
+        "prop": "rim",
+        "label": "Rim",
+        "group": "Options",
+        "type": "color",
+        "default": "#7f8cff"
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Options",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "GalaxyDrift",
+      "at": [
+        5714,
+        5753
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "stars",
+          5727,
+          5740
+        ],
+        [
+          "...",
+          5741,
+          5750
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "stars",
+        "group": "Options",
+        "description": "How many stars there are",
+        "type": "number",
+        "default": "80000"
+      },
+      {
+        "name": "twist",
+        "group": "Options",
+        "description": "How tightly the arms are wound",
+        "type": "number",
+        "default": "3"
+      },
+      {
+        "name": "width",
+        "group": "Options",
+        "description": "How wide the arms are. Wide enough, and there are none",
+        "type": "number",
+        "default": "0.8"
+      },
+      {
+        "name": "tilt",
+        "group": "Options",
+        "description": "How high above the disc you are, in degrees. At 90 you look straight down",
+        "type": "number",
+        "default": "30"
+      },
+      {
+        "name": "clouds",
+        "group": "Options",
+        "description": "How thick the clouds between the stars are",
+        "type": "number",
+        "default": "0.6"
+      },
+      {
+        "name": "core",
+        "group": "Options",
+        "description": "Color of the old stars in the middle",
+        "type": "string",
+        "default": "\"#ffd9a6\""
+      },
+      {
+        "name": "rim",
+        "group": "Options",
+        "description": "Color of the young ones far out",
+        "type": "string",
+        "default": "\"#7f8cff\""
+      },
+      {
+        "name": "speed",
+        "group": "Options",
+        "description": "How fast it turns. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, p, pass, simulate, wgsl } from \"shaders/std\";\nimport { fbm3, hash11 } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYABIAPrVKnkmnJCKvMAgB4BaJZwDLpCHgEJPlpLSDYYq7AAD++b2yDKKdT3PgMkHsiOFbtI1C2kT7DpW/1aZr/dxTR9Iza0LNUL9xnHMAAA==\";\n\n// Adapted from GalaxyDrift, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `starPos` works out where star number i is from nothing but i and the time, so no star has to be remembered from one frame to the next.\n// `view` moves a place in the galaxy to where the camera sees it: x to the right, y up, z away from you. The clouds are drawn at half the size, because they are soft anyway.\nconst galaxyDrift = defineShader({\n  name: \"GalaxyDrift\",\n  animatedTime: { speed: \"speed\" },\n  props: {\n    stars: { default: 50000, description: \"How many stars there are\", ui: { type: \"range\", min: 5000, max: 100000, step: 1000, label: \"Stars\" } },\n    twist: { default: 3, description: \"How tightly the arms are wound\", ui: { type: \"range\", min: 0, max: 8, step: 0.1, label: \"Arm twist\" } },\n    width: { default: 0.8, description: \"How wide the arms are. Wide enough, and there are none\", ui: { type: \"range\", min: 0.1, max: 2, step: 0.01, label: \"Arm width\" } },\n    tilt: { default: 30, description: \"How high above the disc you are, in degrees. At 90 you look straight down\", ui: { type: \"range\", min: 4, max: 90, step: 1, label: \"Tilt\" } },\n    clouds: { default: 0.6, description: \"How thick the clouds between the stars are\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Clouds\" } },\n    core: { default: \"#ffd9a6\", description: \"Color of the old stars in the middle\", ui: { type: \"color\", label: \"Middle\" } },\n    rim: { default: \"#7f8cff\", description: \"Color of the young ones far out\", ui: { type: \"color\", label: \"Rim\" } },\n    speed: { default: 1, description: \"How fast it turns. 0 stops it\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Speed\" } },\n  },\n  helpers: wgsl`\n    const FAR = 1.9;\n    const LENS = 1.6;\n    fn view(t: f32) -> mat3x3f {\n      let a = t * 0.03;\n      let b = tilt * 0.0174533;\n      let turn = mat3x3f(vec3f(cos(a), 0.0, -sin(a)), vec3f(0.0, 1.0, 0.0), vec3f(sin(a), 0.0, cos(a)));\n      let lean = mat3x3f(vec3f(1.0, 0.0, 0.0), vec3f(0.0, cos(b), -sin(b)), vec3f(0.0, sin(b), cos(b)));\n      return lean * turn;\n    }\n    fn starPos(i: u32, t: f32) -> vec3f {\n      let id = f32(i);\n      let r = 0.03 + pow(hash11(id * 1.31), 1.1) * 1.2;\n      let arm = floor(hash11(id * 3.7) * 3.0) * 2.0944;\n      let stray = (hash11(id * 5.1) + hash11(id * 6.3) - 1.0) * width;\n      let a = arm + stray + twist * log(r + 0.05) - t * 0.08 / max(r, 0.1);\n      let h = (hash11(id * 9.3) - 0.5) * (hash11(id * 2.9) - 0.5) * (0.06 + 0.3 * exp(-r * 9.0));\n      return vec3f(cos(a) * r, h, sin(a) * r);\n    }\n  `,\n  inputs: {\n    hash11,\n    fbm3,\n    starfield: simulate.particles({\n      count: p(\"stars\"),\n      max: 100000,\n      mobile: { max: 12000 },\n      splat: \"soft\",\n      draw: wgsl`\n        let home = starPos(index, time);\n        let v = view(time) * home + vec3f(0.0, 0.0, FAR);\n        if (v.z <= 0.05) { return Point(vec2f(-1.0), 0.0, vec4f(0.0)); }\n        let at = v.xy / v.z * LENS;\n        // A few are bright, most are dust.\n        let shine = 0.25 + 1.6 * pow(hash11(f32(index) * 7.7), 9.0);\n        let tint = mix(core.rgb, rim.rgb, smoothstep(0.05, 0.8, length(home)));\n        return Point(vec2f(0.5 + at.x * 0.5 / aspect, 0.5 - at.y * 0.5), max((1.5 + shine) / v.z * targetSize.y / 700.0, 1.0), vec4f(tint * shine * 1.4 / v.z, 1.0));\n      `,\n    }),\n    mist: pass(\n      wgsl`\n        let ray = normalize(vec3f((uv.x - 0.5) * 2.0 * aspect / LENS, (0.5 - uv.y) * 2.0 / LENS, 1.0));\n        let back = transpose(view(time));\n        var light = vec3f(0.0);\n        for (var s = 0; s < 40; s++) {\n          let q = back * (ray * (FAR - 1.3 + f32(s) * 0.065) - vec3f(0.0, 0.0, FAR));\n          let r = length(q.xz);\n          let disc = exp(-abs(q.y) * 14.0) * (1.0 - smoothstep(0.2, 1.25, r));\n          let puff = max(fbm3(q * 3.0 + vec3f(0.0, 0.0, time * 0.02), 4) + 0.15, 0.0) * disc * clouds;\n          light += mix(core.rgb, rim.rgb, smoothstep(0.0, 0.7, r)) * puff * 0.09;\n          light += core.rgb * exp(-dot(q, q) * 60.0) * 0.12;\n        }\n        return vec4f(light, 1.0);\n      `,\n      { scale: 0.5 },\n    ),\n  },\n  paint: wgsl`return vec4f(starfield(uv).rgb + mist(uv).rgb, 1.0);`,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof galaxyDrift extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function GalaxyDrift(props: Look) {\n  return <CustomShader src={galaxyDrift} {...props} />;\n}\n\nexport interface GalaxyDriftShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Up to a hundred thousand stars in three arms, with clouds between them. The camera takes a few minutes to go once around. */\nexport function GalaxyDriftShader({ ref, className, children, paused, ...look }: GalaxyDriftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <GalaxyDrift stars={80000} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GalaxyDriftShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst GalaxyDriftShader = lazy(() => import(\"@/components/ui/galaxy-drift-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <GalaxyDriftShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-white\">Your words here</h1>\n      </GalaxyDriftShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "GalaxyDriftShader",
+      "at": [
+        310,
+        371
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          329,
+          370
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=galaxy-drift",
+      "at": 1
+    }
+  },
   "glass": {
     "uses": [
       "shader-stage"
@@ -15927,6 +16866,7 @@
         "prop": "blur",
         "label": "Blur",
         "group": "Glass",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -16277,7 +17217,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.34 }"
       }
@@ -16457,6 +17397,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0.1,
         "max": 5,
@@ -16746,6 +17687,345 @@
       "picture": 1
     }
   },
+  "glow-title": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "label",
+        "label": "Text",
+        "group": "Text",
+        "within": "Words",
+        "type": "text",
+        "default": "Tonight"
+      },
+      {
+        "prop": "color",
+        "label": "Light",
+        "group": "Color",
+        "type": "color",
+        "default": "#ff3d9a"
+      },
+      {
+        "prop": "tube",
+        "label": "Letters",
+        "group": "Color",
+        "type": "color",
+        "default": "#ffd9ea"
+      },
+      {
+        "prop": "glow",
+        "label": "Glow",
+        "group": "Color",
+        "type": "range",
+        "min": 0,
+        "max": 80,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "prop": "fontFamily",
+        "label": "Font",
+        "group": "Text",
+        "type": "font",
+        "default": "Pacifico"
+      },
+      {
+        "prop": "fontWeight",
+        "label": "Weight",
+        "group": "Text",
+        "type": "select",
+        "options": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "labels": [
+          "300",
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "default": 400
+      },
+      {
+        "prop": "italic",
+        "label": "Italic",
+        "group": "Text",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "fontSize",
+        "label": "Size",
+        "group": "Typography",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0.28
+      },
+      {
+        "prop": "letterSpacing",
+        "label": "Letter spacing",
+        "group": "Typography",
+        "type": "range",
+        "min": -0.1,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "lineHeight",
+        "label": "Line height",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0.8,
+        "max": 2.5,
+        "step": 0.05,
+        "default": 1.2
+      },
+      {
+        "prop": "width",
+        "label": "Max width",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0
+      }
+    ],
+    "spots": {
+      "label": [
+        2797,
+        2806
+      ]
+    },
+    "tag": {
+      "name": "GlowTitle",
+      "at": [
+        3002,
+        3119
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "label",
+          3013,
+          3026
+        ],
+        [
+          "fontFamily",
+          3027,
+          3048
+        ],
+        [
+          "fontWeight",
+          3049,
+          3065
+        ],
+        [
+          "fontSize",
+          3066,
+          3081
+        ],
+        [
+          "tube",
+          3082,
+          3096
+        ],
+        [
+          "glow",
+          3097,
+          3106
+        ],
+        [
+          "...",
+          3107,
+          3116
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "group": "Text",
+        "description": "What it says. A new line is \\n",
+        "type": "string",
+        "default": "\"Tonight\""
+      },
+      {
+        "name": "color",
+        "group": "Color",
+        "description": "Color of the light",
+        "type": "string",
+        "default": "\"#ff3d9a\""
+      },
+      {
+        "name": "tube",
+        "group": "Color",
+        "description": "Color of the letters. A real tube is nearly white",
+        "type": "string",
+        "default": "\"#ffd9ea\""
+      },
+      {
+        "name": "glow",
+        "group": "Color",
+        "description": "How far the light spreads",
+        "type": "number",
+        "default": "50"
+      },
+      {
+        "name": "fontFamily",
+        "group": "Text",
+        "description": "A family from Google Fonts",
+        "type": "string",
+        "default": "\"Pacifico\""
+      },
+      {
+        "name": "fontWeight",
+        "group": "Text",
+        "description": "How heavy the letters are",
+        "type": "300 | 400 | 500 | 600 | 700 | 800",
+        "default": "400"
+      },
+      {
+        "name": "italic",
+        "group": "Text",
+        "description": "Leans the letters",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "fontSize",
+        "group": "Typography",
+        "description": "Height of the letters, as a part of the height of the frame",
+        "type": "number",
+        "default": "0.28"
+      },
+      {
+        "name": "letterSpacing",
+        "group": "Typography",
+        "description": "Room between the letters, in em",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "lineHeight",
+        "group": "Paragraph",
+        "description": "Room between the lines, as a multiple of the size",
+        "type": "number",
+        "default": "1.2"
+      },
+      {
+        "name": "width",
+        "group": "Paragraph",
+        "description": "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "origin",
+        "group": "Position",
+        "description": "Which point of it sits on the center position",
+        "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"center-left\" | \"center\" | \"center-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+        "default": "\"center\""
+      },
+      {
+        "name": "center",
+        "group": "Position",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom",
+        "type": "{ x: number, y: number }",
+        "default": "{ x: 0.5, y: 0.5 }"
+      },
+      {
+        "name": "rotation",
+        "group": "Position",
+        "description": "Turns it, in degrees",
+        "type": "number",
+        "default": "0"
+      }
+    ],
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { blur, defineShader, p, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQC90CHgAZpYGo84ef3YAP74SU99L3n7gNG20KOmj8n8/HvzzBqHvYP/Yp6F8D+BiRdN73VFYdBXO8Daht0pkH73c/cnScthPA//eN7jri1VpZRQK6sjD4EQgAAA\";\n\n// Adapted from GlowTitle, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `text` draws the words, and `blur` takes that drawing and softens it. Both can be read like any picture.\nconst title = text(p(\"label\"), { font: \"700 Inter, system-ui, sans-serif\", size: 0.22 });\n\nconst glowTitle = defineShader({\n  name: \"GlowTitle\",\n  props: {\n    label: { default: \"Tonight\", description: \"What it says. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#ff3d9a\", description: \"Color of the light\", ui: { type: \"color\", label: \"Light\", group: \"Color\" } },\n    tube: { default: \"#ff3d9a\", description: \"Color of the letters. A real tube is nearly white\", ui: { type: \"color\", label: \"Letters\", group: \"Color\" } },\n    glow: { default: 24, description: \"How far the light spreads\", ui: { type: \"range\", min: 0, max: 80, step: 1, label: \"Glow\", group: \"Color\" } },\n  },\n  inputs: { title, halo: blur(title, { radius: p(\"glow\") }) },\n  paint: wgsl`\n    let core = title(uv).a;\n    let soft = halo(uv).a;\n    return vec4f(color.rgb * soft * 2.0 + tube.rgb * core, clamp(core + soft, 0.0, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof glowTitle extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function GlowTitle(props: Look) {\n  return <CustomShader src={glowTitle} {...props} />;\n}\n\nexport interface GlowTitleShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Any words, in any Google font, lit like a sign over a bar. The light spreads as far as you let it. */\nexport function GlowTitleShader({ ref, className, children, paused, label = \"Tonight\", ...look }: GlowTitleShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#120a1c]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <GlowTitle label={label} fontFamily=\"Pacifico\" fontWeight={400} fontSize={0.28} tube=\"#ffd9ea\" glow={50} {...look} />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GlowTitleShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst GlowTitleShader = lazy(() => import(\"@/components/ui/glow-title-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <GlowTitleShader className=\"h-svh\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "GlowTitleShader",
+      "at": [
+        306,
+        343
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          323,
+          340
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=glow-title&bg=120a1c",
+      "at": 1
+    }
+  },
   "godrays": {
     "uses": [
       "shader-stage"
@@ -16795,6 +18075,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -17149,6 +18430,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -17179,6 +18461,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -17414,7 +18697,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.34 }"
       }
@@ -17512,6 +18795,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -18032,6 +19316,7 @@
         "prop": "gridSize",
         "label": "Grid size",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 8,
         "max": 128,
@@ -18723,6 +20008,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -19049,6 +20339,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Heat",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -19201,7 +20492,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"flowerSDF\", radius: 0.36, sides: 6, innerRatio: 0.5 }"
       }
@@ -19601,6 +20892,7 @@
         "prop": "scanlineSpeed",
         "label": "Scanline drift",
         "group": "Scanlines",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -19651,6 +20943,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -19850,7 +21143,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"gyroscope3D\", radius: 0.36, speed: 0.6, rotX: 18 }"
       }
@@ -19986,6 +21279,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -20184,7 +21478,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"starSDF\", radius: 0.38, sides: 12, innerRatio: 0.82, rotation: 8 }"
       }
@@ -20261,6 +21555,7 @@
         "prop": "shift",
         "label": "Shift",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -180,
         "max": 180,
@@ -20272,21 +21567,21 @@
     "tag": {
       "name": "HueShift",
       "at": [
-        1048,
-        1083
+        1055,
+        1090
       ],
       "pad": 10,
       "kids": false,
       "parts": [
         [
           "shift",
-          1058,
-          1070
+          1065,
+          1077
         ],
         [
           "...",
-          1071,
-          1080
+          1078,
+          1087
         ]
       ]
     },
@@ -20299,7 +21594,7 @@
         "default": "-150"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { HueShift, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof HueShift>, \"ref\" | \"children\">;\n\nexport interface HueShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Turns the color wheel under the picture. Here it never stops turning. */\nexport function HueShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: HueShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <HueShift shift={-150} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HueShiftShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { HueShift, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof HueShift>, \"ref\" | \"children\">;\n\nexport interface HueShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Turns the color wheel under the picture, so one flower comes in every color. */\nexport function HueShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: HueShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <HueShift shift={-150} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HueShiftShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst HueShiftShader = lazy(() => import(\"@/components/ui/hue-shift-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <HueShiftShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "HueShiftShader",
@@ -20406,6 +21701,221 @@
       "text": "mix=image-texture&1.url=corner",
       "at": 1,
       "picture": 1
+    }
+  },
+  "ink-fall": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "colorA",
+        "label": "Ink 1",
+        "group": "Options",
+        "type": "color",
+        "default": "#2b6cff"
+      },
+      {
+        "prop": "colorB",
+        "label": "Ink 2",
+        "group": "Options",
+        "type": "color",
+        "default": "#ff4f7b"
+      },
+      {
+        "prop": "colorC",
+        "label": "Ink 3",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffc83d"
+      },
+      {
+        "prop": "water",
+        "label": "Water",
+        "group": "Options",
+        "type": "color",
+        "default": "#f6efe2"
+      },
+      {
+        "prop": "strength",
+        "label": "Strength",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 4,
+        "step": 0.05,
+        "default": 2
+      },
+      {
+        "prop": "gravity",
+        "label": "Weight",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 1.6
+      },
+      {
+        "prop": "drops",
+        "label": "Drops per second",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 4,
+        "step": 0.1,
+        "default": 2.4
+      },
+      {
+        "prop": "size",
+        "label": "Drop size",
+        "group": "Options",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.12,
+        "step": 0.005,
+        "default": 0.07
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "InkFall",
+      "at": [
+        3905,
+        3993
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "water",
+          3914,
+          3929
+        ],
+        [
+          "strength",
+          3930,
+          3942
+        ],
+        [
+          "gravity",
+          3943,
+          3956
+        ],
+        [
+          "drops",
+          3957,
+          3968
+        ],
+        [
+          "size",
+          3969,
+          3980
+        ],
+        [
+          "...",
+          3981,
+          3990
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "colorA",
+        "group": "Options",
+        "description": "The first ink",
+        "type": "string",
+        "default": "\"#2b6cff\""
+      },
+      {
+        "name": "colorB",
+        "group": "Options",
+        "description": "The second ink",
+        "type": "string",
+        "default": "\"#ff4f7b\""
+      },
+      {
+        "name": "colorC",
+        "group": "Options",
+        "description": "The third ink",
+        "type": "string",
+        "default": "\"#ffc83d\""
+      },
+      {
+        "name": "water",
+        "group": "Options",
+        "description": "What is behind the ink",
+        "type": "string",
+        "default": "\"#f6efe2\""
+      },
+      {
+        "name": "strength",
+        "group": "Options",
+        "description": "How strongly a little ink colors the water",
+        "type": "number",
+        "default": "2"
+      },
+      {
+        "name": "gravity",
+        "group": "Options",
+        "description": "How heavy the ink is",
+        "type": "number",
+        "default": "1.6"
+      },
+      {
+        "name": "drops",
+        "group": "Options",
+        "description": "How many drops fall in a second",
+        "type": "number",
+        "default": "2.4"
+      },
+      {
+        "name": "size",
+        "group": "Options",
+        "description": "How large a drop is, as a part of the height",
+        "type": "number",
+        "default": "0.07"
+      },
+      {
+        "name": "speed",
+        "group": "Animation",
+        "description": "How fast time runs. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, simulate, wgsl } from \"shaders/std\";\nimport { hash11 } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoYABIAPrVMn0snJCKhqA1Q4BaJYwC06BDNzQ3PTHPgFuNJAAD+9hLSnMbcYMFfjEPgXmvbOslARZp5Z7ybkg5TohWbdfy2EoQBKEwBYxjPhNn+AUXhTF/nGReqYmsOexb/U8YdRokRs0JgAAA=\";\n\n// Adapted from InkFall, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// A real fluid: the water carries the ink along, and the ink's weight moves the water. `inject` lets go of a new drop now and then, `forces` pulls it down. The pointer stirs.\n// The colors blend in OKLab, so blue and yellow make green and not gray.\nconst inkFall = defineShader({\n  name: \"InkFall\",\n  props: {\n    colorA: { default: \"#2b6cff\", description: \"The first ink\", ui: { type: \"color\", label: \"Ink 1\" } },\n    colorB: { default: \"#ff4f7b\", description: \"The second ink\", ui: { type: \"color\", label: \"Ink 2\" } },\n    colorC: { default: \"#ffc83d\", description: \"The third ink\", ui: { type: \"color\", label: \"Ink 3\" } },\n    water: { default: \"#ffffff\", description: \"What is behind the ink\", ui: { type: \"color\", label: \"Water\" } },\n    strength: { default: 1, description: \"How strongly a little ink colors the water\", ui: { type: \"range\", min: 0.2, max: 4, step: 0.05, label: \"Strength\" } },\n    gravity: { default: 0.6, description: \"How heavy the ink is\", ui: { type: \"range\", min: 0, max: 2, step: 0.01, label: \"Weight\" } },\n    drops: { default: 1.5, description: \"How many drops fall in a second\", ui: { type: \"range\", min: 0.2, max: 4, step: 0.1, label: \"Drops per second\" } },\n    size: { default: 0.035, description: \"How large a drop is, as a part of the height\", ui: { type: \"range\", min: 0.01, max: 0.12, step: 0.005, label: \"Drop size\" } },\n  },\n  inputs: {\n    hash11,\n    ink: simulate.fluid({\n      velocity: 192,\n      dye: { res: 384, space: \"oklab\" },\n      boundary: { floor: \"solid\", walls: \"solid\" },\n      drain: { floor: 0.04 },\n      forces: wgsl`return vec2f(0.0, gravity * min(dye.a, 1.0) * 0.6);`,\n      inject: wgsl`\n        let period = 1.0 / max(drops, 0.01);\n        let id = floor(time / period);\n        let at = vec2f(0.15 + hash11(id) * 0.7, 0.08);\n        let pick = hash11(id + 7.0);\n        let tint = select(select(colorC, colorB, pick < 0.66), colorA, pick < 0.33);\n        let d = distance(cellUV * vec2f(aspect, 1.0), at * vec2f(aspect, 1.0));\n        let k = (1.0 - smoothstep(0.0, size, d)) * select(0.0, 1.0, isNew(period));\n        return vec4f(tint.rgb, 1.0) * k;\n      `,\n    }),\n  },\n  paint: wgsl`\n    let c = ink(uv);\n    return vec4f(mix(water.rgb, c.rgb, clamp(c.a * strength, 0.0, 1.0)), 1.0);\n  `,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof inkFall extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function InkFall(props: Look) {\n  return <CustomShader src={inkFall} {...props} />;\n}\n\nexport interface InkFallShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Three inks fall into a glass of water, curl as they sink, and mix on the way down. */\nexport function InkFallShader({ ref, className, children, paused, ...look }: InkFallShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      warmup={5000}\n      poster={poster}\n      layers={\n        <InkFall water=\"#f6efe2\" strength={2} gravity={1.6} drops={2.4} size={0.07} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default InkFallShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst InkFallShader = lazy(() => import(\"@/components/ui/ink-fall-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <InkFallShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </InkFallShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "InkFallShader",
+      "at": [
+        302,
+        359
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          317,
+          358
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=ink-fall",
+      "at": 1
     }
   },
   "ink-flow": {
@@ -20739,6 +22249,117 @@
       "at": 1
     }
   },
+  "ink-trail": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "ink",
+        "label": "Ink",
+        "group": "Options",
+        "type": "color",
+        "default": "#1d3fbf"
+      },
+      {
+        "prop": "fade",
+        "label": "Stays",
+        "group": "Options",
+        "type": "range",
+        "min": 0.8,
+        "max": 0.999,
+        "step": 0.001,
+        "default": 0.985
+      },
+      {
+        "prop": "size",
+        "label": "Brush",
+        "group": "Options",
+        "type": "range",
+        "min": 0.005,
+        "max": 0.1,
+        "step": 0.001,
+        "default": 0.05
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "InkTrail",
+      "at": [
+        3007,
+        3068
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "ink",
+          3017,
+          3030
+        ],
+        [
+          "fade",
+          3031,
+          3043
+        ],
+        [
+          "size",
+          3044,
+          3055
+        ],
+        [
+          "...",
+          3056,
+          3065
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "ink",
+        "group": "Options",
+        "description": "Color of the ink",
+        "type": "string",
+        "default": "\"#1d3fbf\""
+      },
+      {
+        "name": "fade",
+        "group": "Options",
+        "description": "How much of it is left after each frame",
+        "type": "number",
+        "default": "0.985"
+      },
+      {
+        "name": "size",
+        "group": "Options",
+        "description": "How wide the brush is, as a part of the height",
+        "type": "number",
+        "default": "0.05"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, previousFrame, wgsl } from \"shaders/std\";\nimport { sdSegment } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQDG9CHfwI374mleMgqAAP70yNJpQUgu9U6C6Tz/FRJjxwu3frJj/2TOLz4HEaY9N2bm2lRN8zfLHK3sXu8FgAA=\";\n\n// Adapted from InkTrail, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `previousFrame` hands this layer its own last picture. Keep most of it, lay the new stroke on top, and you have a trail.\n// The stroke is a line and not a dot: from where the pointer was one frame ago to where it is now. A fast hand leaves no gaps.\nconst inkTrail = defineShader({\n  name: \"InkTrail\",\n  props: {\n    ink: { default: \"#ff5a1f\", description: \"Color of the ink\", ui: { type: \"color\", label: \"Ink\" } },\n    fade: { default: 0.96, description: \"How much of it is left after each frame\", ui: { type: \"range\", min: 0.8, max: 0.999, step: 0.001, label: \"Stays\" } },\n    size: { default: 0.03, description: \"How wide the brush is, as a part of the height\", ui: { type: \"range\", min: 0.005, max: 0.1, step: 0.001, label: \"Brush\" } },\n  },\n  inputs: { sdSegment, last: previousFrame() },\n  paint: wgsl`\n    let square = vec2f(aspect, 1.0);\n    let d = sdSegment(uv * square, pointer * square, (pointer - pointerVelocity * dt) * square);\n    let stroke = (1.0 - smoothstep(size * 0.5, size, d)) * min(length(pointerVelocity) * 4.0, 1.0);\n    // What was there fades in how much it covers, never in its color.\n    let before = last(uv);\n    let kept = before.a * fade;\n    let laid = stroke * ink.a;\n    let alpha = laid + kept * (1.0 - laid);\n    let rgb = (ink.rgb * laid + before.rgb * kept * (1.0 - laid)) / max(alpha, 0.0001);\n    return vec4f(rgb, alpha);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof inkTrail extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function InkTrail(props: Look) {\n  return <CustomShader src={inkTrail} {...props} />;\n}\n\nexport interface InkTrailShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Draw with the pointer. The faster you go, the darker the stroke, and it fades as soon as you look at it. */\nexport function InkTrailShader({ ref, className, children, paused, ...look }: InkTrailShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#efe6d6]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <InkTrail ink=\"#1d3fbf\" fade={0.985} size={0.05} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default InkTrailShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst InkTrailShader = lazy(() => import(\"@/components/ui/ink-trail-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <InkTrailShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </InkTrailShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "InkTrailShader",
+      "at": [
+        304,
+        362
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          320,
+          361
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=ink-trail&bg=efe6d6",
+      "at": 1
+    }
+  },
   "invert": {
     "uses": [
       "shader-stage"
@@ -20800,7 +22421,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -21259,7 +22879,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"ringSDF\", radius: 0.26, innerRatio: 0.12 }"
       }
@@ -21555,8 +23175,14 @@
         "min": 0,
         "max": 360,
         "step": 1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "loop",
+          "outputMin": 0,
+          "outputMax": 360,
+          "speed": 0.08,
+          "easing": "linear"
+        }
       },
       {
         "prop": "edges",
@@ -21630,7 +23256,7 @@
         "group": "Effect",
         "description": "Rotation offset for the entire kaleidoscope pattern",
         "type": "number",
-        "default": "moving"
+        "default": "{ type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.08, easing: \"linear\" }"
       },
       {
         "name": "edges",
@@ -22523,6 +24149,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -22933,6 +24560,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -22943,6 +24571,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -23147,7 +24776,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"roundedRectSDF\", radius: 0.42, height: 0.28, rounding: 0.1 }"
       }
@@ -23255,6 +24884,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -23265,6 +24895,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -24115,7 +25746,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -24359,6 +25989,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Liquid",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -24633,7 +26264,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"metaballs3D\", balls: 5, ballRadius: 0.16, spread: 0.2, blend: 0.14, speed: 0.6 }"
       }
@@ -24822,6 +26453,474 @@
       "text": "mix=image-texture.liquify&1.url=blocks",
       "at": 2,
       "picture": 1
+    }
+  },
+  "logo-swarm": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "label",
+        "label": "Text",
+        "group": "Text",
+        "within": "Words",
+        "type": "text",
+        "default": "Murmur"
+      },
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Color",
+        "within": "Amount",
+        "type": "color",
+        "default": "#ffb46b"
+      },
+      {
+        "prop": "brightness",
+        "label": "Brightness",
+        "group": "Color",
+        "type": "range",
+        "min": 0.5,
+        "max": 6,
+        "step": 0.01,
+        "default": 1.6
+      },
+      {
+        "prop": "count",
+        "label": "How many",
+        "group": "Particles",
+        "type": "range",
+        "min": 5000,
+        "max": 60000,
+        "step": 1000,
+        "default": 30000
+      },
+      {
+        "prop": "pointSize",
+        "label": "Size",
+        "group": "Particles",
+        "type": "range",
+        "min": 1,
+        "max": 6,
+        "step": 0.1,
+        "default": 3.4
+      },
+      {
+        "prop": "pushStrength",
+        "label": "Push",
+        "group": "Pointer",
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 0.7
+      },
+      {
+        "prop": "pushRadius",
+        "label": "Reach",
+        "group": "Pointer",
+        "type": "range",
+        "min": 0.02,
+        "max": 0.4,
+        "step": 0.005,
+        "default": 0.1
+      },
+      {
+        "prop": "pull",
+        "label": "Pull back",
+        "group": "Motion",
+        "type": "range",
+        "min": 0.5,
+        "max": 10,
+        "step": 0.1,
+        "default": 5
+      },
+      {
+        "prop": "settling",
+        "label": "Settling",
+        "group": "Motion",
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 0.7
+      },
+      {
+        "prop": "wander",
+        "label": "Wander",
+        "group": "Motion",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.02
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Motion",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "prop": "fontFamily",
+        "label": "Font",
+        "group": "Text",
+        "type": "font",
+        "default": "Inter"
+      },
+      {
+        "prop": "fontWeight",
+        "label": "Weight",
+        "group": "Text",
+        "type": "select",
+        "options": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "labels": [
+          "300",
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "default": 800
+      },
+      {
+        "prop": "italic",
+        "label": "Italic",
+        "group": "Text",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "fontSize",
+        "label": "Size",
+        "group": "Typography",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0.28
+      },
+      {
+        "prop": "letterSpacing",
+        "label": "Letter spacing",
+        "group": "Typography",
+        "type": "range",
+        "min": -0.1,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "lineHeight",
+        "label": "Line height",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0.8,
+        "max": 2.5,
+        "step": 0.05,
+        "default": 1.2
+      },
+      {
+        "prop": "width",
+        "label": "Max width",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0
+      }
+    ],
+    "spots": {
+      "label": [
+        4517,
+        4525
+      ]
+    },
+    "tag": {
+      "name": "LogoSwarm",
+      "at": [
+        4741,
+        4960
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "label",
+          4762,
+          4775
+        ],
+        [
+          "color",
+          4786,
+          4801
+        ],
+        [
+          "brightness",
+          4812,
+          4828
+        ],
+        [
+          "pointSize",
+          4839,
+          4854
+        ],
+        [
+          "pushStrength",
+          4865,
+          4883
+        ],
+        [
+          "pushRadius",
+          4894,
+          4910
+        ],
+        [
+          "pull",
+          4921,
+          4929
+        ],
+        [
+          "...",
+          4940,
+          4949
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "label",
+        "group": "Text",
+        "description": "What they spell. A new line is \\n",
+        "type": "string",
+        "default": "\"Murmur\""
+      },
+      {
+        "name": "color",
+        "group": "Color",
+        "description": "Color of the particles",
+        "type": "string",
+        "default": "\"#ffb46b\""
+      },
+      {
+        "name": "brightness",
+        "group": "Color",
+        "description": "How bright each one is. Where they overlap, the light adds up",
+        "type": "number",
+        "default": "1.6"
+      },
+      {
+        "name": "count",
+        "group": "Particles",
+        "description": "How many particles share the word",
+        "type": "number",
+        "default": "30000"
+      },
+      {
+        "name": "pointSize",
+        "group": "Particles",
+        "description": "Size of a particle, in pixels on a screen 1080 pixels high",
+        "type": "number",
+        "default": "3.4"
+      },
+      {
+        "name": "pushStrength",
+        "group": "Pointer",
+        "description": "How hard the pointer pushes them away",
+        "type": "number",
+        "default": "0.7"
+      },
+      {
+        "name": "pushRadius",
+        "group": "Pointer",
+        "description": "How far the pointer reaches, as a part of the frame",
+        "type": "number",
+        "default": "0.1"
+      },
+      {
+        "name": "pull",
+        "group": "Motion",
+        "description": "How badly they want to go home",
+        "type": "number",
+        "default": "5"
+      },
+      {
+        "name": "settling",
+        "group": "Motion",
+        "description": "Low and they overshoot and wobble, high and they glide straight home",
+        "type": "number",
+        "default": "0.7"
+      },
+      {
+        "name": "wander",
+        "group": "Motion",
+        "description": "How restless they are when nothing happens",
+        "type": "number",
+        "default": "0.02"
+      },
+      {
+        "name": "speed",
+        "group": "Motion",
+        "description": "How fast everything moves. 0 freezes it",
+        "type": "number",
+        "default": "1"
+      },
+      {
+        "name": "fontFamily",
+        "group": "Text",
+        "description": "A family from Google Fonts",
+        "type": "string",
+        "default": "\"Inter\""
+      },
+      {
+        "name": "fontWeight",
+        "group": "Text",
+        "description": "How heavy the letters are",
+        "type": "300 | 400 | 500 | 600 | 700 | 800",
+        "default": "800"
+      },
+      {
+        "name": "italic",
+        "group": "Text",
+        "description": "Leans the letters",
+        "type": "boolean",
+        "default": "false"
+      },
+      {
+        "name": "fontSize",
+        "group": "Typography",
+        "description": "Height of the letters, as a part of the height of the frame",
+        "type": "number",
+        "default": "0.28"
+      },
+      {
+        "name": "letterSpacing",
+        "group": "Typography",
+        "description": "Room between the letters, in em",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "lineHeight",
+        "group": "Paragraph",
+        "description": "Room between the lines, as a multiple of the size",
+        "type": "number",
+        "default": "1.2"
+      },
+      {
+        "name": "width",
+        "group": "Paragraph",
+        "description": "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "origin",
+        "group": "Position",
+        "description": "Which point of it sits on the center position",
+        "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"center-left\" | \"center\" | \"center-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+        "default": "\"center\""
+      },
+      {
+        "name": "center",
+        "group": "Position",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom",
+        "type": "{ x: number, y: number }",
+        "default": "{ x: 0.5, y: 0.5 }"
+      },
+      {
+        "name": "rotation",
+        "group": "Position",
+        "description": "Turns it, in degrees",
+        "type": "number",
+        "default": "0"
+      }
+    ],
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { defineShader, p, samplePoints, simulate, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABIAPrVMn0mnJKMhMAgA4BaJZwDE2CHfUUPxv9DZ4KgAAP73dNx08qu9zn3PHeFqGAo1z0QQfKYUmsuFXWjGqCQY1FSq8Tt9GLxDQv3+l7DtzVd/FyAAAAA=\";\n\n// Adapted from LogoSwarm, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `samplePoints` picks a place inside the word for every particle, and the four forces do the rest: a spring back home, a push from the pointer, a little wandering, and drag.\nconst word = text(p(\"label\"), { font: \"800 Inter\", size: 0.28 });\n\nconst logoSwarm = defineShader({\n  name: \"LogoSwarm\",\n  animatedTime: { speed: \"speed\" },\n  props: {\n    label: { default: \"Murmur\", description: \"What they spell. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#9ad1ff\", description: \"Color of the particles\", ui: { type: \"color\", label: \"Color\", group: \"Color\" } },\n    brightness: { default: 2.5, description: \"How bright each one is. Where they overlap, the light adds up\", ui: { type: \"range\", min: 0.5, max: 6, step: 0.01, label: \"Brightness\", group: \"Color\" } },\n    count: { default: 30000, description: \"How many particles share the word\", ui: { type: \"range\", min: 5000, max: 60000, step: 1000, label: \"How many\", group: \"Particles\" } },\n    pointSize: { default: 3, description: \"Size of a particle, in pixels on a screen 1080 pixels high\", ui: { type: \"range\", min: 1, max: 6, step: 0.1, label: \"Size\", group: \"Particles\" } },\n    pushStrength: { default: 1.5, description: \"How hard the pointer pushes them away\", ui: { type: \"range\", min: 0, max: 5, step: 0.01, label: \"Push\", group: \"Pointer\" } },\n    pushRadius: { default: 0.12, description: \"How far the pointer reaches, as a part of the frame\", ui: { type: \"range\", min: 0.02, max: 0.4, step: 0.005, label: \"Reach\", group: \"Pointer\" } },\n    pull: { default: 3, description: \"How badly they want to go home\", ui: { type: \"range\", min: 0.5, max: 10, step: 0.1, label: \"Pull back\", group: \"Motion\" } },\n    settling: { default: 0.7, description: \"Low and they overshoot and wobble, high and they glide straight home\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Settling\", group: \"Motion\" } },\n    wander: { default: 0.02, description: \"How restless they are when nothing happens\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Wander\", group: \"Motion\" } },\n    speed: { default: 1, description: \"How fast everything moves. 0 freezes it\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Speed\", group: \"Motion\" } },\n  },\n  inputs: {\n    word,\n    dust: simulate.particles({\n      count: p(\"count\"),\n      max: 60000,\n      mobile: { max: 10000 },\n      spawn: samplePoints(word),\n      forces: [{ spring: p(\"pull\") }, { cursor: p(\"pushStrength\"), radius: p(\"pushRadius\") }, { wander: p(\"wander\") }, { drag: p(\"settling\") }],\n      draw: wgsl`return Point(p.pos, max(pointSize * targetSize.y / 1080.0, 1.0), vec4f(color.rgb * brightness, 1.0));`,\n    }),\n  },\n  paint: wgsl`\n    let d = dust(uv);\n    return vec4f(d.rgb, min(d.a, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof logoSwarm extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function LogoSwarm(props: Look) {\n  return <CustomShader src={logoSwarm} {...props} />;\n}\n\nexport interface LogoSwarmShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Thirty thousand specks that know which letter they belong to. Push them around and they find their way back. */\nexport function LogoSwarmShader({ ref, className, children, paused, label = \"Murmur\", ...look }: LogoSwarmShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0b1022]\", className)}\n      paused={paused}\n      warmup={2500}\n      poster={poster}\n      layers={\n        <LogoSwarm\n          label={label}\n          color=\"#ffb46b\"\n          brightness={1.6}\n          pointSize={3.4}\n          pushStrength={0.7}\n          pushRadius={0.1}\n          pull={5}\n          {...look}\n        />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default LogoSwarmShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst LogoSwarmShader = lazy(() => import(\"@/components/ui/logo-swarm-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <LogoSwarmShader className=\"h-svh\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "LogoSwarmShader",
+      "at": [
+        306,
+        343
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          323,
+          340
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=logo-swarm&bg=0b1022",
+      "at": 1
     }
   },
   "magnetic-filings": {
@@ -25174,6 +27273,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 0.25,
@@ -25184,6 +27284,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -25476,6 +27577,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 10,
@@ -25486,6 +27588,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -26230,6 +28333,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Nebula",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -26331,6 +28435,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -26590,7 +28695,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.38 }"
       }
@@ -26807,6 +28912,7 @@
         "prop": "flickerSpeed",
         "label": "Speed",
         "group": "Flicker",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -26827,6 +28933,7 @@
         "prop": "flowSpeed",
         "label": "Speed",
         "group": "Flow",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -27073,7 +29180,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.32 }"
       }
@@ -27115,7 +29222,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -27142,6 +29248,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Transition",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -27339,6 +29446,7 @@
             "mosaic"
           ]
         },
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 5,
@@ -27995,6 +30103,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Iridescence",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -28253,7 +30362,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"dodecahedron3D\",\n  radius: 0.33,\n  rotX: 18,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.12, easing: \"linear\" },\n}"
       }
@@ -28314,7 +30423,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -28524,6 +30632,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -28771,6 +30880,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -29067,8 +31181,13 @@
         "min": -180,
         "max": 180,
         "step": 1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "ping-pong",
+          "outputMin": -26,
+          "outputMax": 26,
+          "speed": 0.24
+        }
       },
       {
         "prop": "rotationZ",
@@ -29249,7 +31368,7 @@
         "group": "Camera",
         "description": "Camera orbit around the vertical axis, view the particle extrusion from the side",
         "type": "number",
-        "default": "moving"
+        "default": "{ type: \"auto-animate\", mode: \"ping-pong\", outputMin: -26, outputMax: 26, speed: 0.24 }"
       },
       {
         "name": "rotationZ",
@@ -30074,7 +32193,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.28,\n  tube: 0.11,\n  rotX: 52,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -30206,6 +32325,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -30216,6 +32336,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -30537,6 +32658,320 @@
     "mix": {
       "text": "mix=checkerboard.perspective&1.colorA=f8ead2&1.colorB=b5452c&1.cells=22&bg=f3b27a",
       "at": 2
+    }
+  },
+  "pill": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Colors",
+        "type": "color",
+        "default": "#d8472f"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "width",
+        "label": "Width",
+        "group": "Shape",
+        "type": "range",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "height",
+        "label": "Height",
+        "group": "Shape",
+        "type": "range",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.1
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Shape",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 325
+      },
+      {
+        "prop": "softness",
+        "label": "Softness",
+        "group": "Effect",
+        "type": "range",
+        "min": 0,
+        "max": 0.1,
+        "step": 0.001,
+        "default": 0
+      },
+      {
+        "prop": "strokeThickness",
+        "label": "Stroke thickness",
+        "group": "Stroke",
+        "type": "range",
+        "min": 0,
+        "max": 0.2,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "strokeColor",
+        "label": "Stroke color",
+        "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "color",
+        "default": "#000000"
+      },
+      {
+        "prop": "strokePosition",
+        "label": "Stroke position",
+        "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "select",
+        "options": [
+          "outside",
+          "center",
+          "inside"
+        ],
+        "labels": [
+          "Outside",
+          "Center",
+          "Inside"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "colorSpace",
+        "label": "Color blending",
+        "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "select",
+        "options": [
+          "linear",
+          "oklch",
+          "oklab",
+          "hsl",
+          "hsv",
+          "lch"
+        ],
+        "labels": [
+          "Linear RGB",
+          "OKLCh",
+          "OKLAB",
+          "HSL",
+          "HSV",
+          "LCH"
+        ],
+        "default": "linear"
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "Pill",
+      "at": [
+        2772,
+        2846
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "color",
+          2778,
+          2793
+        ],
+        [
+          "width",
+          2794,
+          2805
+        ],
+        [
+          "height",
+          2806,
+          2818
+        ],
+        [
+          "rotation",
+          2819,
+          2833
+        ],
+        [
+          "...",
+          2834,
+          2843
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "origin",
+        "group": "Position",
+        "description": "Which point of it sits on the center position",
+        "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"center-left\" | \"center\" | \"center-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+        "default": "\"center\""
+      },
+      {
+        "name": "color",
+        "group": "Colors",
+        "description": "Color of the inside",
+        "type": "string",
+        "default": "\"#d8472f\""
+      },
+      {
+        "name": "center",
+        "group": "Position",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom",
+        "type": "{ x: number, y: number }",
+        "default": "{ x: 0.5, y: 0.5 }"
+      },
+      {
+        "name": "width",
+        "group": "Shape",
+        "description": "Half its width, as a part of the frame",
+        "type": "number",
+        "default": "0.3"
+      },
+      {
+        "name": "height",
+        "group": "Shape",
+        "description": "Half its height, as a part of the frame",
+        "type": "number",
+        "default": "0.1"
+      },
+      {
+        "name": "rotation",
+        "group": "Shape",
+        "description": "Turns it, in degrees",
+        "type": "number",
+        "default": "325"
+      },
+      {
+        "name": "softness",
+        "group": "Effect",
+        "description": "How soft the edge is",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "strokeThickness",
+        "group": "Stroke",
+        "description": "How thick the outline is. 0 is no outline",
+        "type": "number",
+        "default": "0"
+      },
+      {
+        "name": "strokeColor",
+        "group": "Colors",
+        "description": "Color of the outline",
+        "type": "string",
+        "default": "\"#000000\""
+      },
+      {
+        "name": "strokePosition",
+        "group": "Stroke",
+        "description": "Whether the outline is outside, on or inside the edge",
+        "type": "\"outside\" | \"center\" | \"inside\"",
+        "default": "\"center\""
+      },
+      {
+        "name": "colorSpace",
+        "group": "Colors",
+        "description": "How the fill and the outline blend",
+        "type": "\"linear\" | \"oklch\" | \"oklab\" | \"hsl\" | \"hsv\" | \"lch\"",
+        "default": "\"linear\""
+      }
+    ],
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, FilmGrain, type RoundedRect, type ShaderDefinition, SolidColor } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { sdRoundBox } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAADwBACdASoYABIAPrVQoUwnJKMiKAqo4BaJbAC1FwG/k8p8iOJWTJt4iS/+qUd3vgAA/vHR7Sf9e8jEKHhXb24Dgdew0dTOsAqhkODOzAuY+S3Z9mDV1iVw9WENQXobk7FRI2bnFZ4F/q8LL78xVuu5V7yabR+z6YFmxUu9A64IPpAPi0PscXySXo8Wvrc9f3B1oGL96kJ6Dqqv7ob2Bs9tWQAAAA==\";\n\n// Adapted from Pill, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `shape` returns how far this pixel is from the edge, less than nothing on the inside. The fill, the stroke, the position and the angle come from the engine.\nconst pill = defineShader({\n  name: \"Pill\",\n  props: {\n    width: { default: 0.4, description: \"Half its width, as a part of the frame\", ui: { type: \"range\", min: 0.05, max: 1, step: 0.01, label: \"Width\", group: \"Shape\" } },\n    height: { default: 0.15, description: \"Half its height, as a part of the frame\", ui: { type: \"range\", min: 0.05, max: 1, step: 0.01, label: \"Height\", group: \"Shape\" } },\n  },\n  inputs: { sdRoundBox },\n  shape: wgsl`return sdRoundBox(p, vec2f(width, height), height);`,\n  bounds: { size: { width: \"width\", height: \"height\" } },\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof pill extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof RoundedRect>, \"origin\" | \"color\" | \"center\" | \"rotation\" | \"softness\" | \"strokeThickness\" | \"strokeColor\" | \"strokePosition\" | \"colorSpace\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function Pill(props: Look) {\n  return <CustomShader src={pill} {...props} />;\n}\n\nexport interface PillShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A bar with round ends, one line of math long. The place to start if you want to draw a shape of your own. */\nexport function PillShader({ ref, className, children, paused, ...look }: PillShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f4d6c2\" />\n          <Pill color=\"#2c6e6b\" width={0.3} height={0.1} center={{ x: 0.36, y: 0.26 }} rotation={325} />\n          <Pill color=\"#d8472f\" width={0.3} height={0.1} rotation={325} {...look} />\n          <Pill color=\"#f6b54a\" width={0.3} height={0.1} center={{ x: 0.64, y: 0.74 }} rotation={325} />\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PillShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst PillShader = lazy(() => import(\"@/components/ui/pill-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <PillShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </PillShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "PillShader",
+      "at": [
+        295,
+        349
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          307,
+          348
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=solid-color.pill.pill.pill.film-grain&1.color=f4d6c2&2.color=2c6e6b&2.center=0.36+0.26&4.color=f6b54a&4.center=0.64+0.74&5.strength=0.3&5.bias=2",
+      "at": 3
     }
   },
   "pixel-sort": {
@@ -31062,6 +33497,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -31482,6 +33918,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Plastic",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -31512,6 +33949,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -31773,7 +34211,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"link3D\",\n  radius: 0.17,\n  length: 0.13,\n  tube: 0.085,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -50, outputMax: 50, speed: 0.24 },\n  rotZ: 32,\n}"
       }
@@ -32117,6 +34555,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -32288,6 +34731,143 @@
     "mix": {
       "text": "mix=solid-color.polygon.film-grain&1.color=d98e04&3.strength=0.3&3.bias=2",
       "at": 2
+    }
+  },
+  "pond-ripples": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "intensity",
+        "label": "Intensity",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.2,
+        "step": 0.001,
+        "default": 0.06
+      },
+      {
+        "prop": "shine",
+        "label": "Shine",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "prop": "radius",
+        "label": "Finger",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.6
+      },
+      {
+        "prop": "decay",
+        "label": "Decay",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 3
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "PondRipples",
+      "at": [
+        3034,
+        3111
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "intensity",
+          3047,
+          3063
+        ],
+        [
+          "shine",
+          3064,
+          3075
+        ],
+        [
+          "radius",
+          3076,
+          3088
+        ],
+        [
+          "decay",
+          3089,
+          3098
+        ],
+        [
+          "...",
+          3099,
+          3108
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "intensity",
+        "group": "Options",
+        "description": "How much the ripples bend the picture",
+        "type": "number",
+        "default": "0.06"
+      },
+      {
+        "name": "shine",
+        "group": "Options",
+        "description": "How much they catch the light",
+        "type": "number",
+        "default": "0.5"
+      },
+      {
+        "name": "radius",
+        "group": "Options",
+        "description": "How large the finger in the water is",
+        "type": "number",
+        "default": "0.6"
+      },
+      {
+        "name": "decay",
+        "group": "Options",
+        "description": "How soon the water is calm again",
+        "type": "number",
+        "default": "3"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, op, p, pointer, pointerSpeed, simulate, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/cup.webp\";\n\n// Adapted from PondRipples, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// The height of the water is a grid of 192 cells. `op.wave` passes each bump on to its neighbors, `op.splat` pushes the water where the pointer moves, and `slope` says which way it leans.\nconst pondRipples = defineShader({\n  name: \"PondRipples\",\n  props: {\n    intensity: { default: 0.04, description: \"How much the ripples bend the picture\", ui: { type: \"range\", min: 0, max: 0.2, step: 0.001, label: \"Intensity\" } },\n    shine: { default: 0, description: \"How much they catch the light\", ui: { type: \"range\", min: 0, max: 2, step: 0.01, label: \"Shine\" } },\n    radius: { default: 0.5, description: \"How large the finger in the water is\", ui: { type: \"range\", min: 0.1, max: 1, step: 0.1, label: \"Finger\" } },\n    decay: { default: 6, description: \"How soon the water is calm again\", ui: { type: \"range\", min: 0, max: 20, step: 0.1, label: \"Decay\" } },\n  },\n  inputs: {\n    field: simulate.grid({\n      resolution: 192,\n      history: 2,\n      step: [op.wave({ damping: p(\"decay\") }), op.splat({ at: pointer(), amount: pointerSpeed({ max: 2 }), radius: p(\"radius\") })],\n      derive: { slope: op.gradient() },\n    }),\n  },\n  effect: wgsl`\n    let s = field.slope(uv).xy;\n    let bent = textureSampleLevel(childTexture, childSampler, uv + s * intensity, 0.0);\n    return vec4f(bent.rgb + max(-s.x - s.y, 0.0) * shine * bent.a, bent.a);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof pondRipples extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function PondRipples(props: Look) {\n  return <CustomShader src={pondRipples} {...props} />;\n}\n\nexport interface PondRipplesShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** The picture lies under shallow water. Draw a finger through it and the ripples run to the edge and back. */\nexport function PondRipplesShader({ ref, className, children, paused, src = photo, alt, ...look }: PondRipplesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <PondRipples intensity={0.06} shine={0.5} radius={0.6} decay={3} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default PondRipplesShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst PondRipplesShader = lazy(() => import(\"@/components/ui/pond-ripples-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <PondRipplesShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "PondRipplesShader",
+      "at": [
+        396,
+        449
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          415,
+          446
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.pond-ripples&1.url=cup",
+      "at": 2,
+      "picture": 1
     }
   },
   "posterize": {
@@ -32467,6 +35047,7 @@
         "prop": "speed",
         "label": "Hue speed",
         "group": "Spectrum",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -32812,6 +35393,7 @@
         "prop": "caustics",
         "label": "Caustics",
         "group": "Light",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -32822,6 +35404,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Light",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -33028,7 +35611,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"octahedron3D\",\n  radius: 0.36,\n  rotX: 20,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.08, easing: \"linear\" },\n}"
       }
@@ -33106,6 +35689,7 @@
         "prop": "dispersion",
         "label": "Dispersion",
         "group": "Lens",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -33495,7 +36079,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -33677,7 +36260,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -34840,6 +37422,7 @@
         "prop": "hueShift",
         "label": "Hue shift",
         "group": "Instances",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 360,
@@ -34915,6 +37498,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Jitter",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -35350,6 +37934,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -35499,6 +38088,134 @@
       "at": 2
     }
   },
+  "ripple-warp": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Options",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "amount",
+        "label": "Amount",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.06,
+        "step": 0.001,
+        "default": 0.02
+      },
+      {
+        "prop": "rings",
+        "label": "Rings",
+        "group": "Options",
+        "type": "range",
+        "min": 5,
+        "max": 80,
+        "step": 1,
+        "default": 36
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "RippleWarp",
+      "at": [
+        2678,
+        2727
+      ],
+      "pad": 10,
+      "kids": false,
+      "parts": [
+        [
+          "amount",
+          2690,
+          2703
+        ],
+        [
+          "rings",
+          2704,
+          2714
+        ],
+        [
+          "...",
+          2715,
+          2724
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "center",
+        "group": "Options",
+        "description": "Where the rings start",
+        "type": "{ x: number, y: number }",
+        "default": "{ x: 0.5, y: 0.5 }"
+      },
+      {
+        "name": "amount",
+        "group": "Options",
+        "description": "How much they bend the picture",
+        "type": "number",
+        "default": "0.02"
+      },
+      {
+        "name": "rings",
+        "group": "Options",
+        "description": "How close together they are",
+        "type": "number",
+        "default": "36"
+      },
+      {
+        "name": "speed",
+        "group": "Animation",
+        "description": "How fast time runs. 0 stops it",
+        "type": "number",
+        "default": "1"
+      }
+    ],
+    "code": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\";\n\n// Adapted from RippleWarp, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `map` answers one question: which place in the picture should be shown here? Return `uv` and nothing changes.\nconst rippleWarp = defineShader({\n  name: \"RippleWarp\",\n  props: {\n    center: { default: { x: 0.5, y: 0.5 }, description: \"Where the rings start\", ui: { type: \"position\", label: \"Center\" } },\n    amount: { default: 0.015, description: \"How much they bend the picture\", ui: { type: \"range\", min: 0, max: 0.06, step: 0.001, label: \"Amount\" } },\n    rings: { default: 30, description: \"How close together they are\", ui: { type: \"range\", min: 5, max: 80, step: 1, label: \"Rings\" } },\n  },\n  map: wgsl`\n    let d = (uv - center) * vec2f(aspect, 1.0);\n    let r = length(d);\n    // Nothing at the very middle, where there is no outward, and nothing far away.\n    let reach = smoothstep(0.0, 0.1, r) * smoothstep(0.8, 0.0, r);\n    let wave = sin(r * rings - time * 3.0) * amount * reach;\n    return uv + d / max(r, 1e-5) * wave / vec2f(aspect, 1.0);\n  `,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof rippleWarp extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function RippleWarp(props: Look) {\n  return <CustomShader src={rippleWarp} {...props} />;\n}\n\nexport interface RippleWarpShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Rings leave the center and bend the picture as they go. Fifteen lines, and the easiest one here to turn into something else. */\nexport function RippleWarpShader({ ref, className, children, paused, src = photo, alt, ...look }: RippleWarpShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <RippleWarp amount={0.02} rings={36} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RippleWarpShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst RippleWarpShader = lazy(() => import(\"@/components/ui/ripple-warp-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"aspect-video w-full\" />}>\n      {/* Shows a sample until you add yours: src=\"/your-photo.jpg\" */}\n      <RippleWarpShader className=\"aspect-video w-full\" />\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "RippleWarpShader",
+      "at": [
+        394,
+        446
+      ],
+      "pad": 6,
+      "kids": false,
+      "parts": [
+        [
+          "className",
+          412,
+          443
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=image-texture.ripple-warp&1.url=blocks",
+      "at": 2,
+      "picture": 1
+    }
+  },
   "ripple-wipe": {
     "uses": [
       "shader-cut"
@@ -35513,7 +38230,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -35695,6 +38411,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -36028,6 +38745,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -36225,6 +38947,7 @@
         "label": "Folds",
         "group": "Folds",
         "within": "Count",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 12,
@@ -36275,6 +38998,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Folds",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -36285,6 +39009,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Motion",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -36589,6 +39314,7 @@
         "prop": "intensity",
         "label": "Intensity",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -36694,6 +39420,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -36704,6 +39431,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -36829,6 +39557,7 @@
         "prop": "sharpness",
         "label": "Sharpness",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -36940,6 +39669,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 50,
@@ -37237,6 +39967,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -37247,6 +39978,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -37415,6 +40147,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -37610,7 +40343,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -38534,7 +41266,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"circleSDF\", radius: 0.38 }"
       }
@@ -38836,6 +41568,232 @@
       "at": 1
     }
   },
+  "soft-gel": {
+    "uses": [
+      "shader-stage"
+    ],
+    "controls": [
+      {
+        "prop": "tint",
+        "label": "Tint",
+        "group": "Color",
+        "type": "color",
+        "default": "#ff5470"
+      },
+      {
+        "prop": "gloss",
+        "label": "Gloss",
+        "group": "Color",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.95
+      },
+      {
+        "prop": "round",
+        "label": "Roundness",
+        "group": "Color",
+        "type": "range",
+        "min": 0.02,
+        "max": 0.5,
+        "step": 0.01,
+        "default": 0.18
+      },
+      {
+        "prop": "shape",
+        "label": "Shape",
+        "group": "Shape",
+        "within": "Kind",
+        "type": "shape",
+        "default": {
+          "type": "heartSDF",
+          "radius": 0.48
+        }
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "scale",
+        "label": "Scale",
+        "group": "Position",
+        "type": "range",
+        "min": 0.1,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 346
+      }
+    ],
+    "spots": {},
+    "tag": {
+      "name": "SoftGel",
+      "at": [
+        3333,
+        3521
+      ],
+      "pad": 8,
+      "kids": false,
+      "parts": [
+        [
+          "tint",
+          3352,
+          3366
+        ],
+        [
+          "gloss",
+          3377,
+          3389
+        ],
+        [
+          "round",
+          3400,
+          3412
+        ],
+        [
+          "shape",
+          3423,
+          3465
+        ],
+        [
+          "rotation",
+          3476,
+          3490
+        ],
+        [
+          "...",
+          3501,
+          3510
+        ]
+      ]
+    },
+    "props": [
+      {
+        "name": "tint",
+        "group": "Color",
+        "description": "Color of the gel",
+        "type": "string",
+        "default": "\"#ff5470\""
+      },
+      {
+        "name": "gloss",
+        "group": "Color",
+        "description": "How bright the highlight is",
+        "type": "number",
+        "default": "0.95"
+      },
+      {
+        "name": "round",
+        "group": "Color",
+        "description": "How far in from the edge it goes on curving",
+        "type": "number",
+        "default": "0.18"
+      },
+      {
+        "name": "shape",
+        "group": "Shape",
+        "description": "A flat shape, a solid one, or your own SVG. If its type changes while it runs, set shapeType to the new one too",
+        "type": "object",
+        "default": "{ type: \"heartSDF\", radius: 0.48 }"
+      },
+      {
+        "name": "origin",
+        "group": "Position",
+        "description": "Which point of it sits on the center position",
+        "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"center-left\" | \"center\" | \"center-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+        "default": "\"center\""
+      },
+      {
+        "name": "center",
+        "group": "Position",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom",
+        "type": "{ x: number, y: number }",
+        "default": "{ x: 0.5, y: 0.5 }"
+      },
+      {
+        "name": "scale",
+        "group": "Position",
+        "description": "Makes it larger or smaller",
+        "type": "number",
+        "default": "1"
+      },
+      {
+        "name": "rotation",
+        "group": "Position",
+        "description": "Turns it, in degrees",
+        "type": "number",
+        "default": "346"
+      }
+    ],
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type Plastic, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { aaFill, fresnel, normalFromHeight } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYABIAPrVKnUmnJCKhMAgA4BaJZgCzr0iBz6ACVSaJV+3bjeUAAP700VWHbAT0jFV0ijeWte9RCsIKyjk5dv5LY6fGO2axo7l4NIFwHtWxPn8wxdvc0y3E1510ybqXopzR+1yg2zriziLRT3btaS/zPRyNYwk8AAA=\";\n\n// Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `surface` fills a shape, flat or solid. `shapeDistance` says how deep inside it this pixel is, `shapeSlope` which way the nearest edge lies, and light does the rest.\nconst softGel = defineShader({\n  name: \"SoftGel\",\n  props: {\n    tint: { default: \"#7aa8ff\", description: \"Color of the gel\", ui: { type: \"color\", label: \"Tint\", group: \"Color\" } },\n    gloss: { default: 0.6, description: \"How bright the highlight is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Gloss\", group: \"Color\" } },\n    round: { default: 0.2, description: \"How far in from the edge it goes on curving\", ui: { type: \"range\", min: 0.02, max: 0.5, step: 0.01, label: \"Roundness\", group: \"Color\" } },\n  },\n  inputs: { aaFill, fresnel, normalFromHeight },\n  surface: wgsl`\n    // Steep at the edge, flat once you are far enough in. That is what makes it a pillow and not a tent.\n    let steep = 1.0 - smoothstep(0.0, round, -shapeDistance);\n    let n = normalFromHeight(-shapeSlope * steep * 1.6, 0.6);\n    let light = normalize(vec3f(-0.4, -0.6, 0.7));\n    let diffuse = 0.45 + 0.55 * max(dot(n, light), 0.0);\n    // Some of the light goes in on one side and comes out on the other. That is the difference to paint.\n    let through = max(dot(n.xy, -light.xy), 0.0) * 0.9;\n    let spec = pow(max(dot(reflect(-light, n), vec3f(0.0, 0.0, 1.0)), 0.0), 40.0) * gloss;\n    let rim = fresnel(n.z, 0.04) * 0.5;\n    return vec4f(tint.rgb * (diffuse + through) + vec3f(spec + rim), aaFill(shapeDistance));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof softGel extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Plastic>, \"shape\" | \"origin\" | \"center\" | \"scale\" | \"rotation\" | \"shapeType\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function SoftGel(props: Look) {\n  return <CustomShader src={softGel} {...props} />;\n}\n\nexport interface SoftGelShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG. */\nexport function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f1e4d3]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SoftGel\n          tint=\"#ff5470\"\n          gloss={0.95}\n          round={0.18}\n          shape={{ type: \"heartSDF\", radius: 0.48 }}\n          rotation={346}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SoftGelShader;\n",
+    "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst SoftGelShader = lazy(() => import(\"@/components/ui/soft-gel-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <SoftGelShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </SoftGelShader>\n    </Suspense>\n  );\n}\n",
+    "usageTag": {
+      "name": "SoftGelShader",
+      "at": [
+        302,
+        359
+      ],
+      "pad": 6,
+      "kids": true,
+      "parts": [
+        [
+          "className",
+          317,
+          358
+        ]
+      ]
+    },
+    "mix": {
+      "text": "mix=soft-gel&bg=f1e4d3",
+      "at": 1
+    }
+  },
   "solarize": {
     "uses": [
       "shader-stage"
@@ -39035,6 +41993,7 @@
         "prop": "expand",
         "label": "Expand",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -39065,6 +42024,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -39075,6 +42035,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -39454,6 +42415,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -39787,6 +42749,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -40009,6 +42976,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -40123,6 +43091,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -40267,6 +43236,7 @@
         "prop": "colorSpeed",
         "label": "Color speed",
         "group": "Colors",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -40692,6 +43662,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -41039,6 +44010,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Environment",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -41339,6 +44311,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -41540,6 +44513,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Waves",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -42007,6 +44981,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -42318,6 +45293,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -43063,6 +46043,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -43251,7 +46232,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"blob3D\", radius: 0.33, wobble: 0.05, wobbliness: 4, speed: 0.7 }"
       }
@@ -43338,6 +46319,7 @@
         "prop": "dispersion",
         "label": "Dispersion",
         "group": "Lens",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -44042,6 +47024,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -44283,6 +47270,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -44293,6 +47281,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -44686,6 +47675,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -44857,8 +47847,13 @@
         "min": -5,
         "max": 5,
         "step": 0.1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "ping-pong",
+          "outputMin": -2.4,
+          "outputMax": 2.4,
+          "speed": 0.3
+        }
       },
       {
         "prop": "edges",
@@ -44915,7 +47910,7 @@
         "group": "Effect",
         "description": "The strength of the twirl effect",
         "type": "number",
-        "default": "moving"
+        "default": "{ type: \"auto-animate\", mode: \"ping-pong\", outputMin: -2.4, outputMax: 2.4, speed: 0.3 }"
       },
       {
         "name": "edges",
@@ -44963,7 +47958,6 @@
         "max": 1,
         "step": 0.01,
         "default": null,
-        "moving": true,
         "preview": true
       },
       {
@@ -45265,6 +48259,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -45465,6 +48464,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0.1,
         "max": 3,
@@ -45567,6 +48567,7 @@
         "prop": "intensity",
         "label": "Intensity",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -45921,6 +48922,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -45931,6 +48933,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -46730,7 +49733,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.26,\n  tube: 0.12,\n  rotX: 58,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -46913,6 +49916,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Waves",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -47177,7 +50181,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON)",
+        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.38 }"
       }
@@ -47214,6 +50218,7 @@
         "prop": "radius",
         "label": "Brush",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 8,
@@ -47385,6 +50390,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -47778,6 +50784,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -47788,6 +50795,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -48115,6 +51123,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -48125,6 +51134,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -48541,6 +51551,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -48740,6 +51751,7 @@
         "prop": "octaves",
         "label": "Octaves",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 4,
@@ -48814,6 +51826,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -48824,6 +51837,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,

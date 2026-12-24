@@ -1,4 +1,12 @@
 [
+  { "date": "2026-12-24", "href": "/shaders?group=starters", "name": "Starters", "text": "15 short shaders with all of their code in the file: fireflies, a curtain, ink that falls through water, a galaxy. Change a line, or begin your own from one." },
+  { "date": "2026-12-24", "href": "/shaders/mix", "name": "Masks in the Mixer", "text": "One layer can now cut another: a sunset inside a porthole, a print under a loupe. Every layer can be moved, scaled and turned on its own." },
+  { "date": "2026-12-24", "href": "/shaders/bend?strength=x+0.1+1+0.3", "name": "Settings that move", "text": "Set a number in motion, or let it follow the pointer, right where you tune it. Positions can follow the pointer too. The code and the link keep it." },
+  { "date": "2026-12-24", "slug": "fine-tune", "text": "What you type right after Enter no longer loses its first character. If you already have it, copy it again." },
+  { "date": "2026-12-24", "slug": "call-by-name", "text": "On a phone, the cursor is back in place as soon as a name is deleted, so the next letter lands where it should. If you already have it, copy it again." },
+  { "date": "2026-12-24", "slug": "first-snow", "text": "No longer throws an error when it is taken off the page while it is still snowing. If you already have it, copy it again." },
+  { "date": "2026-12-24", "slug": "dock", "text": "Shrinks to fit when the whole row is wider than the screen." },
+  { "date": "2026-12-24", "text": "Every component now fits a screen 320 pixels wide. On tablets and small phones, the light and dark switch of this site is back in view." },
   { "date": "2026-12-23", "href": "/shaders/mix", "name": "Shader Mixer", "text": "Stack shaders like the layers of a design tool. Drag them into order, blend and tune each one, then take the whole stack home as one component. The link keeps your mix." },
   { "date": "2026-12-23", "href": "/shaders", "name": "Shaders", "text": "201 effects that run on the graphics card, from glass and chrome to ink, silk and film grain. Every one has its settings, its code and an install command, and works on your own picture." }
 ]

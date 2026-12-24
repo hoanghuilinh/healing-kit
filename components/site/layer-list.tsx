@@ -3,7 +3,9 @@
 import * as React from "react";
 import { EyeIcon, EyeSlashIcon, GripDotsVerticalIcon } from "@healing-icons/react";
 
-import { laidAs, layerKinds } from "@/lib/mix";
+import { layerKinds } from "@/lib/layer-kinds";
+import { maskNote, masksIn } from "@/lib/masks";
+import { laidAs } from "@/lib/mix";
 import type { Layer } from "@/lib/mix-link";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,7 @@ export function LayerList({ stack, at, onPick, onMove, onHide, onRemove }: Layer
   const [said, say] = React.useState("");
 
   const last = stack.length - 1;
+  const masks = masksIn(stack);
   const seen: Record<string, number> = {};
   const rows = stack
     .map((layer, i) => {
@@ -61,7 +64,7 @@ export function LayerList({ stack, at, onPick, onMove, onHide, onRemove }: Layer
         {rows.map(({ layer, i, title, key, alone }, row) => {
           const shift = !drag || landing === null ? 0 : row === drag.row ? drag.by : row > drag.row && row <= landing ? -ROW : row < drag.row && row >= landing ? ROW : 0;
           const held = drag?.row === row;
-          const note = alone ? "Needs a layer below it" : laidAs(layer);
+          const note = alone ? "Needs a layer below it" : [maskNote(stack, i), laidAs(layer)].filter(Boolean).join(", ");
           return (
             <li
               key={key}
@@ -108,7 +111,7 @@ export function LayerList({ stack, at, onPick, onMove, onHide, onRemove }: Layer
                 aria-current={i === at || undefined}
                 onClick={() => onPick(i)}
                 onKeyDown={(event) => (event.key === "Delete" || event.key === "Backspace") && (event.preventDefault(), onRemove(i))}
-                className={cn("flex h-12 min-w-0 flex-1 items-center gap-3 text-left text-label", layer.off && "opacity-55")}
+                className={cn("flex h-12 min-w-0 flex-1 items-center gap-3 text-left text-label", layer.off && !masks.has(i) && "opacity-55")}
               >
                 <img src={`/shaders/small/${layer.id}.webp`} alt="" width={40} height={30} draggable={false} className="h-7.5 w-10 shrink-0 rounded-[3px] object-cover" />
                 <span className="min-w-0">

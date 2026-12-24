@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ripple-warp-shader",
+  "type": "registry:ui",
+  "title": "Ripple Warp Shader",
+  "description": "Rings leave the center and bend the picture as they go. Fifteen lines, and the easiest one here to turn into something else.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/ripple-warp-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/blocks.webp\";\n\n// Adapted from RippleWarp, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `map` answers one question: which place in the picture should be shown here? Return `uv` and nothing changes.\nconst rippleWarp = defineShader({\n  name: \"RippleWarp\",\n  props: {\n    center: { default: { x: 0.5, y: 0.5 }, description: \"Where the rings start\", ui: { type: \"position\", label: \"Center\" } },\n    amount: { default: 0.015, description: \"How much they bend the picture\", ui: { type: \"range\", min: 0, max: 0.06, step: 0.001, label: \"Amount\" } },\n    rings: { default: 30, description: \"How close together they are\", ui: { type: \"range\", min: 5, max: 80, step: 1, label: \"Rings\" } },\n  },\n  map: wgsl`\n    let d = (uv - center) * vec2f(aspect, 1.0);\n    let r = length(d);\n    // Nothing at the very middle, where there is no outward, and nothing far away.\n    let reach = smoothstep(0.0, 0.1, r) * smoothstep(0.8, 0.0, r);\n    let wave = sin(r * rings - time * 3.0) * amount * reach;\n    return uv + d / max(r, 1e-5) * wave / vec2f(aspect, 1.0);\n  `,\n});\n\n/** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */\ntype Settings = typeof rippleWarp extends ShaderDefinition<infer Props> ? Props & { speed: number } : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function RippleWarp(props: Look) {\n  return <CustomShader src={rippleWarp} {...props} />;\n}\n\nexport interface RippleWarpShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Rings leave the center and bend the picture as they go. Fifteen lines, and the easiest one here to turn into something else. */\nexport function RippleWarpShader({ ref, className, children, paused, src = photo, alt, ...look }: RippleWarpShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <RippleWarp amount={0.02} rings={36} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default RippleWarpShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "starters"
+  ]
+}

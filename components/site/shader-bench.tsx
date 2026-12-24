@@ -4,7 +4,7 @@ import * as React from "react";
 import { EyeIcon, LayersPlusIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { tuneSource, tuneTag, written, type Control, type Point, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
+import { placeOf, tuneSource, tuneTag, written, type Control, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
 import { literal } from "@/lib/jsx.mjs";
 import { toMixer, type MixStart } from "@/lib/mix-link";
 import { pictureSrc, SAMPLES } from "@/lib/pictures";
@@ -29,7 +29,8 @@ export interface ShaderBenchData {
   src?: string;
   /** Whether it goes from one picture to another. */
   turns: boolean;
-  pointer: boolean;
+  /** What to do with it, when it answers to somebody. */
+  hint?: string;
   controls: Control[];
   code: string;
   codeHtml: string;
@@ -86,7 +87,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
   const inUse = any ? tuneTag(data.usage, data.usageTag, tuned) : undefined;
   const source = () => tuneSource(data.code, data.spots, tuned, data.tag);
   const got = () => take(entry.slug);
-  const shown = held && (values[held] as Point | null);
+  const shown = held && placeOf(values[held]);
   // Everything set here goes along into the Mixer, the picture too.
   const mixer = data.mix && toMixer(data.mix, Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, params.get(c.prop)!])), src && (own.on && own.picture ? "own" : nameOf(sample!)));
 
@@ -104,11 +105,10 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
           shielded={dropping}
-          stuck={still}
+          stuck={still && "This browser has no WebGPU, so here is a still picture. The code still follows your settings."}
           over={
             <>
               {shown && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
-              {still && !dropping && <p role="status" className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-popover px-4 py-2 text-center text-label text-popover-foreground shadow-work">This browser has no WebGPU, so here is a still picture. The code still follows your settings.</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">{src ? "Drop it to see it like this" : "Drop an SVG to use its shape"}</p>}
             </>
           }
@@ -116,7 +116,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
             src ? (
               <Pictures first={nameOf(src)} value={own.on && own.picture ? "own" : nameOf(sample!)} onPick={(name) => (own.show(name === "own"), name !== "own" && patch({ picture: name === nameOf(src) ? null : name }))} className="max-lg:-ml-1 lg:px-2" />
             ) : (
-              data.pointer && <p className="px-3 text-label text-muted-foreground max-lg:hidden">Move your pointer over it.</p>
+              data.hint && <p className="px-3 text-label text-muted-foreground max-lg:hidden">{data.hint}</p>
             )
           }
           tools={
@@ -143,7 +143,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
               </Link>
             )}
           </div>
-          <Tune controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} />
+          <Tune moves controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} />
         </aside>
       </div>
 

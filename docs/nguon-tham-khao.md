@@ -12,7 +12,7 @@ Website này là kho component công khai, tức **phân phối lại component*
 | Uiverse | MIT (repo `galaxy`) | Lấy từ repo, ghi tên tác giả của element |
 | CodePen | MIT với Pen công khai | Ghi tên tác giả và link Pen. Pen có thể chứa ảnh, thư viện của bên khác |
 | Paper Shaders | Apache-2.0 | Giữ LICENSE và NOTICE, ghi rõ đã sửa gì |
-| Shader Effects Inc. ([`shaders`](https://github.com/shader-effects-inc/shaders)) | MIT | Chỉ 201 shader trong repo mở. App desktop, thư viện Pro và `<Preview>` có điều khoản riêng, không dùng. Linh báo 23/12/2026: đội ngũ đã đồng ý cho đưa vào website, kể cả mục đích thương mại, giống bản gốc cũng được |
+| Shader Effects Inc. ([`shaders`](https://github.com/shader-effects-inc/shaders)) | MIT | 201 shader của gói, và 15 hiệu ứng ví dụ ở `packages/core/examples/agent` (kho chép và chỉnh, nằm trong nhóm Starters). App desktop, thư viện Pro và `<Preview>` có điều khoản riêng, không dùng. Linh báo 23/12/2026: đội ngũ đã đồng ý cho đưa vào website, kể cả mục đích thương mại, giống bản gốc cũng được |
 
 ## Chỉ học ý tưởng, không mở mã nguồn (`learn`)
 

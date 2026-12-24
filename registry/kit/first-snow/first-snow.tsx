@@ -164,6 +164,8 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
       snow.setTransform(sharp, 0, 0, sharp, 0, 0);
       snow.clearRect(0, 0, wide, tall);
       const white = getComputedStyle(laid).color;
+      // Off the page there is no color. One last frame can still come between that and the cleanup.
+      if (!white) return;
       const dune = snow.createLinearGradient(0, tall - deep * 4, 0, tall);
       dune.addColorStop(0, white);
       dune.addColorStop(1, `color-mix(in srgb, ${white}, #7f9fc0 24%)`);

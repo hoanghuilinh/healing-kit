@@ -30,24 +30,25 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Lô 26 xong: Fine Tune (ô số kéo để chỉnh, gõ được phép tính), Wander Off (bức tường ảnh không có mép), Some Slack (biểu đồ gantt có khoảng nghỉ như lò xo), Lend an Ear (cửa sổ hỗ trợ biết ai đang ngồi ở bàn), Side Talk (bình luận mở nhánh sang cột bên), Fresh Catch (kéo để tải lại, phao câu), Slow Fade (chọn gradient trên bản đồ màu), Fresh Linen (ảnh in trên khăn vải phơi dây).
 - Lô 27 xong: Open Book (xem JSON), Red Line (so code, giữ hoặc bỏ từng chỗ), Short Work (vuốt để thao tác), Strong Suit (biểu đồ radar mở ra thành thanh), Round Here (tìm cửa hàng bằng kim la bàn, không cần bản đồ), Status Page (trang trạng thái dịch vụ), Invoice Page (hoá đơn có phiếu chuyển khoản), By the Yard (dải lụa in chữ luồn qua tiêu đề).
 - Lô 28 xong: Rise and Shine (màn hình chờ là tấm mành kéo lên), Getting Warmer (ô tìm kiếm không bao giờ ra trang trống), Mother Tongue (đổi ngôn ngữ), Too Many Tabs (tab đóng mở, tab bị quên thì tụt xuống), Feeding Time (nền hồ cá koi), By Heart (thẻ học thuộc, thẻ chưa nhớ tự quay lại), Cover for Me (lịch ca làm, chỉ ra ai lấp được giờ thiếu người), Event Page (trang sự kiện, lịch vẽ trên nền trời tối dần).
-- Lô 29 xong: Shader Stage và Shader Cut, hai khung để dùng 201 shader của Shader Effects Inc. (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
+- Lô 29 xong: Shader Stage và Shader Cut, hai khung mà mọi shader trong khu Shaders chạy bên trong (nền sống có ảnh chờ, và chuyển cảnh giữa các ảnh).
 - Lô 30 xong: Give and Take (chia phần trăm, tổng luôn đủ 100), Before I Begin (AI nói ra chỗ nó đang đoán trước khi làm), Any Time but Monday (tô giờ rảnh của cả nhóm), One of Those Weeks (lịch tháng, tuần bận thì cao hơn), Keep the Receipt (hoá đơn in ra từ khe, xé được), Who Said What (bản ghi cuộc họp, bấm chữ là nghe từ chữ đó), Deep End (trang cuộn xuống 11 km dưới biển, màu mất dần theo độ sâu), By Candlelight (tiêu đề đổ bóng theo ngọn nến cầm trên tay). Tổng 234 component `stable`.
-- Khu Shaders xong: 201 shader của Shader Effects Inc., đủ mọi shader trong repo mở của họ. Trang `/shaders` (nhóm, tìm theo việc, rê là chạy) và trang riêng từng shader: thử trên ảnh mẫu, ảnh của mình hoặc logo SVG của mình, chỉnh khoảng 1.870 thông số, code copy đúng theo thứ đang xem, một lệnh cài. Có trong menu, tìm nhanh, trang chủ, docs, changelog, `llms.txt`, sitemap, ảnh chia sẻ.
-- Shader Mixer xong (`/shaders/mix`): chồng tới 12 trong 196 shader như các lớp trong Figma, kéo để đổi thứ tự, blend mode và opacity từng lớp, mọi núm của từng lớp, undo, 12 chồng mẫu, 42 chồng cho nút Surprise me, lưu PNG, link giữ nguyên cả chồng, code ra một component. Trang từng shader có đường sang Mixer mang theo thông số và ảnh đang chỉnh.
+- Khu Shaders xong: 216 shader. 201 là đủ mọi shader trong gói `shaders` 5.2.0 của Shader Effects Inc. 15 là nhóm Starters, lấy từ các ví dụ ở `packages/core/examples/agent` trong repo của họ rồi chỉnh lại: cả mã WGSL nằm ngay trong file, sửa được từng dòng. Không đưa vào: bản Vue, Svelte, Solid và JS thuần (kho chỉ làm React), thư viện mẫu trả tiền của họ (điều khoản riêng). Trang `/shaders` (nhóm, tìm theo việc, rê là chạy) và trang riêng từng shader: thử trên ảnh mẫu, ảnh của mình hoặc logo SVG của mình, chỉnh gần 2.000 thông số, trong đó gần 1.250 số và vị trí tự chạy hoặc đi theo con trỏ được; code copy đúng theo thứ đang xem, một lệnh cài. Có trong menu, tìm nhanh, trang chủ, docs, changelog, `llms.txt`, sitemap, ảnh chia sẻ.
+- Shader Mixer xong (`/shaders/mix`): chồng tới 12 trong 211 shader như các lớp trong Figma, kéo để đổi thứ tự, blend mode và opacity từng lớp, lấy một lớp làm mask cho lớp khác (trong hình, ngoài hình, chỗ sáng, chỗ tối), dời, phóng, xoay từng lớp, mọi núm của từng lớp kể cả chuyển động, undo, 12 chồng mẫu, 49 chồng cho nút Surprise me, lưu PNG, link giữ nguyên cả chồng, code ra một component. Trang từng shader có đường sang Mixer mang theo thông số và ảnh đang chỉnh.
 - Website: trang Sets (`/sets`, dữ liệu ở `data/sets.json`): 23 bộ theo việc đang làm (mới: một khoá học, từ bài đầu tới lúc thuộc lòng), mọi component đều nằm trong ít nhất một bộ, một lệnh cài cả bộ, bỏ bớt món được. Trang chủ hiện 8 bộ đầu. Component mới thì xét đưa vào bộ hợp. Ảnh chia sẻ của bộ: `npm run og -- set-<tên>`.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
 - Đã soát trên địa chỉ thật (23/12): 2.302 địa chỉ và file đều sống, 47 trang mở bằng trình duyệt có WebGPU không lỗi console, không tràn ngang, shader nào cũng chạy; cài bằng lệnh thật vào dự án trống, build đạt, shader chạy.
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, không tràn ở 375 và 320px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
 
-1. Linh xem bản có khu Shaders trên địa chỉ thật, sửa theo phản hồi. Linh đã duyệt lô 24 đến 30 (23/12).
+1. Linh xem ba phần mới của khu Shaders trên địa chỉ thật (nhóm Starters, núm chuyển động, mask và vị trí lớp trong Mixer), sửa theo phản hồi. Linh đã duyệt lô 24 đến 30 (23/12).
 2. Thử dán link vào một ứng dụng chat, gửi sitemap lên Google Search Console.
 3. Mở khu Shaders trên máy có card đồ hoạ thật (Chrome, Safari 26, Android): mọi ảnh và bài thử tới giờ đều vẽ bằng CPU.
-4. Lô component tiếp theo chỉ mở khi Linh bảo làm.
+4. Gói `shaders` ra bản mới thì thử lại những số chưa chạy được (`UNMOVED`, `JUMPY`) và cách canh chữ trong Starters (`UNREAD`), đều ở `scripts/shaders.mjs`.
+5. Lô component tiếp theo chỉ mở khi Linh bảo làm.
 
 ## Chờ Linh
 
@@ -62,7 +63,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | `npm run thumbs [slug]` | Chụp lại ảnh lưới và ảnh bức tường (cần `dev` đang chạy) |
 | `npm run og [tên]` | Vẽ lại ảnh chia sẻ, chạy sau `thumbs` (`site`: trang chủ, `set-<slug>`: bộ sưu tập, `shaders`, `shader-<id>`, `mixer`, `icon`: favicon) |
 | `node scripts/shader-shots.mjs [id]` | Chụp lại ảnh tĩnh của shader (cần `dev` đang chạy), xong thì `npm run generate`. `mix-<id>` là một chồng mẫu của Shader Mixer, `mixes` là cả 12 |
-| `npm run test -- --project=shaders -g "twirl:"` | Chạy thật một shader bằng WebGPU vẽ trên CPU. Bỏ `-g` là cả 201, khoảng 4 phút |
+| `npm run test -- --project=shaders -g "twirl:"` | Chạy thật một shader bằng WebGPU vẽ trên CPU. Bỏ `-g` là cả 216 và Shader Mixer, khoảng 5 phút |
 | `node scripts/make-film.mjs lamp` | Dựng lại phim chiếc đèn từ shader (cần ffmpeg, khoảng 10 phút) |
 | `node scripts/make-film.mjs corner --still=2000x1500` | Dựng một ảnh tĩnh từ shader ra `public/art/` (thêm `--try` để thử nhanh cỡ nhỏ) |
 | `node scripts/make-film.mjs pan --still=1280x1920 --K=0 --as=shakshuka 0` | Ví dụ ảnh món ăn; `--K=1 --V=0` ra một quả trứng rời, nền trong suốt |
@@ -185,3 +186,8 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 23/12/2026 | Hiệu ứng nằm dưới cùng thì không vẽ và không vào code | Nó chưa có gì để biến đổi, gói gốc còn báo lỗi. Hàng lớp ghi rõ "Needs a layer below it" |
 | 23/12/2026 | Núm nào không đổi được gì ở cấu hình hiện tại thì ẩn (`NEEDS` trong `scripts/shaders.mjs`, `idle` trong `data/shaders/`) | Kéo một núm mà hình đứng yên thì người dùng tưởng trang hỏng |
 | 24/12/2026 | Chỉ giữ dự án Vercel `healing-kit`, đã xoá hai bản trùng `healing-kit-h7l6` và `healing-kit-x42f` (Linh đồng ý) | Địa chỉ gọn nhất và có trước. Ba bản giống nhau tranh thứ hạng tìm kiếm của nhau, mỗi lần merge phải dựng ba lần. Đánh đổi: hai link cũ ngừng chạy |
+| 24/12/2026 | 15 hiệu ứng ví dụ thành nhóm riêng Starters, chép cả mã shader vào file người dùng nhận về | Người muốn tự viết shader cần một chỗ bắt đầu ngắn và chạy được ngay. Đánh đổi: gói gốc sửa ví dụ thì mình phải tự chép lại |
+| 24/12/2026 | Núm chuyển động viết thẳng cấu hình của gói vào code, không tự viết vòng lặp | Code chỉ thêm một dòng, React không phải vẽ lại. Đánh đổi: engine 5.2.0 bỏ mất hiệu ứng hoặc hình nhảy loạn ở vài chục số, những số đó không có nút |
+| 24/12/2026 | Ở Shader Mixer, lớp vừa thành mask thì tự ẩn, và mask bám theo lớp chứ không theo thứ tự | Giống cách người dùng Figma đã quen: thấy ngay lớp bị cắt, đổi chỗ thoải mái mà mask không đổi |
+| 24/12/2026 | Dời, phóng, xoay cả lớp nằm trong một nhóm đóng sẵn, tách với vị trí riêng của shader | Phần lớn shader đã có vị trí của nó; để cạnh nhau thì không ai biết kéo cái nào |
+| 24/12/2026 | Khung xem tự cho một con trỏ dạo quanh, và ghi rõ trên trang thật thông số đứng ở đâu khi chưa có con trỏ | Không có con trỏ thì hiệu ứng theo chuột đứng yên, người xem tưởng hỏng; nhưng điện thoại thật không có con trỏ nào |

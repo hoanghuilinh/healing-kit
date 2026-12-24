@@ -105,7 +105,7 @@ export function ClockHands({ value, defaultValue = "09:00", onValueChange, step 
         style={{ width: size, aspectRatio: 1, fontSize: size * 0.068 }}
       >
         {Array.from({ length: 60 }, (_, i) => (
-          <span key={i} className="absolute inset-0" style={{ rotate: `${i * 6}deg` }}>
+          <span key={i} className="absolute inset-y-0 left-1/2" style={{ rotate: `${i * 6}deg` }}>
             <span className={cn("absolute top-[3.5%] left-1/2 h-[2.5%] w-px -translate-x-1/2 bg-current", i % 5 ? "opacity-30" : "h-[4%] w-0.5")} />
           </span>
         ))}

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import sets from "../data/sets.json" with { type: "json" };
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
+import { readFollow, readMotion, writeMotion } from "../lib/motion";
 
 const pages = ["", "/components", "/shaders", "/shaders/mix", "/sets", ...sets.map(({ slug }) => `/sets/${slug}`), "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`), ...shaders.map(({ id }) => `/shaders/${id}`)];
 
@@ -45,4 +46,15 @@ test("dữ liệu có cấu trúc đọc được, trang xem thử không lên m
   for (const path of pages) expect(map).toContain(`${path}</loc>`);
   for (const { slug } of catalog) expect(llms).toContain(`/components/${slug})`);
   for (const { id } of shaders) expect(llms).toContain(`/shaders/${id})`);
+});
+
+test("llms.txt: chuyển động viết mẫu trên link thì trang đọc được, và đúng bằng đoạn code đi kèm", () => {
+  const lines = [...readFileSync("out/llms.txt", "utf8").matchAll(/^- .*?`\w+=([a-z]+\+[^`]*)`.*?`(?:\w+=)?\{(\{ type: .*? \})\}`/gm)];
+  expect(lines).toHaveLength(4);
+  for (const [, link, code] of lines) {
+    const text = link.replaceAll("+", " ");
+    const motion = readFollow(text) ?? readMotion(text, [0, 360])!;
+    expect(writeMotion(motion)).toBe(text);
+    expect(motion).toEqual(new Function(`return ${code}`)());
+  }
 });

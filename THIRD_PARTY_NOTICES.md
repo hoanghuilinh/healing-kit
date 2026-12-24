@@ -4,7 +4,9 @@ Components adapted from other projects. Each entry starts with the component slu
 
 ## shaders
 
-Every file in `registry/shaders` draws with the npm package `shaders` by Shader Effects Inc. (https://github.com/shader-effects-inc/shaders). The effects, their names, their settings and the range of each setting come from that package. The layouts, colors, frame and descriptions were made for Healing Kit. The package is a normal dependency and its code is not copied here.
+Every file in `registry/shaders` draws with the npm package `shaders` by Shader Effects Inc. (https://github.com/shader-effects-inc/shaders). The effects, their names, their settings and the range of each setting come from that package. The layouts, colors, frame and descriptions were made for Healing Kit. The package is a normal dependency and its code is not copied here, with one exception.
+
+The exception is the 15 shaders in the group Starters. Their shader code is in the file, and it was adapted from the examples in `packages/core/examples/agent` of the same repository: BreakAndMend (from Shatter), ClickRipples, CursorHeat, Curtain, DreamyFocus, Fireflies, GalaxyDrift, GlowTitle, InkFall, InkTrail, LogoSwarm, Pill, PondRipples, RippleWarp and SoftGel. Settings were added, some behavior was changed, and each file names the example that it came from.
 
 MIT License
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { Popover } from "@base-ui/react/popover";
 
 import { cn } from "@/lib/utils";
@@ -117,13 +118,15 @@ export function CallByName({ people, value, defaultValue = { text: "", mentions:
     if (broken) {
       const rest = text.slice(0, broken.start) + text.slice(selectionEnd);
       next = follow(now, rest, broken.start, people, sign);
-      requestAnimationFrame(() => area.current?.setSelectionRange(broken.start, broken.start));
     }
-    keep(next);
-    setCaret(broken ? broken.start : selectionEnd);
-    setAt(0);
-    // Once that sign is gone, a new one in its place may ask again.
-    if (!text.startsWith(sign, shut)) setShut(-1);
+    flushSync(() => {
+      keep(next);
+      setCaret(broken ? broken.start : selectionEnd);
+      setAt(0);
+      // Once that sign is gone, a new one in its place may ask again.
+      if (!text.startsWith(sign, shut)) setShut(-1);
+    });
+    if (broken) area.current!.setSelectionRange(broken.start, broken.start);
   };
   /** Changes the text the way typing would, so undo knows about it. */
   const write = (start: number, end: number, text: string) => {

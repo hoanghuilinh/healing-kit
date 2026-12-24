@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { shaderDemos } from "@/lib/generated/shader-demos";
+import { follows } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type Look = Record<string, unknown>;
@@ -13,7 +14,7 @@ interface Scene {
   src?: string;
   /** The second one, for a change between two pictures. */
   to?: string;
-  scene?: "cut" | "pointer" | "html" | "camera";
+  scene?: "cut" | "pointer" | "press" | "html" | "camera";
   /** Anything else it needs on this site. */
   show?: Look;
 }
@@ -26,6 +27,10 @@ const watchCalm = (notify: () => void) => {
 };
 
 const scenes = shaderDemos as unknown as Record<string, Scene>;
+
+/** The engine builds a new program when `shapeType` changes, not when the type inside `shape` does. Without it, a star that becomes a ring stays a star of another size. */
+export const kindsOf = (look: Look = {}): Look => Object.fromEntries(["shape", "shape3d"].filter((prop) => look[prop]).map((prop) => [`${prop}Type`, (look[prop] as { type?: string }).type]));
+
 export const isShader = (id: string) => id in scenes;
 
 export interface ShaderDemoProps {
@@ -44,14 +49,15 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
   const { View, src = "", to = "", scene, show } = scenes[id];
   const box = React.useRef<HTMLDivElement>(null);
   const photo = picture ?? src;
-  useWanderer(box, scene === "pointer");
+  const empty = scene === "pointer" || scene === "press";
+  useWanderer(box, empty || follows(look), empty, scene === "press");
 
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>
       {scene === "cut" ? (
         <Turns View={View} from={photo} to={photo === to ? src : to} look={look} />
       ) : (
-        <View className="size-full" {...show} {...(photo && { src: photo })} {...look}>
+        <View className="size-full" {...show} {...(photo && { src: photo })} {...look} {...kindsOf(look)}>
           {scene === "html" && <Interface />}
         </View>
       )}
@@ -89,34 +95,43 @@ function Turns({ View, from, to, look }: { View: View; from: string; to: string;
   );
 }
 
-/** Walks a pointer over the shader while nobody moves a real one. The engine listens on the window. For people who want less motion it only walks until there is a picture to hold. */
-export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean) {
+/**
+ * Walks a pointer over the shader while nobody moves a real one, and presses now and then if there is something to press. The engine listens on the window.
+ * For people who want less motion it only walks over a shader that is `empty` without a pointer, until there is a picture to hold.
+ */
+export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean, empty: boolean, presses = false) {
   React.useEffect(() => {
     if (!on) return;
     const node = box.current!;
     const calm = window.matchMedia(CALM);
     let touched = -Infinity;
+    let pressed = 0;
     let frame = 0;
     const real = (event: Event) => {
       if (event.isTrusted) touched = performance.now();
     };
     const walk = (now: number) => {
       frame = requestAnimationFrame(walk);
-      if (now - touched < 2500 || (calm.matches && node.querySelector("[data-state=held]"))) return;
+      if (now - touched < 2500 || (calm.matches && (!empty || node.querySelector("[data-state=held]")))) return;
       const { left, top, width, height } = node.getBoundingClientRect();
       const t = now / 1000;
       const clientX = left + width * (0.5 + 0.33 * Math.sin(t * 1.5));
       const clientY = top + height * (0.5 + 0.29 * Math.sin(t * 2.2 + 0.6));
-      window.dispatchEvent(new MouseEvent("mousemove", { clientX, clientY, bubbles: true }));
+      const send = (sign: string) => window.dispatchEvent(new MouseEvent(sign, { clientX, clientY }));
+      send("mousemove");
+      if (!presses || now - pressed < 640) return;
+      pressed = now;
+      send("mousedown");
+      send("mouseup");
     };
-    const signs = ["mousemove", "touchstart", "touchmove"] as const;
+    const signs = ["mousemove", "mousedown", "touchstart", "touchmove"] as const;
     signs.forEach((sign) => window.addEventListener(sign, real, { passive: true }));
     frame = requestAnimationFrame(walk);
     return () => {
       cancelAnimationFrame(frame);
       signs.forEach((sign) => window.removeEventListener(sign, real));
     };
-  }, [box, on]);
+  }, [box, on, empty, presses]);
 }
 
 /** Something real to press and type into, for the shader that draws HTML. */

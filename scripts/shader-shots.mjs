@@ -31,13 +31,41 @@ const room = path.join(tmpdir(), "kit-camera.mjpeg");
 if (queue.some((s) => s.scene === "camera")) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-loop", "1", "-i", "public/art/corner.webp", "-t", "2", "-r", "10", "-vf", "scale=1280:960", "-q:v", "3", room]);
 const ARGS = [...GPU, "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${room}`];
 
+/**
+ * Máy chụp vẽ được vài khung mỗi giây, nên vệt mực hay vệt sáng đi theo con trỏ bị gãy khúc, không giống trên máy thật.
+ * Có `frames` trong shots.json thì chạy bằng đồng hồ giả: mỗi khung đúng 1/60 giây, vẽ lâu bao nhiêu cũng được.
+ */
+const clock = () => {
+  const [now, day, raf, caf] = [performance.now.bind(performance), Date.now.bind(Date), requestAnimationFrame.bind(window), cancelAnimationFrame.bind(window)];
+  const queue = new Map();
+  let at = null;
+  let ids = 1e6;
+  window.requestAnimationFrame = (run) => (at === null ? raf(run) : (queue.set(++ids, run), ids));
+  window.cancelAnimationFrame = (id) => queue.delete(id) || caf(id);
+  performance.now = () => at ?? now();
+  Date.now = () => (at === null ? day() : 1.8e12 + Math.round(at));
+  window.freeze = () => (at = 100_000);
+  window.step = async (frames) => {
+    while (frames--) {
+      await new Promise(raf);
+      at += 1000 / 60;
+      const list = [...queue.values()];
+      queue.clear();
+      for (const run of list) run(at);
+      await new Promise((done) => setTimeout(done));
+    }
+    await new Promise(raf);
+  };
+};
+
 async function shoot(browser, { id, slug, src, scene, mix }) {
-  const { wait = 1600, props, code } = SPECIAL[id] ?? {};
+  const { wait = 1600, frames, props, code } = SPECIAL[id] ?? {};
   const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1.5 });
   const say = (text) => failed.push(`${id}: ${text.slice(0, 220)}`);
   page.on("pageerror", (error) => say(error.message));
   page.on("console", (message) => message.type() === "error" && say(message.text()));
   page.on("request", (request) => /shaders\.com/.test(request.url()) && say(`gọi ra ngoài ${request.url()}`));
+  if (frames) await page.addInitScript(clock);
   try {
     await page.goto(`${BASE}/preview/${mix ? `mix?${mix}` : `shader?id=${id}`}`, { waitUntil: "load" });
     if (scene === "camera") await page.getByRole("button", { name: "Turn on the camera" }).click();
@@ -45,7 +73,11 @@ async function shoot(browser, { id, slug, src, scene, mix }) {
     const still = props ?? (scene === "cut" ? { progress: 0.46 } : null);
     if (still) await page.evaluate((next) => window.postMessage({ kit: "props", props: next }, location.origin), still);
     if (code) await new (Object.getPrototypeOf(async () => {}).constructor)("page", code)(page);
-    await page.waitForTimeout(wait);
+    if (frames) {
+      await page.evaluate(() => (window.freeze(), window.postMessage({ kit: "replay" }, location.origin)));
+      await page.waitForTimeout(700);
+      await page.evaluate((n) => window.step(n), frames);
+    } else await page.waitForTimeout(wait);
     const raw = `${OUT}/${id}.png`;
     await page.screenshot({ path: raw, timeout: 150_000 });
     // Ảnh nhiều chấm nhỏ rất khó nén: giảm chất lượng tới khi vừa phải, mắt không thấy khác.

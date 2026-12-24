@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
+import { AnimationObjIcon, ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
 
 import { mix, recolor } from "@/lib/colors";
 import { encode, inPlay, parse, same, type Control, type Values } from "@/lib/controls";
@@ -33,17 +33,20 @@ export function useTuning(controls: Control[]) {
 }
 
 // Groups people reach for first, and the ones that are rarely needed.
-const ORDER = ["Layer", "Shape", "Text", "Transition", "Colors", "Color", "Inks", "", "Stroke", "Interaction", "Animation", "Position"];
+const ORDER = ["Layer", "Layer position", "Shape", "Text", "Transition", "Colors", "Color", "Inks", "", "Stroke", "Interaction", "Animation", "Position"];
+/** Where a layer is comes before what it looks like, but most people leave it where it is. */
+const SHUT = "Layer position";
 const rank = (group = "") => (ORDER.includes(group) ? ORDER.indexOf(group) : ORDER.indexOf(""));
 const button = "flex h-11 items-center gap-1.5 rounded-full px-2 text-label hover:text-foreground";
+const canMove = (c: Control) => (c.type === "range" || c.type === "point") && !c.still && !c.preview;
 
-interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo"> {
+interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo" | "moves"> {
   controls: Control[];
   tuning: Tuning;
   className?: string;
 }
 
-export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
+export function Tune({ controls, tuning, className, moves, ...rest }: TuneProps) {
   const { values, shown, changed, set, reset } = tuning;
   const [turn, setTurn] = React.useState(0);
   const palette = recolor(shown, turn);
@@ -52,17 +55,18 @@ export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
   const sorted = [...controls].sort((a, b) => rank(a.group) - rank(b.group));
   const names = [...new Set(sorted.map((c) => c.group ?? ""))];
   // A short panel goes without headings, so each setting has to say its full name.
-  const flat = controls.length < 9 || names.length < 2;
-  const knob = (control: Control) =>
+  const flat = names.length < 2 || (controls.length < 9 && !names.includes(SHUT));
+  const knob = (control: Control, _: number, list: Control[]) =>
     !shown.includes(control) ? null : control.type === "stops" && !values[control.prop] ? (
       <button key={control.prop} type="button" onClick={() => set({ [control.prop]: [0, 0.5, 1].map((position) => ({ color: mix(String(values.colorA), String(values.colorB), position), position })) })} className="-ml-2 flex h-11 items-center gap-2 rounded-full px-2 text-label hover:text-foreground">
         <PlusIcon size={15} />
         Blend more than two colors
       </button>
     ) : (
-      <Knob key={control.prop} control={!flat && control.within ? { ...control, label: control.within } : control} value={values[control.prop]} onChange={(value) => set({ [control.prop]: value })} {...rest} />
+      <Knob key={control.prop} control={!flat && control.within ? { ...control, label: control.within } : control} value={values[control.prop]} onChange={(value) => set({ [control.prop]: value })} moves={(moves && list.some(canMove)) || undefined} {...rest} />
     );
-  const sections = names.map((name) => ({ name, list: sorted.filter((c) => (c.group ?? "") === name), open: sorted.findIndex((c) => (c.group ?? "") === name) < 7 }));
+  const first = sorted.filter((c) => !c.group?.startsWith("Layer")).slice(0, 7);
+  const sections = names.map((name) => ({ name, list: sorted.filter((c) => (c.group ?? "") === name) }));
 
   return (
     <section aria-label="Settings" className={cn("mt-6 border-t pt-4", className)}>
@@ -88,15 +92,20 @@ export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
           </button>
         )}
       </div>
+      {moves && shown.some(canMove) && (
+        <p className="mb-2 text-label text-muted-foreground">
+          Press <AnimationObjIcon size={13} className="mx-0.5 inline -translate-y-px" /> to set a number in motion.
+        </p>
+      )}
       {flat ? (
         <div className="mt-2 space-y-1">{sorted.map(knob)}</div>
       ) : (
         <div className="mt-2">
-          {sections.map(({ name, list, open }) => {
+          {sections.map(({ name, list }) => {
             const own = changed.filter((c) => list.includes(c)).length;
             return (
               list.some((c) => shown.includes(c)) && (
-                <details key={name} open={open} className="group border-b last:border-b-0">
+                <details key={name} open={name === "Layer" || first.includes(list[0])} className="group border-b last:border-b-0">
                   <summary className="flex h-11 cursor-pointer list-none items-center gap-2 text-label font-medium [&::-webkit-details-marker]:hidden">
                     <span className="mr-auto">{name}</span>
                     {own > 0 && <span className="font-normal text-muted-foreground group-open:hidden">{own} changed</span>}

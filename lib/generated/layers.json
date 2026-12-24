@@ -262,6 +262,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -500,6 +505,7 @@
         "prop": "curtainCount",
         "label": "Curtains",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 4,
@@ -510,6 +516,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": -10,
         "max": 10,
@@ -560,6 +567,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Aurora",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -623,6 +631,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -633,6 +642,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -1068,6 +1078,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -1078,6 +1089,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1188,6 +1200,7 @@
       "organic"
     ],
     "name": "BlockNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -1307,6 +1320,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1317,6 +1331,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -1423,6 +1438,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1564,6 +1580,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Flock",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1792,6 +1809,66 @@
       }
     ]
   },
+  "break-and-mend": {
+    "title": "Break And Mend",
+    "kind": "shattering picture",
+    "group": "starters",
+    "tags": [
+      "glass",
+      "shatter",
+      "shards",
+      "loop",
+      "voronoi"
+    ],
+    "name": "BreakAndMend",
+    "from": "break-and-mend-shader",
+    "needs": true,
+    "bg": "#14110f",
+    "start": {},
+    "controls": [
+      {
+        "prop": "period",
+        "label": "Cycle",
+        "group": "Options",
+        "type": "range",
+        "min": 2,
+        "max": 12,
+        "step": 0.1,
+        "default": 6
+      },
+      {
+        "prop": "shards",
+        "label": "Shards",
+        "group": "Options",
+        "type": "range",
+        "min": 3,
+        "max": 20,
+        "step": 1,
+        "default": 7
+      },
+      {
+        "prop": "spread",
+        "label": "Spread",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.3,
+        "step": 0.01,
+        "default": 0.25
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ]
+  },
   "brick-pattern": {
     "title": "Brick Pattern",
     "kind": "brick wall",
@@ -1803,6 +1880,7 @@
       "masonry"
     ],
     "name": "BrickPattern",
+    "fills": true,
     "start": {
       "colorBrick": "#b5502f",
       "colorMortar": "#e8d3b9",
@@ -1890,6 +1968,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -1910,6 +1989,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -1927,6 +2007,7 @@
             ]
           }
         },
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -1979,6 +2060,7 @@
         "prop": "brightness",
         "label": "Brightness",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -1989,6 +2071,7 @@
         "prop": "contrast",
         "label": "Contrast",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -2189,6 +2272,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Surface",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -2275,8 +2359,10 @@
         "label": "Center",
         "group": "Position",
         "type": "point",
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "mouse-position",
+          "smoothing": 0.2
+        }
       },
       {
         "prop": "strength",
@@ -2807,6 +2893,7 @@
       "retro"
     ],
     "name": "Checkerboard",
+    "fills": true,
     "start": {
       "colorA": "#f6ead3",
       "colorB": "#2f6f63",
@@ -2883,6 +2970,7 @@
       "retro"
     ],
     "name": "Chevron",
+    "fills": true,
     "start": {
       "colorA": "#1d2f4f",
       "colorB": "#f2b23e",
@@ -2949,6 +3037,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -3361,6 +3450,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Studio",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -3533,6 +3623,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -3556,6 +3651,68 @@
       }
     ]
   },
+  "click-ripples": {
+    "title": "Click Ripples",
+    "kind": "rings where you press",
+    "group": "starters",
+    "tags": [
+      "click",
+      "tap",
+      "ripple",
+      "rings",
+      "feedback"
+    ],
+    "name": "ClickRipples",
+    "from": "click-ripples-shader",
+    "pointer": true,
+    "press": true,
+    "bg": "#f3e2cb",
+    "start": {
+      "color": "#d8432c",
+      "width": 0.012,
+      "fill": 0.4,
+      "speed": 0.25
+    },
+    "controls": [
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Options",
+        "type": "color",
+        "default": "#d8432c"
+      },
+      {
+        "prop": "width",
+        "label": "Width",
+        "group": "Options",
+        "type": "range",
+        "min": 0.002,
+        "max": 0.08,
+        "step": 0.001,
+        "default": 0.012
+      },
+      {
+        "prop": "fill",
+        "label": "Fill",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.4
+      },
+      {
+        "prop": "speed",
+        "label": "Ring speed",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.25
+      }
+    ]
+  },
   "color-wheel": {
     "title": "Color Wheel",
     "kind": "cycling gradient",
@@ -3567,6 +3724,7 @@
       "color"
     ],
     "name": "ColorWheel",
+    "fills": true,
     "start": {
       "mode": "custom",
       "colorA": "#ff6f4e",
@@ -3653,6 +3811,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -3773,6 +3932,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -3783,6 +3943,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -3793,6 +3954,7 @@
         "prop": "speedRandomness",
         "label": "Speed randomness",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -3841,6 +4003,7 @@
       "color"
     ],
     "name": "ConicGradient",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -4377,6 +4540,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -4568,6 +4736,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -4991,6 +5164,7 @@
       "organic"
     ],
     "name": "CurlNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -5109,6 +5283,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -5119,11 +5294,43 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
         "step": 0.1,
         "default": 0.5
+      }
+    ]
+  },
+  "cursor-heat": {
+    "title": "Cursor Heat",
+    "kind": "glow that follows the pointer",
+    "group": "starters",
+    "tags": [
+      "heat",
+      "ember",
+      "trail",
+      "pointer",
+      "glow"
+    ],
+    "name": "CursorHeat",
+    "from": "cursor-heat-shader",
+    "needs": true,
+    "pointer": true,
+    "start": {
+      "strength": 1
+    },
+    "controls": [
+      {
+        "prop": "strength",
+        "label": "Heat",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 1
       }
     ]
   },
@@ -5318,6 +5525,69 @@
       }
     ]
   },
+  "curtain": {
+    "title": "Curtain",
+    "kind": "picture on hanging cloth",
+    "group": "starters",
+    "tags": [
+      "cloth",
+      "fabric",
+      "curtain",
+      "physics",
+      "pointer"
+    ],
+    "name": "Curtain",
+    "from": "curtain-shader",
+    "needs": true,
+    "bg": "#d9c7ae",
+    "start": {
+      "gather": 0.3,
+      "wind": 0.6
+    },
+    "controls": [
+      {
+        "prop": "wind",
+        "label": "Wind",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.6
+      },
+      {
+        "prop": "gather",
+        "label": "Gather",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.4,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "sheen",
+        "label": "Sheen",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
+      }
+    ]
+  },
   "data-mosh": {
     "title": "Data Mosh",
     "kind": "melting video codec",
@@ -5402,6 +5672,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -5421,6 +5692,7 @@
       "art deco"
     ],
     "name": "DiamondGradient",
+    "fills": true,
     "start": {
       "colorA": "#ffcf8a",
       "colorB": "#54203f",
@@ -5633,6 +5905,7 @@
         "prop": "chromatic",
         "label": "Chromatic",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -5819,6 +6092,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -5829,6 +6103,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -5844,6 +6119,56 @@
         "max": 1,
         "step": 0.1,
         "default": 0.8
+      }
+    ]
+  },
+  "dreamy-focus": {
+    "title": "Dreamy Focus",
+    "kind": "tilt shift blur",
+    "group": "starters",
+    "tags": [
+      "tilt shift",
+      "blur",
+      "bloom",
+      "miniature",
+      "focus"
+    ],
+    "name": "DreamyFocus",
+    "from": "dreamy-focus-shader",
+    "needs": true,
+    "start": {
+      "focus": 0.62
+    },
+    "controls": [
+      {
+        "prop": "focus",
+        "label": "Focus height",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.62
+      },
+      {
+        "prop": "softness",
+        "label": "Softness",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 40
+      },
+      {
+        "prop": "glow",
+        "label": "Glow",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.6
       }
     ]
   },
@@ -6152,6 +6477,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -6453,6 +6783,7 @@
       "branches"
     ],
     "name": "ErosionNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -6570,6 +6901,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -6599,6 +6931,7 @@
         "prop": "exposure",
         "label": "Exposure",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 8,
@@ -6681,6 +7014,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -6691,6 +7025,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -6888,6 +7223,67 @@
         "max": 1,
         "step": 0.01,
         "default": 0
+      }
+    ]
+  },
+  "fireflies": {
+    "title": "Fireflies",
+    "kind": "fireflies in the dark",
+    "group": "starters",
+    "tags": [
+      "fireflies",
+      "night",
+      "lights",
+      "particles",
+      "pointer"
+    ],
+    "name": "Fireflies",
+    "from": "fireflies-shader",
+    "pointer": true,
+    "warmup": 2500,
+    "fills": true,
+    "start": {
+      "size": 0.7,
+      "blendMode": "linearDodge"
+    },
+    "controls": [
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffd966"
+      },
+      {
+        "prop": "size",
+        "label": "Size",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 3,
+        "step": 0.05,
+        "default": 0.7
+      },
+      {
+        "prop": "pull",
+        "label": "Pull",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
       }
     ]
   },
@@ -7124,6 +7520,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -7134,6 +7531,7 @@
         "prop": "evolutionSpeed",
         "label": "Evolution speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -7144,6 +7542,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -7343,6 +7742,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -7377,6 +7781,7 @@
       "hero background"
     ],
     "name": "FlowingGradient",
+    "fills": true,
     "start": {
       "colorA": "#2a1040",
       "colorB": "#7a2f6b",
@@ -7440,6 +7845,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 10,
@@ -7460,6 +7866,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -7570,6 +7977,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -7696,6 +8104,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Field",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 999,
@@ -7894,6 +8303,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -10,
         "max": 10,
@@ -7914,6 +8324,7 @@
       "smoke"
     ],
     "name": "FractalNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -7972,6 +8383,7 @@
         "prop": "octaves",
         "label": "Octaves",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 8,
@@ -8002,6 +8414,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -8022,6 +8435,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -8289,6 +8703,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -8329,6 +8744,7 @@
       "organic"
     ],
     "name": "GaborNoise",
+    "fills": true,
     "start": {
       "colorA": "#f3e9d8",
       "colorB": "#1f1a17",
@@ -8426,6 +8842,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -8436,11 +8853,107 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
         "step": 0.1,
         "default": 0.4
+      }
+    ]
+  },
+  "galaxy-drift": {
+    "title": "Galaxy Drift",
+    "kind": "spiral galaxy",
+    "group": "starters",
+    "tags": [
+      "galaxy",
+      "stars",
+      "space",
+      "particles",
+      "3d"
+    ],
+    "name": "GalaxyDrift",
+    "from": "galaxy-drift-shader",
+    "fills": true,
+    "start": {
+      "stars": 80000
+    },
+    "controls": [
+      {
+        "prop": "stars",
+        "label": "Stars",
+        "group": "Options",
+        "type": "range",
+        "min": 5000,
+        "max": 100000,
+        "step": 1000,
+        "default": 80000
+      },
+      {
+        "prop": "twist",
+        "label": "Arm twist",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 8,
+        "step": 0.1,
+        "default": 3
+      },
+      {
+        "prop": "width",
+        "label": "Arm width",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.8
+      },
+      {
+        "prop": "tilt",
+        "label": "Tilt",
+        "group": "Options",
+        "type": "range",
+        "min": 4,
+        "max": 90,
+        "step": 1,
+        "default": 30
+      },
+      {
+        "prop": "clouds",
+        "label": "Clouds",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.6
+      },
+      {
+        "prop": "core",
+        "label": "Middle",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffd9a6"
+      },
+      {
+        "prop": "rim",
+        "label": "Rim",
+        "group": "Options",
+        "type": "color",
+        "default": "#7f8cff"
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Options",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
       }
     ]
   },
@@ -8560,6 +9073,7 @@
         "prop": "blur",
         "label": "Blur",
         "group": "Glass",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 20,
@@ -8809,6 +9323,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0.1,
         "max": 5,
@@ -8918,6 +9433,189 @@
       }
     ]
   },
+  "glow-title": {
+    "title": "Glow Title",
+    "kind": "neon sign text",
+    "group": "starters",
+    "tags": [
+      "neon",
+      "text",
+      "sign",
+      "glow",
+      "headline"
+    ],
+    "name": "GlowTitle",
+    "from": "glow-title-shader",
+    "says": "label",
+    "bg": "#120a1c",
+    "start": {
+      "fontFamily": "Pacifico",
+      "fontWeight": 400,
+      "fontSize": 0.28,
+      "tube": "#ffd9ea",
+      "glow": 50
+    },
+    "controls": [
+      {
+        "prop": "label",
+        "label": "Text",
+        "group": "Text",
+        "within": "Words",
+        "type": "text",
+        "default": "Tonight"
+      },
+      {
+        "prop": "color",
+        "label": "Light",
+        "group": "Color",
+        "type": "color",
+        "default": "#ff3d9a"
+      },
+      {
+        "prop": "tube",
+        "label": "Letters",
+        "group": "Color",
+        "type": "color",
+        "default": "#ffd9ea"
+      },
+      {
+        "prop": "glow",
+        "label": "Glow",
+        "group": "Color",
+        "type": "range",
+        "min": 0,
+        "max": 80,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "prop": "fontFamily",
+        "label": "Font",
+        "group": "Text",
+        "type": "font",
+        "default": "Pacifico"
+      },
+      {
+        "prop": "fontWeight",
+        "label": "Weight",
+        "group": "Text",
+        "type": "select",
+        "options": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "labels": [
+          "300",
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "default": 400
+      },
+      {
+        "prop": "italic",
+        "label": "Italic",
+        "group": "Text",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "fontSize",
+        "label": "Size",
+        "group": "Typography",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0.28
+      },
+      {
+        "prop": "letterSpacing",
+        "label": "Letter spacing",
+        "group": "Typography",
+        "type": "range",
+        "min": -0.1,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "lineHeight",
+        "label": "Line height",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0.8,
+        "max": 2.5,
+        "step": 0.05,
+        "default": 1.2
+      },
+      {
+        "prop": "width",
+        "label": "Max width",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0
+      }
+    ]
+  },
   "godrays": {
     "title": "Godrays",
     "kind": "shafts of light",
@@ -8987,6 +9685,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -9243,6 +9942,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -9273,6 +9973,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -9379,6 +10080,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -9635,6 +10337,7 @@
         "prop": "gridSize",
         "label": "Grid size",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 8,
         "max": 128,
@@ -10030,6 +10733,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -10250,6 +10958,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Heat",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -10282,6 +10991,7 @@
       "grid"
     ],
     "name": "HexGrid",
+    "fills": true,
     "start": {
       "colorA": "#e59a1c",
       "colorB": "#fff0c2",
@@ -10557,6 +11267,7 @@
         "prop": "scanlineSpeed",
         "label": "Scanline drift",
         "group": "Scanlines",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -10607,6 +11318,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -10759,6 +11471,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -10842,6 +11555,7 @@
         "prop": "shift",
         "label": "Shift",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -180,
         "max": 180,
@@ -10862,6 +11576,7 @@
       "layer"
     ],
     "name": "ImageTexture",
+    "fills": true,
     "start": {
       "objectFit": "cover"
     },
@@ -10869,6 +11584,8 @@
       {
         "prop": "url",
         "label": "Picture",
+        "within": "Which one",
+        "group": "Picture",
         "type": "picture",
         "default": "petals"
       },
@@ -10890,6 +11607,110 @@
           "Scale down"
         ],
         "default": "cover"
+      }
+    ]
+  },
+  "ink-fall": {
+    "title": "Ink Fall",
+    "kind": "ink dropped in water",
+    "group": "starters",
+    "tags": [
+      "ink",
+      "water",
+      "fluid",
+      "drops",
+      "color"
+    ],
+    "name": "InkFall",
+    "from": "ink-fall-shader",
+    "warmup": 5000,
+    "fills": true,
+    "start": {
+      "water": "#f6efe2",
+      "strength": 2,
+      "gravity": 1.6,
+      "drops": 2.4,
+      "size": 0.07
+    },
+    "controls": [
+      {
+        "prop": "colorA",
+        "label": "Ink 1",
+        "group": "Options",
+        "type": "color",
+        "default": "#2b6cff"
+      },
+      {
+        "prop": "colorB",
+        "label": "Ink 2",
+        "group": "Options",
+        "type": "color",
+        "default": "#ff4f7b"
+      },
+      {
+        "prop": "colorC",
+        "label": "Ink 3",
+        "group": "Options",
+        "type": "color",
+        "default": "#ffc83d"
+      },
+      {
+        "prop": "water",
+        "label": "Water",
+        "group": "Options",
+        "type": "color",
+        "default": "#f6efe2"
+      },
+      {
+        "prop": "strength",
+        "label": "Strength",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 4,
+        "step": 0.05,
+        "default": 2
+      },
+      {
+        "prop": "gravity",
+        "label": "Weight",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 1.6
+      },
+      {
+        "prop": "drops",
+        "label": "Drops per second",
+        "group": "Options",
+        "type": "range",
+        "min": 0.2,
+        "max": 4,
+        "step": 0.1,
+        "default": 2.4
+      },
+      {
+        "prop": "size",
+        "label": "Drop size",
+        "group": "Options",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.12,
+        "step": 0.005,
+        "default": 0.07
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
       }
     ]
   },
@@ -11076,6 +11897,56 @@
         "max": 1,
         "step": 0.01,
         "default": 0.6
+      }
+    ]
+  },
+  "ink-trail": {
+    "title": "Ink Trail",
+    "kind": "brush stroke that fades",
+    "group": "starters",
+    "tags": [
+      "brush",
+      "draw",
+      "trail",
+      "pointer",
+      "ink"
+    ],
+    "name": "InkTrail",
+    "from": "ink-trail-shader",
+    "pointer": true,
+    "bg": "#efe6d6",
+    "start": {
+      "ink": "#1d3fbf",
+      "fade": 0.985,
+      "size": 0.05
+    },
+    "controls": [
+      {
+        "prop": "ink",
+        "label": "Ink",
+        "group": "Options",
+        "type": "color",
+        "default": "#1d3fbf"
+      },
+      {
+        "prop": "fade",
+        "label": "Stays",
+        "group": "Options",
+        "type": "range",
+        "min": 0.8,
+        "max": 0.999,
+        "step": 0.001,
+        "default": 0.985
+      },
+      {
+        "prop": "size",
+        "label": "Brush",
+        "group": "Options",
+        "type": "range",
+        "min": 0.005,
+        "max": 0.1,
+        "step": 0.001,
+        "default": 0.05
       }
     ]
   },
@@ -11382,6 +12253,7 @@
       "3d"
     ],
     "name": "IsometricCubes",
+    "fills": true,
     "start": {
       "colorA": "#f2a65a",
       "colorB": "#2c7a7b",
@@ -11544,8 +12416,14 @@
         "min": 0,
         "max": 360,
         "step": 1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "loop",
+          "outputMin": 0,
+          "outputMax": 360,
+          "speed": 0.08,
+          "easing": "linear"
+        }
       },
       {
         "prop": "edges",
@@ -12132,6 +13010,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -12392,6 +13271,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -12402,6 +13282,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -12521,6 +13402,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -12531,6 +13413,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -12797,6 +13680,7 @@
       "sunset"
     ],
     "name": "LinearGradient",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -13133,6 +14017,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Liquid",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -13318,6 +14203,267 @@
       }
     ]
   },
+  "logo-swarm": {
+    "title": "Logo Swarm",
+    "kind": "words made of particles",
+    "group": "starters",
+    "tags": [
+      "particles",
+      "text",
+      "swarm",
+      "pointer",
+      "headline"
+    ],
+    "name": "LogoSwarm",
+    "from": "logo-swarm-shader",
+    "says": "label",
+    "pointer": true,
+    "warmup": 2500,
+    "bg": "#0b1022",
+    "start": {
+      "color": "#ffb46b",
+      "brightness": 1.6,
+      "pointSize": 3.4,
+      "pushStrength": 0.7,
+      "pushRadius": 0.1,
+      "pull": 5
+    },
+    "controls": [
+      {
+        "prop": "label",
+        "label": "Text",
+        "group": "Text",
+        "within": "Words",
+        "type": "text",
+        "default": "Murmur"
+      },
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Color",
+        "within": "Amount",
+        "type": "color",
+        "default": "#ffb46b"
+      },
+      {
+        "prop": "brightness",
+        "label": "Brightness",
+        "group": "Color",
+        "type": "range",
+        "min": 0.5,
+        "max": 6,
+        "step": 0.01,
+        "default": 1.6
+      },
+      {
+        "prop": "count",
+        "label": "How many",
+        "group": "Particles",
+        "type": "range",
+        "min": 5000,
+        "max": 60000,
+        "step": 1000,
+        "default": 30000
+      },
+      {
+        "prop": "pointSize",
+        "label": "Size",
+        "group": "Particles",
+        "type": "range",
+        "min": 1,
+        "max": 6,
+        "step": 0.1,
+        "default": 3.4
+      },
+      {
+        "prop": "pushStrength",
+        "label": "Push",
+        "group": "Pointer",
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 0.7
+      },
+      {
+        "prop": "pushRadius",
+        "label": "Reach",
+        "group": "Pointer",
+        "type": "range",
+        "min": 0.02,
+        "max": 0.4,
+        "step": 0.005,
+        "default": 0.1
+      },
+      {
+        "prop": "pull",
+        "label": "Pull back",
+        "group": "Motion",
+        "type": "range",
+        "min": 0.5,
+        "max": 10,
+        "step": 0.1,
+        "default": 5
+      },
+      {
+        "prop": "settling",
+        "label": "Settling",
+        "group": "Motion",
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 0.7
+      },
+      {
+        "prop": "wander",
+        "label": "Wander",
+        "group": "Motion",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.02
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Motion",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "prop": "fontFamily",
+        "label": "Font",
+        "group": "Text",
+        "type": "font",
+        "default": "Inter"
+      },
+      {
+        "prop": "fontWeight",
+        "label": "Weight",
+        "group": "Text",
+        "type": "select",
+        "options": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "labels": [
+          "300",
+          "400",
+          "500",
+          "600",
+          "700",
+          "800"
+        ],
+        "default": 800
+      },
+      {
+        "prop": "italic",
+        "label": "Italic",
+        "group": "Text",
+        "type": "switch",
+        "default": false
+      },
+      {
+        "prop": "fontSize",
+        "label": "Size",
+        "group": "Typography",
+        "type": "range",
+        "min": 0.01,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0.28
+      },
+      {
+        "prop": "letterSpacing",
+        "label": "Letter spacing",
+        "group": "Typography",
+        "type": "range",
+        "min": -0.1,
+        "max": 0.5,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "lineHeight",
+        "label": "Line height",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0.8,
+        "max": 2.5,
+        "step": 0.05,
+        "default": 1.2
+      },
+      {
+        "prop": "width",
+        "label": "Max width",
+        "group": "Paragraph",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 0
+      }
+    ]
+  },
   "magnetic-filings": {
     "title": "Magnetic Filings",
     "kind": "iron filings and a magnet",
@@ -13496,6 +14642,7 @@
       "texture"
     ],
     "name": "Marble",
+    "fills": true,
     "start": {
       "colorA": "#103c34",
       "colorB": "#0a2a25",
@@ -13550,6 +14697,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 0.25,
@@ -13560,6 +14708,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -13602,6 +14751,7 @@
       "color"
     ],
     "name": "MeshGradient",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -13759,6 +14909,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 10,
@@ -13769,6 +14920,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -13849,6 +15001,7 @@
       "color"
     ],
     "name": "MultiPointGradient",
+    "fills": true,
     "start": {
       "colorA": "#ff9e7a",
       "positionA": {
@@ -14193,6 +15346,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Nebula",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -14294,6 +15448,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -14526,6 +15681,7 @@
         "prop": "flickerSpeed",
         "label": "Speed",
         "group": "Flicker",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -14546,6 +15702,7 @@
         "prop": "flowSpeed",
         "label": "Speed",
         "group": "Flow",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -14628,6 +15785,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Transition",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -14739,6 +15897,7 @@
             "mosaic"
           ]
         },
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 5,
@@ -15191,6 +16350,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Iridescence",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -15423,6 +16583,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -15602,6 +16763,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -15773,8 +16939,13 @@
         "min": -180,
         "max": 180,
         "step": 1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "ping-pong",
+          "outputMin": -26,
+          "outputMax": 26,
+          "speed": 0.24
+        }
       },
       {
         "prop": "rotationZ",
@@ -16312,6 +17483,7 @@
       "organic"
     ],
     "name": "PerlinNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -16438,6 +17610,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -16448,6 +17621,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -16558,6 +17732,197 @@
           "Wrap"
         ],
         "default": "transparent"
+      }
+    ]
+  },
+  "pill": {
+    "title": "Pill",
+    "kind": "capsule shape",
+    "group": "starters",
+    "tags": [
+      "pill",
+      "capsule",
+      "shape",
+      "sdf",
+      "geometry"
+    ],
+    "name": "Pill",
+    "from": "pill-shader",
+    "start": {
+      "color": "#d8472f",
+      "width": 0.3,
+      "height": 0.1,
+      "rotation": 325
+    },
+    "controls": [
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "color",
+        "label": "Color",
+        "group": "Colors",
+        "type": "color",
+        "default": "#d8472f"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "width",
+        "label": "Width",
+        "group": "Shape",
+        "type": "range",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.3
+      },
+      {
+        "prop": "height",
+        "label": "Height",
+        "group": "Shape",
+        "type": "range",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.1
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Shape",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 325
+      },
+      {
+        "prop": "softness",
+        "label": "Softness",
+        "group": "Effect",
+        "type": "range",
+        "min": 0,
+        "max": 0.1,
+        "step": 0.001,
+        "default": 0
+      },
+      {
+        "prop": "strokeThickness",
+        "label": "Stroke thickness",
+        "group": "Stroke",
+        "type": "range",
+        "min": 0,
+        "max": 0.2,
+        "step": 0.005,
+        "default": 0
+      },
+      {
+        "prop": "strokeColor",
+        "label": "Stroke color",
+        "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "color",
+        "default": "#000000"
+      },
+      {
+        "prop": "strokePosition",
+        "label": "Stroke position",
+        "group": "Stroke",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "select",
+        "options": [
+          "outside",
+          "center",
+          "inside"
+        ],
+        "labels": [
+          "Outside",
+          "Center",
+          "Inside"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "colorSpace",
+        "label": "Color blending",
+        "group": "Colors",
+        "when": {
+          "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "type": "select",
+        "options": [
+          "linear",
+          "oklch",
+          "oklab",
+          "hsl",
+          "hsv",
+          "lch"
+        ],
+        "labels": [
+          "Linear RGB",
+          "OKLCh",
+          "OKLAB",
+          "HSL",
+          "HSV",
+          "LCH"
+        ],
+        "default": "linear"
       }
     ]
   },
@@ -16831,6 +18196,7 @@
       "abstract"
     ],
     "name": "Plasma",
+    "fills": true,
     "start": {
       "density": 1.4,
       "speed": 1,
@@ -16855,6 +18221,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -17161,6 +18528,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Plastic",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -17191,6 +18559,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -17504,6 +18873,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -17524,6 +18898,70 @@
           "LCH"
         ],
         "default": "linear"
+      }
+    ]
+  },
+  "pond-ripples": {
+    "title": "Pond Ripples",
+    "kind": "ripples in water",
+    "group": "starters",
+    "tags": [
+      "water",
+      "ripple",
+      "pond",
+      "pointer",
+      "simulation"
+    ],
+    "name": "PondRipples",
+    "from": "pond-ripples-shader",
+    "needs": true,
+    "pointer": true,
+    "start": {
+      "intensity": 0.06,
+      "shine": 0.5,
+      "radius": 0.6,
+      "decay": 3
+    },
+    "controls": [
+      {
+        "prop": "intensity",
+        "label": "Intensity",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.2,
+        "step": 0.001,
+        "default": 0.06
+      },
+      {
+        "prop": "shine",
+        "label": "Shine",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 2,
+        "step": 0.01,
+        "default": 0.5
+      },
+      {
+        "prop": "radius",
+        "label": "Finger",
+        "group": "Options",
+        "type": "range",
+        "min": 0.1,
+        "max": 1,
+        "step": 0.1,
+        "default": 0.6
+      },
+      {
+        "prop": "decay",
+        "label": "Decay",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 3
       }
     ]
   },
@@ -17684,6 +19122,7 @@
         "prop": "speed",
         "label": "Hue speed",
         "group": "Spectrum",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -17911,6 +19350,7 @@
         "prop": "caustics",
         "label": "Caustics",
         "group": "Light",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -17921,6 +19361,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Light",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -18016,6 +19457,7 @@
         "prop": "dispersion",
         "label": "Dispersion",
         "group": "Lens",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -18045,6 +19487,7 @@
       "glow"
     ],
     "name": "RadialGradient",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -19093,6 +20536,7 @@
         "prop": "hueShift",
         "label": "Hue shift",
         "group": "Instances",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 360,
@@ -19168,6 +20612,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Jitter",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -19326,6 +20771,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -19346,6 +20796,68 @@
           "LCH"
         ],
         "default": "linear"
+      }
+    ]
+  },
+  "ripple-warp": {
+    "title": "Ripple Warp",
+    "kind": "rings running outward",
+    "group": "starters",
+    "tags": [
+      "ripple",
+      "rings",
+      "warp",
+      "water",
+      "distortion"
+    ],
+    "name": "RippleWarp",
+    "from": "ripple-warp-shader",
+    "needs": true,
+    "start": {
+      "amount": 0.02,
+      "rings": 36
+    },
+    "controls": [
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Options",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "amount",
+        "label": "Amount",
+        "group": "Options",
+        "type": "range",
+        "min": 0,
+        "max": 0.06,
+        "step": 0.001,
+        "default": 0.02
+      },
+      {
+        "prop": "rings",
+        "label": "Rings",
+        "group": "Options",
+        "type": "range",
+        "min": 5,
+        "max": 80,
+        "step": 1,
+        "default": 36
+      },
+      {
+        "prop": "speed",
+        "label": "Speed",
+        "group": "Animation",
+        "still": true,
+        "type": "range",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "default": 1
       }
     ]
   },
@@ -19429,6 +20941,7 @@
       "sand"
     ],
     "name": "Ripples",
+    "fills": true,
     "start": {
       "center": {
         "x": 0.68,
@@ -19469,6 +20982,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -19690,6 +21204,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -19725,6 +21244,7 @@
       "luxury"
     ],
     "name": "Satin",
+    "fills": true,
     "start": {
       "color": "#0d5c4a",
       "highlightColor": "#8fe0c1",
@@ -19753,6 +21273,7 @@
         "label": "Folds",
         "group": "Folds",
         "within": "Count",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 12,
@@ -19803,6 +21324,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Folds",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -19813,6 +21335,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Motion",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -19932,6 +21455,7 @@
         "prop": "intensity",
         "label": "Intensity",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -19952,6 +21476,7 @@
       "texture"
     ],
     "name": "Scratches",
+    "fills": true,
     "start": {
       "colorA": "#efe6d6",
       "colorB": "#24272b",
@@ -19998,6 +21523,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -20008,6 +21534,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -20036,6 +21563,7 @@
         "prop": "sharpness",
         "label": "Sharpness",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -20112,6 +21640,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 50,
@@ -20181,6 +21710,7 @@
       "lava lamp"
     ],
     "name": "SimplexNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -20300,6 +21830,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -20310,6 +21841,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -20374,6 +21906,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -5,
         "max": 5,
@@ -21073,6 +22606,130 @@
       }
     ]
   },
+  "soft-gel": {
+    "title": "Soft Gel",
+    "kind": "shiny gel shape",
+    "group": "starters",
+    "tags": [
+      "gel",
+      "candy",
+      "button",
+      "gloss",
+      "shape"
+    ],
+    "name": "SoftGel",
+    "from": "soft-gel-shader",
+    "bg": "#f1e4d3",
+    "start": {
+      "tint": "#ff5470",
+      "gloss": 0.95,
+      "round": 0.18,
+      "shape": {
+        "type": "heartSDF",
+        "radius": 0.48
+      },
+      "rotation": 346
+    },
+    "controls": [
+      {
+        "prop": "tint",
+        "label": "Tint",
+        "group": "Color",
+        "type": "color",
+        "default": "#ff5470"
+      },
+      {
+        "prop": "gloss",
+        "label": "Gloss",
+        "group": "Color",
+        "type": "range",
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "default": 0.95
+      },
+      {
+        "prop": "round",
+        "label": "Roundness",
+        "group": "Color",
+        "type": "range",
+        "min": 0.02,
+        "max": 0.5,
+        "step": 0.01,
+        "default": 0.18
+      },
+      {
+        "prop": "shape",
+        "label": "Shape",
+        "group": "Shape",
+        "within": "Kind",
+        "type": "shape",
+        "default": {
+          "type": "heartSDF",
+          "radius": 0.48
+        }
+      },
+      {
+        "prop": "origin",
+        "label": "Origin",
+        "group": "Position",
+        "type": "select",
+        "options": [
+          "top-left",
+          "top-center",
+          "top-right",
+          "center-left",
+          "center",
+          "center-right",
+          "bottom-left",
+          "bottom-center",
+          "bottom-right"
+        ],
+        "labels": [
+          "Top left",
+          "Top center",
+          "Top right",
+          "Center left",
+          "Center",
+          "Center right",
+          "Bottom left",
+          "Bottom center",
+          "Bottom right"
+        ],
+        "default": "center"
+      },
+      {
+        "prop": "center",
+        "label": "Center",
+        "group": "Position",
+        "type": "point",
+        "default": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      {
+        "prop": "scale",
+        "label": "Scale",
+        "group": "Position",
+        "type": "range",
+        "min": 0.1,
+        "max": 3,
+        "step": 0.01,
+        "default": 1
+      },
+      {
+        "prop": "rotation",
+        "label": "Rotation",
+        "group": "Position",
+        "type": "range",
+        "min": 0,
+        "max": 360,
+        "step": 1,
+        "default": 346
+      }
+    ]
+  },
   "solarize": {
     "title": "Solarize",
     "kind": "darkroom solarization",
@@ -21122,6 +22779,7 @@
       "base"
     ],
     "name": "SolidColor",
+    "fills": true,
     "start": {
       "color": "#e4572e"
     },
@@ -21190,6 +22848,7 @@
         "prop": "expand",
         "label": "Expand",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -21220,6 +22879,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -21230,6 +22890,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -21344,6 +23005,7 @@
       "retro"
     ],
     "name": "Spiral",
+    "fills": true,
     "start": {
       "colorA": "#c93b2b",
       "colorB": "#fbeedb",
@@ -21399,6 +23061,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -21623,6 +23286,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -21710,6 +23378,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -21761,6 +23430,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -21905,6 +23575,7 @@
         "prop": "colorSpeed",
         "label": "Color speed",
         "group": "Colors",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 2,
@@ -22027,6 +23698,7 @@
       "retro"
     ],
     "name": "Stripes",
+    "fills": true,
     "start": {
       "colorA": "#c8442f",
       "colorB": "#fdf1dd",
@@ -22093,6 +23765,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -22146,6 +23819,7 @@
       "photo"
     ],
     "name": "StudioBackground",
+    "fills": true,
     "start": {
       "color": "#efdcc6",
       "keyColor": "#fff0d9",
@@ -22333,6 +24007,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Environment",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -22352,6 +24027,7 @@
       "poster"
     ],
     "name": "SunBurst",
+    "fills": true,
     "start": {
       "color": "#ffd58a",
       "background": "#d8432b",
@@ -22434,6 +24110,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -22518,6 +24195,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Waves",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -22724,6 +24402,7 @@
       "gradient"
     ],
     "name": "Swirl",
+    "fills": true,
     "start": {
       "colorA": "#0f5e6b",
       "colorB": "#f3b36a",
@@ -22757,6 +24436,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -22970,6 +24650,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -23005,6 +24690,7 @@
       "mask"
     ],
     "name": "Text",
+    "says": "text",
     "bg": "#17110f",
     "start": {
       "fontFamily": "Bricolage Grotesque",
@@ -23443,6 +25129,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -23542,6 +25229,7 @@
         "prop": "dispersion",
         "label": "Dispersion",
         "group": "Lens",
+        "still": true,
         "type": "range",
         "min": -1,
         "max": 1,
@@ -23962,6 +25650,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -23997,6 +25690,7 @@
       "grid"
     ],
     "name": "TriangularGrid",
+    "fills": true,
     "start": {
       "colorA": "#1f5f6b",
       "colorB": "#0e3a45",
@@ -24073,6 +25767,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": -3,
         "max": 3,
@@ -24083,6 +25778,7 @@
         "prop": "speedVariance",
         "label": "Speed variance",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -24202,6 +25898,7 @@
       "pattern"
     ],
     "name": "Truchet",
+    "fills": true,
     "start": {
       "colorA": "#f5e3c8",
       "colorB": "#d1495b",
@@ -24267,6 +25964,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -24338,8 +26036,13 @@
         "min": -5,
         "max": 5,
         "step": 0.1,
-        "default": null,
-        "moving": true
+        "default": {
+          "type": "auto-animate",
+          "mode": "ping-pong",
+          "outputMin": -2.4,
+          "outputMax": 2.4,
+          "speed": 0.3
+        }
       },
       {
         "prop": "edges",
@@ -24592,6 +26295,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -24668,6 +26376,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0.1,
         "max": 3,
@@ -24696,6 +26405,7 @@
         "prop": "intensity",
         "label": "Intensity",
         "group": "Adjustments",
+        "still": true,
         "type": "range",
         "min": -2,
         "max": 2,
@@ -24788,6 +26498,7 @@
       "organic"
     ],
     "name": "Voronoi",
+    "fills": true,
     "start": {
       "colorA": "#b9672c",
       "colorB": "#7b3813",
@@ -24841,6 +26552,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -24851,6 +26563,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -25459,6 +27172,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Waves",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 4,
@@ -25562,6 +27276,7 @@
         "prop": "radius",
         "label": "Brush",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 8,
@@ -25651,6 +27366,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -25964,6 +27680,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 3,
@@ -25974,6 +27691,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -25994,6 +27712,7 @@
       "texture"
     ],
     "name": "WaveletNoise",
+    "fills": true,
     "start": {
       "stops": [
         {
@@ -26122,6 +27841,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -26132,6 +27852,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,
@@ -26269,6 +27990,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Texture",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -26289,6 +28011,7 @@
       "cells"
     ],
     "name": "WorleyNoise",
+    "fills": true,
     "start": {
       "colorA": "#e6fff8",
       "colorB": "#0f7f97",
@@ -26388,6 +28111,7 @@
         "prop": "octaves",
         "label": "Octaves",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 4,
@@ -26462,6 +28186,7 @@
         "prop": "seed",
         "label": "Seed",
         "group": "Effect",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 100,
@@ -26472,6 +28197,7 @@
         "prop": "speed",
         "label": "Speed",
         "group": "Animation",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 5,

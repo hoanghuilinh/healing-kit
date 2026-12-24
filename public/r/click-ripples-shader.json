@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "click-ripples-shader",
+  "type": "registry:ui",
+  "title": "Click Ripples Shader",
+  "description": "Press anywhere and a ring opens from there. Eight at once, so a drumroll works too.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/click-ripples-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, events, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAwCdASoYABIAPrVMoEsnJCMhsBgIAOAWiWUAs4AVRJi7SBAUAAD+8NGY9FGLf6Hjfblb0vTDKS6XIZVft+CKdvNiCREBMQvH0XQglm4LlzIj9v8wAA==\";\n\n// Adapted from ClickRipples, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `events` keeps the last eight presses. For each one, e.xy is where it was and e.z how many seconds ago.\nconst clickRipples = defineShader({\n  name: \"ClickRipples\",\n  props: {\n    color: { default: \"#ffffff\", description: \"Color of the rings\", ui: { type: \"color\", label: \"Color\" } },\n    width: { default: 0.006, description: \"How wide a ring is, as a part of the height\", ui: { type: \"range\", min: 0.002, max: 0.08, step: 0.001, label: \"Width\" } },\n    fill: { default: 0, description: \"How much color stays inside a ring\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Fill\" } },\n    speed: { default: 0.5, description: \"How fast a ring grows\", ui: { type: \"range\", min: 0.1, max: 2, step: 0.01, label: \"Ring speed\" } },\n  },\n  inputs: { clicks: events(\"click\", { max: 8, maxAge: 3 }) },\n  paint: wgsl`\n    var c = 0.0;\n    for (var i = 0; i < 8; i++) {\n      let e = clicks(i);\n      if (e.z < 0.0) { continue; }\n      let d = length((uv - e.xy) * vec2f(aspect, 1.0)) - e.z * speed;\n      let ring = 1.0 - smoothstep(width * 0.5, width * 0.5 + 0.003, abs(d));\n      let inside = 1.0 - smoothstep(0.0, 0.003, d);\n      c += max(ring, inside * fill) * exp(-e.z * 1.5);\n    }\n    return vec4f(color.rgb, clamp(c, 0.0, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof clickRipples extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function ClickRipples(props: Look) {\n  return <CustomShader src={clickRipples} {...props} />;\n}\n\nexport interface ClickRipplesShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Press anywhere and a ring opens from there. Eight at once, so a drumroll works too. */\nexport function ClickRipplesShader({ ref, className, children, paused, ...look }: ClickRipplesShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f3e2cb]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <ClickRipples color=\"#d8432c\" width={0.012} fill={0.4} speed={0.25} {...look} />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ClickRipplesShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "starters"
+  ]
+}

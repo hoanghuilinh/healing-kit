@@ -9,7 +9,7 @@ import { search } from "@/lib/search";
 import type { Kit } from "@/lib/sets";
 import { cn } from "@/lib/utils";
 
-import { chip, chips, SearchField, sideColumn, wallGrid } from "./filters";
+import { chip, Chips, Found, SearchField, sideColumn, wallGrid } from "./filters";
 import { useTaken, useUrl } from "./use-url";
 import { Work } from "./work";
 
@@ -40,7 +40,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
     <div className={wallGrid}>
       <div className={sideColumn}>
         <SearchField query={query} onQuery={(q) => patch({ q })} label="Search by name or purpose" />
-        <div role="group" aria-label="Category" className={cn("mt-4", chips)}>
+        <Chips label="Category" chosen={fresh ? "new" : category}>
           <button type="button" aria-pressed={!category && !fresh} onClick={() => patch({ category: null, new: null })} className={chip}>
             All <span className="opacity-70">{entries.length}</span>
           </button>
@@ -52,7 +52,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
               {categories[key]} <span className="opacity-70">{count(key)}</span>
             </button>
           ))}
-        </div>
+        </Chips>
         <p id="made" className="mt-6 px-3 text-label text-muted-foreground max-lg:hidden">Made with</p>
         <div role="group" aria-labelledby="made" className="mt-1 flex flex-col gap-1 max-lg:hidden">
           {(Object.keys(ENGINES) as Engine[]).filter((key) => entries.some((e) => e.engine === key)).map((key) => (
@@ -69,7 +69,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
       </div>
 
       <div className="relative min-h-[60vh]">
-        <p role="status" className={cn("text-label text-muted-foreground", !filtered && "sr-only")}>
+        <Found filtered={filtered} onClear={() => patch({ q: null, category: null, engine: null, taken: null, new: null })}>
           {!shown.length
             ? "Nothing matches these filters."
             : elsewhere?.exact
@@ -77,12 +77,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
               : !found.exact
                 ? `Nothing is called “${query}”. These come closest.`
                 : `${shown.length} ${shown.length === 1 ? "component" : "components"}`}
-          {filtered && (
-            <button type="button" onClick={() => patch({ q: null, category: null, engine: null, taken: null, new: null })} className="ml-3 min-h-11 text-foreground underline underline-offset-4 lg:min-h-0">
-              Clear all
-            </button>
-          )}
-        </p>
+        </Found>
         {whole?.exact && whole.entries.slice(0, 2).map((kit) => (
           <Link key={kit.slug} href={`/sets/${kit.slug}`} className="group mt-5 flex max-w-2xl items-center gap-4 rounded-xl bg-secondary p-3 pr-5 sm:gap-6">
             <span aria-hidden className="flex shrink-0 pl-9">

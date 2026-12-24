@@ -52,7 +52,7 @@ export function ShaderCard({ entry, as: Tag = "h3", run = "hover", eager, tall, 
               {entry.title}
             </Link>
           </Tag>
-          <p className="truncate text-muted-foreground first-letter:uppercase">{entry.kind}</p>
+          <p className="text-pretty text-muted-foreground first-letter:uppercase">{entry.kind}</p>
         </div>
         {taken.has(`${entry.id}-shader`) && <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-dot" role="img" aria-label="You have taken this one" title="You have taken this one" />}
       </div>

@@ -360,7 +360,7 @@ export function ProductPage({ brand, links = [], name, line, price, currency = "
 
             <div ref={counter} className="mt-6">
               {color.stock !== 0 ? (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Stepper label="How many" value={count} max={Math.max(1, left)} onStep={setCount} />
                   <button type="button" aria-disabled={left < 1 || undefined} onClick={put} className={cn(button, "flex-1")}>
                     {add}

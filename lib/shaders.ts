@@ -15,8 +15,10 @@ export interface Shader extends ShaderEntry {
   description: string;
   src?: string;
   to?: string;
-  scene?: "cut" | "pointer" | "html" | "camera";
+  scene?: "cut" | "pointer" | "press" | "html" | "camera";
   pointer: boolean;
+  /** Tên trong thư mục ví dụ của bản gốc, khi cả mã shader nằm trong file. */
+  origin?: string;
 }
 export interface ShaderDetail {
   uses: string[];
@@ -44,4 +46,4 @@ export const shaderDetail = (id: string) => (details as unknown as Record<string
 export const shaderEntry = ({ id, title, kind, group, tags }: Shader): ShaderEntry => ({ id, title, kind, group, tags });
 export const shaderSize = (id: string) => `${(gzipSync(shaderDetail(id).code).length / 1024).toFixed(1)} KB`;
 /** Chỗ đọc mã gốc của shader này. */
-export const originalOf = ({ own }: Shader) => `https://github.com/shader-effects-inc/shaders/tree/main/packages/core/src/shaders/${own.replace(/Shader$/, "")}`;
+export const originalOf = ({ own, origin }: Shader) => `https://github.com/shader-effects-inc/shaders/${origin ? `blob/main/packages/core/examples/agent/${origin}.ts` : `tree/main/packages/core/src/shaders/${own.replace(/Shader$/, "")}`}`;

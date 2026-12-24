@@ -3,7 +3,7 @@
   "name": "hue-shift-shader",
   "type": "registry:ui",
   "title": "Hue Shift Shader",
-  "description": "Turns the color wheel under the picture. Here it never stops turning.",
+  "description": "Turns the color wheel under the picture, so one flower comes in every color.",
   "dependencies": [
     "shaders@5"
   ],
@@ -14,7 +14,7 @@
     {
       "path": "registry/shaders/hue-shift-shader.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { HueShift, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof HueShift>, \"ref\" | \"children\">;\n\nexport interface HueShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Turns the color wheel under the picture. Here it never stops turning. */\nexport function HueShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: HueShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <HueShift shift={-150} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HueShiftShader;\n"
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { HueShift, ImageTexture } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/petals.webp\";\n\ntype Look = Omit<ComponentProps<typeof HueShift>, \"ref\" | \"children\">;\n\nexport interface HueShiftShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** Turns the color wheel under the picture, so one flower comes in every color. */\nexport function HueShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: HueShiftShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <HueShift shift={-150} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default HueShiftShader;\n"
     }
   ],
   "categories": [

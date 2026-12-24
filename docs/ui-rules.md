@@ -15,7 +15,7 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 | `/` | Một câu nói rõ kho có gì, component nổi bật chạy thật, danh mục, mới thêm |
 | `/components` | Lưới, tìm kiếm, lọc theo danh mục và engine. Bộ lọc nằm trên URL |
 | `/components/<slug>` | Xem trước lớn, bảng chỉnh thông số, tab Code và CLI, props, nguồn, component liên quan |
-| `/shaders` | 201 shader theo nhóm, tìm kiếm. Rê chuột là chạy ngay trong ô |
+| `/shaders` | 216 shader theo nhóm, tìm kiếm. Rê chuột là chạy ngay trong ô |
 | `/shaders/<id>` | Như trang component, thêm: ảnh mẫu, ảnh và logo của người xem, nhìn ảnh gốc, chấm trắng chỉ chỗ đang kéo |
 | `/sets`, `/sets/<slug>` | Bộ component theo việc đang làm, một lệnh cài cả bộ |
 | `/docs` | Cài đặt, cách dùng, shader, license |

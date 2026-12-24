@@ -1,4 +1,4 @@
-// Phần của Shader Mixer mà trang nào cũng dùng được, không kéo theo dữ liệu của 196 lớp.
+// Phần của Shader Mixer mà trang nào cũng dùng được, không kéo theo dữ liệu của hơn 200 lớp.
 
 export interface Layer {
   id: string;

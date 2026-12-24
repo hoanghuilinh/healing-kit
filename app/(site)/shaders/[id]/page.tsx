@@ -6,6 +6,7 @@ import { ShaderBench } from "@/components/site/shader-bench";
 import { ShaderCard } from "@/components/site/shader-card";
 import { StructuredData } from "@/components/site/structured-data";
 import { catalog } from "@/lib/catalog";
+import type { Control } from "@/lib/controls";
 import { highlight } from "@/lib/highlight";
 import { shaderData, share } from "@/lib/seo";
 import { originalOf, shaderDetail, shaderEntry, shaderGroups, shaders, shaderSize } from "@/lib/shaders";
@@ -39,7 +40,7 @@ export default async function ShaderPage({ params }: Props) {
           facts: `WebGPU, ${shaderSize(shader.id)} plus an engine of about 300 KB that loads after the page`,
           src: shader.src,
           turns: shader.scene === "cut",
-          pointer: shader.pointer || shader.scene === "pointer",
+          hint: shader.scene === "press" ? "Press anywhere on it." : shader.pointer || shader.scene === "pointer" ? "Move your pointer over it." : undefined,
           controls,
           code,
           codeHtml,
@@ -54,12 +55,16 @@ export default async function ShaderPage({ params }: Props) {
       >
         <div className="space-y-6">
           <PropsTable name={`${shader.own}Props`} props={props} />
-          <p className="text-label text-muted-foreground">Every number also takes a moving value, such as <code className="font-mono text-foreground">{"{ type: \"auto-animate\", outputMin: 0, outputMax: 1 }"}</code>.</p>
+          <Moving controls={controls} />
         </div>
       </ShaderBench>
 
       <p className="mt-6 max-w-2xl text-label text-muted-foreground">
-        The shader itself is <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.own.replace(/Shader$/, "")}</a> from the Shaders library by Shader Effects Inc. The file around it, the pictures and the settings were made for this kit. Both are MIT licensed.
+        {shader.origin ? (
+          <>All of this shader is in the file, so any line of it is yours to change. It grew out of <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.origin}</a>, an example that Shader Effects Inc. wrote for their Shaders library. Both are MIT licensed.</>
+        ) : (
+          <>The shader itself is <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.own.replace(/Shader$/, "")}</a> from the Shaders library by Shader Effects Inc. The file around it, the pictures and the settings were made for this kit. Both are MIT licensed.</>
+        )}
       </p>
 
       {related.length > 0 && (
@@ -78,5 +83,24 @@ export default async function ShaderPage({ params }: Props) {
         </section>
       )}
     </main>
+  );
+}
+
+const CODE = "font-mono text-foreground";
+/** What else a number or a place can be. The settings next to the picture write all of this by themselves. */
+function Moving({ controls }: { controls: Control[] }) {
+  const movable = (type: Control["type"]) => controls.some((c) => c.type === type && !c.still && !c.preview);
+  const [numbers, places] = [movable("range"), movable("point")];
+  if (!numbers && !places) return null;
+  return (
+    <p className="max-w-3xl text-label text-muted-foreground">
+      {numbers && (
+        <>
+          A number can move by itself, <code className={CODE}>{'{ type: "auto-animate", mode: "ping-pong", outputMin: 0, outputMax: 1 }'}</code>, or with the pointer, <code className={CODE}>{'{ type: "mouse", axis: "x", outputMin: 0, outputMax: 1 }'}</code>.{" "}
+        </>
+      )}
+      {places && <>A place can follow the pointer: <code className={CODE}>{'{ type: "mouse-position" }'}</code>. </>}
+      The marks next to the settings write this for you.
+    </p>
   );
 }

@@ -35,8 +35,8 @@ interface StageProps {
   stays?: boolean;
   /** Clicks and drags belong to the page, not to what runs in the frame. */
   shielded?: boolean;
-  /** Keeps the still picture, because this browser cannot run the live one. */
-  stuck?: boolean;
+  /** Why this browser cannot run the live one. The still picture stays, and the words take the place of the tools. */
+  stuck?: string | false;
 }
 
 /** The frame where one piece runs: it can be resized, started over and shown full screen. */
@@ -127,6 +127,8 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
         </div>
       </div>
 
+      {/* As tall as the tools were, so that nothing under it moves. */}
+      {stuck && <p role="status" className="relative mt-3 flex min-h-11 items-center text-label text-pretty text-muted-foreground">{stuck}</p>}
       <div className={cn("relative mt-3 flex items-center lg:-ml-3", stuck && "hidden")}>
         {left}
         {fixed && <span className="px-3 text-label whitespace-nowrap text-muted-foreground tabular-nums max-lg:hidden">{asked} px</span>}
