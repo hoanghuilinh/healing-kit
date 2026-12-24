@@ -35,7 +35,7 @@ const glowTitle = defineShader({
 /** The props of the shader above. Add one up there and it is here too. */
 type Settings = typeof glowTitle extends ShaderDefinition<infer Props> ? Props : never;
 type Look = Omit<CustomShaderProps<Settings>, "src"> &
-  Pick<ComponentProps<typeof Text>, "fontFamily" | "fontWeight" | "italic" | "textTransform" | "fontSize" | "letterSpacing" | "lineHeight" | "textAlign" | "width" | "origin" | "center" | "rotation">;
+  Pick<ComponentProps<typeof Text>, "fontFamily" | "fontWeight" | "italic" | "fontSize" | "letterSpacing" | "lineHeight" | "width" | "origin" | "center" | "rotation">;
 
 /** The shader by itself, to stack with other layers from shaders/react. */
 export function GlowTitle(props: Look) {

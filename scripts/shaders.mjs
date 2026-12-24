@@ -40,11 +40,9 @@ const GIVEN = {
   fontFamily: "A family from Google Fonts",
   fontWeight: "How heavy the letters are",
   italic: "Leans the letters",
-  textTransform: "All in capitals, for example",
   fontSize: "Height of the letters, as a part of the height of the frame",
   letterSpacing: "Room between the letters, in em",
   lineHeight: "Room between the lines, as a multiple of the size",
-  textAlign: "How the lines of a longer text line up",
   width: "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
   shape: "A flat shape, a solid one, or your own SVG",
   origin: "Which point of it sits on the center position",
@@ -166,7 +164,7 @@ const ON = { not: [0] };
 const NEEDS = {
   strokeColor: { strokeThickness: ON },
   strokePosition: { strokeThickness: ON },
-  colorSpace: { strokeThickness: ON },
+  colorSpace: { strokeThickness: ON, softness: ON },
   tintColor: { tintIntensity: ON },
   tintPreserveLuminosity: { tintIntensity: ON },
   noiseFrequency: { noise: ON },
@@ -202,6 +200,8 @@ function readControl(prop, { ui }, value, { named, when, still } = {}) {
   return null;
 }
 
+/** Trong shader viết tay, engine 5.2.0 đổi mọi lựa chọn thành số thứ tự, nên phần vẽ chữ không hiểu hai thông số này và bỏ qua. */
+const UNREAD = ["textTransform", "textAlign"];
 /** Shader viết sẵn cả mã: mỗi file ở data/shaders/starters là một `defineShader`, được chép nguyên vào file người dùng nhận về. */
 async function readStarters() {
   return Promise.all(
@@ -221,10 +221,10 @@ async function readStarters() {
       })(tree);
       // Những thông số được thêm vào đã có kiểu sẵn ở một shader của gói gốc.
       const clock = Boolean(definition.animatedTime) && !told.speed;
-      const added = Object.keys(definition.props).filter((prop) => !told[prop] && prop !== "shapeSdfUrl" && !(clock && prop === "speed"));
+      const added = Object.keys(definition.props).filter((prop) => !told[prop] && !UNREAD.includes(prop) && prop !== "shapeSdfUrl" && !(clock && prop === "speed"));
       const lender = added.length && LENDERS.find((tag) => added.every((prop) => prop in library.get(tag).props));
       if (lender === undefined) throw new Error(`data/shaders/starters/${file}: chưa biết kiểu của ${added.join(", ")}`);
-      const props = Object.fromEntries(Object.entries(definition.props).map(([prop, spec]) => [prop, { ...spec, description: told[prop] ?? GIVEN[prop] }]));
+      const props = Object.fromEntries(Object.entries(definition.props).filter(([prop]) => !UNREAD.includes(prop)).map(([prop, spec]) => [prop, { ...spec, description: told[prop] ?? GIVEN[prop] }]));
       return { name: definition.name, category: "Starters", definition: { ...definition, props }, starter: { code, clock, lent: lender ? { from: lender, props: added } : null } };
     }),
   );

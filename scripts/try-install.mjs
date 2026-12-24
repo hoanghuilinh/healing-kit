@@ -45,7 +45,7 @@ for (const { slug } of catalog) {
   mkdirSync(path.join(app, "app/try", slug), { recursive: true });
   writeFileSync(path.join(app, "app/try", slug, "page.tsx"), `"use client";\n${details[slug].usage.replace(" data-kit-props", "")}`);
 }
-// Shader thì gom vào một trang: Next vẫn soát kiểu từng file và vẽ trước từng món trên máy chủ, mà không phải đóng gói engine 201 lần.
+// Shader thì gom vào một trang: Next vẫn soát kiểu từng file và vẽ trước từng món trên máy chủ, mà không phải đóng gói engine mỗi món một lần.
 const looks = read("shader-details");
 mkdirSync(path.join(app, "app/try/shaders/all"), { recursive: true });
 for (const { id } of shaders) writeFileSync(path.join(app, "app/try/shaders/all", `${id}.tsx`), `"use client";\n${looks[id].usage}`);

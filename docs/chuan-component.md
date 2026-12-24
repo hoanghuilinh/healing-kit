@@ -69,6 +69,16 @@ Shader thuộc khu `/shaders`, không phải component thường: không viết 
 2. `npm run generate`, rồi `node scripts/shader-shots.mjs <id>`, rồi `npm run generate` lần nữa (ảnh chờ nằm trong file), rồi `npm run og shader-<id>`.
 3. `npm run test -- --project=shaders -g "<id>:"`.
 
+Nhóm Starters thì mã shader nằm ngay trong file người dùng nhận về. Làm thêm một cái:
+
+1. Viết `data/shaders/starters/<Tên>.ts`: một `defineShader` (`shaders/std`), `name` trùng tên file, mỗi thông số có `description` và `ui`. Vài dòng comment tiếng Anh nói ý chính và chỗ nên sửa trước. Dưới 80 dòng.
+2. Thêm mục cùng tên ở `data/shaders/starters.mjs` (bố cục, lời giới thiệu; `origin` khi lấy từ một ví dụ có tên khác), rồi làm như ba bước trên.
+3. Vệt đi theo con trỏ hay mực loang thì đặt `frames` trong `data/shaders/shots.json` thay cho `wait`: máy chụp vẽ bằng đồng hồ giả, từng khung 1/60 giây, nên vệt không gãy khúc.
+
+Núm nào cũng tự có nút chuyển động nếu engine cho chạy. Bảng ngoại lệ nằm ở `UNMOVED` và `JUMPY` trong `scripts/shaders.mjs`, vì sao thì xem `docs/bai-hoc.md`.
+
+Bản mix mẫu ở `data/mixes.json`: `start` là dãy mẫu (cần ảnh: `node scripts/shader-shots.mjs mix-<id>`), `surprise` cho nút Surprise me. Dựng ngay trên `/shaders/mix` rồi chép phần sau dấu `?` của địa chỉ. Mask và chỗ đứng của lớp: `2.mask=1` (lớp 2 chỉ hiện trong lớp 1), `2.maskType`, `2.place=0.7+0.4`, `2.grow`, `2.turn`, `2.beyond`, `1.off=1` (lớp ẩn).
+
 Component trong kho muốn dùng shader thì bọc `ShaderStage` (`registry/kit/shader-stage`): có ảnh chờ, đứng yên khi giảm chuyển động, tắt khi ra khỏi màn hình, và không gửi số liệu đi đâu.
 
 ## Tự xem

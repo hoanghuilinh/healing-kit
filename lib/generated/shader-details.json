@@ -347,6 +347,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -6650,6 +6655,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -8254,6 +8264,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -8582,6 +8597,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -12045,6 +12065,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -14400,6 +14425,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -17732,25 +17762,6 @@
         "default": false
       },
       {
-        "prop": "textTransform",
-        "label": "Transform",
-        "group": "Text",
-        "type": "select",
-        "options": [
-          "none",
-          "uppercase",
-          "lowercase",
-          "capitalize"
-        ],
-        "labels": [
-          "None",
-          "Uppercase",
-          "Lowercase",
-          "Capitalize"
-        ],
-        "default": "none"
-      },
-      {
         "prop": "fontSize",
         "label": "Size",
         "group": "Typography",
@@ -17779,23 +17790,6 @@
         "max": 2.5,
         "step": 0.05,
         "default": 1.2
-      },
-      {
-        "prop": "textAlign",
-        "label": "Align",
-        "group": "Paragraph",
-        "type": "select",
-        "options": [
-          "left",
-          "center",
-          "right"
-        ],
-        "labels": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "default": "center"
       },
       {
         "prop": "width",
@@ -17859,53 +17853,53 @@
     ],
     "spots": {
       "label": [
-        2829,
-        2838
+        2797,
+        2806
       ]
     },
     "tag": {
       "name": "GlowTitle",
       "at": [
-        3034,
-        3151
+        3002,
+        3119
       ],
       "pad": 8,
       "kids": false,
       "parts": [
         [
           "label",
-          3045,
-          3058
+          3013,
+          3026
         ],
         [
           "fontFamily",
-          3059,
-          3080
+          3027,
+          3048
         ],
         [
           "fontWeight",
-          3081,
-          3097
+          3049,
+          3065
         ],
         [
           "fontSize",
-          3098,
-          3113
+          3066,
+          3081
         ],
         [
           "tube",
-          3114,
-          3128
+          3082,
+          3096
         ],
         [
           "glow",
-          3129,
-          3138
+          3097,
+          3106
         ],
         [
           "...",
-          3139,
-          3148
+          3107,
+          3116
         ]
       ]
     },
@@ -17960,13 +17954,6 @@
         "default": "false"
       },
       {
-        "name": "textTransform",
-        "group": "Text",
-        "description": "All in capitals, for example",
-        "type": "\"none\" | \"uppercase\" | \"lowercase\" | \"capitalize\"",
-        "default": "\"none\""
-      },
-      {
         "name": "fontSize",
         "group": "Typography",
         "description": "Height of the letters, as a part of the height of the frame",
@@ -17986,13 +17973,6 @@
         "description": "Room between the lines, as a multiple of the size",
         "type": "number",
         "default": "1.2"
-      },
-      {
-        "name": "textAlign",
-        "group": "Paragraph",
-        "description": "How the lines of a longer text line up",
-        "type": "\"left\" | \"center\" | \"right\"",
-        "default": "\"center\""
       },
       {
         "name": "width",
@@ -18023,7 +18003,7 @@
         "default": "0"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { blur, defineShader, p, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQC90CHgAZpYGo84ef3YAP74SU99L3n7gNG20KOmj8n8/HvzzBqHvYP/Yp6F8D+BiRdN73VFYdBXO8Daht0pkH73c/cnScthPA//eN7jri1VpZRQK6sjD4EQgAAA\";\n\n// Adapted from GlowTitle, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `text` draws the words, and `blur` takes that drawing and softens it. Both can be read like any picture.\nconst title = text(p(\"label\"), { font: \"700 Inter, system-ui, sans-serif\", size: 0.22 });\n\nconst glowTitle = defineShader({\n  name: \"GlowTitle\",\n  props: {\n    label: { default: \"Tonight\", description: \"What it says. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#ff3d9a\", description: \"Color of the light\", ui: { type: \"color\", label: \"Light\", group: \"Color\" } },\n    tube: { default: \"#ff3d9a\", description: \"Color of the letters. A real tube is nearly white\", ui: { type: \"color\", label: \"Letters\", group: \"Color\" } },\n    glow: { default: 24, description: \"How far the light spreads\", ui: { type: \"range\", min: 0, max: 80, step: 1, label: \"Glow\", group: \"Color\" } },\n  },\n  inputs: { title, halo: blur(title, { radius: p(\"glow\") }) },\n  paint: wgsl`\n    let core = title(uv).a;\n    let soft = halo(uv).a;\n    return vec4f(color.rgb * soft * 2.0 + tube.rgb * core, clamp(core + soft, 0.0, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof glowTitle extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"textTransform\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"textAlign\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function GlowTitle(props: Look) {\n  return <CustomShader src={glowTitle} {...props} />;\n}\n\nexport interface GlowTitleShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Any words, in any Google font, lit like a sign over a bar. The light spreads as far as you let it. */\nexport function GlowTitleShader({ ref, className, children, paused, label = \"Tonight\", ...look }: GlowTitleShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#120a1c]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <GlowTitle label={label} fontFamily=\"Pacifico\" fontWeight={400} fontSize={0.28} tube=\"#ffd9ea\" glow={50} {...look} />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GlowTitleShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { blur, defineShader, p, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQC90CHgAZpYGo84ef3YAP74SU99L3n7gNG20KOmj8n8/HvzzBqHvYP/Yp6F8D+BiRdN73VFYdBXO8Daht0pkH73c/cnScthPA//eN7jri1VpZRQK6sjD4EQgAAA\";\n\n// Adapted from GlowTitle, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `text` draws the words, and `blur` takes that drawing and softens it. Both can be read like any picture.\nconst title = text(p(\"label\"), { font: \"700 Inter, system-ui, sans-serif\", size: 0.22 });\n\nconst glowTitle = defineShader({\n  name: \"GlowTitle\",\n  props: {\n    label: { default: \"Tonight\", description: \"What it says. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#ff3d9a\", description: \"Color of the light\", ui: { type: \"color\", label: \"Light\", group: \"Color\" } },\n    tube: { default: \"#ff3d9a\", description: \"Color of the letters. A real tube is nearly white\", ui: { type: \"color\", label: \"Letters\", group: \"Color\" } },\n    glow: { default: 24, description: \"How far the light spreads\", ui: { type: \"range\", min: 0, max: 80, step: 1, label: \"Glow\", group: \"Color\" } },\n  },\n  inputs: { title, halo: blur(title, { radius: p(\"glow\") }) },\n  paint: wgsl`\n    let core = title(uv).a;\n    let soft = halo(uv).a;\n    return vec4f(color.rgb * soft * 2.0 + tube.rgb * core, clamp(core + soft, 0.0, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof glowTitle extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function GlowTitle(props: Look) {\n  return <CustomShader src={glowTitle} {...props} />;\n}\n\nexport interface GlowTitleShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Any words, in any Google font, lit like a sign over a bar. The light spreads as far as you let it. */\nexport function GlowTitleShader({ ref, className, children, paused, label = \"Tonight\", ...look }: GlowTitleShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#120a1c]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <GlowTitle label={label} fontFamily=\"Pacifico\" fontWeight={400} fontSize={0.28} tube=\"#ffd9ea\" glow={50} {...look} />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GlowTitleShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst GlowTitleShader = lazy(() => import(\"@/components/ui/glow-title-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <GlowTitleShader className=\"h-svh\" />\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "GlowTitleShader",
@@ -20025,6 +20005,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -26620,25 +26605,6 @@
         "default": false
       },
       {
-        "prop": "textTransform",
-        "label": "Transform",
-        "group": "Text",
-        "type": "select",
-        "options": [
-          "none",
-          "uppercase",
-          "lowercase",
-          "capitalize"
-        ],
-        "labels": [
-          "None",
-          "Uppercase",
-          "Lowercase",
-          "Capitalize"
-        ],
-        "default": "none"
-      },
-      {
         "prop": "fontSize",
         "label": "Size",
         "group": "Typography",
@@ -26667,23 +26633,6 @@
         "max": 2.5,
         "step": 0.05,
         "default": 1.2
-      },
-      {
-        "prop": "textAlign",
-        "label": "Align",
-        "group": "Paragraph",
-        "type": "select",
-        "options": [
-          "left",
-          "center",
-          "right"
-        ],
-        "labels": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "default": "center"
       },
       {
         "prop": "width",
@@ -26747,58 +26696,58 @@
     ],
     "spots": {
       "label": [
-        4549,
-        4557
+        4517,
+        4525
       ]
     },
     "tag": {
       "name": "LogoSwarm",
       "at": [
-        4773,
-        4992
+        4741,
+        4960
       ],
       "pad": 8,
       "kids": false,
       "parts": [
         [
           "label",
-          4794,
-          4807
+          4762,
+          4775
         ],
         [
           "color",
-          4818,
-          4833
+          4786,
+          4801
         ],
         [
           "brightness",
-          4844,
-          4860
+          4812,
+          4828
         ],
         [
           "pointSize",
-          4871,
-          4886
+          4839,
+          4854
         ],
         [
           "pushStrength",
-          4897,
-          4915
+          4865,
+          4883
         ],
         [
           "pushRadius",
-          4926,
-          4942
+          4894,
+          4910
         ],
         [
           "pull",
-          4953,
-          4961
+          4921,
+          4929
         ],
         [
           "...",
-          4972,
-          4981
+          4940,
+          4949
         ]
       ]
     },
@@ -26902,13 +26851,6 @@
         "default": "false"
       },
       {
-        "name": "textTransform",
-        "group": "Text",
-        "description": "All in capitals, for example",
-        "type": "\"none\" | \"uppercase\" | \"lowercase\" | \"capitalize\"",
-        "default": "\"none\""
-      },
-      {
         "name": "fontSize",
         "group": "Typography",
         "description": "Height of the letters, as a part of the height of the frame",
@@ -26928,13 +26870,6 @@
         "description": "Room between the lines, as a multiple of the size",
         "type": "number",
         "default": "1.2"
-      },
-      {
-        "name": "textAlign",
-        "group": "Paragraph",
-        "description": "How the lines of a longer text line up",
-        "type": "\"left\" | \"center\" | \"right\"",
-        "default": "\"center\""
       },
       {
         "name": "width",
@@ -26965,7 +26900,7 @@
         "default": "0"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { defineShader, p, samplePoints, simulate, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABIAPrVMn0mnJKMhMAgA4BaJZwDE2CHfUUPxv9DZ4KgAAP73dNx08qu9zn3PHeFqGAo1z0QQfKYUmsuFXWjGqCQY1FSq8Tt9GLxDQv3+l7DtzVd/FyAAAAA=\";\n\n// Adapted from LogoSwarm, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `samplePoints` picks a place inside the word for every particle, and the four forces do the rest: a spring back home, a push from the pointer, a little wandering, and drag.\nconst word = text(p(\"label\"), { font: \"800 Inter\", size: 0.28 });\n\nconst logoSwarm = defineShader({\n  name: \"LogoSwarm\",\n  animatedTime: { speed: \"speed\" },\n  props: {\n    label: { default: \"Murmur\", description: \"What they spell. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#9ad1ff\", description: \"Color of the particles\", ui: { type: \"color\", label: \"Color\", group: \"Color\" } },\n    brightness: { default: 2.5, description: \"How bright each one is. Where they overlap, the light adds up\", ui: { type: \"range\", min: 0.5, max: 6, step: 0.01, label: \"Brightness\", group: \"Color\" } },\n    count: { default: 30000, description: \"How many particles share the word\", ui: { type: \"range\", min: 5000, max: 60000, step: 1000, label: \"How many\", group: \"Particles\" } },\n    pointSize: { default: 3, description: \"Size of a particle, in pixels on a screen 1080 pixels high\", ui: { type: \"range\", min: 1, max: 6, step: 0.1, label: \"Size\", group: \"Particles\" } },\n    pushStrength: { default: 1.5, description: \"How hard the pointer pushes them away\", ui: { type: \"range\", min: 0, max: 5, step: 0.01, label: \"Push\", group: \"Pointer\" } },\n    pushRadius: { default: 0.12, description: \"How far the pointer reaches, as a part of the frame\", ui: { type: \"range\", min: 0.02, max: 0.4, step: 0.005, label: \"Reach\", group: \"Pointer\" } },\n    pull: { default: 3, description: \"How badly they want to go home\", ui: { type: \"range\", min: 0.5, max: 10, step: 0.1, label: \"Pull back\", group: \"Motion\" } },\n    settling: { default: 0.7, description: \"Low and they overshoot and wobble, high and they glide straight home\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Settling\", group: \"Motion\" } },\n    wander: { default: 0.02, description: \"How restless they are when nothing happens\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Wander\", group: \"Motion\" } },\n    speed: { default: 1, description: \"How fast everything moves. 0 freezes it\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Speed\", group: \"Motion\" } },\n  },\n  inputs: {\n    word,\n    dust: simulate.particles({\n      count: p(\"count\"),\n      max: 60000,\n      mobile: { max: 10000 },\n      spawn: samplePoints(word),\n      forces: [{ spring: p(\"pull\") }, { cursor: p(\"pushStrength\"), radius: p(\"pushRadius\") }, { wander: p(\"wander\") }, { drag: p(\"settling\") }],\n      draw: wgsl`return Point(p.pos, max(pointSize * targetSize.y / 1080.0, 1.0), vec4f(color.rgb * brightness, 1.0));`,\n    }),\n  },\n  paint: wgsl`\n    let d = dust(uv);\n    return vec4f(d.rgb, min(d.a, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof logoSwarm extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"textTransform\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"textAlign\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function LogoSwarm(props: Look) {\n  return <CustomShader src={logoSwarm} {...props} />;\n}\n\nexport interface LogoSwarmShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Thirty thousand specks that know which letter they belong to. Push them around and they find their way back. */\nexport function LogoSwarmShader({ ref, className, children, paused, label = \"Murmur\", ...look }: LogoSwarmShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0b1022]\", className)}\n      paused={paused}\n      warmup={2500}\n      poster={poster}\n      layers={\n        <LogoSwarm\n          label={label}\n          color=\"#ffb46b\"\n          brightness={1.6}\n          pointSize={3.4}\n          pushStrength={0.7}\n          pushRadius={0.1}\n          pull={5}\n          {...look}\n        />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default LogoSwarmShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type ShaderDefinition, type Text } from \"shaders/react\";\nimport { defineShader, p, samplePoints, simulate, text, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABIAPrVMn0mnJKMhMAgA4BaJZwDE2CHfUUPxv9DZ4KgAAP73dNx08qu9zn3PHeFqGAo1z0QQfKYUmsuFXWjGqCQY1FSq8Tt9GLxDQv3+l7DtzVd/FyAAAAA=\";\n\n// Adapted from LogoSwarm, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `samplePoints` picks a place inside the word for every particle, and the four forces do the rest: a spring back home, a push from the pointer, a little wandering, and drag.\nconst word = text(p(\"label\"), { font: \"800 Inter\", size: 0.28 });\n\nconst logoSwarm = defineShader({\n  name: \"LogoSwarm\",\n  animatedTime: { speed: \"speed\" },\n  props: {\n    label: { default: \"Murmur\", description: \"What they spell. A new line is \\\\n\", ui: { type: \"text\", label: \"Text\", group: \"Text\" } },\n    color: { default: \"#9ad1ff\", description: \"Color of the particles\", ui: { type: \"color\", label: \"Color\", group: \"Color\" } },\n    brightness: { default: 2.5, description: \"How bright each one is. Where they overlap, the light adds up\", ui: { type: \"range\", min: 0.5, max: 6, step: 0.01, label: \"Brightness\", group: \"Color\" } },\n    count: { default: 30000, description: \"How many particles share the word\", ui: { type: \"range\", min: 5000, max: 60000, step: 1000, label: \"How many\", group: \"Particles\" } },\n    pointSize: { default: 3, description: \"Size of a particle, in pixels on a screen 1080 pixels high\", ui: { type: \"range\", min: 1, max: 6, step: 0.1, label: \"Size\", group: \"Particles\" } },\n    pushStrength: { default: 1.5, description: \"How hard the pointer pushes them away\", ui: { type: \"range\", min: 0, max: 5, step: 0.01, label: \"Push\", group: \"Pointer\" } },\n    pushRadius: { default: 0.12, description: \"How far the pointer reaches, as a part of the frame\", ui: { type: \"range\", min: 0.02, max: 0.4, step: 0.005, label: \"Reach\", group: \"Pointer\" } },\n    pull: { default: 3, description: \"How badly they want to go home\", ui: { type: \"range\", min: 0.5, max: 10, step: 0.1, label: \"Pull back\", group: \"Motion\" } },\n    settling: { default: 0.7, description: \"Low and they overshoot and wobble, high and they glide straight home\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Settling\", group: \"Motion\" } },\n    wander: { default: 0.02, description: \"How restless they are when nothing happens\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Wander\", group: \"Motion\" } },\n    speed: { default: 1, description: \"How fast everything moves. 0 freezes it\", ui: { type: \"range\", min: 0, max: 3, step: 0.01, label: \"Speed\", group: \"Motion\" } },\n  },\n  inputs: {\n    word,\n    dust: simulate.particles({\n      count: p(\"count\"),\n      max: 60000,\n      mobile: { max: 10000 },\n      spawn: samplePoints(word),\n      forces: [{ spring: p(\"pull\") }, { cursor: p(\"pushStrength\"), radius: p(\"pushRadius\") }, { wander: p(\"wander\") }, { drag: p(\"settling\") }],\n      draw: wgsl`return Point(p.pos, max(pointSize * targetSize.y / 1080.0, 1.0), vec4f(color.rgb * brightness, 1.0));`,\n    }),\n  },\n  paint: wgsl`\n    let d = dust(uv);\n    return vec4f(d.rgb, min(d.a, 1.0));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof logoSwarm extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Text>, \"fontFamily\" | \"fontWeight\" | \"italic\" | \"fontSize\" | \"letterSpacing\" | \"lineHeight\" | \"width\" | \"origin\" | \"center\" | \"rotation\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function LogoSwarm(props: Look) {\n  return <CustomShader src={logoSwarm} {...props} />;\n}\n\nexport interface LogoSwarmShaderProps extends Omit<Look, \"children\" | \"label\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** What it says. A new line is \\n. */\n  label?: string;\n}\n\n/** Thirty thousand specks that know which letter they belong to. Push them around and they find their way back. */\nexport function LogoSwarmShader({ ref, className, children, paused, label = \"Murmur\", ...look }: LogoSwarmShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#0b1022]\", className)}\n      paused={paused}\n      warmup={2500}\n      poster={poster}\n      layers={\n        <LogoSwarm\n          label={label}\n          color=\"#ffb46b\"\n          brightness={1.6}\n          pointSize={3.4}\n          pushStrength={0.7}\n          pushRadius={0.1}\n          pull={5}\n          {...look}\n        />\n      }\n    >\n      <span className=\"sr-only\">{label}</span>\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default LogoSwarmShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst LogoSwarmShader = lazy(() => import(\"@/components/ui/logo-swarm-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <LogoSwarmShader className=\"h-svh\" />\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "LogoSwarmShader",
@@ -30948,6 +30883,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -32868,6 +32808,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -34607,6 +34552,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -37984,6 +37934,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -38787,6 +38742,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -41618,7 +41578,7 @@
         "label": "Tint",
         "group": "Color",
         "type": "color",
-        "default": "#4f7dff"
+        "default": "#ff5470"
       },
       {
         "prop": "gloss",
@@ -41628,7 +41588,7 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.9
+        "default": 0.95
       },
       {
         "prop": "round",
@@ -41638,7 +41598,7 @@
         "min": 0.02,
         "max": 0.5,
         "step": 0.01,
-        "default": 0.11
+        "default": 0.18
       },
       {
         "prop": "shape",
@@ -41647,9 +41607,8 @@
         "within": "Kind",
         "type": "shape",
         "default": {
-          "type": "ringSDF",
-          "radius": 0.28,
-          "innerRatio": 0.11
+          "type": "heartSDF",
+          "radius": 0.48
         }
       },
       {
@@ -41709,43 +41668,48 @@
         "min": 0,
         "max": 360,
         "step": 1,
-        "default": 0
+        "default": 346
       }
     ],
     "spots": {},
     "tag": {
       "name": "SoftGel",
       "at": [
-        3389,
-        3568
+        3333,
+        3521
       ],
       "pad": 8,
       "kids": false,
       "parts": [
         [
           "tint",
-          3408,
-          3422
+          3352,
+          3366
         ],
         [
           "gloss",
-          3433,
-          3444
+          3377,
+          3389
         ],
         [
           "round",
-          3455,
-          3467
+          3400,
+          3412
         ],
         [
           "shape",
-          3478,
-          3537
+          3423,
+          3465
+        ],
+        [
+          "rotation",
+          3476,
+          3490
         ],
         [
           "...",
-          3548,
-          3557
+          3501,
+          3510
         ]
       ]
     },
@@ -41755,28 +41719,28 @@
         "group": "Color",
         "description": "Color of the gel",
         "type": "string",
-        "default": "\"#4f7dff\""
+        "default": "\"#ff5470\""
       },
       {
         "name": "gloss",
         "group": "Color",
         "description": "How bright the highlight is",
         "type": "number",
-        "default": "0.9"
+        "default": "0.95"
       },
       {
         "name": "round",
         "group": "Color",
         "description": "How far in from the edge it goes on curving",
         "type": "number",
-        "default": "0.11"
+        "default": "0.18"
       },
       {
         "name": "shape",
         "group": "Shape",
         "description": "A flat shape, a solid one, or your own SVG. If its type changes while it runs, set shapeType to the new one too",
         "type": "object",
-        "default": "{ type: \"ringSDF\", radius: 0.28, innerRatio: 0.11 }"
+        "default": "{ type: \"heartSDF\", radius: 0.48 }"
       },
       {
         "name": "origin",
@@ -41804,10 +41768,10 @@
         "group": "Position",
         "description": "Turns it, in degrees",
         "type": "number",
-        "default": "0"
+        "default": "346"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type Plastic, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { aaFill, fresnel, normalFromHeight } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASoYABIAPrVIn0unI6KhsBgIAOAWiWwArC9DJA/gF2qgKLIqn7ajqSOJhEwK0AD+9NugMmZXnL4qOHV+E9YmARagdhMn/6IU4HEHKCWJ7aAbIwxM4hHfWe3vkoUys/yeGQEPNcjmN4JOgfJ3FcONPNO/b4/SttCWhPeI+P1DsM7JFlrtHGqRGkO7dcyBGMQZLrF6Fgiupdflk7oXBSW2gC2AAAA=\";\n\n// Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `surface` fills a shape, flat or solid. `shapeDistance` says how deep inside it this pixel is, `shapeSlope` which way the nearest edge lies, and light does the rest.\nconst softGel = defineShader({\n  name: \"SoftGel\",\n  props: {\n    tint: { default: \"#7aa8ff\", description: \"Color of the gel\", ui: { type: \"color\", label: \"Tint\", group: \"Color\" } },\n    gloss: { default: 0.6, description: \"How bright the highlight is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Gloss\", group: \"Color\" } },\n    round: { default: 0.2, description: \"How far in from the edge it goes on curving\", ui: { type: \"range\", min: 0.02, max: 0.5, step: 0.01, label: \"Roundness\", group: \"Color\" } },\n  },\n  inputs: { aaFill, fresnel, normalFromHeight },\n  surface: wgsl`\n    // Steep at the edge, flat once you are far enough in. That is what makes it a pillow and not a tent.\n    let steep = 1.0 - smoothstep(0.0, round, -shapeDistance);\n    let n = normalFromHeight(-shapeSlope * steep * 1.6, 0.6);\n    let light = normalize(vec3f(-0.4, -0.6, 0.7));\n    let diffuse = 0.45 + 0.55 * max(dot(n, light), 0.0);\n    // Some of the light goes in on one side and comes out on the other. That is the difference to paint.\n    let through = max(dot(n.xy, -light.xy), 0.0) * 0.9;\n    let spec = pow(max(dot(reflect(-light, n), vec3f(0.0, 0.0, 1.0)), 0.0), 40.0) * gloss;\n    let rim = fresnel(n.z, 0.04) * 0.5;\n    return vec4f(tint.rgb * (diffuse + through) + vec3f(spec + rim), aaFill(shapeDistance));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof softGel extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Plastic>, \"shape\" | \"origin\" | \"center\" | \"scale\" | \"rotation\" | \"shapeType\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function SoftGel(props: Look) {\n  return <CustomShader src={softGel} {...props} />;\n}\n\nexport interface SoftGelShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG. */\nexport function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f1e4d3]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SoftGel\n          tint=\"#4f7dff\"\n          gloss={0.9}\n          round={0.11}\n          shape={{ type: \"ringSDF\", radius: 0.28, innerRatio: 0.11 }}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SoftGelShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type Plastic, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { aaFill, fresnel, normalFromHeight } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYABIAPrVKnUmnJCKhMAgA4BaJZgCzr0iBz6ACVSaJV+3bjeUAAP700VWHbAT0jFV0ijeWte9RCsIKyjk5dv5LY6fGO2axo7l4NIFwHtWxPn8wxdvc0y3E1510ybqXopzR+1yg2zriziLRT3btaS/zPRyNYwk8AAA=\";\n\n// Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `surface` fills a shape, flat or solid. `shapeDistance` says how deep inside it this pixel is, `shapeSlope` which way the nearest edge lies, and light does the rest.\nconst softGel = defineShader({\n  name: \"SoftGel\",\n  props: {\n    tint: { default: \"#7aa8ff\", description: \"Color of the gel\", ui: { type: \"color\", label: \"Tint\", group: \"Color\" } },\n    gloss: { default: 0.6, description: \"How bright the highlight is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Gloss\", group: \"Color\" } },\n    round: { default: 0.2, description: \"How far in from the edge it goes on curving\", ui: { type: \"range\", min: 0.02, max: 0.5, step: 0.01, label: \"Roundness\", group: \"Color\" } },\n  },\n  inputs: { aaFill, fresnel, normalFromHeight },\n  surface: wgsl`\n    // Steep at the edge, flat once you are far enough in. That is what makes it a pillow and not a tent.\n    let steep = 1.0 - smoothstep(0.0, round, -shapeDistance);\n    let n = normalFromHeight(-shapeSlope * steep * 1.6, 0.6);\n    let light = normalize(vec3f(-0.4, -0.6, 0.7));\n    let diffuse = 0.45 + 0.55 * max(dot(n, light), 0.0);\n    // Some of the light goes in on one side and comes out on the other. That is the difference to paint.\n    let through = max(dot(n.xy, -light.xy), 0.0) * 0.9;\n    let spec = pow(max(dot(reflect(-light, n), vec3f(0.0, 0.0, 1.0)), 0.0), 40.0) * gloss;\n    let rim = fresnel(n.z, 0.04) * 0.5;\n    return vec4f(tint.rgb * (diffuse + through) + vec3f(spec + rim), aaFill(shapeDistance));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof softGel extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Plastic>, \"shape\" | \"origin\" | \"center\" | \"scale\" | \"rotation\" | \"shapeType\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function SoftGel(props: Look) {\n  return <CustomShader src={softGel} {...props} />;\n}\n\nexport interface SoftGelShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG. */\nexport function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f1e4d3]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SoftGel\n          tint=\"#ff5470\"\n          gloss={0.95}\n          round={0.18}\n          shape={{ type: \"heartSDF\", radius: 0.48 }}\n          rotation={346}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SoftGelShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst SoftGelShader = lazy(() => import(\"@/components/ui/soft-gel-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <SoftGelShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </SoftGelShader>\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "SoftGelShader",
@@ -42782,6 +42746,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -45327,6 +45296,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -47050,6 +47024,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -48277,6 +48256,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]

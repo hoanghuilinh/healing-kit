@@ -262,6 +262,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -3618,6 +3623,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -4530,6 +4540,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -4721,6 +4736,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -6457,6 +6477,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -7714,6 +7739,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -9496,25 +9526,6 @@
         "default": false
       },
       {
-        "prop": "textTransform",
-        "label": "Transform",
-        "group": "Text",
-        "type": "select",
-        "options": [
-          "none",
-          "uppercase",
-          "lowercase",
-          "capitalize"
-        ],
-        "labels": [
-          "None",
-          "Uppercase",
-          "Lowercase",
-          "Capitalize"
-        ],
-        "default": "none"
-      },
-      {
         "prop": "fontSize",
         "label": "Size",
         "group": "Typography",
@@ -9543,23 +9554,6 @@
         "max": 2.5,
         "step": 0.05,
         "default": 1.2
-      },
-      {
-        "prop": "textAlign",
-        "label": "Align",
-        "group": "Paragraph",
-        "type": "select",
-        "options": [
-          "left",
-          "center",
-          "right"
-        ],
-        "labels": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "default": "center"
       },
       {
         "prop": "width",
@@ -10736,6 +10730,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -14375,25 +14374,6 @@
         "default": false
       },
       {
-        "prop": "textTransform",
-        "label": "Transform",
-        "group": "Text",
-        "type": "select",
-        "options": [
-          "none",
-          "uppercase",
-          "lowercase",
-          "capitalize"
-        ],
-        "labels": [
-          "None",
-          "Uppercase",
-          "Lowercase",
-          "Capitalize"
-        ],
-        "default": "none"
-      },
-      {
         "prop": "fontSize",
         "label": "Size",
         "group": "Typography",
@@ -14422,23 +14402,6 @@
         "max": 2.5,
         "step": 0.05,
         "default": 1.2
-      },
-      {
-        "prop": "textAlign",
-        "label": "Align",
-        "group": "Paragraph",
-        "type": "select",
-        "options": [
-          "left",
-          "center",
-          "right"
-        ],
-        "labels": [
-          "Left",
-          "Center",
-          "Right"
-        ],
-        "default": "center"
       },
       {
         "prop": "width",
@@ -16800,6 +16763,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -17930,6 +17898,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -18897,6 +18870,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -20793,6 +20771,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -21218,6 +21201,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -22633,14 +22621,14 @@
     "from": "soft-gel-shader",
     "bg": "#f1e4d3",
     "start": {
-      "tint": "#4f7dff",
-      "gloss": 0.9,
-      "round": 0.11,
+      "tint": "#ff5470",
+      "gloss": 0.95,
+      "round": 0.18,
       "shape": {
-        "type": "ringSDF",
-        "radius": 0.28,
-        "innerRatio": 0.11
-      }
+        "type": "heartSDF",
+        "radius": 0.48
+      },
+      "rotation": 346
     },
     "controls": [
       {
@@ -22648,7 +22636,7 @@
         "label": "Tint",
         "group": "Color",
         "type": "color",
-        "default": "#4f7dff"
+        "default": "#ff5470"
       },
       {
         "prop": "gloss",
@@ -22658,7 +22646,7 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.9
+        "default": 0.95
       },
       {
         "prop": "round",
@@ -22668,7 +22656,7 @@
         "min": 0.02,
         "max": 0.5,
         "step": 0.01,
-        "default": 0.11
+        "default": 0.18
       },
       {
         "prop": "shape",
@@ -22677,9 +22665,8 @@
         "within": "Kind",
         "type": "shape",
         "default": {
-          "type": "ringSDF",
-          "radius": 0.28,
-          "innerRatio": 0.11
+          "type": "heartSDF",
+          "radius": 0.48
         }
       },
       {
@@ -22739,7 +22726,7 @@
         "min": 0,
         "max": 360,
         "step": 1,
-        "default": 0
+        "default": 346
       }
     ]
   },
@@ -23296,6 +23283,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]
@@ -24658,6 +24650,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -25653,6 +25650,11 @@
             "not": [
               0
             ]
+          },
+          "softness": {
+            "not": [
+              0
+            ]
           }
         },
         "type": "select",
@@ -26290,6 +26292,11 @@
         "group": "Colors",
         "when": {
           "strokeThickness": {
+            "not": [
+              0
+            ]
+          },
+          "softness": {
             "not": [
               0
             ]

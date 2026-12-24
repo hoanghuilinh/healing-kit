@@ -9,7 +9,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASoYABIAPrVIn0unI6KhsBgIAOAWiWwArC9DJA/gF2qgKLIqn7ajqSOJhEwK0AD+9NugMmZXnL4qOHV+E9YmARagdhMn/6IU4HEHKCWJ7aAbIwxM4hHfWe3vkoUys/yeGQEPNcjmN4JOgfJ3FcONPNO/b4/SttCWhPeI+P1DsM7JFlrtHGqRGkO7dcyBGMQZLrF6Fgiupdflk7oXBSW2gC2AAAA=";
+const poster = "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYABIAPrVKnUmnJCKhMAgA4BaJZgCzr0iBz6ACVSaJV+3bjeUAAP700VWHbAT0jFV0ijeWte9RCsIKyjk5dv5LY6fGO2axo7l4NIFwHtWxPn8wxdvc0y3E1510ybqXopzR+1yg2zriziLRT3btaS/zPRyNYwk8AAA=";
 
 // Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.
@@ -59,10 +59,11 @@ export function SoftGelShader({ ref, className, children, paused, ...look }: Sof
       poster={poster}
       layers={
         <SoftGel
-          tint="#4f7dff"
-          gloss={0.9}
-          round={0.11}
-          shape={{ type: "ringSDF", radius: 0.28, innerRatio: 0.11 }}
+          tint="#ff5470"
+          gloss={0.95}
+          round={0.18}
+          shape={{ type: "heartSDF", radius: 0.48 }}
+          rotation={346}
           {...look}
         />
       }

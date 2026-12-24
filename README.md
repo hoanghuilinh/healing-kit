@@ -6,13 +6,13 @@ Free React components for Tailwind CSS: forms, navigation, overlays, data, AI in
 npx shadcn@latest add hoanghuilinh/healing-kit/tilt-card
 ```
 
-There are also 201 [shaders](https://github.com/shader-effects-inc/shaders) by Shader Effects Inc., each with its settings, a still picture for browsers without WebGPU, and an install command:
+There are also 216 shaders that draw with [Shaders](https://github.com/shader-effects-inc/shaders) by Shader Effects Inc.: 201 from the library, and 15 starters that grew out of its examples and carry all of their code. Each one has its settings, a still picture for browsers without WebGPU, and an install command:
 
 ```bash
 npx shadcn@latest add hoanghuilinh/healing-kit/mesh-gradient-shader
 ```
 
-The [Shader Mixer](https://healing-kit.vercel.app/shaders/mix) stacks them like layers in a design tool and writes the whole stack as one component.
+The [Shader Mixer](https://healing-kit.vercel.app/shaders/mix) stacks them like layers in a design tool, with blend modes and masks, and writes the whole stack as one component.
 
 Each component is one file that you own. It uses the standard shadcn color tokens, so your theme applies as soon as you paste it.
 

@@ -129,6 +129,6 @@ export default {
     tags: ["gel", "candy", "button", "gloss", "shape"],
     dark: false,
     bg: "bg-[#f1e4d3]",
-    layers: `<SoftGel tint="#4f7dff" gloss={0.9} round={0.11} shape={{ type: "ringSDF", radius: 0.28, innerRatio: 0.11 }} {...look} />`,
+    layers: `<SoftGel tint="#ff5470" gloss={0.95} round={0.18} shape={{ type: "heartSDF", radius: 0.48 }} rotation={346} {...look} />`,
   },
 };

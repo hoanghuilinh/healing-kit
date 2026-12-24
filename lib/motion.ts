@@ -78,8 +78,11 @@ export function startSwing(track: Track, value: number): Swing {
 }
 export const leanFrom = ({ outputMin, outputMax }: Swing): Lean => ({ type: "mouse", axis: "x", outputMin, outputMax, smoothing: 0.3 });
 export const swingFrom = ({ outputMin, outputMax }: Lean): Swing => ({ type: "auto-animate", mode: "ping-pong", outputMin, outputMax });
-/** Chỗ đứng yên của một thông số vừa thôi chuyển động. */
-export const restOf = (motion: Swing | Lean, { step }: Track) => (motion.type === "auto-animate" && motion.mode === "loop" ? motion.outputMin : tidy(Math.round((motion.outputMin + motion.outputMax) / 2 / step) * step));
+/** Chỗ đứng yên của một thông số vừa thôi chuyển động: chính giữa. Độ mạnh mà đứng ở 0 thì không còn gì để xem, nên lấy đầu sau. */
+export function restOf(motion: Swing | Lean, { prop, step }: Track) {
+  if (motion.type === "auto-animate" && motion.mode === "loop") return motion.outputMin;
+  return tidy(Math.round((motion.outputMin + motion.outputMax) / 2 / step) * step) || (/angle|rotat/i.test(prop) ? 0 : motion.outputMax);
+}
 
 export const startFollow = (at: Point): Follow => moved<Follow>({ type: "mouse-position" }, { originX: at.x, originY: at.y, smoothing: 0.2 });
 /** Vị trí đi theo con trỏ thì đứng ở đây khi chưa có con trỏ. */
