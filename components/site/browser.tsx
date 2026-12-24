@@ -9,7 +9,7 @@ import { search } from "@/lib/search";
 import type { Kit } from "@/lib/sets";
 import { cn } from "@/lib/utils";
 
-import { chip, chips, SearchField, sideColumn, wallGrid } from "./filters";
+import { chip, Chips, SearchField, sideColumn, wallGrid } from "./filters";
 import { useTaken, useUrl } from "./use-url";
 import { Work } from "./work";
 
@@ -40,7 +40,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
     <div className={wallGrid}>
       <div className={sideColumn}>
         <SearchField query={query} onQuery={(q) => patch({ q })} label="Search by name or purpose" />
-        <div role="group" aria-label="Category" className={cn("mt-4", chips)}>
+        <Chips label="Category" chosen={fresh ? "new" : category}>
           <button type="button" aria-pressed={!category && !fresh} onClick={() => patch({ category: null, new: null })} className={chip}>
             All <span className="opacity-70">{entries.length}</span>
           </button>
@@ -52,7 +52,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
               {categories[key]} <span className="opacity-70">{count(key)}</span>
             </button>
           ))}
-        </div>
+        </Chips>
         <p id="made" className="mt-6 px-3 text-label text-muted-foreground max-lg:hidden">Made with</p>
         <div role="group" aria-labelledby="made" className="mt-1 flex flex-col gap-1 max-lg:hidden">
           {(Object.keys(ENGINES) as Engine[]).filter((key) => entries.some((e) => e.engine === key)).map((key) => (

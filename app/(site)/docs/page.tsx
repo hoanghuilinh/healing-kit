@@ -88,9 +88,9 @@ export default function DocsPage() {
             Shaders need WebGPU. Current versions of Chrome, Edge and Safari have it, except on some Linux and older Android devices. Firefox has it on Windows and on Macs with Apple silicon. The WebGPU group keeps <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status" className={link}>the full list</a>. Where it is missing, the picture in <code className={code}>poster</code> stays in place and nothing on your page breaks.
           </p>
           <p>
-            Most numbers can move by themselves or follow the pointer, and so can a position. Press the small mark next to a setting and choose how. In your file the number becomes a line like this:
+            Most numbers can move by themselves or follow the pointer, and so can a position. Press the small mark next to a setting and choose how. In your file the number then reads like this:
           </p>
-          <Snippet name="A radius that breathes" text={`radius={{ type: "auto-animate", mode: "ping-pong", outputMin: 0.4, outputMax: 0.8 }}`} />
+          <Snippet name="A radius that breathes" text={`radius={{\n  type: "auto-animate",\n  mode: "ping-pong",\n  outputMin: 0.4,\n  outputMax: 0.8,\n}}`} />
           <p>
             To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it. Any layer can be moved, scaled and turned, and one layer can mask another.
           </p>

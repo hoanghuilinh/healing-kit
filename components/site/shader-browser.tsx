@@ -6,7 +6,7 @@ import { search } from "@/lib/search";
 import { groupKeys, shaderGroups, type ShaderEntry, type ShaderGroup } from "@/lib/shader-groups";
 import { cn } from "@/lib/utils";
 
-import { chip, chips, SearchField, sideColumn, wallGrid } from "./filters";
+import { chip, Chips, SearchField, sideColumn, wallGrid } from "./filters";
 import { ShaderCard } from "./shader-card";
 import { useTaken, useUrl } from "./use-url";
 
@@ -31,7 +31,7 @@ export function ShaderBrowser({ entries }: { entries: ShaderEntry[] }) {
     <div className={wallGrid}>
       <div className={sideColumn}>
         <SearchField query={query} onQuery={(q) => patch({ q })} label="Search shaders by name or purpose" />
-        <div role="group" aria-label="Group" className={cn("mt-4", chips)}>
+        <Chips label="Group" chosen={group}>
           <button type="button" aria-pressed={!group} onClick={() => patch({ group: null })} className={chip}>
             All <span className="opacity-70">{entries.length}</span>
           </button>
@@ -45,7 +45,7 @@ export function ShaderBrowser({ entries }: { entries: ShaderEntry[] }) {
               Taken by you <span className="size-2.5 rounded-full bg-dot" />
             </button>
           )}
-        </div>
+        </Chips>
       </div>
 
       <div className="relative min-h-[60vh]">

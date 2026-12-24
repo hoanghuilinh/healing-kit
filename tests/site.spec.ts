@@ -109,6 +109,15 @@ test("lọc: theo danh mục trên URL, không có kết quả thì gợi ý g�
   await expect(page).toHaveURL(/\/components$/);
 });
 
+test("điện thoại: mở link đã lọc sẵn thì nhóm đang chọn trượt vào tầm nhìn, trang vẫn ở đầu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  for (const [path, name] of [["/shaders?group=starters", /^Starters/], ["/components?category=pages", /^Pages/]] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name, pressed: true })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+});
+
 test("trang 404: gợi ý món có tên gần nhất với địa chỉ gõ sai", async ({ page }) => {
   await page.goto("/components/tilt-crad");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("empty");

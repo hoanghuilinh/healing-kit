@@ -1,12 +1,30 @@
 "use client";
 
+import * as React from "react";
 import { MagnifierIcon, XmarkIcon } from "@healing-icons/react";
 
 export const chip = "flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-label text-muted-foreground hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground lg:h-9 lg:justify-between lg:rounded-lg lg:px-3 lg:aria-pressed:bg-secondary lg:aria-pressed:font-medium lg:aria-pressed:text-foreground";
-/** On a phone the filters lie in one row that slides sideways, all the way to the edge of the screen. */
-export const chips = "flex gap-1 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none] max-lg:md:-mx-10 max-lg:md:px-10 lg:flex-col";
 export const wallGrid = "mt-6 grid gap-x-12 gap-y-6 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]";
 export const sideColumn = "lg:sticky lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:self-start lg:overflow-y-auto lg:pb-6";
+
+/** The filters. On a phone they lie in one row that slides sideways, all the way to the edge of the screen. It slides to the `chosen` one by itself, which a link may have picked. */
+export function Chips({ label, chosen, children }: { label: string; chosen?: string | null; children: React.ReactNode }) {
+  const row = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const [node, on] = [row.current!, row.current!.querySelector<HTMLElement>("[aria-pressed=true]")];
+    if (on) node.scrollTo({ left: on.offsetLeft - (node.clientWidth - on.offsetWidth) / 2 });
+  }, [chosen]);
+  return (
+    <div
+      ref={row}
+      role="group"
+      aria-label={label}
+      className="relative mt-4 flex gap-1 scroll-smooth motion-reduce:scroll-auto max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:[scrollbar-width:none] max-lg:md:-mx-10 max-lg:md:px-10 lg:flex-col"
+    >
+      {children}
+    </div>
+  );
+}
 
 export function SearchField({ query, onQuery, label }: { query: string; onQuery: (query: string | null) => void; label: string }) {
   return (
