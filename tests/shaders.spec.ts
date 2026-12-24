@@ -508,10 +508,17 @@ test("mixer: trên điện thoại phải bấm nút mới kéo được lớp, 
     await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
   const top = await page.evaluate(() => scrollY);
+  const undo = page.getByRole("button", { name: "Undo" });
+  const redo = page.getByRole("button", { name: "Redo" });
+  const { x, y, width, height } = (await undo.boundingBox())!;
   await swipe([[0.5, 0.5]], [[0.7, 0.75]]);
+  // Vừa nhấc tay đã chạm Undo: trình duyệt không được lấy cú chạm đó để dừng đà của cú vuốt.
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await expect(redo).toBeEnabled();
+  await redo.tap();
   await expect.poll(() => setting(page, "2.place")[1]).toBeCloseTo(0.72, 1);
   expect(await page.evaluate(() => scrollY)).toBe(top);
-  await page.getByRole("button", { name: "Undo" }).tap();
+  await undo.tap();
   await expect(page).not.toHaveURL(/place/);
   await swipe([[0.4, 0.5], [0.6, 0.5]], [[0.34, 0.5], [0.66, 0.5]]);
   await expect.poll(() => setting(page, "2.grow")[0]).toBeCloseTo(0.8, 1);

@@ -87,7 +87,13 @@ export function LayerBox({ id, title, tuning, on, held, send, onLift, onUndo, on
       setSize({ width, height, inset: left < 12 || right > innerWidth - 12 ? 18 : 0 });
     });
     watch.observe(node);
-    return () => watch.disconnect();
+    // To the browser a quick drag is a swipe that goes on by itself, and it would spend the next tap on stopping that.
+    const ours = (event: TouchEvent) => event.preventDefault();
+    node.addEventListener("touchmove", ours, { passive: false });
+    return () => {
+      watch.disconnect();
+      node.removeEventListener("touchmove", ours);
+    };
   }, []);
 
   const { values, shown } = tuning;
