@@ -16,16 +16,17 @@ const { writeMix } = await import("../lib/mix-link.ts");
 const ROOT = path.join(import.meta.dirname, "..");
 const DATA = path.join(ROOT, "data/shaders");
 const STARTERS = path.join(DATA, "starters");
+const TYPES = path.join(ROOT, "node_modules/shaders/dist/core/shaders");
 /** Thông số lớp nào cũng có. */
 const COMMON = ["id", "visible", "opacity", "blendMode", "maskSource", "maskType", "transform", "boundingBox", "absolute", "flow", "renderOrder"];
 /** Những prop thuộc về khung, không thuộc về shader. */
 const FRAME = ["ref", "className", "children", "paused"];
 /** Bản sao của thông số khác, khung Shader Stage tự điền. */
 const ECHO = ["shapeSdfUrl", "shapeType", "shape3dType"];
-/** Kiểu thông số chỉ sửa được trong code: tên của lớp khác, danh sách đèn. */
-const CODE_ONLY = ["layer", "list"];
-/** Không làm lớp được trong Shader Mixer: cái cần HTML thật, cái phải xin camera, cái đọc một lớp khác theo tên, cái chỉ để gom nhóm. */
-const NO_LAYER = ["HTMLInCanvas", "WebcamTexture", "VideoTexture", "DisplacementMap", "Group"];
+/** Tên của một lớp khác: trên trang riêng thì bố cục đứng yên nên không có gì để chọn, trong Shader Mixer thì có. */
+const CODE_ONLY = ["layer"];
+/** Không làm lớp được trong Shader Mixer: nó cần HTML thật ở bên trong. */
+const NO_LAYER = ["HTMLInCanvas"];
 /** Những lớp vẽ kín khung, đo bằng cách chụp trên hai màu nền. Chúng không có chỗ nào trong suốt, nên khi làm mask thì tính theo sáng tối. */
 const FULL = "block-noise brick-pattern checkerboard chevron color-wheel conic-gradient curl-noise diamond-gradient erosion-noise fireflies flowing-gradient fractal-noise gabor-noise galaxy-drift hex-grid image-texture ink-fall isometric-cubes linear-gradient marble mesh-gradient multi-point-gradient perlin-noise plasma radial-gradient ripples satin scratches simplex-noise solid-color spiral stripes studio-background sun-burst swirl triangular-grid truchet voronoi wavelet-noise worley-noise".split(" ");
 /** Màu lộ ra sau kiểu chuyển cảnh trong Shader Mixer: ở đó chỉ có một ảnh, ảnh thứ hai chưa có chỗ nằm. */
@@ -45,7 +46,7 @@ const GIVEN = {
   letterSpacing: "Room between the letters, in em",
   lineHeight: "Room between the lines, as a multiple of the size",
   width: "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
-  shape: "A flat shape, a solid one, or your own SVG",
+  shape: "A flat shape, a solid one, or your own SVG or 3D model",
   origin: "Which point of it sits on the center position",
   center: "Where it is. 0 is left and top, 1 is right and bottom",
   scale: "Makes it larger or smaller",
@@ -115,12 +116,67 @@ const JUMPY = {
   VHS: ["speed"],
 };
 
+/**
+ * Những số mà bản 5.2.0 của gói gốc khai là đi theo một lớp khác được, nhưng đo bằng ảnh cả 672 số ngày 24/12 thì không: nó đọc số đó ở phần tính trước
+ * (hạt, vệt, lượt làm mờ), nơi chưa có hình của lớp kia, nên lấy số mặc định hoặc chỉ theo một nửa. Nâng gói thì đo lại.
+ */
+const UNMAPPED = {
+  Blob: ["speed"],
+  BokehBlur: ["highlightGain", "highlightThreshold", "bladeRotation", "chromaticFringe"],
+  CompressionArtifacts: ["quality"],
+  CursorTrail: ["softness"],
+  DataMosh: ["intensity", "drift", "churn", "seed"],
+  FilmStock: ["weave"],
+  FloatingParticles: ["randomness", "softness"],
+  Glow: ["threshold"],
+  GridDistortion: ["gridSize"],
+  Irradiance: ["lightRange", "reach", "wrap", "shadowSoftness"],
+  KeyFrames: ["variance", "agility"],
+  MeshGradient: ["drift", "seed"],
+  ParticleField: ["depth", "particleSize", "wobble", "zoom", "rotationX", "rotationY", "rotationZ", "offsetX", "offsetY"],
+  PixelSort: ["radius", "falloff"],
+  PixelThrow: ["strength", "radius", "friction", "momentum", "keyInfluence"],
+  PrismaticGlass: ["caustics"],
+  ProgressiveBlur: ["angle", "falloff"],
+  ReflectivePlane: ["blur"],
+  Repeater: ["hueShift"],
+  Sparkle: ["expand"],
+  TiltShift: ["angle"],
+  TimeTrail: ["trailLength", "diffusion", "driftX", "driftY", "zoom", "motionThreshold"],
+  Voxels: ["lightAngle", "lightElevation"],
+};
+
+/** Vật liệu không có vân bám theo mặt khối: quả cầu xoay kiểu gì cũng như nhau, nên không hiện ba núm xoay của nó. Plastic chỉ trơn khi không có nếp nhăn. Đo bằng ảnh cả 24 vật liệu ngày 24/12. */
+const SMOOTH = { Emboss: true, Glass: true, Goo: true, Heatmap: true, Hologram: true, Irradiance: true, LightEdge: true, Neon: true, Plastic: "crumple", PrismaticGlass: true, SoftGel: true, ThinFilm: true };
+
+/**
+ * Những số đo bằng điểm ảnh được, và gói gốc đổi ra theo chiều nào. Nó ghi ở hai nơi: ngay ở thông số, và ở khung bao của hình. Vị trí thì đo từ mép mà `origin` nêu.
+ * Vị trí của Light Leak, Line và Waveform cũng khai là nhận px, nhưng bản 5.2.0 không đổi ra nên không mở.
+ */
+function rulersOf({ name, props, boundingBoxDeclaration: box }, starter) {
+  const { x, width, height } = box?.propBindings ?? {};
+  const whole = (side) => (!/radius/i.test(side.prop) ? {} : { whole: width.prop === height.prop ? "across" : side === width ? "wide" : "tall" });
+  // Vài thông số khai kiểu chỉ là một con số, dù gói gốc đọc được cả "40px". Shader viết sẵn cả mã thì thông số nào tự khai cũng vậy.
+  const types = starter ? null : readFileSync(path.join(TYPES, name, "index.d.ts"), "utf8");
+  const untyped = (prop) => (types ? new RegExp(`^\\s+${prop}: number;`, "m").test(types) : !starter.lent?.props.includes(prop));
+  const rulers = [
+    ...(x?.as === "position-x" ? [[x.prop, { px: "edge" }]] : []),
+    ...[width, height].filter((side) => side?.as.endsWith("canvas-height")).map((side) => [side.prop, { px: side.as, ...whole(side) }]),
+    ...Object.entries(props).filter(([, { ui }]) => ui?.dimensional).map(([prop, { ui }]) => [prop, { px: ui.dimensional, ...(ui.dimensional.startsWith("count") ? { whole: "each" } : {}) }]),
+  ];
+  return Object.fromEntries(rulers.map(([prop, ruler]) => [prop, { ...ruler, ...(ruler.px !== "edge" && untyped(prop) ? { untyped: true } : {}) }]));
+}
+
+/** Bán kính mà đo bằng pixel thì gói gốc tính cả bề của hình. */
+const WHOLE = { across: "wide", wide: "wide", tall: "tall" };
+
 /** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. `top` là các lớp nằm ngoài cùng, từ dưới lên. */
 function readLayers(text, name) {
   const tree = ts.createSourceFile("layers.tsx", `(<>${text}</>)`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   if (tree.parseDiagnostics.length) throw new Error(`đoạn layers sai cú pháp: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, " ")}`);
   const used = new Set();
   const top = [];
+  const nodes = new Map();
   let main;
   const print = (node, pad) => {
     if (ts.isJsxExpression(node)) return `${" ".repeat(pad)}${node.getText(tree)}`;
@@ -140,7 +196,10 @@ function readLayers(text, name) {
     });
     if (attributes.some((a) => a.rest)) main = { tag, attributes };
     const kids = ts.isJsxElement(node) ? node.children.filter((child) => !ts.isJsxText(child)) : [];
-    if (parts.includes(node)) top.push({ tag, attributes, holds: kids.length > 0 });
+    // Con được in sau cha, nên khi in tới con thì cha đã có mặt.
+    const told = { tag, attributes, kids: [] };
+    nodes.set(node, told);
+    (nodes.get(node.parent)?.kids ?? top).push(told);
     const space = " ".repeat(pad);
     const head = `${space}${openTag(tag, attributes.map((a) => a.text), pad, kids.length > 0).join("")}`;
     return kids.length ? `${head}\n${kids.map((kid) => print(kid, pad + 2)).join("\n")}\n${space}</${tag}>` : head;
@@ -184,7 +243,7 @@ const needs = (prop, props) => {
   return when && Object.keys(when).length && Object.keys(when).every((key) => key in props) ? when : undefined;
 };
 
-function readControl(prop, { ui }, value, { named, when, still } = {}) {
+function readControl(prop, { ui }, value, { named, when, still, smooth } = {}) {
   const kinds = [ui.type].flat();
   const group = sentence(ui.group ?? "Options");
   const own = named ?? sentence(ui.label ?? prop);
@@ -199,7 +258,7 @@ function readControl(prop, { ui }, value, { named, when, still } = {}) {
   if (kinds.includes("font-weight")) return pick([300, 400, 500, 600, 700, 800]);
   if (kinds.includes("origin")) return pick(["top-left", "top-center", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom-center", "bottom-right"]);
   if (kinds.includes("position")) return { ...base, type: "point", default: plainValue(value) };
-  for (const [from, to] of [["gradient-stops", "stops"], ["shape", "shape"], ["shape3d", "form"], ["text", "text"], ["font-family", "font"]]) if (kinds.includes(from)) return { ...base, type: to, default: plainValue(value) };
+  for (const [from, to] of [["gradient-stops", "stops"], ["shape", "shape"], ["shape3d", "form"], ["text", "text"], ["font-family", "font"], ["list", "lights"]]) if (kinds.includes(from)) return { ...base, type: to, default: plainValue(value), ...(ui.models === false ? { models: false } : {}), ...(to === "shape" && smooth ? { smooth } : {}) };
   return null;
 }
 
@@ -265,37 +324,54 @@ export async function buildShaders(problems) {
 
 /**
  * Bố cục của shader này viết thành một chồng cho Shader Mixer: từ trang của nó sang đó là thấy đúng hình đang xem, tách sẵn từng lớp.
- * `at`: nó là lớp thứ mấy. `picture`: lớp nào là ảnh. Bố cục có lớp lồng nhau hay lớp phụ tự chạy thì viết riêng một bố cục phẳng ở `mixer`.
+ * `at`: nó là lớp thứ mấy. `pictures`: những lớp nào là ảnh.
  */
 function asMix({ name }, look, top, kinds) {
   const picture = /([\w-]+)\.webp$/.exec(look.src ?? "")?.[1];
+  // Từ dưới lên, những gì một lớp chứa thì nằm liền ngay dưới nó.
+  const stack = [];
+  const lay = (row, deep) => {
+    for (const { kids, attributes, tag } of row) {
+      lay(kids, deep + 1);
+      stack.push({ tag, attributes, deep, given: Object.fromEntries(attributes.filter((a) => "value" in a).map((a) => [a.prop, a.value])) });
+    }
+  };
   // Chuyển cảnh thì trang của nó tự lo hai ảnh, trong Mixer thì cần một ảnh nằm dưới.
-  const stack = look.mixer ? readLayers(look.mixer.layers, name).top : look.scene === "cut" ? readLayers(`<ImageTexture url={src} objectFit="cover" />${look.layers}`, name).top : top;
-  const layers = stack.map(({ tag, attributes, holds }) => {
+  lay(look.scene === "cut" ? readLayers(`<ImageTexture url={src} objectFit="cover" />${look.layers}`, name).top : top, 0);
+  const at = (test) => stack.flatMap((layer, i) => (test(layer) ? [i + 1] : []));
+  const named = (id) => String(at(({ given }) => given.id === id)[0]);
+  const layers = stack.map(({ tag, attributes, deep, given }) => {
     const kind = kinds.get(tag);
-    if (!kind || holds) throw new Error(`lớp ${tag} không tách ra cho Shader Mixer được, cần viết "mixer" trong data/shaders`);
+    if (!kind) throw new Error(`lớp ${tag} không vào Shader Mixer được`);
     const main = attributes.some((a) => a.rest);
     const set = {};
     const put = (control, value) => {
       const raw = encode(control, value);
       if (raw === encode(control, control.default)) return;
-      if (encode(control, parse(control, raw)) !== raw) throw new Error(`${tag}.${control.prop} không viết lên địa chỉ được, cần viết "mixer" trong data/shaders`);
+      if (encode(control, parse(control, raw)) !== raw) throw new Error(`${tag}.${control.prop} không viết lên địa chỉ được`);
       set[control.prop] = raw;
     };
-    const given = Object.fromEntries(attributes.filter((a) => "value" in a).map((a) => [a.prop, a.value]));
     const value = (prop) => plainValue(given[prop] ?? kind.defaults[prop]);
     // Lớp này trong Mixer có sẵn dải nhiều màu thì hai màu lẻ cũng viết thành dải.
     const two = !given.stops && kind.start.stops && [{ color: value("colorA"), position: 0 }, { color: value("colorB"), position: 1 }];
     for (const control of kind.controls) {
-      if (control.type === "picture") put(control, picture ?? control.default);
+      if (control.type === "layer") {
+        if (given[control.prop]) set[control.prop] = named(given[control.prop]);
+      } else if (control.type === "picture") put(control, picture ?? control.default);
       else if (main && !(control.prop in given)) continue; // lớp chính mang sẵn thông số của nó
       else if (!(two && ["colorA", "colorB"].includes(control.prop))) put(control, control.prop === "stops" && two ? two : value(control.prop));
     }
     if (!main) for (const [prop, base] of [["opacity", 1], ["blendMode", "normal"]]) if ((given[prop] ?? base) !== (kind.start[prop] ?? base)) set[prop] = String(given[prop] ?? base);
-    return { id: kind.id, set };
+    // Những gì nói về chỗ của lớp trong chồng thì ở Mixer có tên khác.
+    const { flow, transform, maskSource, maskType, visible, boundingBox, absolute } = given;
+    const { scale, ...spun } = transform ?? {};
+    if (boundingBox || absolute || Object.keys(spun).length) throw new Error(`${tag}: chưa chuyển được boundingBox, absolute hay transform khác scale sang Shader Mixer`);
+    Object.assign(set, maskSource && { mask: named(maskSource), ...(maskType && { maskType }) }, scale && { grow: String(scale) });
+    if (flow) for (const [prop, now, base] of [["lines", flow.mode, "none"], ["apart", flow.gap, 0], ["level", flow.align, "center"], ["hang", flow.anchor, "center"], ["side", flow.anchorOffset?.x, 0], ["drop", flow.anchorOffset?.y, 0]]) if ((now ?? base) !== base) set[prop] = String(now);
+    return { id: kind.id, set, ...(visible === false && { off: true }), ...(deep && { deep }) };
   });
-  const at = (test) => stack.findIndex(test) + 1;
-  return { text: writeMix({ layers, bg: look.mixer?.bg ?? kinds.get(name).bg ?? "transparent" }).toString(), at: at(({ attributes }) => attributes.some((a) => a.rest)), picture: at(({ tag }) => tag === "ImageTexture") || undefined };
+  const pictures = at(({ tag }) => tag === "ImageTexture");
+  return { text: writeMix({ layers, bg: kinds.get(name).bg ?? "transparent" }).toString(), at: at(({ attributes }) => attributes.some((a) => a.rest))[0], ...(pictures.length ? { pictures } : {}) };
 }
 
 function buildOne({ name, category, definition, starter, look, known, posters, say }) {
@@ -335,18 +411,20 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
   if (live) live.tries = readTries(name, look.tries, source, live.parts);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
   const fixed = stuck(definition);
+  const rulers = rulersOf({ ...definition, name }, starter);
   /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
   const wired = drawn.main.attributes.filter((a) => a.prop && !("value" in a) && !(a.prop in params)).map((a) => a.prop);
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !wired.includes(prop) && !CODE_ONLY.includes(spec.ui.type) && !look.idle?.includes(prop))
     .map(([prop, spec]) => {
       if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", preview: true };
-      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) }) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
+      const control = readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop), smooth: SMOOTH[name] });
+      return control ? { ...control, ...rulers[prop] } : void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
     })
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
   const sample = usage({ own, slug, look });
-  const layer = NO_LAYER.includes(name) ? null : readLayer({ id, name, definition, look, from: starter && slug, written: { ...written, ...(look.idle ? params : {}) } });
+  const layer = NO_LAYER.includes(name) ? null : readLayer({ id, name, definition, look, from: starter && slug, written: { ...written, ...(look.idle ? params : {}) }, rulers });
 
   return {
     name,
@@ -366,13 +444,18 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
     ...(look.src ? { src: look.src } : {}),
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
-    ...(look.show ? { show: look.show } : {}),
+    ...(look.film ? { film: look.film, show: { src: `/art/${look.film}.webm`, poster: `/art/${look.film}.webp` } } : {}),
     ...(starter ? { origin: look.origin ?? name, live } : {}),
     uses: [...source.matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => part),
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {
       const spec = definition.props[c.prop === "progress" && drive ? drive : c.prop];
-      return { name: c.prop, group: c.group, description: plain(spec.description), type: typeOf(c), default: c.preview ? "moving" : literal(c.default) };
+      const more = [
+        WHOLE[c.whole] ? ` In pixels it is how ${WHOLE[c.whole]} the whole shape is.` : "",
+        c.untyped ? ' The package types it as a number, so pixels are written {"40px" as never} in TypeScript.' : "",
+        c.px === "edge" ? " In pixels it is how far the shape stays from the edge or corner that origin names." : "",
+      ].join("");
+      return { name: c.prop, group: c.group, description: more ? plain(spec.description).replace(/[^.!?]$/, "$&.") + more : plain(spec.description), type: typeOf(c), default: c.preview ? "moving" : literal(c.default) };
     }),
     usage: sample,
     usageTag: readTag(sample, own).tag,
@@ -382,18 +465,30 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
 }
 
 /** Shader này khi là một lớp trong Shader Mixer: đứng một mình, không kèm ảnh nền hay lớp phụ của bố cục mẫu. */
-function readLayer({ id, name, definition, look, from, written }) {
-  const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
+function readLayer({ id, name, definition, look, from, written, rulers }) {
+  const start = Object.fromEntries(Object.entries(written).filter(([prop]) => (prop in definition.props && definition.props[prop].ui?.type !== "layer") || LAID.includes(prop)));
   const fixed = stuck(definition);
   const controls = Object.entries(definition.props)
-    .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
-    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", within: "Which one", group: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) })))
+    .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop))
+    .map(([prop, spec]) => {
+      if (spec.ui.type === "image-upload") return { prop, label: "Picture", within: "Which one", group: "Picture", type: "picture", default: "petals" };
+      if (spec.ui.type === "video-upload") return { prop, label: "Video", within: "Which one", group: "Video", type: "video", default: "one-day-out" };
+      if (spec.ui.type === "layer") return { prop, label: sentence(spec.ui.label), group: sentence(spec.ui.group ?? "Options"), type: "layer", default: "none" };
+      const control = readControl(prop, spec, prop in start ? start[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop), smooth: SMOOTH[name] });
+      return control && { ...control, ...rulers[prop], ...([spec.ui.type].flat().includes("map") && !UNMAPPED[name]?.includes(prop) ? { maps: true } : {}) };
+    })
     .filter(Boolean);
+  const { boundingBoxDeclaration: box, requiresChild, acceptsOptionalChild } = definition;
+  const place = box?.propBindings?.x?.prop;
   return {
     name,
     ...(from ? { from } : {}),
     ...(look.says ? { says: look.says } : {}),
-    ...(definition.requiresChild ? { needs: true } : {}),
+    ...(requiresChild && name !== "Group" ? { needs: true } : {}),
+    ...(name === "Group" ? { holds: "only" } : acceptsOptionalChild ? { holds: "also" } : {}),
+    ...(box?.supportsResizeFit ? { fits: true } : {}),
+    ...(place ? { sits: [place, ...("origin" in definition.props ? ["origin"] : [])] } : {}),
+    ...(look.scene === "camera" ? { camera: true } : {}),
     ...(look.scene === "pointer" || look.scene === "press" ? { pointer: true } : {}),
     ...(look.scene === "press" ? { press: true } : {}),
     ...(look.warmup ? { warmup: look.warmup } : {}),
@@ -405,7 +500,7 @@ function readLayer({ id, name, definition, look, from, written }) {
 }
 
 const typeOf = (c) =>
-  ({ range: "number", color: "string", switch: "boolean", text: "string", font: "string", point: "{ x: number, y: number }", stops: "{ color: string, position: number }[]", shape: "object", form: "object" })[c.type] ?? c.options.map((o) => JSON.stringify(o)).join(" | ");
+  ({ range: c.px ? 'number | "40px"' : "number", color: "string", switch: "boolean", text: "string", font: "string", point: c.px ? '{ x: number | "40px", y: number | "40px" }' : "{ x: number, y: number }", stops: "{ color: string, position: number }[]", lights: "{ position: { x: number, y: number }, color: string, intensity: number }[]", shape: "object", form: "object" })[c.type] ?? c.options.map((o) => JSON.stringify(o)).join(" | ");
 
 /** Thẻ mở mang tên này trong đoạn code: vị trí cả thẻ và từng thuộc tính, để trang viết lại thẻ khi người dùng chỉnh. */
 function readTag(text, name, wanted = () => true) {

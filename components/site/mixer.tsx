@@ -4,34 +4,41 @@ import * as React from "react";
 import { DiceIcon, DownloadIcon, DuplicateIcon, EditSquareIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { LAID, layerKinds } from "@/lib/layer-kinds";
-import { arrange, controlsOf, masksIn } from "@/lib/masks";
-import { describeMix, drawn, filesOf, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix, type Shown } from "@/lib/mix";
+import type { Control, Shape } from "@/lib/controls";
+import { remeasured } from "@/lib/layer-box";
+import { LAID, layerKinds, layerValues } from "@/lib/layer-kinds";
+import { describeMix, drawn, filesOf, flat, layerProps, MIX_USAGE, mixCode, mixFrom, MOST, readMix, type Shown } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
+import { carry, deepOf, floorOf, hold, holdersOf, isGroup, kidsOf, lift } from "@/lib/nest";
 import { paint } from "@/lib/paint";
-import { pictureSrc } from "@/lib/pictures";
-import type { Control, Shape } from "@/lib/controls";
-import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
+import { FRAME } from "@/lib/pixels";
+import { shapeOf, typeFor } from "@/lib/shapes";
+import { arrange, controlsOf, lineOf, readOnly, retie, without } from "@/lib/ties";
+import { TONES } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
+import { AskCamera, usesCamera, withoutCamera } from "./ask-camera";
 import { CopyBar, CopyCode } from "./bench";
 import { CodeTabs, CodeView } from "./code-view";
 import { CopyButton } from "./copy-button";
 import { InstallLine } from "./install-line";
-import { Knob, type OwnFile } from "./knobs";
+import { Knob } from "./knobs";
 import { LayerBox } from "./layer-box";
 import { LayerList } from "./layer-list";
 import { LayerPicker } from "./layer-picker";
 import { shaderPicture } from "./load";
-import { useDrop, useOwnPicture } from "./own-files";
+import { real, useDrop, useOwnFiles } from "./own-files";
 import type { MixLayer, StageReport } from "./preview-stage";
 import { Stage, tool, type Post } from "./stage";
-import { Tune, tuningOf } from "./tune";
+import { Trouble } from "./trouble";
+import { Fold, Tune, tuningOf } from "./tune";
 import { useMix } from "./use-mix";
 
 const presets = new Map(MIXES.map(({ id, mix }) => [writeMix(readMix(new URLSearchParams(mix))).toString(), id]));
 const BACKGROUND: Control = { prop: "bg", label: "Background", type: "color", default: "transparent" };
+const TONE: Control = { prop: "tone", label: "Tone mapping", type: "select", options: Object.keys(TONES), labels: Object.values(TONES), default: "linear", note: "What becomes of light that is brighter than the screen can show." };
+const WIDE: Control = { prop: "p3", label: "Display P3", type: "switch", default: false, note: "Reaches the richer colors of a newer screen. A hex color comes out a little softer." };
 const small = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-35 lg:size-9";
 
 /** Shaders stacked like the layers of a design tool: put some on top of each other, tune each one, take the code. */
@@ -42,23 +49,24 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const [picked, pick] = React.useState(-1);
   const [picking, setPicking] = React.useState<"add" | "swap" | null>(null);
   const [trial, setTrial] = React.useState<string | null>(null);
-  const [held, hold] = React.useState<string | null>(null);
+  const [held, setHeld] = React.useState<string | null>(null);
+  const [frame, setFrame] = React.useState(FRAME);
   const [placing, setPlacing] = React.useState(false);
   /** Whether the open layer can be moved right on the picture. Until somebody says so themselves, picking one with a mouse is enough. */
   const [gripped, grip] = React.useState<{ on: boolean; said?: boolean }>({ on: false });
   /** The layer that has been taken hold of. */
-  const [lifted, lift] = React.useState(-1);
+  const [lifted, setLifted] = React.useState(-1);
   const [still, setStill] = React.useState(false);
-  const [logo, setLogo] = React.useState<OwnFile>();
+  /** Whether somebody has said that the camera may go on. A link alone does not turn it on. */
+  const [camera, allowCamera] = React.useState(false);
   const [poster, setPoster] = React.useState<string>();
   const [shot, ask] = React.useState<{ run: number; width?: number }>({ run: 0 });
   const deck = React.useRef<string[]>([]);
-  const own = useOwnPicture();
+  const own = useOwnFiles();
   const panel = React.useRef<HTMLElement>(null);
   const post = React.useRef<Post>(null);
 
   const at = Math.min(Math.max(picked, 0), stack.length - 1);
-  const above = picked < 0 ? stack.length : at + 1;
   const layer = stack.at(at) as Layer | undefined;
   const kind = layer && layerKinds[layer.id];
   const controls = layer ? controlsOf(stack, at) : [];
@@ -66,18 +74,40 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const tuning =
     layer &&
     kind &&
-    tuningOf(controls, layerValues(layer), (changes, what = `${at} ${Object.keys(changes)}`) => {
+    tuningOf(controls, { ...layerValues(layer), holds: kidsOf(stack, at).length }, ({ holds, ...changes }, what = `${at} ${Object.keys(changes)}`) => {
+      if (holds) return put({ layers: arrange(hold(stack, at, Number(holds)), undefined, stack) }, what);
+      if (!Object.keys(changes).length) return;
       const set = Object.fromEntries(Object.entries({ ...layer.set, ...changes }).filter((entry): entry is [string, string] => entry[1] !== null));
       // A layer that fills the frame has no outside. What it has is light and dark.
       const by = changes.mask && stack[Number(changes.mask) - 1];
       if (by && !set.maskType && layerKinds[by.id].fills) set.maskType = "luminance";
       put({ layers: arrange(stack.with(at, { ...layer, set }), undefined, stack) }, what);
-    });
+    }, (change, values) => (typeof change.room === "string" ? { ...change, ...remeasured(values, change.room, frame) } : change));
   /** Every layer by its number, to say which one goes where. */
   const order: (number | Layer)[] = [...stack.keys()];
 
-  /** The mix with a shader added over the open layer, or put in its place. */
-  const withKind = (id: string): Mix => (!layer ? mixFrom(id) : { ...mix, layers: picking === "swap" ? arrange(stack.with(at, { id, set: keep(layer), ...(layer.off && masksIn(stack).has(at) && { off: true }) }), undefined, stack) : arrange(stack, order.toSpliced(above, 0, { id, set: {} })) });
+  /** Where a new layer goes: into the group that is open, or right over the open layer and into whatever that one is in. Until one is open it goes on top of them all. */
+  const spot = layer && isGroup(layer) ? { to: at, deep: deepOf(stack, at) + 1 } : picked < 0 ? { to: stack.length, deep: 0 } : { to: at + 1, deep: deepOf(stack, at) };
+  const over = (one: Layer): Layer[] => {
+    const next = arrange(stack, order.toSpliced(spot.to, 0, { ...one, ...(spot.deep && { deep: spot.deep }) }));
+    // A new group takes in what it lies on.
+    return isGroup(one) && spot.to ? arrange(hold(next, spot.to, 1), undefined, next) : next;
+  };
+  /** The mix with a shader added, or put in the place of the open layer. `add` says which layer it is now. */
+  const withKind = (id: string): Mix => {
+    if (!layer) return mixFrom(id);
+    if (picking === "swap") {
+      const { off, deep } = layer;
+      // What was inside comes out when the new one cannot hold anything.
+      return { ...mix, layers: arrange(stack.with(at, { id, set: keep(layer), ...(off && readOnly(stack).has(at) && { off }), ...(deep && { deep }) }), undefined, stack) };
+    }
+    const layers = over({ id, set: {} });
+    // One that goes by another layer does nothing until it knows by which.
+    const reads = layerKinds[id].controls.find(({ type }) => type === "layer");
+    const first = reads && controlsOf(layers, spot.to).find(({ prop }) => prop === reads.prop);
+    if (first?.type !== "select" || first.options.length < 2) return { ...mix, layers };
+    return { ...mix, layers: arrange(layers.with(spot.to, { ...layers[spot.to], set: { [first.prop]: String(first.options[1]) } }), undefined, layers) };
+  };
   const shown = trial ? withKind(trial) : mix;
   const text = writeMix(shown).toString();
 
@@ -107,13 +137,22 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   };
   const add = (id: string) => {
     const next = withKind(id);
+    if (layerKinds[id].camera) allowCamera(true);
     put(next);
     closePicker();
-    open(!layer ? next.layers.length - 1 : picking === "swap" ? at : above, true);
+    open(!layer ? next.layers.length - 1 : picking === "swap" ? at : spot.to, true);
   };
   const remove = (i: number) => {
-    put({ layers: arrange(stack, order.toSpliced(i, 1)) });
+    put({ layers: without(stack, i) });
     open(Math.max(0, i > at ? at : at - 1), stack.length > 1);
+  };
+  /** Another one of the open layer, with all that is in it, right on top of it. */
+  const duplicate = () => {
+    const { block } = lift(stack, at);
+    // The copies read each other where the first ones did, and go on reading the same others.
+    const copies = block.map((i) => retie(structuredClone(stack[i]), (by) => (block.includes(by) || by > at ? by + block.length : by)));
+    put({ layers: arrange(stack, order.toSpliced(at + 1, 0, ...copies)) });
+    choose(at + block.length);
   };
   const load = (next: string) => {
     put(readMix(new URLSearchParams(next)));
@@ -128,38 +167,35 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     load(draw(deck.current));
   };
 
-  const real = (layer: Shown): MixLayer => {
+  const dressed = (layer: Shown): MixLayer => {
     const values = layerValues(layer);
     const props = layerProps(layer);
-    for (const control of layerKinds[layer.id].controls) {
-      const value = values[control.prop];
-      if (control.type === "picture" && value === "own") props[control.prop] = own.picture?.url ?? pictureSrc(control.default);
-      if (control.type === "shape" && logo && SVG_SHAPES.includes((value as Shape).type)) props[control.prop] = { ...(value as Shape), svgUrl: logo.url };
-    }
+    for (const control of layerKinds[layer.id].controls) if (["picture", "video", "shape"].includes(control.type) && control.prop in props) props[control.prop] = real(own.files, control, values[control.prop]);
     // A layer right in its own place is drawn in a simpler way, and the engine halts for a moment to change between the two. This one is never quite there, so it can be dragged past that place.
-    if (layer.at === lifted) props.transform = { offsetX: 1e-6, ...(props.transform as object | undefined) };
-    return { id: layer.id, props };
+    if (layer.at === lifted && !props.boundingBox) props.transform = { offsetX: 1e-6, ...(props.transform as object | undefined) };
+    return { id: layer.id, props, kids: layer.kids.map(dressed) };
   };
   const visible = drawn(shown.layers);
-  const layers = visible.map(real);
+  const wanted = visible.map(dressed);
+  const asks = !camera && usesCamera(wanted);
+  const layers = asks ? withoutCamera(wanted) : wanted;
 
-  const dropping = useDrop(true, (file) => {
-    const shape = kind?.controls.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
-    if (file.type === "image/svg+xml" && tuning && shape) {
-      const { type } = tuning.values[shape.prop] as Shape;
-      setLogo({ name: file.name, url: URL.createObjectURL(file) });
-      if (!SVG_SHAPES.includes(type)) tuning.set({ [shape.prop]: shapeOf(shape.default, type.endsWith("SDF") ? "svg" : "svgExtrude3D") });
-      return;
-    }
-    own.bring(file);
-    const frame = kind?.controls.find((c) => c.type === "picture");
+  /** Adds a file that was dropped, under the first effect, so that every effect works on it. */
+  const place = (one: Layer) => {
+    const first = kidsOf(stack, stack.length).find((i) => layerKinds[stack[i].id].needs);
+    const to = first === undefined ? stack.length : floorOf(stack, first);
+    put({ layers: arrange(stack, order.toSpliced(to, 0, one)) });
+    choose(to);
+  };
+  const dropping = useDrop(true, async (file, kind) => {
+    const shape = tuning?.shown.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
+    // Without a shape to take its form, a logo is a picture like any other.
+    const what = kind === "logo" && !shape ? "picture" : kind;
+    if (!(await own.bring(what, file))) return;
+    if (tuning && shape && (what === "logo" || (what === "model" && shape.models !== false))) return tuning.set({ [shape.prop]: shapeOf(shape.default, typeFor(what, tuning.values[shape.prop] as Shape)) });
+    const frame = tuning?.shown.find((c) => c.type === what);
     if (tuning && frame) return tuning.set({ [frame.prop]: "own" });
-    if (full) return;
-    // Under the first effect, so that every effect works on it.
-    const first = stack.findIndex(({ id }) => layerKinds[id].needs);
-    const spot = first < 0 ? stack.length : first;
-    put({ layers: arrange(stack, order.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } })) });
-    choose(spot);
+    if (!full) place(what === "model" ? { id: "chrome", set: { shape: "mesh3D" } } : { id: what === "video" ? "video-texture" : "image-texture", set: { url: "own" } });
   });
 
   // A tiny picture of the mix goes into the code, for the moment before the shader runs.
@@ -181,7 +217,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
-  const seen = kind && tuning && !picking && !dropping && !still && visible.some((layer) => layer.at === at);
+  /** In a row or a column, that is what says where a layer goes. */
+  const lined = layer && [at, ...holdersOf(stack, at)].some((i) => lineOf(stack, i) >= 0 && stack[i].set.loose !== "true");
+  const seen = kind && tuning && !picking && !dropping && !still && !asks && !lined && flat(visible).some((one) => one.at === at);
   const preset = presets.get(text);
   const pieces = mixCode(mix, poster);
   const files = filesOf(stack);
@@ -215,21 +253,37 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           still={preset && <img {...shaderPicture(mixImage(preset))} sizes="(min-width: 1024px) 60vw, 100vw" alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
           until="live"
           onReport={onReport}
-          orders={[{ kit: "mix", layers, bg: shown.bg }, ...(shot.run ? [{ kit: "shot" as const, ...shot }] : [])]}
+          orders={[{ kit: "mix", layers, bg: shown.bg, tone: shown.tone, p3: shown.p3 }, ...(shot.run ? [{ kit: "shot" as const, ...shot }] : [])]}
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
+          onSize={setFrame}
           shielded={dropping}
           stuck={still && "This browser has no WebGPU, so the mix cannot run here. The code still follows your layers."}
           over={
             <>
-              {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : "An effect needs a layer below it to work on."}</p>}
+              {!wanted.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : stack.some((one) => isGroup(one)) ? "A group needs layers inside it." : "An effect needs a layer below it to work on."}</p>}
+              {asks && !still && <AskCamera onYes={() => allowCamera(true)} />}
+              <Trouble />
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">Drop it into the mix</p>}
             </>
           }
           post={post}
           grip={
             seen && (gripped.on || held || placing) && (
-              <LayerBox key={`${layer.id} ${at}`} id={layer.id} title={kind.title} tuning={tuning} on={gripped.on} held={held ?? (placing ? "place" : null)} send={(message) => post.current?.(message)} onLift={() => lift(at)} onUndo={() => undo?.()} onClose={letGo} />
+              <LayerBox
+                key={`${layer.id} ${at}`}
+                id={layer.id}
+                title={kind.title}
+                tuning={tuning}
+                inside={holdersOf(stack, at).map((i) => ({ values: layerValues(stack[i]), group: isGroup(stack[i]) }))}
+                asked={Number(params.get("w")) || 0}
+                on={gripped.on}
+                held={held ?? (placing ? "place" : null)}
+                send={(message) => post.current?.(message)}
+                onLift={() => setLifted(at)}
+                onUndo={() => undo?.()}
+                onClose={letGo}
+              />
             )
           }
           tools={
@@ -267,9 +321,10 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                   stack={stack}
                   at={at}
                   onPick={choose}
-                  onMove={(from, to) => {
-                    put({ layers: arrange(stack, order.toSpliced(from, 1).toSpliced(to, 0, from)) });
-                    pick(to);
+                  onMove={(from, to, deep) => {
+                    const next = carry(stack, from, to, deep);
+                    put({ layers: arrange(next.stack, next.order, stack) });
+                    pick(next.order.indexOf(from));
                   }}
                   onHide={(i) => put({ layers: stack.with(i, { ...stack[i], off: !stack[i].off || undefined }) })}
                   onRemove={remove}
@@ -277,6 +332,10 @@ export function Mixer({ children }: { children: React.ReactNode }) {
               )}
               <div className="pr-2 pl-3">
                 <Knob control={BACKGROUND} value={mix.bg} onChange={(value) => put({ bg: String(value) }, "bg")} />
+                <Fold name="Light and color" changed={Number(Boolean(mix.tone)) + Number(Boolean(mix.p3))}>
+                  <Knob control={TONE} value={mix.tone ?? "linear"} onChange={(value) => put({ tone: value === "linear" ? undefined : String(value) })} />
+                  <Knob control={WIDE} value={Boolean(mix.p3)} onChange={(value) => put({ p3: Boolean(value) || undefined })} />
+                </Fold>
               </div>
               {layer && kind && tuning && (
                 <div className="mt-4 border-t pt-3">
@@ -285,13 +344,13 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                       <h2 className="truncate text-body font-medium"><Link href={`/shaders/${layer.id}`} title="Open its own page" className="rounded-sm underline-offset-4 hover:underline">{kind.title}</Link></h2>
                       <p className="truncate text-label text-muted-foreground first-letter:uppercase">{kind.kind}</p>
                     </div>
-                    <button type="button" aria-pressed={gripped.on} aria-label={`Place ${kind.title} on the picture`} title="Move it on the picture" disabled={!seen} onClick={(event) => {
+                    <button type="button" aria-pressed={gripped.on} aria-label={`Place ${kind.title} on the picture`} title={lined ? "The row it stands in says where it goes" : "Move it on the picture"} disabled={!seen} onClick={(event) => {
                       grip({ on: !gripped.on, said: true });
                       // Pressed with a key: the arrow keys can move it right away.
                       if (!gripped.on && !event.detail) requestAnimationFrame(() => document.querySelector<HTMLElement>("[role=application]")?.focus({ preventScroll: true }));
                     }} data-grip className={cn(small, "aria-pressed:bg-secondary aria-pressed:text-foreground")}><EditSquareIcon size={17} /></button>
                     <button type="button" aria-label={`Swap ${kind.title} for another shader`} title="Swap for another shader" onClick={() => openPicker("swap")} className={small}><ShuffleIcon size={17} /></button>
-                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: arrange(stack, order.toSpliced(at + 1, 0, structuredClone(layer))) }), choose(at + 1))} className={small}><DuplicateIcon size={17} /></button>
+                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={stack.length + lift(stack, at).block.length > MOST} onClick={duplicate} className={small}><DuplicateIcon size={17} /></button>
                     <button type="button" aria-label={`Remove ${kind.title}`} title="Remove" onClick={() => remove(at)} className={cn(small, "lg:-mr-2")}><TrashIcon size={17} /></button>
                   </div>
                   <Tune
@@ -299,10 +358,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                     key={`${layer.id} ${at}`}
                     controls={controls}
                     tuning={tuning}
-                    onHold={hold}
+                    frame={frame}
+                    onHold={setHeld}
                     onPlacing={setPlacing}
-                    logo={logo}
-                    onLogo={setLogo}
                     className="mt-2 border-t-0 pt-0"
                   />
                 </div>

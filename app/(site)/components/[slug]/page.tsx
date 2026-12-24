@@ -26,7 +26,7 @@ export default async function ComponentPage({ params }: Props) {
   const entry = find((await params).slug);
   const info = detail(entry.slug);
   const from = credit(info);
-  const [codeHtml, usageHtml] = await Promise.all([highlight(info.code, info.spots), highlightUsage(info.usage)]);
+  const [codeHtml, usageHtml] = await Promise.all([highlight(info.code, info.spots), highlightUsage(info.usage, info.usageSpots)]);
   const parts = partsOf(entry.slug);
   const needs = [...new Set([entry.slug, ...parts].flatMap((slug) => detail(slug).dependencies))].sort();
   const facts = [ENGINES[entry.engine], sizeOf(entry.slug), needs.length ? `uses ${needs.join(" and ")}` : "no dependencies"].join(", ");
@@ -39,7 +39,7 @@ export default async function ComponentPage({ params }: Props) {
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pt-4 pb-32 md:px-10 md:pt-8">
       <StructuredData data={componentData(entry)} />
-      <Bench data={{ entry: { ...tile(entry), description: entry.description, category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
+      <Bench data={{ entry: { ...tile(entry), description: entry.description, category: entry.category, categoryName: categories[entry.category] }, facts, controls: info.controls, spots: info.spots, code: info.code, codeHtml, usage: info.usage, usageSpots: info.usageSpots, usageHtml, needs, parts: parts.map((slug) => ({ slug, title: find(slug).title })) }}>
         <div className="space-y-10">
           {info.groups.map((group) => (
             <PropsTable key={group.name} {...group} />

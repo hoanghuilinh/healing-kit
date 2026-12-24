@@ -3897,6 +3897,12 @@ test("first-snow: tuyết đọng trên chữ và trên nút, phủi thì bay, b
   await expect.poll(() => snow("h2")).toBeLessThan(before * 0.75);
   await page.getByRole("button", { name: "Call the hut" }).click();
   await expect.poll(() => snow("button")).toBeLessThan(120);
+  // Mảng tuyết vừa rơi thì rơi qua nút, không đáp lại lên nó. Đo lại chỗ đọng (đổi cỡ cửa sổ, font chữ tới trễ) cũng không làm nó hiện lại.
+  await page.waitForTimeout(700);
+  expect(await snow("button")).toBeLessThan(150);
+  await page.setViewportSize({ width: 1180, height: 800 });
+  await page.waitForTimeout(400);
+  expect(await snow("button")).toBeLessThan(200);
   await tune(page, { ground: false });
   await expect.poll(() => snow("button")).toBeGreaterThan(300);
 });

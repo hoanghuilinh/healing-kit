@@ -4,6 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import sets from "../data/sets.json" with { type: "json" };
+import { addLayer, layers } from "./mixer";
 
 const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/ink-fall", "/shaders/curtain?edit=1", "/shaders/bend?strength=swing+0.31+0.93", "/shaders/circle?center=follow+0.3+0.4+1+0.2", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
 
@@ -247,6 +248,22 @@ test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn
   await expect(page).toHaveURL(/\/shaders\/twirl$/);
 });
 
+test("trang shader: quả cầu chỉ có núm xoay khi mặt khối có vân", async ({ page }) => {
+  const [radius, lean] = ["Radius", "Lean"].map((name) => page.getByRole("slider", { name, exact: true }));
+  await page.goto("/shaders/chrome?shape=sphere3D");
+  await expect(lean).toBeVisible();
+  // Kính trơn thì xoay kiểu gì cũng như nhau.
+  await page.goto("/shaders/glass?shape=sphere3D");
+  await expect(radius).toBeVisible();
+  await expect(lean).toHaveCount(0);
+  // Nhựa thì tuỳ có nếp nhăn hay không.
+  await page.goto("/shaders/plastic?shape=sphere3D");
+  await expect(radius).toBeVisible();
+  await expect(lean).toHaveCount(0);
+  await page.getByRole("slider", { name: "Crumple", exact: true }).press("End");
+  await expect(lean).toBeVisible();
+});
+
 test("shader nhóm Starters: mã của hiệu ứng nằm ngay trong file, chỉnh thông số vẫn đúng chỗ", async ({ page }) => {
   await page.goto("/shaders/soft-gel?tint=2f6fed");
   await page.getByRole("button", { name: "Copy tuned code" }).first().click();
@@ -428,6 +445,29 @@ test("núm chuyển động: một số tự chạy, đi theo con trỏ, rồi �
   await expect(page.getByRole("button", { name: /in motion$/ })).toHaveCount(0);
 });
 
+test("núm chuyển động: từng số của khối 3D tự chạy hay đứng yên được, hình phẳng thì không có nút", async ({ page }) => {
+  await page.goto("/shaders/chrome?shape=cube3D");
+  const code = page.locator("pre").first();
+  const [lean, turn] = ["Lean", "Turn"].map((name) => page.getByRole("button", { name: `Set ${name} in motion` }));
+  // Khối vừa chọn thì tự quay sẵn: bấm là đứng yên.
+  await expect(turn).toHaveAttribute("aria-pressed", "true");
+  await turn.click();
+  await expect(turn).toHaveAttribute("aria-pressed", "false");
+  await expect(code).toContainText(/rotY: 35\b/);
+  await lean.click();
+  await expect(code).toContainText(/rotX: \{ type: "auto-animate", mode: "loop"/);
+  await page.getByRole("radio", { name: "With the pointer" }).check();
+  await expect(code).toContainText(/rotX: \{ type: "mouse", axis: "x"/);
+  await expect(page).toHaveURL(/shape=cube3D\+rotX_x%7E0%7E360%7E0\.3\+rotY_35$/);
+  await page.reload();
+  await expect(lean).toHaveAttribute("aria-pressed", "true");
+  await expect(turn).toHaveAttribute("aria-pressed", "false");
+  // Gói shaders chỉ cho số của khối 3D chạy.
+  await page.getByRole("combobox", { name: "Kind" }).selectOption({ label: "Star" });
+  await expect(page.getByRole("slider", { name: "Points" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Set Points in motion" })).toHaveCount(0);
+});
+
 test("núm chuyển động: một vị trí đi theo con trỏ, mọi hướng hoặc chỉ một chiều", async ({ page }) => {
   await page.goto("/shaders/circle");
   const code = page.locator("pre").first();
@@ -440,9 +480,14 @@ test("núm chuyển động: một vị trí đi theo con trỏ, mọi hướng 
   await expect(page).toHaveURL(/center=followx\+/);
   await expect(code).toContainText(/type: "mouse-position", [^}]*y: 0\.5/);
   await page.getByRole("slider", { name: "Reach" }).press("Home");
-  await expect(code).toContainText("reach: -1");
+  await expect(code).toContainText("reach: 0,");
+  await page.getByLabel("Goes", { exact: true }).selectOption("The other way");
+  await expect(code).toContainText("invertX: true, invertY: true");
   await mark.click();
   await expect(page).toHaveURL(/\/shaders\/circle$/);
+  // Link cũ viết chiều ngược bằng một số âm: vẫn đúng chiều đó.
+  await page.goto("/shaders/circle?center=follow+0.5+0.5+-1+0.2");
+  await expect(code).toContainText('type: "mouse-position", smoothing: 0.2, invertX: true, invertY: true');
 });
 
 test("trang danh sách shader: lọc theo nhóm, tìm theo việc cần làm, không có thì gợi ý", async ({ page }) => {
@@ -480,12 +525,6 @@ test("shader: tìm nhanh ra được, địa chỉ gõ sai thì gợi ý shader 
 });
 
 // Shader Mixer. Chồng lớp chạy thật thì soát ở shaders.spec.ts.
-const layers = (page: Page, names: string[]) => expect.poll(async () => (await page.locator("[data-row]").allInnerTexts()).map((text) => text.split("\n")[0])).toEqual(names);
-const addLayer = async (page: Page, name: string) => {
-  await page.getByRole("button", { name: "Add layer" }).click();
-  await page.getByRole("textbox", { name: "Search layers by name or purpose" }).fill(name);
-  await page.getByRole("region", { name: "Found" }).getByRole("button", { name, exact: true }).click();
-};
 
 test("mixer: thêm, đổi chỗ, ẩn, bỏ, làm lại được; link giữ cả chồng", async ({ page, context }) => {
   await page.goto("/shaders/mix");
@@ -646,8 +685,8 @@ test("mixer: từ trang một shader sang thì giữ nguyên hình, thông số 
   await page.goto("/shaders/crescent");
   await over.click();
   await layers(page, ["Film Grain", "Crescent", "Solid Color"]);
-  // Cái cần camera thì không làm lớp được, nên không mời.
-  await page.goto("/shaders/webcam-texture");
+  // Cái cần HTML thật ở bên trong thì không làm lớp được, nên không mời.
+  await page.goto("/shaders/html-in-canvas");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(over).toHaveCount(0);
 });

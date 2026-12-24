@@ -92,7 +92,13 @@ export default function DocsPage() {
           </p>
           <Snippet name="A radius that breathes" text={`radius={{\n  type: "auto-animate",\n  mode: "ping-pong",\n  outputMin: 0.4,\n  outputMax: 0.8,\n}}`} />
           <p>
-            To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it. Pick a layer to move, scale and turn it right on the picture, or let one layer mask another.
+            Sizes and positions follow the frame, so a shader looks alike on a phone and on a wide screen. When something has to stay the same instead, press the ruler next to it. The file then says <code className={code}>{`radius="120px"`}</code>, and a position becomes the distance from the edge or corner named in <code className={code}>origin</code>.
+          </p>
+          <p>
+            The materials, such as <Link href="/shaders/glass" className={link}>Glass</Link> and <Link href="/shaders/chrome" className={link}>Chrome</Link>, can take a shape of yours: a logo as an SVG, or a 3D model as a <code className={code}>.glb</code> file. Drop it on the picture to see it. For your page, put the file where your images are and write its address in the code.
+          </p>
+          <p>
+            To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it. Pick a layer to move, scale and turn it right on the picture, let one layer mask another, or put an effect around a few layers so it leaves the rest alone.
           </p>
           <p>
             To write a shader of your own, begin with one of the <Link href="/shaders?group=starters" className={link}>Starters</Link>. All of their shader code is in the file, short enough to read in one sitting. Press Edit the code and the picture follows what you type.

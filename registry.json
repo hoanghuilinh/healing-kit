@@ -7819,7 +7819,7 @@
       "name": "soft-gel-shader",
       "type": "registry:ui",
       "title": "Soft Gel Shader",
-      "description": "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG.",
+      "description": "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, your own SVG or a 3D model.",
       "dependencies": [
         "shaders@5"
       ],

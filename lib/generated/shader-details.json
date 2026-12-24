@@ -196,7 +196,9 @@
     "mix": {
       "text": "mix=image-texture.angular-blur",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "arc": {
@@ -248,7 +250,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -258,7 +261,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.4
+        "default": 0.4,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "aperture",
@@ -429,15 +434,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the arc",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the arc. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Radius of the pie sector",
-        "type": "number",
+        "description": "Radius of the pie sector. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.4"
       },
       {
@@ -695,7 +700,9 @@
     "mix": {
       "text": "mix=image-texture.ascii&1.url=lamp&bg=0d0c0b",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "aurora": {
@@ -1186,9 +1193,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.bar-shift&1.url=vase",
+      "text": "mix=image-texture.bar-shift&1.url=vase&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "barn-doors": {
@@ -1328,7 +1337,9 @@
     "mix": {
       "text": "mix=image-texture.barn-doors&1.url=arches&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "beam": {
@@ -1710,9 +1721,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.bend&1.url=ridges&bg=0d1420",
+      "text": "mix=image-texture.bend&1.url=ridges&1.grow=1.002&bg=0d1420",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "blob": {
@@ -1877,7 +1890,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "colorSpace",
@@ -2057,8 +2071,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "The center point of the blob",
-        "type": "{ x: number, y: number }",
+        "description": "The center point of the blob. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -2234,7 +2248,9 @@
     "mix": {
       "text": "mix=image-texture.block-dissolve&1.url=blocks&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "block-noise": {
@@ -2763,7 +2779,9 @@
     "mix": {
       "text": "mix=image-texture.blur&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "boids": {
@@ -3362,7 +3380,9 @@
     "mix": {
       "text": "mix=image-texture.bokeh-blur&1.url=meadow",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "break-and-mend": {
@@ -3480,7 +3500,9 @@
     "mix": {
       "text": "mix=image-texture.break-and-mend&1.url=arches&bg=14110f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -4004,7 +4026,9 @@
     "mix": {
       "text": "mix=image-texture.brightness-contrast&1.url=cup",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "brushed-metal": {
@@ -4049,7 +4073,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -4285,8 +4310,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the metal shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the metal shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -4590,9 +4615,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.bulge&1.url=blocks",
+      "text": "mix=image-texture.bulge&1.url=blocks&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "carbon-fiber": {
@@ -4637,7 +4664,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -4875,8 +4903,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the carbon shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the carbon shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -5223,7 +5251,9 @@
     "mix": {
       "text": "mix=image-texture.chalkboard&1.url=cup",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "channel-blur": {
@@ -5482,7 +5512,9 @@
     "mix": {
       "text": "mix=image-texture.checker-wipe&1.url=cup&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "checkerboard": {
@@ -5512,7 +5544,10 @@
         "min": 1,
         "max": 50,
         "step": 1,
-        "default": 8
+        "default": 8,
+        "px": "count-canvas-height",
+        "whole": "each",
+        "untyped": true
       },
       {
         "prop": "softness",
@@ -5598,8 +5633,8 @@
       {
         "name": "cells",
         "group": "Effect",
-        "description": "Number of cells along the canvas height (creates square cells). Switch the unit to px in the editor to set an absolute cell size instead.",
-        "type": "number",
+        "description": "Number of cells along the canvas height (creates square cells). Switch the unit to px in the editor to set an absolute cell size instead. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "8"
       },
       {
@@ -6219,7 +6254,9 @@
     "mix": {
       "text": "mix=image-texture.chromatic-aberration&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "chrome": {
@@ -6264,7 +6301,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -6486,8 +6524,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the chrome shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the chrome shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -6689,7 +6727,9 @@
         "min": 0,
         "max": 2,
         "step": 0.01,
-        "default": 0.8
+        "default": 0.8,
+        "px": "canvas-height",
+        "whole": "across"
       },
       {
         "prop": "softness",
@@ -6699,7 +6739,8 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0
+        "default": 0,
+        "px": "canvas-height"
       },
       {
         "prop": "center",
@@ -6709,7 +6750,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "strokeThickness",
@@ -6840,22 +6882,22 @@
       {
         "name": "radius",
         "group": "Effect",
-        "description": "The size of the circle as its full diameter, in frame heights: one (1) fits the frame's height.",
-        "type": "number",
+        "description": "The size of the circle as its full diameter, in frame heights: one (1) fits the frame's height. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.8"
       },
       {
         "name": "softness",
         "group": "Effect",
         "description": "Edge softness. Lower values like zero (0) are sharp, higher values like one (1) are softer.",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0"
       },
       {
         "name": "center",
         "group": "Position",
-        "description": "The center point of the circle",
-        "type": "{ x: number, y: number }",
+        "description": "The center point of the circle. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -7465,7 +7507,9 @@
     "mix": {
       "text": "mix=image-texture.compression-artifacts&1.url=cup",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "concentric-spin": {
@@ -7685,9 +7729,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.concentric-spin&1.url=arches",
+      "text": "mix=image-texture.concentric-spin&1.url=arches&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "conic-gradient": {
@@ -8318,9 +8364,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.corner-pin&1.url=dunes&bg=e9dfce",
+      "text": "mix=image-texture.corner-pin&1.url=dunes&1.grow=1.002&bg=e9dfce",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "crescent": {
@@ -8372,7 +8420,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -8382,7 +8431,9 @@
         "min": 0.05,
         "max": 1,
         "step": 0.01,
-        "default": 0.34
+        "default": 0.34,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "innerRatio",
@@ -8568,15 +8619,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the crescent",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the crescent. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Outer circle radius",
-        "type": "number",
+        "description": "Outer circle radius. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.34"
       },
       {
@@ -8708,7 +8759,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -8718,7 +8770,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.34
+        "default": 0.34,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "thickness",
@@ -8899,15 +8953,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the cross",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the cross. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Arm half-length, distance from center to the end of each arm",
-        "type": "number",
+        "description": "Arm half-length, distance from center to the end of each arm. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.34"
       },
       {
@@ -9207,7 +9261,9 @@
     "mix": {
       "text": "mix=image-texture.crt-screen&1.url=arches",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "crystal": {
@@ -9252,7 +9308,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -9513,8 +9570,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the crystal shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the crystal shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -9981,7 +10038,9 @@
     "mix": {
       "text": "mix=image-texture.cursor-heat&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -10218,9 +10277,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.cursor-ripples",
+      "text": "mix=image-texture.cursor-ripples&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "cursor-trail": {
@@ -10566,7 +10627,9 @@
     "mix": {
       "text": "mix=image-texture.curtain&1.url=tide&bg=d9c7ae",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -10959,7 +11022,9 @@
     "mix": {
       "text": "mix=image-texture.data-mosh",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "diamond-gradient": {
@@ -11334,7 +11399,9 @@
     "mix": {
       "text": "mix=image-texture.diamond-wipe&1.url=vase&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "diffuse-blur": {
@@ -11447,9 +11514,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.diffuse-blur&1.url=silk",
+      "text": "mix=image-texture.diffuse-blur&1.url=silk&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "displacement-map": {
@@ -11590,6 +11659,13 @@
           427,
           458
         ]
+      ]
+    },
+    "mix": {
+      "text": "mix=worley-noise.image-texture.displacement-map&1.colorA=000000&1.colorB=ffffff&1.scale=7&1.mode=f1&1.contrast=1&1.balance=0&1.speed=0.3&1.off=1&2.url=arches&2.grow=1.002&3.source=1",
+      "at": 3,
+      "pictures": [
+        2
       ]
     }
   },
@@ -11807,7 +11883,9 @@
     "mix": {
       "text": "mix=image-texture.dither&1.url=vase",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "dot-grid": {
@@ -12098,7 +12176,9 @@
     "mix": {
       "text": "mix=image-texture.dreamy-focus&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -12383,8 +12463,8 @@
       ]
     },
     "mix": {
-      "text": "mix=flower.drop-shadow&1.color=fff6e6&1.radius=0.4&1.sides=9&1.innerRatio=0.6&1.rotation=0&bg=f0c9a4",
-      "at": 2
+      "text": "mix=solid-color.flower.drop-shadow&1.color=f0c9a4&2.color=fff6e6&2.radius=0.4&2.sides=9&2.innerRatio=0.6&2.rotation=0&2.in=1",
+      "at": 3
     }
   },
   "duotone": {
@@ -12528,7 +12608,9 @@
     "mix": {
       "text": "mix=image-texture.duotone&1.url=stones",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "ellipse": {
@@ -12580,7 +12662,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radiusX",
@@ -12590,7 +12673,9 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.44
+        "default": 0.44,
+        "px": "half-canvas-height",
+        "whole": "wide"
       },
       {
         "prop": "radiusY",
@@ -12600,7 +12685,9 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.24
+        "default": 0.24,
+        "px": "half-canvas-height",
+        "whole": "tall"
       },
       {
         "prop": "rotation",
@@ -12761,22 +12848,22 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the ellipse",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the ellipse. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radiusX",
         "group": "Shape",
-        "description": "Horizontal semi-axis radius (centre to edge), in frame heights",
-        "type": "number",
+        "description": "Horizontal semi-axis radius (centre to edge), in frame heights. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.44"
       },
       {
         "name": "radiusY",
         "group": "Shape",
-        "description": "Vertical semi-axis radius (centre to edge), in frame heights",
-        "type": "number",
+        "description": "Vertical semi-axis radius (centre to edge), in frame heights. In pixels it is how tall the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.24"
       },
       {
@@ -12887,7 +12974,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -12960,7 +13048,8 @@
           "radius": 0.36,
           "sides": 8,
           "innerRatio": 0.55
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -13016,8 +13105,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the embossed shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the embossed shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -13338,7 +13427,9 @@
     "mix": {
       "text": "mix=image-texture.engraving&1.url=stones",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "erosion-noise": {
@@ -13626,7 +13717,9 @@
     "mix": {
       "text": "mix=image-texture.exposure&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "falling-lines": {
@@ -14188,7 +14281,9 @@
     "mix": {
       "text": "mix=image-texture.film-stock&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "fireflies": {
@@ -14313,7 +14408,9 @@
     "mix": {
       "text": "mix=image-texture.fireflies&1.url=meadow",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -14591,9 +14688,12 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.flip&1.url=ridges",
-      "at": 2,
-      "picture": 1
+      "text": "mix=image-texture.linear-gradient.image-texture.flip.group&1.url=ridges&2.stops=ffffff00_0+ffffff_1&2.start=0.5+0.499&2.end=0.5+0.501&2.colorSpace=linear&2.off=1&3.url=ridges&3.in=1&4.in=1&5.mask=2",
+      "at": 4,
+      "pictures": [
+        1,
+        3
+      ]
     }
   },
   "floating-particles": {
@@ -15077,9 +15177,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.flow-field&1.url=silk",
+      "text": "mix=image-texture.flow-field&1.url=silk&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "flower": {
@@ -15131,7 +15233,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -15141,7 +15244,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.42
+        "default": 0.42,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "sides",
@@ -15327,15 +15432,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the flower",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the flower. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Outer petal tip radius in UV space",
-        "type": "number",
+        "description": "Outer petal tip radius in UV space. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.42"
       },
       {
@@ -15962,9 +16067,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.fluted-glass",
+      "text": "mix=image-texture.fluted-glass&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "fog": {
@@ -16226,7 +16333,9 @@
     "mix": {
       "text": "mix=image-texture.fog&1.url=ridges",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "form-3d": {
@@ -16438,7 +16547,9 @@
     "mix": {
       "text": "mix=image-texture.form-3d&1.url=silk&bg=1b0f14",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "fractal-noise": {
@@ -16741,7 +16852,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -16991,8 +17103,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the ice shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the ice shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -17847,7 +17959,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -18050,7 +18163,8 @@
         "default": {
           "type": "sphere3D",
           "radius": 0.34
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -18111,8 +18225,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the glass shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the glass shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -18277,7 +18391,9 @@
     "mix": {
       "text": "mix=image-texture.glass&1.url=dunes",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "glass-tiles": {
@@ -18409,7 +18525,9 @@
     "mix": {
       "text": "mix=image-texture.glass-tiles&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "glitch": {
@@ -18603,7 +18721,9 @@
     "mix": {
       "text": "mix=image-texture.glitch&1.url=radio",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "glow": {
@@ -18718,7 +18838,9 @@
     "mix": {
       "text": "mix=image-texture.glow&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "glow-title": {
@@ -18803,7 +18925,8 @@
         "min": 0.01,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.28
+        "default": 0.28,
+        "px": "canvas-height"
       },
       {
         "prop": "letterSpacing",
@@ -18833,7 +18956,8 @@
         "min": 0,
         "max": 1,
         "step": 0.005,
-        "default": 0
+        "default": 0,
+        "px": "canvas-width"
       },
       {
         "prop": "origin",
@@ -18872,7 +18996,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "rotation",
@@ -18991,7 +19116,7 @@
         "name": "fontSize",
         "group": "Typography",
         "description": "Height of the letters, as a part of the height of the frame",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.28"
       },
       {
@@ -19012,7 +19137,7 @@
         "name": "width",
         "group": "Paragraph",
         "description": "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0"
       },
       {
@@ -19025,8 +19150,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Where it is. 0 is left and top, 1 is right and bottom",
-        "type": "{ x: number, y: number }",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -19424,7 +19549,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -19641,7 +19767,8 @@
         "default": {
           "type": "heartSDF",
           "radius": 0.34
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -19707,8 +19834,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the goo",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the goo. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -20175,7 +20302,9 @@
     "mix": {
       "text": "mix=image-texture.gradient-map&1.url=dunes",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "grayscale": {
@@ -20222,7 +20351,9 @@
     "mix": {
       "text": "mix=image-texture.grayscale&1.url=stones",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "grid": {
@@ -20600,9 +20731,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.grid-distortion",
+      "text": "mix=image-texture.grid-distortion&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "group": {
@@ -20614,26 +20747,26 @@
     "tag": {
       "name": "Group",
       "at": [
-        1114,
-        1205
+        1106,
+        1172
       ],
       "pad": 10,
       "kids": true,
       "parts": [
         [
           "flow",
-          1121,
-          1194
+          1113,
+          1161
         ],
         [
           "...",
-          1195,
-          1204
+          1162,
+          1171
         ]
       ]
     },
     "props": [],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, FilmGrain, Group, Polygon, SolidColor, Star } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQBACdASoYABIAPrVQoEwnJKMiKAqo4BaJQBdhxAG7/kUwF/oLugs5BiH8gSJWmAD+83AJw2inPUFHV21K1L7bqlO5HpA+T6wwSP6xdd/KdK9ZsWE2S/wQWhK7V8DpDoHkq6IuNnSKsV6gTXVcQcW22wxfY14D7KNkSQ1xKmSiK/Icj9W5Q/woAAA=\";\n\ntype Look = Omit<ComponentProps<typeof Group>, \"ref\" | \"children\">;\n\nexport interface GroupShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Holds several layers and treats them as one: line them up, move them together, mask them all at once. */\nexport function GroupShader({ ref, className, children, paused, ...look }: GroupShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f2e3c6\" />\n          <Group flow={{ mode: \"row\", gap: { unit: \"uv\", value: 0.12 }, align: \"center\" }} {...look}>\n            <Circle color=\"#d8472f\" radius={0.3} />\n            <Polygon color=\"#1f5f6b\" radius={0.13} sides={4} rotation={45} />\n            <Star color=\"#eaa52c\" radius={0.16} sides={5} rotation={-90} />\n          </Group>\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GroupShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Circle, FilmGrain, Group, RoundedRect, SolidColor, Star } from \"shaders/react\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoYABIAPrVOpEunJCOhqAqo4BaJQBYfRAACnBBmzyKoeMSnwAAA/vNwIj+w7iG9MEe1GRZ01yrJFkdNZnSQgVHp+jEWmQIc/EvDoKxwuy4udtOEst1VE/ioGxS4b2488YyEwowCrGJjSA8YCM0uXx99BhuKILkkbU8RcQAA\";\n\ntype Look = Omit<ComponentProps<typeof Group>, \"ref\" | \"children\">;\n\nexport interface GroupShaderProps extends Look, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** Holds several layers and treats them as one: line them up, move them together, mask them all at once. */\nexport function GroupShader({ ref, className, children, paused, ...look }: GroupShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={poster}\n      layers={\n        <>\n          <SolidColor color=\"#f2e3c6\" />\n          <Group flow={{ mode: \"row\", gap: 48, align: \"center\" }} {...look}>\n            <Circle color=\"#d8472f\" radius={0.3} />\n            <RoundedRect color=\"#1f5f6b\" width={0.15} height={0.15} rounding={0.04} />\n            <Star color=\"#eaa52c\" radius={0.16} sides={5} rotation={270} />\n          </Group>\n          <FilmGrain strength={0.3} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default GroupShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst GroupShader = lazy(() => import(\"@/components/ui/group-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <GroupShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </GroupShader>\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "GroupShader",
@@ -20650,6 +20783,10 @@
           351
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=solid-color.circle.rounded-rect.star.group.film-grain&1.color=f2e3c6&2.color=d8472f&2.radius=0.3&2.in=1&3.color=1f5f6b&3.width=0.15&3.height=0.15&3.rounding=0.04&3.rotation=0&3.in=1&4.color=eaa52c&4.radius=0.16&4.innerRatio=0.4&4.rotation=270&4.in=1&5.lines=row&5.apart=48&6.strength=0.3&6.bias=2",
+      "at": 5
     }
   },
   "halftone": {
@@ -21031,7 +21168,9 @@
     "mix": {
       "text": "mix=image-texture.halftone",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "heart": {
@@ -21083,7 +21222,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -21093,7 +21233,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.33
+        "default": 0.33,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "rotation",
@@ -21249,15 +21391,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the heart",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the heart. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Size of the heart (fit radius)",
-        "type": "number",
+        "description": "Size of the heart (fit radius). In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.33"
       },
       {
@@ -21368,7 +21510,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -21521,7 +21664,8 @@
           "radius": 0.36,
           "sides": 6,
           "innerRatio": 0.5
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -21572,8 +21716,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the heatmap shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the heatmap shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -21942,7 +22086,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -22125,7 +22270,8 @@
           "radius": 0.36,
           "speed": 0.6,
           "rotX": 18
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -22181,8 +22327,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the hologram shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the hologram shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -22377,7 +22523,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -22558,8 +22705,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the foil shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the foil shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -22779,7 +22926,9 @@
     "mix": {
       "text": "mix=image-texture.hue-shift",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "image-texture": {
@@ -22864,7 +23013,9 @@
     "mix": {
       "text": "mix=image-texture&1.url=corner",
       "at": 1,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "ink-fall": {
@@ -23853,7 +24004,9 @@
     "mix": {
       "text": "mix=image-texture.invert&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "iris-wipe": {
@@ -23993,7 +24146,9 @@
     "mix": {
       "text": "mix=image-texture.iris-wipe&1.url=meadow&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "irradiance": {
@@ -24038,7 +24193,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -24059,6 +24215,31 @@
         "max": 360,
         "step": 1,
         "default": 0
+      },
+      {
+        "prop": "lights",
+        "label": "Lights",
+        "group": "Lights",
+        "within": "Amount",
+        "type": "lights",
+        "default": [
+          {
+            "position": {
+              "x": 0.24,
+              "y": 0.2
+            },
+            "color": "#ff8a3c",
+            "intensity": 4
+          },
+          {
+            "position": {
+              "x": 0.8,
+              "y": 0.8
+            },
+            "color": "#19c2ae",
+            "intensity": 4
+          }
+        ]
       },
       {
         "prop": "lightHeight",
@@ -24174,7 +24355,8 @@
           "type": "ringSDF",
           "radius": 0.26,
           "innerRatio": 0.12
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -24230,8 +24412,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -24247,6 +24429,13 @@
         "description": "Rotation of the shape in degrees",
         "type": "number",
         "default": "0"
+      },
+      {
+        "name": "lights",
+        "group": "Lights",
+        "description": "The point lights striking the shape, each with its own position, color and brightness",
+        "type": "{ position: { x: number, y: number }, color: string, intensity: number }[]",
+        "default": "[\n  { position: { x: 0.24, y: 0.2 }, color: \"#ff8a3c\", intensity: 4 },\n  { position: { x: 0.8, y: 0.8 }, color: \"#19c2ae\", intensity: 4 },\n]"
       },
       {
         "name": "lightHeight",
@@ -24734,9 +24923,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.kaleidoscope",
+      "text": "mix=image-texture.kaleidoscope&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "key-frames": {
@@ -25426,7 +25617,9 @@
     "mix": {
       "text": "mix=image-texture.lens-distortion",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "lens-flare": {
@@ -25790,7 +25983,9 @@
     "mix": {
       "text": "mix=image-texture.lens-flare&1.url=ridges",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "light-edge": {
@@ -25835,7 +26030,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -26038,7 +26234,8 @@
           "radius": 0.42,
           "height": 0.28,
           "rounding": 0.1
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -26099,8 +26296,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -26482,7 +26679,9 @@
     "mix": {
       "text": "mix=image-texture.light-leak&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "line": {
@@ -26525,7 +26724,9 @@
         "min": 0,
         "max": 0.25,
         "step": 0.001,
-        "default": 0.09
+        "default": 0.09,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "style",
@@ -26558,7 +26759,9 @@
         "min": 0,
         "max": 0.5,
         "step": 0.001,
-        "default": 0.16
+        "default": 0.16,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "gapLength",
@@ -26574,7 +26777,9 @@
         "min": 0,
         "max": 0.5,
         "step": 0.001,
-        "default": 0.13
+        "default": 0.13,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "capStart",
@@ -26684,8 +26889,8 @@
       {
         "name": "thickness",
         "group": "Effect",
-        "description": "The thickness of the line. A value of one (1) matches the canvas height.",
-        "type": "number",
+        "description": "The thickness of the line. A value of one (1) matches the canvas height. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.09"
       },
       {
@@ -26698,15 +26903,15 @@
       {
         "name": "dashLength",
         "group": "Style",
-        "description": "The length of each dash, including its caps",
-        "type": "number",
+        "description": "The length of each dash, including its caps. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.16"
       },
       {
         "name": "gapLength",
         "group": "Style",
-        "description": "The gap between dashes, or the spacing between dots",
-        "type": "number",
+        "description": "The gap between dashes, or the spacing between dots. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.13"
       },
       {
@@ -26944,7 +27149,9 @@
     "mix": {
       "text": "mix=image-texture.linear-blur&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "linear-gradient": {
@@ -27323,7 +27530,9 @@
     "mix": {
       "text": "mix=image-texture.linear-wipe&1.url=dunes&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "liquid-metal": {
@@ -27368,7 +27577,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -27594,8 +27804,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the metal shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the metal shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -27899,9 +28109,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.liquify&1.url=blocks",
+      "text": "mix=image-texture.liquify&1.url=blocks&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "logo-swarm": {
@@ -28061,7 +28273,8 @@
         "min": 0.01,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.28
+        "default": 0.28,
+        "px": "canvas-height"
       },
       {
         "prop": "letterSpacing",
@@ -28091,7 +28304,8 @@
         "min": 0,
         "max": 1,
         "step": 0.005,
-        "default": 0
+        "default": 0,
+        "px": "canvas-width"
       },
       {
         "prop": "origin",
@@ -28130,7 +28344,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "rotation",
@@ -28303,7 +28518,7 @@
         "name": "fontSize",
         "group": "Typography",
         "description": "Height of the letters, as a part of the height of the frame",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.28"
       },
       {
@@ -28324,7 +28539,7 @@
         "name": "width",
         "group": "Paragraph",
         "description": "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0"
       },
       {
@@ -28337,8 +28552,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Where it is. 0 is left and top, 1 is right and bottom",
-        "type": "{ x: number, y: number }",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -29593,9 +29808,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.mirror&1.url=ridges",
+      "text": "mix=image-texture.mirror&1.url=ridges&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "multi-point-gradient": {
@@ -29940,7 +30157,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -30264,8 +30482,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the nebula shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the nebula shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -30502,7 +30720,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -30696,7 +30915,8 @@
         "default": {
           "type": "heartSDF",
           "radius": 0.32
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -30777,8 +30997,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the neon shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the neon shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -31105,7 +31325,9 @@
     "mix": {
       "text": "mix=image-texture.noise-dissolve&1.url=silk&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "object-tracker": {
@@ -31397,7 +31619,9 @@
         "min": 0.01,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.028
+        "default": 0.028,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "letterSpacing",
@@ -31613,8 +31837,8 @@
       {
         "name": "fontSize",
         "group": "Typography",
-        "description": "Label text size as a fraction of canvas height.",
-        "type": "number",
+        "description": "Label text size as a fraction of canvas height. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.028"
       },
       {
@@ -31646,7 +31870,9 @@
     "mix": {
       "text": "mix=image-texture.object-tracker&1.url=stones",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "obsidian": {
@@ -31691,7 +31917,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -31966,8 +32193,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the glass shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the glass shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -32327,7 +32554,9 @@
     "mix": {
       "text": "mix=image-texture.page-peel&1.url=stones&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "paper": {
@@ -32511,7 +32740,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "width",
@@ -32521,7 +32751,8 @@
         "min": 0.02,
         "max": 1,
         "step": 0.01,
-        "default": 0.36
+        "default": 0.36,
+        "px": "half-canvas-height"
       },
       {
         "prop": "height",
@@ -32531,7 +32762,8 @@
         "min": 0.02,
         "max": 1,
         "step": 0.01,
-        "default": 0.2
+        "default": 0.2,
+        "px": "half-canvas-height"
       },
       {
         "prop": "skew",
@@ -32702,22 +32934,22 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the parallelogram",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the parallelogram. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "width",
         "group": "Shape",
         "description": "Half-width of the parallelogram",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.36"
       },
       {
         "name": "height",
         "group": "Shape",
         "description": "Half-height of the parallelogram",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.2"
       },
       {
@@ -33171,7 +33403,9 @@
     "mix": {
       "text": "mix=image-texture.particle-field&bg=0c0a0a",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "particle-flow": {
@@ -33522,7 +33756,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -33734,7 +33969,8 @@
             "speed": 0.1,
             "easing": "linear"
           }
-        }
+        },
+        "models": false
       }
     ],
     "spots": {},
@@ -33805,8 +34041,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -34447,7 +34683,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "width",
@@ -34457,7 +34694,9 @@
         "min": 0.05,
         "max": 1,
         "step": 0.01,
-        "default": 0.3
+        "default": 0.3,
+        "px": "half-canvas-height",
+        "untyped": true
       },
       {
         "prop": "height",
@@ -34467,7 +34706,9 @@
         "min": 0.05,
         "max": 1,
         "step": 0.01,
-        "default": 0.1
+        "default": 0.1,
+        "px": "half-canvas-height",
+        "untyped": true
       },
       {
         "prop": "rotation",
@@ -34628,22 +34869,22 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Where it is. 0 is left and top, 1 is right and bottom",
-        "type": "{ x: number, y: number }",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "width",
         "group": "Shape",
-        "description": "Half its width, as a part of the frame",
-        "type": "number",
+        "description": "Half its width, as a part of the frame. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.3"
       },
       {
         "name": "height",
         "group": "Shape",
-        "description": "Half its height, as a part of the frame",
-        "type": "number",
+        "description": "Half its height, as a part of the frame. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.1"
       },
       {
@@ -34976,7 +35217,9 @@
     "mix": {
       "text": "mix=image-texture.pixel-sort&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "pixel-throw": {
@@ -35182,9 +35425,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.pixel-throw",
+      "text": "mix=image-texture.pixel-throw&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "pixelate": {
@@ -35299,7 +35544,9 @@
     "mix": {
       "text": "mix=image-texture.pixelate&bg=1b1512",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "plasma": {
@@ -35602,7 +35849,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -35827,7 +36075,8 @@
             "speed": 0.24
           },
           "rotZ": 32
-        }
+        },
+        "smooth": "crumple"
       }
     ],
     "spots": {},
@@ -35888,8 +36137,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the plastic shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the plastic shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -36216,9 +36465,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.mirror.polar-coordinates&1.url=night&2.center=0.5+0.5",
+      "text": "mix=image-texture.mirror.polar-coordinates&1.url=night&1.grow=1.002&2.center=0.5+0.5",
       "at": 3,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "polygon": {
@@ -36270,7 +36521,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -36280,7 +36532,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.4
+        "default": 0.4,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "sides",
@@ -36466,15 +36720,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the polygon",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the polygon. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Inradius, distance from the center to the middle of each side, in UV space (the vertices sit a little farther out)",
-        "type": "number",
+        "description": "Inradius, distance from the center to the middle of each side, in UV space (the vertices sit a little farther out). In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.4"
       },
       {
@@ -36691,7 +36945,9 @@
     "mix": {
       "text": "mix=image-texture.pond-ripples&1.url=cup",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -36914,7 +37170,9 @@
     "mix": {
       "text": "mix=image-texture.posterize&1.url=lamp",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "prism": {
@@ -37222,7 +37480,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -37405,7 +37664,8 @@
             "speed": 0.08,
             "easing": "linear"
           }
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -37461,8 +37721,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the glass shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the glass shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -37613,7 +37873,9 @@
     "mix": {
       "text": "mix=image-texture.prismatic-glass&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "progressive-blur": {
@@ -37785,7 +38047,9 @@
     "mix": {
       "text": "mix=image-texture.progressive-blur&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "radial-gradient": {
@@ -38219,7 +38483,9 @@
     "mix": {
       "text": "mix=image-texture.radial-wipe&1.url=radio&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "random-bars": {
@@ -38386,7 +38652,9 @@
     "mix": {
       "text": "mix=image-texture.random-bars&1.url=night&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "reaction-diffusion": {
@@ -38915,9 +39183,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.rectangular-coordinates",
+      "text": "mix=image-texture.rectangular-coordinates&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "reflective-plane": {
@@ -39095,9 +39365,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.reflective-plane&1.url=night",
+      "text": "mix=image-texture.reflective-plane&1.url=night&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "repeater": {
@@ -39205,7 +39477,9 @@
         "min": 0,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.02
+        "default": 0.02,
+        "px": "canvas-width",
+        "untyped": true
       },
       {
         "prop": "gapY",
@@ -39220,7 +39494,9 @@
         "min": 0,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.02
+        "default": 0.02,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "stagger",
@@ -39290,7 +39566,9 @@
         "min": 0,
         "max": 1,
         "step": 0.005,
-        "default": 0.3
+        "default": 0.3,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "startAngle",
@@ -39362,7 +39640,9 @@
         "min": 0,
         "max": 1,
         "step": 0.005,
-        "default": 0.2
+        "default": 0.2,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "instanceScale",
@@ -39597,15 +39877,15 @@
       {
         "name": "gapX",
         "group": "Layout",
-        "description": "Horizontal gap between grid cells",
-        "type": "number",
+        "description": "Horizontal gap between grid cells. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.02"
       },
       {
         "name": "gapY",
         "group": "Layout",
-        "description": "Vertical gap between grid cells",
-        "type": "number",
+        "description": "Vertical gap between grid cells. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.02"
       },
       {
@@ -39632,8 +39912,8 @@
       {
         "name": "radius",
         "group": "Layout",
-        "description": "Orbit radius of the radial layout",
-        "type": "number",
+        "description": "Orbit radius of the radial layout. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.3"
       },
       {
@@ -39667,8 +39947,8 @@
       {
         "name": "spacing",
         "group": "Layout",
-        "description": "Distance between consecutive instances",
-        "type": "number",
+        "description": "Distance between consecutive instances. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.2"
       },
       {
@@ -39768,8 +40048,8 @@
       ]
     },
     "mix": {
-      "text": "mix=flower.circle.repeater&1.color=d8432b&1.radius=0.48&1.sides=7&1.innerRatio=0.5&1.rotation=0&2.color=f9c65d&2.radius=0.27&3.cropLeft=0.125&3.cropRight=0.125&bg=f3e4c9",
-      "at": 3
+      "text": "mix=solid-color.flower.circle.repeater&1.color=f3e4c9&2.color=d8432b&2.radius=0.16&2.sides=7&2.innerRatio=0.5&2.rotation=0&2.in=1&3.color=f9c65d&3.radius=0.09&3.in=1",
+      "at": 4
     }
   },
   "ring": {
@@ -39821,7 +40101,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -39987,8 +40268,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the ring",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the ring. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -40189,7 +40470,9 @@
     "mix": {
       "text": "mix=image-texture.ripple-warp&1.url=blocks",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     },
     "live": {
       "ir": {
@@ -40435,7 +40718,9 @@
     "mix": {
       "text": "mix=image-texture.ripple-wipe&1.url=tide&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "ripples": {
@@ -40696,7 +40981,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "width",
@@ -40706,7 +40992,8 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.4
+        "default": 0.4,
+        "px": "half-canvas-height"
       },
       {
         "prop": "height",
@@ -40716,7 +41003,8 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.27
+        "default": 0.27,
+        "px": "half-canvas-height"
       },
       {
         "prop": "rounding",
@@ -40726,7 +41014,8 @@
         "min": 0,
         "max": 0.5,
         "step": 0.01,
-        "default": 0.09
+        "default": 0.09,
+        "px": "canvas-height"
       },
       {
         "prop": "rotation",
@@ -40892,29 +41181,29 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the rectangle",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the rectangle. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "width",
         "group": "Shape",
         "description": "Half-width of the rectangle (centre to side), in frame heights: 0.5 spans the full frame height",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.4"
       },
       {
         "name": "height",
         "group": "Shape",
         "description": "Half-height of the rectangle (centre to side), in frame heights: 0.5 spans the full frame height",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.27"
       },
       {
         "name": "rounding",
         "group": "Shape",
         "description": "Corner rounding radius, set to min(width, height) for a pill shape",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.09"
       },
       {
@@ -41434,7 +41723,9 @@
     "mix": {
       "text": "mix=image-texture.saturation&1.url=shakshuka",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "scratches": {
@@ -41677,7 +41968,9 @@
     "mix": {
       "text": "mix=image-texture.sharpness&1.url=ridges",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "shatter": {
@@ -41922,9 +42215,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.shatter&1.url=corner",
+      "text": "mix=image-texture.shatter&1.url=corner&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "simplex-noise": {
@@ -42507,7 +42802,9 @@
     "mix": {
       "text": "mix=image-texture.slice-wipe&1.url=shakshuka&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "smoke": {
@@ -42935,7 +43232,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -43214,8 +43512,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -43669,7 +43967,8 @@
         "default": {
           "type": "heartSDF",
           "radius": 0.48
-        }
+        },
+        "smooth": true
       },
       {
         "prop": "origin",
@@ -43708,7 +44007,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -43735,41 +44035,41 @@
     "tag": {
       "name": "SoftGel",
       "at": [
-        3333,
-        3521
+        3344,
+        3532
       ],
       "pad": 8,
       "kids": false,
       "parts": [
         [
           "tint",
-          3352,
-          3366
+          3363,
+          3377
         ],
         [
           "gloss",
-          3377,
-          3389
+          3388,
+          3400
         ],
         [
           "round",
-          3400,
-          3412
+          3411,
+          3423
         ],
         [
           "shape",
-          3423,
-          3465
+          3434,
+          3476
         ],
         [
           "rotation",
-          3476,
-          3490
+          3487,
+          3501
         ],
         [
           "...",
-          3501,
-          3510
+          3512,
+          3521
         ]
       ]
     },
@@ -43798,7 +44098,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "A flat shape, a solid one, or your own SVG",
+        "description": "A flat shape, a solid one, or your own SVG or 3D model",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.48 }"
       },
@@ -43812,8 +44112,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Where it is. 0 is left and top, 1 is right and bottom",
-        "type": "{ x: number, y: number }",
+        "description": "Where it is. 0 is left and top, 1 is right and bottom. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -43831,7 +44131,7 @@
         "default": "346"
       }
     ],
-    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type Plastic, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { aaFill, fresnel, normalFromHeight } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYABIAPrVKnUmnJCKhMAgA4BaJZgCzr0iBz6ACVSaJV+3bjeUAAP700VWHbAT0jFV0ijeWte9RCsIKyjk5dv5LY6fGO2axo7l4NIFwHtWxPn8wxdvc0y3E1510ybqXopzR+1yg2zriziLRT3btaS/zPRyNYwk8AAA=\";\n\n// Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `surface` fills a shape, flat or solid. `shapeDistance` says how deep inside it this pixel is, `shapeSlope` which way the nearest edge lies, and light does the rest.\nconst softGel = defineShader({\n  name: \"SoftGel\",\n  props: {\n    tint: { default: \"#7aa8ff\", description: \"Color of the gel\", ui: { type: \"color\", label: \"Tint\", group: \"Color\" } },\n    gloss: { default: 0.6, description: \"How bright the highlight is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Gloss\", group: \"Color\" } },\n    round: { default: 0.2, description: \"How far in from the edge it goes on curving\", ui: { type: \"range\", min: 0.02, max: 0.5, step: 0.01, label: \"Roundness\", group: \"Color\" } },\n  },\n  inputs: { aaFill, fresnel, normalFromHeight },\n  surface: wgsl`\n    // Steep at the edge, flat once you are far enough in. That is what makes it a pillow and not a tent.\n    let steep = 1.0 - smoothstep(0.0, round, -shapeDistance);\n    let n = normalFromHeight(-shapeSlope * steep * 1.6, 0.6);\n    let light = normalize(vec3f(-0.4, -0.6, 0.7));\n    let diffuse = 0.45 + 0.55 * max(dot(n, light), 0.0);\n    // Some of the light goes in on one side and comes out on the other. That is the difference to paint.\n    let through = max(dot(n.xy, -light.xy), 0.0) * 0.9;\n    let spec = pow(max(dot(reflect(-light, n), vec3f(0.0, 0.0, 1.0)), 0.0), 40.0) * gloss;\n    let rim = fresnel(n.z, 0.04) * 0.5;\n    return vec4f(tint.rgb * (diffuse + through) + vec3f(spec + rim), aaFill(shapeDistance));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof softGel extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Plastic>, \"shape\" | \"origin\" | \"center\" | \"scale\" | \"rotation\" | \"shapeType\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function SoftGel(props: Look) {\n  return <CustomShader src={softGel} {...props} />;\n}\n\nexport interface SoftGelShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG. */\nexport function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f1e4d3]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SoftGel\n          tint=\"#ff5470\"\n          gloss={0.95}\n          round={0.18}\n          shape={{ type: \"heartSDF\", radius: 0.48 }}\n          rotation={346}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SoftGelShader;\n",
+    "code": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { CustomShader, type CustomShaderProps, type Plastic, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, wgsl } from \"shaders/std\";\nimport { aaFill, fresnel, normalFromHeight } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\nimport { cn } from \"@/lib/utils\";\n\n/** What is there before the shader is. */\nconst poster = \"data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoYABIAPrVKnUmnJCKhMAgA4BaJZgCzr0iBz6ACVSaJV+3bjeUAAP700VWHbAT0jFV0ijeWte9RCsIKyjk5dv5LY6fGO2axo7l4NIFwHtWxPn8wxdvc0y3E1510ybqXopzR+1yg2zriziLRT3btaS/zPRyNYwk8AAA=\";\n\n// Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `surface` fills a shape, flat or solid. `shapeDistance` says how deep inside it this pixel is, `shapeSlope` which way the nearest edge lies, and light does the rest.\nconst softGel = defineShader({\n  name: \"SoftGel\",\n  props: {\n    tint: { default: \"#7aa8ff\", description: \"Color of the gel\", ui: { type: \"color\", label: \"Tint\", group: \"Color\" } },\n    gloss: { default: 0.6, description: \"How bright the highlight is\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Gloss\", group: \"Color\" } },\n    round: { default: 0.2, description: \"How far in from the edge it goes on curving\", ui: { type: \"range\", min: 0.02, max: 0.5, step: 0.01, label: \"Roundness\", group: \"Color\" } },\n  },\n  inputs: { aaFill, fresnel, normalFromHeight },\n  surface: wgsl`\n    // Steep at the edge, flat once you are far enough in. That is what makes it a pillow and not a tent.\n    let steep = 1.0 - smoothstep(0.0, round, -shapeDistance);\n    let n = normalFromHeight(-shapeSlope * steep * 1.6, 0.6);\n    let light = normalize(vec3f(-0.4, -0.6, 0.7));\n    let diffuse = 0.45 + 0.55 * max(dot(n, light), 0.0);\n    // Some of the light goes in on one side and comes out on the other. That is the difference to paint.\n    let through = max(dot(n.xy, -light.xy), 0.0) * 0.9;\n    let spec = pow(max(dot(reflect(-light, n), vec3f(0.0, 0.0, 1.0)), 0.0), 40.0) * gloss;\n    let rim = fresnel(n.z, 0.04) * 0.5;\n    return vec4f(tint.rgb * (diffuse + through) + vec3f(spec + rim), aaFill(shapeDistance));\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof softGel extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\"> &\n  Pick<ComponentProps<typeof Plastic>, \"shape\" | \"origin\" | \"center\" | \"scale\" | \"rotation\" | \"shapeType\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function SoftGel(props: Look) {\n  return <CustomShader src={softGel} {...props} />;\n}\n\nexport interface SoftGelShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {}\n\n/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, your own SVG or a 3D model. */\nexport function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={cn(\"bg-[#f1e4d3]\", className)}\n      paused={paused}\n      poster={poster}\n      layers={\n        <SoftGel\n          tint=\"#ff5470\"\n          gloss={0.95}\n          round={0.18}\n          shape={{ type: \"heartSDF\", radius: 0.48 }}\n          rotation={346}\n          {...look}\n        />\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default SoftGelShader;\n",
     "usage": "import { lazy, Suspense } from \"react\";\n\n// The shader engine is about 300 KB, so it loads after the rest of the page.\nconst SoftGelShader = lazy(() => import(\"@/components/ui/soft-gel-shader\"));\n\nexport default function Example() {\n  return (\n    <Suspense fallback={<div className=\"h-svh\" />}>\n      <SoftGelShader className=\"grid h-svh place-items-center\">\n        <h1 className=\"text-5xl font-medium text-black\">Your words here</h1>\n      </SoftGelShader>\n    </Suspense>\n  );\n}\n",
     "usageTag": {
       "name": "SoftGelShader",
@@ -44039,7 +44339,9 @@
     "mix": {
       "text": "mix=image-texture.solarize",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "solid-color": {
@@ -44319,7 +44621,9 @@
     "mix": {
       "text": "mix=image-texture.sparkle&1.url=tide",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "spherize": {
@@ -44514,7 +44818,9 @@
     "mix": {
       "text": "mix=image-texture.spherize&1.url=dunes&bg=120a08",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "spiral": {
@@ -44795,7 +45101,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -44805,7 +45112,9 @@
         "min": 0,
         "max": 1,
         "step": 0.01,
-        "default": 0.44
+        "default": 0.44,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "sides",
@@ -44991,15 +45300,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the star",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the star. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Outer tip radius, distance from center to the pointed tips",
-        "type": "number",
+        "description": "Outer tip radius, distance from center to the pointed tips. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.44"
       },
       {
@@ -45234,7 +45543,9 @@
     "mix": {
       "text": "mix=image-texture.stone",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "strands": {
@@ -45749,9 +46060,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.stretch&1.url=stones",
+      "text": "mix=image-texture.stretch&1.url=stones&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "stripes": {
@@ -47353,7 +47666,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -47363,7 +47677,9 @@
         "min": 0.02,
         "max": 0.6,
         "step": 0.01,
-        "default": 0.21
+        "default": 0.21,
+        "px": "half-canvas-height",
+        "whole": "wide"
       },
       {
         "prop": "height",
@@ -47373,7 +47689,8 @@
         "min": 0.1,
         "max": 0.7,
         "step": 0.01,
-        "default": 0.42
+        "default": 0.42,
+        "px": "half-canvas-height"
       },
       {
         "prop": "rotation",
@@ -47534,22 +47851,22 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the teardrop",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the teardrop. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Radius of the rounded bulb",
-        "type": "number",
+        "description": "Radius of the rounded bulb. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.21"
       },
       {
         "name": "height",
         "group": "Shape",
         "description": "Length from the bulb to the point",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.42"
       },
       {
@@ -47695,7 +48012,8 @@
         "min": 0.01,
         "max": 0.5,
         "step": 0.005,
-        "default": 0.24
+        "default": 0.24,
+        "px": "canvas-height"
       },
       {
         "prop": "letterSpacing",
@@ -47742,7 +48060,8 @@
         "min": 0,
         "max": 1,
         "step": 0.005,
-        "default": 0
+        "default": 0,
+        "px": "canvas-width"
       },
       {
         "prop": "origin",
@@ -47781,7 +48100,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "rotation",
@@ -47896,7 +48216,7 @@
         "name": "fontSize",
         "group": "Typography",
         "description": "Font size as a fraction of canvas height",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.24"
       },
       {
@@ -47924,7 +48244,7 @@
         "name": "width",
         "group": "Paragraph",
         "description": "Wrap width, text wraps to fit; 0 = auto (hug contents, single line per explicit break). Edited via the Typography panel's Auto/Fixed width toggle and the side drag handles, not a slider.",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0"
       },
       {
@@ -47937,8 +48257,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the text",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the text. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -47968,8 +48288,8 @@
       ]
     },
     "mix": {
-      "text": "mix=solid-color.text.mesh-gradient&1.color=17110f&3.stops=ffcf70_0+ff7a59_0.35+d6456b_0.65+3fb8af_1&3.count=5&3.swirl=0.3&3.speed=2&3.blendMode=multiply&bg=17110f",
-      "at": 2
+      "text": "mix=text.mesh-gradient&1.off=1&2.stops=ffcf70_0+ff7a59_0.35+d6456b_0.65+3fb8af_1&2.count=5&2.swirl=0.3&2.speed=2&2.mask=1&bg=17110f",
+      "at": 1
     }
   },
   "thin-film": {
@@ -48014,7 +48334,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -48218,7 +48539,8 @@
           "wobble": 0.05,
           "wobbliness": 4,
           "speed": 0.7
-        }
+        },
+        "smooth": true
       }
     ],
     "spots": {},
@@ -48269,8 +48591,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -48602,7 +48924,9 @@
     "mix": {
       "text": "mix=image-texture.tilt-shift&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "time-trail": {
@@ -48914,8 +49238,8 @@
       ]
     },
     "mix": {
-      "text": "mix=boids.time-trail&1.colorA=ff5e4d&1.colorB=ffb35c&1.agentShape=dot&1.count=400&1.speed=2.4&1.size=1.6&bg=0b0a12",
-      "at": 2
+      "text": "mix=solid-color.arc.arc.time-trail&1.color=0b0a12&2.color=ffb35c&2.radius=0.34&2.aperture=14&2.rotation=loop+0+360+1+linear&3.color=ff5e4d&3.radius=0.22&3.aperture=18&3.rotation=loop+360+0+1.4+linear&bg=0b0a12",
+      "at": 4
     }
   },
   "tint": {
@@ -49019,7 +49343,9 @@
     "mix": {
       "text": "mix=image-texture.tint&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "trapezoid": {
@@ -49071,7 +49397,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "bottomWidth",
@@ -49081,7 +49408,8 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.42
+        "default": 0.42,
+        "px": "half-canvas-height"
       },
       {
         "prop": "topWidth",
@@ -49101,7 +49429,8 @@
         "min": 0.01,
         "max": 1,
         "step": 0.01,
-        "default": 0.27
+        "default": 0.27,
+        "px": "half-canvas-height"
       },
       {
         "prop": "rotation",
@@ -49262,15 +49591,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the trapezoid",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the trapezoid. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "bottomWidth",
         "group": "Shape",
         "description": "Half-width of the bottom edge",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.42"
       },
       {
@@ -49284,7 +49613,7 @@
         "name": "height",
         "group": "Shape",
         "description": "Half-height of the trapezoid",
-        "type": "number",
+        "type": "number | \"40px\"",
         "default": "0.27"
       },
       {
@@ -49765,7 +50094,9 @@
     "mix": {
       "text": "mix=image-texture.tritone&1.url=ridges",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "truchet": {
@@ -50095,9 +50426,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.twirl&1.url=blocks",
+      "text": "mix=image-texture.twirl&1.url=blocks&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "venetian-blinds": {
@@ -50264,7 +50597,9 @@
     "mix": {
       "text": "mix=image-texture.venetian-blinds&1.url=corner&bg=17130f",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "vesica": {
@@ -50316,7 +50651,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "radius",
@@ -50326,7 +50662,9 @@
         "min": 0.05,
         "max": 1,
         "step": 0.01,
-        "default": 0.62
+        "default": 0.62,
+        "px": "half-canvas-height",
+        "whole": "across"
       },
       {
         "prop": "spread",
@@ -50497,15 +50835,15 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the vesica",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the vesica. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
         "name": "radius",
         "group": "Shape",
-        "description": "Radius of the two overlapping circles",
-        "type": "number",
+        "description": "Radius of the two overlapping circles. In pixels it is how wide the whole shape is.",
+        "type": "number | \"40px\"",
         "default": "0.62"
       },
       {
@@ -50711,7 +51049,9 @@
     "mix": {
       "text": "mix=image-texture.vhs&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "vibrance": {
@@ -50783,7 +51123,9 @@
     "mix": {
       "text": "mix=image-texture.vibrance&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "video-texture": {
@@ -50878,6 +51220,10 @@
           449
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=video-texture.halftone&2.frequency=110&2.misprint=0&2.misprintAngle=0&2.cyanColor=00ffff&2.magentaColor=ff00ff&2.yellowColor=ffff00&2.blackColor=000000",
+      "at": 1
     }
   },
   "vignette": {
@@ -51028,7 +51374,9 @@
     "mix": {
       "text": "mix=image-texture.vignette&1.url=corner",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "voronoi": {
@@ -51334,7 +51682,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -51639,7 +51988,8 @@
             "speed": 0.1,
             "easing": "linear"
           }
-        }
+        },
+        "models": false
       }
     ],
     "spots": {},
@@ -51700,8 +52050,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the voxel model",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the voxel model. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -51959,7 +52309,8 @@
         "default": {
           "x": 0.5,
           "y": 0.5
-        }
+        },
+        "px": "edge"
       },
       {
         "prop": "scale",
@@ -52204,8 +52555,8 @@
       {
         "name": "center",
         "group": "Position",
-        "description": "Center position of the water shape",
-        "type": "{ x: number, y: number }",
+        "description": "Center position of the water shape. In pixels it is how far the shape stays from the edge or corner that origin names.",
+        "type": "{ x: number | \"40px\", y: number | \"40px\" }",
         "default": "{ x: 0.5, y: 0.5 }"
       },
       {
@@ -52514,7 +52865,9 @@
     "mix": {
       "text": "mix=image-texture.watercolor&1.url=cup",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "wave-distortion": {
@@ -52704,9 +53057,11 @@
       ]
     },
     "mix": {
-      "text": "mix=image-texture.wave-distortion&1.url=arches",
+      "text": "mix=image-texture.wave-distortion&1.url=arches&1.grow=1.002",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "waveform": {
@@ -52919,7 +53274,9 @@
         "min": 0.001,
         "max": 0.05,
         "step": 0.001,
-        "default": 0.006
+        "default": 0.006,
+        "px": "canvas-height",
+        "untyped": true
       },
       {
         "prop": "softness",
@@ -53120,8 +53477,8 @@
       {
         "name": "lineWidth",
         "group": "Effect",
-        "description": "Stroke thickness of the line. A value of one (1) matches the canvas height.",
-        "type": "number",
+        "description": "Stroke thickness of the line. A value of one (1) matches the canvas height. The package types it as a number, so pixels are written {\"40px\" as never} in TypeScript.",
+        "type": "number | \"40px\"",
         "default": "0.006"
       },
       {
@@ -53656,6 +54013,10 @@
           380
         ]
       ]
+    },
+    "mix": {
+      "text": "mix=webcam-texture.dither&bg=17110f",
+      "at": 1
     }
   },
   "wool": {
@@ -53810,7 +54171,9 @@
     "mix": {
       "text": "mix=image-texture.wool&1.url=blocks",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   },
   "worley-noise": {
@@ -54395,7 +54758,9 @@
     "mix": {
       "text": "mix=image-texture.zoom-blur&1.url=night",
       "at": 2,
-      "picture": 1
+      "pictures": [
+        1
+      ]
     }
   }
 }

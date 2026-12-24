@@ -22,6 +22,7 @@ export interface Lean {
   outputMax: number;
   smoothing?: number;
   momentum?: number;
+  curve?: number;
 }
 /** Vị trí đi theo con trỏ. `x` hay `y` là số thì chiều đó đứng yên. */
 export interface Follow {
@@ -33,15 +34,33 @@ export interface Follow {
   originY?: number;
   smoothing?: number;
   momentum?: number;
+  /** Con trỏ sang phải thì nó sang trái, con trỏ xuống thì nó lên. */
+  invertX?: boolean;
+  invertY?: boolean;
 }
-export type Motion = Swing | Lean | Follow;
+/** Đọc gì ở lớp kia: chỗ nào có hình, chỗ nào trống, chỗ nào sáng, chỗ nào tối. Tên của gói shaders. */
+export const CHANNELS = { luminance: "Light", luminanceInverted: "Dark", alpha: "Filled", alphaInverted: "Empty" };
+export type Channel = keyof typeof CHANNELS;
+/** Đi theo một lớp khác, từng điểm ảnh một: chỗ nào lớp đó tối thì là số đầu, chỗ nào sáng thì là số sau. Chỉ có trong Shader Mixer. */
+export interface Drive {
+  type: "map";
+  /** Lớp thứ mấy trong chồng, đếm từ 1. Lúc vẽ và lúc viết code thì thay bằng tên lớp. */
+  source: string;
+  channel: Channel;
+  inputMin: number;
+  inputMax: number;
+  outputMin: number;
+  outputMax: number;
+  curve?: number;
+}
+export type Motion = Swing | Lean | Follow | Drive;
 
-export const isMotion = (value: unknown): value is Motion => typeof value === "object" && value !== null && "type" in value && ["auto-animate", "mouse", "mouse-position"].includes(value.type as string);
+export const isMotion = (value: unknown): value is Motion => typeof value === "object" && value !== null && "type" in value && ["auto-animate", "mouse", "mouse-position", "map"].includes(value.type as string);
 /** Giá trị này có cần một con trỏ để động đậy không. Hình khối thì từng số bên trong cũng tự chạy được. */
-export const follows = (value: unknown): boolean => (isMotion(value) ? value.type !== "auto-animate" : typeof value === "object" && value !== null && Object.values(value).some(follows));
+export const follows = (value: unknown): boolean => (isMotion(value) ? value.type.startsWith("mouse") : typeof value === "object" && value !== null && Object.values(value).some(follows));
 
 /** Những gì gói shaders tự hiểu khi code không ghi. */
-const TAKEN: Record<string, unknown> = { speed: 1, easing: "sine", smoothing: 0, momentum: 0, reach: 1, originX: 0.5, originY: 0.5 };
+const TAKEN: Record<string, unknown> = { speed: 1, easing: "sine", smoothing: 0, momentum: 0, reach: 1, originX: 0.5, originY: 0.5, curve: 0, invertX: false, invertY: false };
 /** Đổi vài thứ của một chuyển động, và chỉ giữ lại những gì code phải ghi ra. */
 export const moved = <M extends Motion>(motion: M, change: { [K in keyof M]?: M[K] | undefined }): M => Object.fromEntries(Object.entries({ ...motion, ...change }).filter(([key, value]) => value !== undefined && value !== TAKEN[key])) as unknown as M;
 
@@ -76,10 +95,12 @@ export function startSwing(track: Track, value: number): Swing {
   const to = near(value - by < min ? value + by * 2 : value + by);
   return { type: "auto-animate", mode: "ping-pong", outputMin: from, outputMax: to };
 }
-export const leanFrom = ({ outputMin, outputMax }: Swing): Lean => ({ type: "mouse", axis: "x", outputMin, outputMax, smoothing: 0.3 });
-export const swingFrom = ({ outputMin, outputMax }: Lean): Swing => ({ type: "auto-animate", mode: "ping-pong", outputMin, outputMax });
+type Ends = Pick<Swing, "outputMin" | "outputMax">;
+export const leanFrom = ({ outputMin, outputMax }: Ends): Lean => ({ type: "mouse", axis: "x", outputMin, outputMax, smoothing: 0.3 });
+export const swingFrom = ({ outputMin, outputMax }: Ends): Swing => ({ type: "auto-animate", mode: "ping-pong", outputMin, outputMax });
+export const driveFrom = ({ outputMin, outputMax }: Ends, source: string): Drive => ({ type: "map", source, channel: "luminance", inputMin: 0, inputMax: 1, outputMin, outputMax });
 /** Chỗ đứng yên của một thông số vừa thôi chuyển động: chính giữa. Độ mạnh mà đứng ở 0 thì không còn gì để xem, nên lấy đầu sau. */
-export function restOf(motion: Swing | Lean, { prop, step }: Track) {
+export function restOf(motion: Swing | Lean | Drive, { prop, step }: Track) {
   if (motion.type === "auto-animate" && motion.mode === "loop") return motion.outputMin;
   return tidy(Math.round((motion.outputMin + motion.outputMax) / 2 / step) * step) || (/angle|rotat/i.test(prop) ? 0 : motion.outputMax);
 }
@@ -92,15 +113,24 @@ export const waysOf = ({ x, y }: Follow): Ways => (y !== undefined ? "x" : x !==
 /** Chiều đứng yên thì đứng ở điểm gốc. */
 export const steer = (motion: Follow, ways: Ways, { x, y }: Point) => moved(motion, { x: ways === "y" ? x : undefined, y: ways === "x" ? y : undefined, originX: x, originY: y });
 
-/** Viết gọn để nằm trên địa chỉ trang: "swing 0.2 0.5 1 sine", "loop 0 360 0.1 linear", "x 0.2 0.5 0.3", "follow 0.5 0.5 1 0.2". Phần cuối giống mặc định thì bỏ. */
+/** Chiều nào đi ngược với con trỏ. */
+export type Against = "none" | "x" | "y" | "xy";
+export const againstOf = ({ invertX, invertY }: Follow) => (`${invertX ? "x" : ""}${invertY ? "y" : ""}` || "none") as Against;
+export const oppose = (motion: Follow, against: Against) => moved(motion, { invertX: against.includes("x"), invertY: against.includes("y") });
+
+/** Một đầu của số đang chạy: số trần, hoặc đo bằng điểm ảnh. */
+const endOf = (n: number | { value: number }) => (typeof n === "number" ? n : `${n.value}px`);
+/** Viết gọn để nằm trên địa chỉ trang: "swing 0.2 0.5 1 sine", "loop 0 360 0.1 linear", "x 40px 80px 0.3", "follow 0.5 0.5 1 0.2 0 x", "by 2 luminance 0.1 0.6". Phần cuối giống mặc định thì bỏ. */
 export function writeMotion(motion: Motion) {
-  const { speed = 1, easing = "sine", smoothing = 0, momentum = 0, reach = 1 } = motion as Swing & Lean & Follow;
+  const { speed = 1, easing = "sine", smoothing = 0, momentum = 0, reach = 1, curve = 0 } = motion as Swing & Lean & Follow;
   const [words, taken] =
     motion.type === "auto-animate"
-      ? [[motion.mode === "loop" ? "loop" : "swing", motion.outputMin, motion.outputMax, speed, easing], [1, "sine"]]
+      ? [[motion.mode === "loop" ? "loop" : "swing", endOf(motion.outputMin), endOf(motion.outputMax), speed, easing], [1, "sine"]]
       : motion.type === "mouse"
-        ? [[motion.axis, motion.outputMin, motion.outputMax, smoothing, momentum], [0, 0]]
-        : [[{ both: "follow", x: "followx", y: "followy" }[waysOf(motion)], originOf(motion).x, originOf(motion).y, reach, smoothing, momentum], [1, 0, 0]];
+        ? [[motion.axis, endOf(motion.outputMin), endOf(motion.outputMax), smoothing, momentum, curve], [0, 0, 0]]
+        : motion.type === "map"
+          ? [["by", motion.source, motion.channel, endOf(motion.outputMin), endOf(motion.outputMax), motion.inputMin, motion.inputMax, curve], [0, 1, 0]]
+          : [[{ both: "follow", x: "followx", y: "followy" }[waysOf(motion)], originOf(motion).x, originOf(motion).y, reach, smoothing, momentum, againstOf(motion)], [1, 0, 0, "none"]];
   while (taken.length && words.at(-1) === taken.at(-1)) {
     words.pop();
     taken.pop();
@@ -109,9 +139,15 @@ export function writeMotion(motion: Motion) {
 }
 
 /** Đọc lại. Thiếu số hoặc không hiểu thì là null. */
-export function readMotion(text: string, [low, high]: [number, number]): Swing | Lean | null {
+export function readMotion(text: string, [low, high]: [number, number]): Swing | Lean | Drive | null {
   const [sign, ...words] = text.split(" ");
   const number = reader(words);
+  if (sign === "by") {
+    const [source, channel] = words;
+    const [outputMin, outputMax] = [number(2, NaN, low, high), number(3, NaN, low, high)];
+    if (!/^\d+$/.test(source ?? "") || !Object.hasOwn(CHANNELS, channel ?? "") || Number.isNaN(outputMin + outputMax)) return null;
+    return moved<Drive>({ type: "map", source, channel: channel as Channel, inputMin: number(4, 0, 0, 1), inputMax: number(5, 1, 0, 1), outputMin, outputMax }, { curve: number(6, 0, -1, 1) });
+  }
   const outputMin = number(0, NaN, low, high);
   const outputMax = number(1, NaN, low, high);
   if (Number.isNaN(outputMin + outputMax)) return null;
@@ -120,14 +156,18 @@ export function readMotion(text: string, [low, high]: [number, number]): Swing |
     return moved<Swing>({ type: "auto-animate", mode: sign === "loop" ? "loop" : "ping-pong", outputMin, outputMax }, { speed: number(2, 1, 0.02, 10), easing });
   }
   if (sign !== "x" && sign !== "y") return null;
-  return moved<Lean>({ type: "mouse", axis: sign, outputMin, outputMax }, { smoothing: number(2, 0, 0, 1), momentum: number(3, 0, 0, 1) });
+  return moved<Lean>({ type: "mouse", axis: sign, outputMin, outputMax }, { smoothing: number(2, 0, 0, 1), momentum: number(3, 0, 0, 1), curve: number(4, 0, -1, 1) });
 }
 export function readFollow(text: string): Follow | null {
   const [sign, ...words] = text.split(" ");
   const ways = ({ follow: "both", followx: "x", followy: "y" } as const)[sign];
   if (!ways) return null;
   const number = reader(words);
-  return steer(moved<Follow>({ type: "mouse-position" }, { reach: number(2, 1, -2, 2), smoothing: number(3, 0, 0, 1), momentum: number(4, 0, 0, 1) }), ways, { x: number(0, 0.5, -1, 2), y: number(1, 0.5, -1, 2) });
+  // Link cũ viết chiều ngược bằng tầm đi âm.
+  const reach = number(2, 1, -2, 2);
+  const motion = moved<Follow>({ type: "mouse-position" }, { reach: Math.abs(reach), smoothing: number(3, 0, 0, 1), momentum: number(4, 0, 0, 1) });
+  const against = reach < 0 ? "xy" : /^(x|y|xy)$/.test(words[5] ?? "") ? (words[5] as Against) : "none";
+  return steer(oppose(motion, against), ways, { x: number(0, 0.5, -1, 2), y: number(1, 0.5, -1, 2) });
 }
 const reader = (words: string[]) => (i: number, base: number, min: number, max: number) => {
   const n = words[i] ? Number(words[i]) : NaN;

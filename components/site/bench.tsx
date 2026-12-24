@@ -25,6 +25,7 @@ export interface BenchData {
   code: string;
   codeHtml: string;
   usage: string;
+  usageSpots: Spots;
   usageHtml: string;
   needs: string[];
   /** Other kit components this file imports. */
@@ -50,7 +51,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
   const dark = params.has("theme") ? params.get("theme") === "dark" : siteDark;
   const props = Object.fromEntries(changed.map((c) => [c.prop, resolve(c, values[c.prop])]));
   const literals = Object.fromEntries(Object.entries(props).map(([prop, value]) => [prop, literal(value)]));
-  const written = writeProps(props);
+  const { here, more } = writeProps(data.usageSpots, props);
   const source = () => tuneSource(data.code, data.spots, props);
 
   return (
@@ -91,7 +92,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
       <CodeTabs
         tuned={changed.length > 0 && "settings"}
         code={<CodeView html={data.codeHtml} values={literals} file={`components/ui/${entry.slug}.tsx`} copy={source} onCopy={() => take(entry.slug)} />}
-        usage={<CodeView html={data.usageHtml} usage={written} file="The example in the frame above" copy={() => tuneUsage(data.usage, written)} />}
+        usage={<CodeView html={data.usageHtml} values={here} usage={more} file="The example in the frame above" copy={() => tuneUsage(data.usage, data.usageSpots, props)} />}
         props={children}
       />
       <CopyBar><CopyCode text={source} tuned={changed.length > 0} onCopy={() => take(entry.slug)} /></CopyBar>

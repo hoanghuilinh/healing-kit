@@ -37,6 +37,8 @@ interface Flake {
   turn: number;
   /** A piece that was knocked off, and falls like one. */
   lump?: boolean;
+  /** What it was shaken off. It comes down in front of that, and does not land on it again. */
+  past?: Ledge;
 }
 
 /** Snow does not stay on anything steeper than this. */
@@ -52,6 +54,16 @@ function ledge(left: number, top: Float32Array, deep: number, filled: number, no
   for (let i = wide - 1, run = 0; i >= 0; i--) edge[i] = Math.min(edge[i], (run = edge[i] ? run + 1 : 0));
   const most = edge.map((far) => deep * Math.sqrt(1 - (1 - Math.min(1, far / (deep * 1.3))) ** 2));
   return { node, left, top, most, lies: most.map((all, i) => all * filled * (0.86 + 0.14 * Math.sin(i * 0.05 + left))) };
+}
+
+/** Puts the snow of an old outline on a new one: every spot keeps its share of what it can hold. */
+function moveOver(was: Ledge, now: Ledge) {
+  now.lies = now.lies.map((filled, i) => {
+    const at = Math.round((i * was.top.length) / now.top.length);
+    let [lies, most] = [0, 0];
+    for (let k = Math.max(0, at - 6); k <= Math.min(was.top.length - 1, at + 6); k++) [lies, most] = [lies + was.lies[k], most + was.most[k]];
+    return most ? (now.most[i] * lies) / most : filled;
+  });
 }
 
 /** Finds the tops of everything marked with `data-snow`: the letters of a text, or the outline of a box. */
@@ -148,6 +160,7 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
       // Flakes are soft anyway. Only what lies still is drawn at full sharpness.
       for (const sheet of [far, close]) [sheet.width, sheet.height] = [wide, tall];
       [laid.width, laid.height] = [wide * sharp, tall * sharp];
+      const before = ledges;
       ledges = survey(host, deep, calm.matches ? 0.8 : 0.45);
       if (ground) {
         const hills = Float32Array.from({ length: wide }, (_, x) => tall + 1 - Math.sin(x * 0.004 + 2) * 2);
@@ -155,6 +168,14 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
         floor.most = floor.most.map((_, x) => deep * (2.9 + 1.1 * Math.sin(x * 0.0067 + 1) + 0.35 * Math.sin(x * 0.019)));
         floor.lies = floor.most.map((all) => all * 0.75);
         ledges.push(floor);
+      }
+      // A window that changes size, or a font that comes in late, does not bring back what somebody has brushed off.
+      const turns = new Map<Element | undefined, number>();
+      for (const one of ledges) {
+        const turn = turns.get(one.node) ?? 0;
+        turns.set(one.node, turn + 1);
+        const was = before.filter(({ node }) => node === one.node)[turn];
+        if (was) moveOver(was, one);
       }
       fresh = true;
     };
@@ -186,15 +207,15 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
           from = to;
         }
     };
-    /** Takes snow away around a spot, and lets it fall as lumps. */
-    const knock = (one: Ledge, from: number, to: number, share: number, vx: number, vy: number) => {
+    /** Takes snow away around a spot, and lets it fall as lumps. A brushed one can land further along, a shaken one falls past. */
+    const knock = (one: Ledge, from: number, to: number, share: number, vx: number, vy: number, past?: Ledge) => {
       let load = 0;
       for (let i = Math.max(0, from); i <= Math.min(one.top.length - 1, to); i++) {
         const off = one.lies[i] * share * Math.min(1, (Math.min(i - from, to - i) + 1) / 5);
         one.lies[i] -= off;
         load += off;
         if (load > 26 && flakes.length < 900) {
-          flakes.push({ x: one.left + i, y: one.top[i] - one.lies[i] - 2, near: 0.5 + Math.random() * 0.3, vx: vx * (0.3 + Math.random() * 0.5) + (Math.random() - 0.5) * 60, vy: Math.min(0, vy) * 0.4 - Math.random() * 70, turn: 0, lump: true });
+          flakes.push({ x: one.left + i, y: one.top[i] - one.lies[i] - 2, near: 0.5 + Math.random() * 0.3, vx: vx * (0.3 + Math.random() * 0.5) + (Math.random() - 0.5) * 60, vy: Math.min(0, vy) * 0.4 - Math.random() * 70, turn: 0, lump: true, past });
           load = 0;
         }
       }
@@ -231,6 +252,7 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
         flake.y += (flake.vy + (lump ? 0 : 26 + 78 * near)) * by;
         if (lump || (near > 0.4 && near < 0.8))
           for (const one of ledges) {
+            if (one === flake.past) continue;
             const i = Math.round(flake.x - one.left);
             const line = one.top[i] - one.lies[i];
             if (!(before <= line + 1 && flake.y >= line)) continue;
@@ -295,7 +317,7 @@ export function FirstSnow({ amount = 1, wind = 0.4, size = 7, deep = 14, ground 
     const shake = (event: Event) => {
       if (calm.matches) return;
       const node = (event.target as Element).closest("[data-snow]");
-      for (const one of ledges) if (node && one.node === node) knock(one, -9, one.top.length + 9, 0.95, 0, 0);
+      for (const one of ledges) if (node && one.node === node) knock(one, -9, one.top.length + 9, 0.95, 0, 0, one);
     };
 
     const watch = new ResizeObserver(() => {

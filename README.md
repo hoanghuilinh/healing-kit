@@ -12,7 +12,7 @@ There are also 216 shaders that draw with [Shaders](https://github.com/shader-ef
 npx shadcn@latest add hoanghuilinh/healing-kit/mesh-gradient-shader
 ```
 
-The [Shader Mixer](https://healing-kit.vercel.app/shaders/mix) stacks them like layers in a design tool, with blend modes and masks, and writes the whole stack as one component.
+The [Shader Mixer](https://healing-kit.vercel.app/shaders/mix) stacks them like layers in a design tool, with groups, blend modes and masks, and writes the whole stack as one component.
 
 Each component is one file that you own. It uses the standard shadcn color tokens, so your theme applies as soon as you paste it.
 

@@ -75,9 +75,11 @@ Nhóm Starters thì mã shader nằm ngay trong file người dùng nhận về.
 2. Thêm mục cùng tên ở `data/shaders/starters.mjs` (bố cục, lời giới thiệu; `origin` khi lấy từ một ví dụ có tên khác), rồi làm như ba bước trên.
 3. Vệt đi theo con trỏ hay mực loang thì đặt `frames` trong `data/shaders/shots.json` thay cho `wait`: máy chụp vẽ bằng đồng hồ giả, từng khung 1/60 giây, nên vệt không gãy khúc.
 
-Núm nào cũng tự có nút chuyển động nếu engine cho chạy. Bảng ngoại lệ nằm ở `UNMOVED` và `JUMPY` trong `scripts/shaders.mjs`, vì sao thì xem `docs/bai-hoc.md`.
+Núm nào cũng tự có nút chuyển động nếu engine cho chạy. Bảng ngoại lệ nằm ở `UNMOVED`, `JUMPY` và `SMOOTH` (quả cầu không có vân thì không có núm xoay) trong `scripts/shaders.mjs`, vì sao thì xem `docs/bai-hoc.md`. Đi theo lớp khác và đo bằng pixel cũng vậy: núm tự có nút, ngoại lệ nằm ở `UNMAPPED`.
 
-Bản mix mẫu ở `data/mixes.json`: `start` là dãy mẫu (cần ảnh: `node scripts/shader-shots.mjs mix-<id>`), `surprise` cho nút Surprise me. Dựng ngay trên `/shaders/mix` rồi chép phần sau dấu `?` của địa chỉ. Mask và chỗ đứng của lớp: `2.mask=1` (lớp 2 chỉ hiện trong lớp 1), `2.maskType`, `2.place=0.7+0.4`, `2.grow`, `2.turn`, `2.beyond`, `1.off=1` (lớp ẩn).
+File 3D mẫu là `public/art/pear.glb`, dựng bằng `node scripts/make-pear.mjs`. Muốn thử một model khác thì thả nó lên khung hình, không cần đưa vào repo.
+
+Bản mix mẫu ở `data/mixes.json`: `start` là dãy mẫu (cần ảnh: `node scripts/shader-shots.mjs mix-<id>`), `surprise` cho nút Surprise me. Dựng ngay trên `/shaders/mix` rồi chép phần sau dấu `?` của địa chỉ. Mask và chỗ đứng của lớp: `2.mask=1` (lớp 2 chỉ hiện trong lớp 1), `2.maskType`, `2.place=0.7+0.4`, `2.grow`, `2.turn`, `2.beyond`, `1.off=1` (lớp ẩn). Nhóm lớp: `2.in=1` (lớp 2 nằm sâu một bậc, tức là nằm trong lớp gần nhất phía trên nó mà chứa được lớp khác; sâu nhất bốn bậc), Group xếp hàng bằng `5.lines=row`, `5.apart=20` (px). Khung cho lớp: `2.room=part` với `2.wide`, `2.high` (phần của khung), hoặc `2.room=fixed` với `2.across`, `2.tall`, `2.pin`, `2.away`, `2.down` (px), `2.corners` là góc bo. Số đi theo lớp khác: `3.intensity=by+2+luminance+0+90`. Cả khung: `tone=aces`, `p3=1`.
 
 Component trong kho muốn dùng shader thì bọc `ShaderStage` (`registry/kit/shader-stage`): có ảnh chờ, đứng yên khi giảm chuyển động, tắt khi ra khỏi màn hình, và không gửi số liệu đi đâu.
 

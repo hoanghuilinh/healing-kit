@@ -2,9 +2,10 @@
 
 import * as React from "react";
 
-import { drawn as visible, layerProps, readMix } from "@/lib/mix";
+import { drawn as visible, layerProps, readMix, type Shown } from "@/lib/mix";
 
-import type { MixLayer } from "./preview-stage";
+import { AskCamera, usesCamera, withoutCamera } from "./ask-camera";
+import type { MixLayer, MixScene } from "./preview-stage";
 import { useOrders } from "./shader-preview";
 import { pointAt } from "./stand-in";
 import { useGpu } from "./use-gpu";
@@ -36,19 +37,25 @@ async function shoot(stage: HTMLElement, bg: string, wake: () => void, width?: n
   return null;
 }
 
+const dressed = (layer: Shown): MixLayer => ({ id: layer.id, props: layerProps(layer), kids: layer.kids.map(dressed) });
+
 /** Runs a mix alone in a frame. The page that holds the frame says what is in it. Opened by itself, it reads the address. */
 export function MixPreview() {
   const [params] = useUrl();
   const stage = React.useRef<HTMLElement>(null);
   const gpu = useGpu();
-  const [told, setTold] = React.useState<{ layers: MixLayer[]; bg: string }>();
+  const [told, setTold] = React.useState<MixScene>();
+  const [camera, allowCamera] = React.useState(false);
   const [run, setRun] = React.useState(0);
   const [nudge, setNudge] = React.useState(0);
-  const asked = React.useMemo(() => {
-    const { layers, bg } = readMix(params);
-    return { bg, layers: visible(layers).map((layer) => ({ id: layer.id, props: layerProps(layer) })) };
+  const asked = React.useMemo((): MixScene => {
+    const { layers, ...scene } = readMix(params);
+    return { ...scene, layers: visible(layers).map(dressed) };
   }, [params]);
-  const mix = told ?? asked;
+  // The page around the frame asks for the camera itself, and says nothing of that layer until it may have it.
+  const asks = !told && !camera && usesCamera(asked.layers);
+  const scene = React.useMemo(() => (asks ? { ...asked, layers: withoutCamera(asked.layers) } : asked), [asks, asked]);
+  const mix = told ?? scene;
 
   useOrders(stage, "mix", (order, report) => {
     if (order.kit === "mix") setTold(order);
@@ -73,6 +80,7 @@ export function MixPreview() {
           <MixStage key={run} {...mix} nudge={nudge} className="h-svh" />
         </React.Suspense>
       )}
+      {gpu && asks && <AskCamera onYes={() => allowCamera(true)} />}
       {gpu === false && <div data-state="poster" className="h-svh" style={{ background: mix.bg }} />}
     </main>
   );

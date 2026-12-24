@@ -49,7 +49,7 @@ export function SoftGel(props: Look) {
 
 export interface SoftGelShaderProps extends Omit<Look, "children">, Pick<ShaderStageProps, "ref" | "className" | "children" | "paused"> {}
 
-/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG. */
+/** A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, your own SVG or a 3D model. */
 export function SoftGelShader({ ref, className, children, paused, ...look }: SoftGelShaderProps) {
   return (
     <ShaderStage

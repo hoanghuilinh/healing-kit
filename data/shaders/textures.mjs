@@ -459,13 +459,6 @@ export default {
         ]}
         speed={2}
       />`,
-    // Chữ trắng nhân với dải màu thì ra chữ mang dải màu, giống như chữ làm khuôn.
-    mixer: {
-      layers: `
-        <SolidColor color="#17110f" />
-        <Text {...look} />
-        <MeshGradient blendMode="multiply" stops={[{ color: "#ffcf70", position: 0 }, { color: "#ff7a59", position: 0.35 }, { color: "#d6456b", position: 0.65 }, { color: "#3fb8af", position: 1 }]} speed={2} />`,
-    },
   },
   TriangularGrid: {
     kind: "triangle mosaic",
@@ -485,7 +478,7 @@ export default {
     about: "A video as a layer, and any effect you like on top of it. Here it runs through a newspaper press.",
     tags: ["video", "media", "layer", "loop"],
     file: videoFile,
-    show: { src: "/art/one-day-out.webm", poster: "/art/one-day-out.webp" },
+    film: "one-day-out",
     sample: "/your-video.mp4",
     words: false,
     layers: `

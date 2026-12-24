@@ -38,7 +38,9 @@ export const highlight = async (code: string, spots: Spots = {}, tag?: Tag, live
   });
 };
 
-export async function highlightUsage(code: string) {
-  const html = await highlight(code);
-  return html.replace(new RegExp(`(<span[^>]*>)(\\s*)${USAGE_MARK}`), `$1$2<span data-usage></span>`);
+/** Chỗ sẽ chèn các props đã chỉnh giữ luôn khoảng trắng đứng trước nó: chưa có gì để chèn thì cả hai cùng vắng mặt, và dòng chỉ có mỗi nó thì ẩn. */
+export async function highlightUsage(code: string, spots: Spots) {
+  const html = await highlight(code, spots);
+  const spot = `(<span style[^>]*>)(\\s*)${USAGE_MARK}`;
+  return html.replace(new RegExp(`<span class="line">${spot}</span></span>`), `<span class="line" hidden>$1<span data-usage="$2"></span></span></span>`).replace(new RegExp(spot), `$1<span data-usage="$2"></span>`);
 }

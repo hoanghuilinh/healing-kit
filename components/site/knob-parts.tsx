@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, UndoIcon } from "@healing-icons/react";
+import { ChevronDownIcon, RulerIcon, UndoIcon } from "@healing-icons/react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,49 @@ export function PutBack({ name, onClick }: { name: string; onClick: () => void }
     <button type="button" title={`Put ${name} back`} aria-label={`Put ${name} back`} onClick={onClick} className="-my-1 grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground max-lg:hidden">
       <UndoIcon size={13} />
     </button>
+  );
+}
+
+/** The small round marks around a number, which say how it is given. */
+export const mark = "relative z-1 grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground after:absolute after:-inset-1 hover:bg-secondary hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground max-lg:after:-inset-2";
+
+/** Changes between a part of the frame and pixels, which stay what they are when the frame does not. */
+export function RulerButton({ name, on, onClick }: { name: string; on: boolean; onClick: () => void }) {
+  return (
+    <button type="button" aria-pressed={on} aria-label={`Measure ${name} in pixels`} title={on ? `Let ${name} grow with the frame` : `Measure ${name} in pixels`} onClick={onClick} className={cn(mark, "-my-1")}>
+      <RulerIcon size={15} />
+    </button>
+  );
+}
+
+/** A number to type, where the slider is too coarse for it. */
+export function Typed({ name, value, onChange }: { name: string; value: number; onChange: (value: number) => void }) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+  return (
+    <input
+      aria-label={`${name}, pixels`}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={5}
+      value={draft ?? String(value)}
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        const next = Math.round(Number(event.target.value));
+        if (event.target.value.trim() && Number.isFinite(next)) onChange(next);
+      }}
+      onKeyDown={(event) => {
+        const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+        if (event.key === "Enter") setDraft(null);
+        if (!step) return;
+        event.preventDefault();
+        setDraft(null);
+        onChange(value + step * (event.shiftKey ? 10 : 1));
+      }}
+      onBlur={() => setDraft(null)}
+      style={{ width: `${Math.max(3, (draft ?? String(value)).length) + 1}ch` }}
+      className="-my-1 h-7 rounded-md bg-secondary text-center text-base tabular-nums outline-ring focus:outline-2 md:text-label"
+    />
   );
 }
 
@@ -50,26 +93,38 @@ export function Pill({ name, value, text, checked, onPick }: { name: string; val
   return (
     <label className="relative cursor-pointer">
       <input type="radio" name={name} value={value} checked={checked} onChange={onPick} className="peer absolute inset-0 opacity-0" />
-      <span className="flex h-11 items-center rounded-full px-3.5 text-muted-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:text-foreground md:h-9">{text}</span>
+      <span className="flex h-11 items-center rounded-full px-3 text-muted-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:text-foreground md:h-9">{text}</span>
     </label>
   );
 }
 
-/** The name and the number over a slider. `aside` is what sits at the end of it. */
-export function Line({ id, htmlFor, name, back, shown, aside }: { id?: string; htmlFor?: string; name: string; back?: React.ReactNode; shown: string; aside?: React.ReactNode }) {
+interface LineProps {
+  id?: string;
+  htmlFor?: string;
+  name: string;
+  back?: React.ReactNode;
+  /** The number, in words. */
+  shown: string;
+  /** Takes the place of the number. */
+  typed?: React.ReactNode;
+  /** What sits at the end of it. */
+  aside?: React.ReactNode;
+}
+
+/** The name and the number over a slider. */
+export function Line({ id, htmlFor, name, back, shown, typed, aside }: LineProps) {
   const Name = htmlFor ? "label" : "span";
   return (
     <div className={cn("flex items-center gap-1 text-label", aside ? "-mb-3 h-7 max-lg:-mb-1" : "-mb-2")}>
       <Name id={id} htmlFor={htmlFor} className="mr-auto">{name}</Name>
       {back}
-      <output htmlFor={htmlFor} className="text-muted-foreground tabular-nums">{shown}</output>
+      {typed ?? <output htmlFor={htmlFor} className="text-muted-foreground tabular-nums">{shown}</output>}
       {aside}
     </div>
   );
 }
 
-interface SliderProps {
-  name: string;
+interface SliderProps extends Pick<LineProps, "name" | "back" | "typed" | "aside"> {
   min: number;
   max: number;
   step: number;
@@ -79,18 +134,16 @@ interface SliderProps {
   home?: number | null;
   /** What it says, if that is not the number itself. */
   shown?: string;
-  back?: React.ReactNode;
-  aside?: React.ReactNode;
   onChange: (value: number) => void;
 }
 
-export function Slider({ name, min, max, step, value, home = null, shown = String(value), back, aside, onChange }: SliderProps) {
+export function Slider({ name, min, max, step, value, home = null, shown = String(value), back, typed, aside, onChange }: SliderProps) {
   const id = React.useId();
   const byHand = React.useRef(false);
   const share = (n: number) => (n - min) / (max - min);
   return (
     <div>
-      <Line htmlFor={id} name={name} back={back} shown={shown} aside={aside} />
+      <Line htmlFor={id} name={name} back={back} shown={shown} typed={typed} aside={aside} />
       <div className="relative">
         {home !== null && <span aria-hidden className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted-foreground" style={{ left: `calc(0.5625rem + (100% - 1.125rem) * ${share(home)})` }} />}
         <input

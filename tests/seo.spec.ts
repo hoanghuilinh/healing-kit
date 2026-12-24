@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 import sets from "../data/sets.json" with { type: "json" };
 import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
+import { mixCode, readMix } from "../lib/mix";
+import { writeMix } from "../lib/mix-link";
 import { readFollow, readMotion, writeMotion } from "../lib/motion";
 
 const pages = ["", "/components", "/shaders", "/shaders/mix", "/sets", ...sets.map(({ slug }) => `/sets/${slug}`), "/docs", "/changelog", ...catalog.map(({ slug }) => `/components/${slug}`), ...shaders.map(({ id }) => `/shaders/${id}`)];
@@ -57,4 +59,21 @@ test("llms.txt: chuyển động viết mẫu trên link thì trang đọc đư�
     expect(writeMotion(motion)).toBe(text);
     expect(motion).toEqual(new Function(`return ${code}`)());
   }
+});
+
+test("llms.txt: mọi ví dụ cho Mixer đều được trang hiểu trọn vẹn, và đoạn code đi kèm đúng như trang viết ra", () => {
+  const text = readFileSync("out/llms.txt", "utf8");
+  const list = text.slice(text.indexOf("More for a mix:"), text.indexOf("Most numbers can move"));
+  const links = [...list.matchAll(/`((?:\d\.\w+|tone)=[^`]*)`/g)].map(([, link]) => link);
+  expect(links).toHaveLength(9);
+  for (const link of links) {
+    // Lớp làm mask phải tự vẽ ra gì đó, nên thế chỗ hiệu ứng bằng một hình.
+    const stack = `image-texture.radial-gradient.${link.includes("mask") ? "circle" : "blur"}.group`;
+    const kept = writeMix(readMix(new URLSearchParams(`mix=${stack}&${link}`)));
+    for (const [key, value] of new URLSearchParams(link)) expect(kept.get(key), link).toBe(value);
+  }
+  const code = (mix: string) => mixCode(readMix(new URLSearchParams(mix))).map((piece) => piece.text).join("").replace(/\s+/g, " ");
+  const circle = code("mix=circle&1.radius=120px&1.center=24px+24px&1.origin=top-left");
+  for (const props of ['radius="120px"', 'origin="top-left" center={{ x: "24px", y: "24px" }}']) for (const place of [circle, text]) expect(place).toContain(props);
+  for (const [form, props] of [["svg", 'type: "svg", svgUrl: "/your-logo.svg"'], ["mesh3D", 'type: "mesh3D", meshUrl: "/your-model.glb"']]) for (const place of [code(`mix=chrome&1.shape=${form}`), text]) expect(place).toContain(props);
 });

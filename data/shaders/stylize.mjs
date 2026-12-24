@@ -70,7 +70,6 @@ export default {
       <DropShadow color="#6b2a12" distance={0.07} angle={125} blur={9} intensity={0.6} {...look}>
         <Flower color="#fff6e6" radius={0.4} sides={9} innerRatio={0.6} />
       </DropShadow>`,
-    mixer: { bg: "#f0c9a4", layers: `<Flower color="#fff6e6" radius={0.4} sides={9} innerRatio={0.6} /><DropShadow {...look} />` },
   },
   Engraving: {
     kind: "banknote engraving",
@@ -221,8 +220,6 @@ export default {
       <Arc color="#ffb35c" radius={0.34} aperture={14} rotation={{ type: "auto-animate", mode: "loop", outputMin: 0, outputMax: 360, speed: 1, easing: "linear" }} />
       <Arc color="#ff5e4d" radius={0.22} aperture={18} rotation={{ type: "auto-animate", mode: "loop", outputMin: 360, outputMax: 0, speed: 1.4, easing: "linear" }} />
       <TimeTrail trailLength={1.6} diffusion={0.6} zoom={1.006} {...look} />`,
-    // Hai cung tròn ở trên tự quay, mà địa chỉ của Mixer không viết được chuyển động. Đàn chim thì tự bay.
-    mixer: { layers: `<Boids colorA="#ff5e4d" colorB="#ffb35c" agentShape="dot" count={400} size={1.6} speed={2.4} /><TimeTrail {...look} />` },
   },
   VHS: {
     kind: "worn VHS tape",

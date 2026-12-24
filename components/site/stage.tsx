@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowsExpandDiagonalIcon, RefreshClockwiseIcon } from "@healing-icons/react";
 
+import type { Frame } from "@/lib/pixels";
 import { cn } from "@/lib/utils";
 
 import { whenIdle } from "./load";
@@ -28,6 +29,8 @@ interface StageProps {
   width: string;
   onWidth: (width: string | null) => void;
   onReport?: (report: StageReport) => void;
+  /** Says how large the page in the frame is, to itself. */
+  onSize?: (size: Frame) => void;
   /** Drawn over the frame. */
   over?: React.ReactNode;
   /** Lies over the frame too, and may reach a little past its edges. */
@@ -48,14 +51,16 @@ interface StageProps {
 }
 
 /** The frame where one piece runs: it can be resized, started over and shown full screen. */
-export function Stage({ title, src, alone = src, still, until = "ready", orders, width, onWidth, onReport, over, grip, post, left, tools, stays, low, shielded, stuck }: StageProps) {
+export function Stage({ title, src, alone = src, still, until = "ready", orders, width, onWidth, onReport, onSize, over, grip, post, left, tools, stays, low, shielded, stuck }: StageProps) {
   const wall = React.useRef<HTMLDivElement>(null);
+  const box = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
   const [awake, setAwake] = React.useState(false);
   const [ready, setReady] = React.useState(false);
   const [arrived, setArrived] = React.useState(false);
   const shown = arrived && !stuck;
   const [room, setRoom] = React.useState(0);
+  const [tall, setTall] = React.useState(0);
   const [dragging, setDragging] = React.useState(false);
 
   const heard = React.useEffectEvent((event: MessageEvent<StageReport>) => {
@@ -65,8 +70,13 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
     onReport?.(event.data);
   });
   React.useEffect(() => {
-    const resize = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
-    resize.observe(wall.current!);
+    const [outside, inside] = [wall.current!, box.current!];
+    const resize = new ResizeObserver(() => {
+      setRoom(outside.clientWidth);
+      setTall(inside.clientHeight);
+    });
+    resize.observe(outside);
+    resize.observe(inside);
     window.addEventListener("message", heard);
     // The picture is already there. The live demo loads once the page itself has settled.
     const stop = whenIdle(() => setAwake(true), 1200);
@@ -91,6 +101,11 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
   const fixed = Boolean(Number(width)) && room > 0;
   const scale = fixed ? Math.min(1, room / asked) : 1;
   const wide = fixed ? asked * scale : room;
+  const tell = React.useEffectEvent((size: Frame) => onSize?.(size));
+  const [inner, deep] = [fixed ? asked : room, Math.round(tall / scale)];
+  React.useEffect(() => {
+    if (inner && deep) tell({ width: inner, height: deep });
+  }, [inner, deep]);
   const resizeTo = (next: number) => onWidth(next >= room - 8 ? null : String(Math.round(Math.max(280, next))));
 
   return (
@@ -98,7 +113,7 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
       <div aria-hidden className={cn("spotlight pointer-events-none absolute -inset-x-[12%] -top-[20%] bottom-[-4%]", stays && "max-lg:hidden")} />
       <div ref={wall} className={cn("relative", stays && "max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:-mx-5 max-lg:md:-mx-10")}>
         <div className={cn("relative mx-auto bg-card shadow-work", low ? "h-[46svh] min-h-56" : "h-[min(38rem,72svh)] min-h-88", stays ? "max-lg:h-[36svh] max-lg:min-h-44" : "max-lg:h-[min(30rem,62svh)]")} style={{ width: fixed ? wide : undefined }}>
-          <div className={cn("absolute inset-0 overflow-hidden rounded-[3px]", stays && "max-lg:rounded-none")}>
+          <div ref={box} className={cn("absolute inset-0 overflow-hidden rounded-[3px]", stays && "max-lg:rounded-none")}>
             {!shown && still}
             <iframe ref={screen} title={`${title} preview`} src={awake ? src : undefined} allow="clipboard-write; camera" className={cn("absolute top-0 left-0 max-w-none origin-top-left transition-opacity duration-200", !shown && "opacity-0", (dragging || shielded) && "pointer-events-none")} style={{ width: fixed ? asked : "100%", height: `${100 / scale}%`, transform: scale < 1 ? `scale(${scale})` : undefined }} />
             {over}

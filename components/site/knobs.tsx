@@ -1,39 +1,47 @@
 "use client";
 
 import * as React from "react";
-import { UploadIcon, PlusIcon, TrashIcon } from "@healing-icons/react";
+import { PlusIcon, TrashIcon, UploadIcon } from "@healing-icons/react";
 
 import { alphaOf, colorAt, inOrder, solid } from "@/lib/colors";
-import { placeOf, readColor, same, type Control, type Point, type Shape, type Stop, type Value } from "@/lib/controls";
-import { isMotion, startFollow, steer, waysOf, type Follow, type Lean, type Swing } from "@/lib/motion";
-import { paramsOf, shapeOf, shapesLike, SVG_SHAPES, trackOf } from "@/lib/shapes";
+import { MOST_LIGHTS, nameOf, placed, placeOf, readColor, same, type Control, type Light, type Place, type Point, type Shape, type Stop, type Value } from "@/lib/controls";
+import { isMotion, startFollow, type Drive, type Follow, type Lean, type Swing } from "@/lib/motion";
+import { bare, each, FRAME, inPixels, insetOf, isInset, measured, toParts, toPixels, type Ground, type Inset, type Ruler } from "@/lib/pixels";
+import { canRun, fileOf, paramsOf, shapeOf, shapesFor, trackOf } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
-import { field, Head, inside, Menu, percent, Pill, PutBack, round } from "./knob-parts";
-import { Dial, MotionButton, Trail } from "./motion-knobs";
+import { field, Head, inside, Menu, percent, Pill, PutBack, round, RulerButton, Slider, Typed } from "./knob-parts";
+import { Dial, EMPTY, MotionButton, Trail } from "./motion-knobs";
+import { useOwnFiles } from "./own-files";
 import { Pictures } from "./pictures";
 
 type Of<T extends Control["type"]> = Extract<Control, { type: T }>;
-/** An SVG the visitor chose. It never leaves their browser. */
-export interface OwnFile {
-  name: string;
-  url: string;
-}
 export interface KnobProps {
   control: Control;
   value: Value;
   onChange: (value: Value) => void;
   /** Says which point is under the pointer or the keyboard, so the picture can show where it is. */
   onHold?: (prop: string | null) => void;
-  logo?: OwnFile;
-  onLogo?: (file: OwnFile) => void;
   /** Numbers and places can be set in motion here. */
   moves?: boolean;
+  /** How large the frame is, and from which edge of it this shader is placed. */
+  ground?: Ground;
+  /** The surface has no grain right now, so turning a ball shows nothing. */
+  smooth?: boolean;
 }
 
-export const nameOf = ({ label, prop }: Control) => label ?? prop.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).replace(/ ./g, (c) => c.toLowerCase());
-
 export function Knob(props: KnobProps) {
+  const { note } = props.control;
+  if (!note) return <Setting {...props} />;
+  return (
+    <div>
+      <Setting {...props} />
+      <p className="pb-2 text-label text-pretty text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+
+function Setting(props: KnobProps) {
   const { control, value, moves, onChange } = props;
   const id = React.useId();
   const name = nameOf(control);
@@ -41,9 +49,11 @@ export function Knob(props: KnobProps) {
 
   switch (control.type) {
     case "range": {
-      const { unit } = control;
+      const { unit, px } = control;
       const say = control.percent ? percent : unit ? (n: number) => `${n} ${unit}` : undefined;
-      return <Dial name={name} track={control} value={value as number | Swing | Lean | null} home={control.default} say={say} back={back} moves={moves && !control.still && !control.preview} onChange={onChange} />;
+      const rest = { name, moves: moves && !control.still && !control.preview, sources: control.sources };
+      if (px && px !== "edge") return <Length {...props} {...rest} control={control} by={px} back={back} />;
+      return <Dial {...rest} track={control} value={value as Run | null} home={control.default} say={say} back={back} onChange={onChange} />;
     }
     case "switch":
       return (
@@ -74,19 +84,25 @@ export function Knob(props: KnobProps) {
         </div>
       );
     case "point":
-      return <Pad {...props} id={id} name={name} back={back} control={control} value={value as Point | Follow} />;
+      return <Pad {...props} id={id} name={name} back={back} control={control} value={value as Place} />;
     case "stops":
       return <Stops id={id} name={name} back={back} value={value as Stop[] | null} onChange={onChange} />;
     case "shape":
     case "form":
       return <Shapes {...props} id={id} name={name} back={back} control={control} value={value as Shape} />;
+    case "lights":
+      return <Lights {...props} id={id} name={name} back={back} control={control} value={value as Light[]} />;
     case "picture":
+    case "video":
       return (
         <div className="py-1.5 text-label">
           <Head name={name} back={back} />
-          <Pictures all value={String(value)} onPick={onChange} className="mt-1 -ml-1 flex-wrap" />
+          <Pictures all what={control.type} value={String(value)} onPick={onChange} className="mt-1 -ml-1 flex-wrap" />
         </div>
       );
+    // The Mixer, which knows the other layers, turns this into a list of them.
+    case "layer":
+      return null;
     default:
       return control.type === "select" && control.labels && !fits(control) ? (
         <div className="py-1.5 text-label">
@@ -99,6 +115,22 @@ export function Knob(props: KnobProps) {
         <Choices id={id} name={name} back={back} control={control} value={value} onChange={onChange} />
       );
   }
+}
+
+type Run = number | Swing | Lean | Drive;
+/** A number that says how long something is: a part of the frame, or so many pixels. */
+function Length({ control, by, value, ground = FRAME, back, onChange, ...rest }: Omit<KnobProps, "control"> & Pick<React.ComponentProps<typeof Dial>, "name" | "moves" | "sources" | "back"> & { control: Of<"range">; by: Ruler }) {
+  const { step, default: home, whole } = control;
+  const on = inPixels(value);
+  const pixels = (n: number) => toPixels(by, n, ground);
+  const ruler = value !== null && <RulerButton name={rest.name} on={on} onClick={() => onChange(on ? each(bare(value), (n) => round(toParts(by, n, ground), step)) : measured(each(value as Run, pixels)))} />;
+  const head = <>{back}{ruler}</>;
+  if (!on) return <Dial {...rest} track={control} value={value as Run | null} home={home} back={head} onChange={onChange} />;
+  const now = bare(value);
+  const unit = whole ? `px ${whole}` : "px";
+  const [min, max] = [pixels(control.min), pixels(control.max)].sort((a, b) => a - b);
+  const most = Math.max(max, ...(typeof now === "number" ? [now] : [now.outputMin, now.outputMax]));
+  return <Dial {...rest} track={{ prop: control.prop, min, max: most, step: 1 }} value={now} home={typeof home === "number" ? pixels(home) : null} say={(n) => `${n} ${unit}`} unit={unit} back={head} onChange={(next) => onChange(measured(next))} />;
 }
 
 /** Few and short options lie side by side, anything longer goes into a menu. */
@@ -158,60 +190,159 @@ function ColorField({ id, name, value, onChange }: { id: string; name: string; v
   );
 }
 
-function Pad({ id, name, back, control, value, moves, onChange, onHold }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"point">; value: Point | Follow }) {
-  const held = React.useRef(false);
-  const follow = isMotion(value) ? value : null;
-  const at = placeOf(value);
-  const home = placeOf(control.default);
-  const hold = (on: boolean) => onHold?.(on ? control.prop : null);
-  const put = (next: Point) => onChange(follow ? steer(follow, waysOf(follow), next) : next);
+type Named = Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode };
+
+/** What an arrow key does to a place. */
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+interface Dot {
+  name: string;
+  at: Point;
+  /** Follows the pointer. */
+  follows: boolean;
+  color?: string;
+}
+/** The dots keep this far from the edges, so that one in a corner of the frame is still whole. */
+const EDGE = 12;
+const along = (n: number) => `calc(${EDGE}px + ${inside(n)} * (100% - ${EDGE * 2}px))`;
+/** A small picture of the frame with the places on it. The one that was pressed last is the one that moves. */
+function Board({ label, dots, on, home, onPick, onPut, onHold }: { label: string; dots: Dot[]; on: number; home?: Point; onPick?: (dot: number) => void; onPut: (to: Point, dot: number) => void; onHold?: (dot: number | null) => void }) {
+  const held = React.useRef(-1);
+  const { x, y } = dots[on].at;
   const move = (event: React.PointerEvent) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const catchOn = (n: number, on: number) => (Math.abs(n - on) < 0.025 ? on : Math.abs(n - 0.5) < 0.025 ? 0.5 : round(n));
-    put({ x: catchOn(inside((event.clientX - box.left) / box.width), home.x), y: catchOn(inside((event.clientY - box.top) / box.height), home.y) });
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    const catchOn = (n: number, on?: number) => (on !== undefined && Math.abs(n - on) < 0.025 ? on : Math.abs(n - 0.5) < 0.025 ? 0.5 : round(n));
+    onPut({ x: catchOn(inside((event.clientX - left - EDGE) / (width - EDGE * 2)), home?.x), y: catchOn(inside((event.clientY - top - EDGE) / (height - EDGE * 2)), home?.y) }, held.current);
   };
+  return (
+    <div
+      role="group"
+      aria-labelledby={label}
+      className="relative mt-1.5 h-24 cursor-crosshair touch-none overflow-hidden rounded-lg bg-secondary outline-offset-2 outline-ring has-focus-visible:outline-2"
+      onPointerEnter={() => onHold?.(on)}
+      onPointerLeave={() => held.current < 0 && onHold?.(null)}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+        const off = dots.map(({ at }) => Math.hypot(event.clientX - left - EDGE - inside(at.x) * (width - EDGE * 2), event.clientY - top - EDGE - inside(at.y) * (height - EDGE * 2)));
+        const near = off.indexOf(Math.min(...off));
+        // Among several, one has to be hit to be taken. Anywhere else the open one comes along.
+        held.current = off[near] < 16 ? near : on;
+        onPick?.(held.current);
+        onHold?.(held.current);
+        if (dots.length === 1 || off[near] >= 16) move(event);
+      }}
+      onPointerMove={(event) => held.current >= 0 && move(event)}
+      onPointerUp={() => (held.current = -1)}
+      onLostPointerCapture={(event) => {
+        held.current = -1;
+        if (event.pointerType !== "mouse") onHold?.(null);
+      }}
+      onKeyDown={(event) => {
+        const step = ARROWS[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const by = event.shiftKey ? 0.1 : 0.01;
+        onPut({ x: round(x + step[0] * by), y: round(y + step[1] * by) }, on);
+      }}
+    >
+      <span aria-hidden className="absolute inset-y-0 w-px bg-input" style={{ left: along(x) }} />
+      <span aria-hidden className="absolute inset-x-0 h-px bg-input" style={{ top: along(y) }} />
+      {dots.map(({ at, follows, color }, i) => (
+        <span key={i} aria-hidden className={cn("absolute -translate-1/2 rounded-full ring-secondary", color ? "border-3 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.35)]" : cn("ring-4", follows ? "border-2 border-foreground bg-secondary" : "bg-foreground"), i === on ? "z-1 size-4.5" : "size-3.5", color && i === on && "size-6")} style={{ left: along(at.x), top: along(at.y), background: color }} />
+      ))}
+      {(["x", "y"] as const).map((axis) => (
+        <input key={axis} type="range" min={-1} max={2} step={0.01} value={dots[on].at[axis]} aria-label={`${dots[on].name}, ${axis === "x" ? "left to right" : "top to bottom"}`} aria-valuetext={percent(dots[on].at[axis])} onChange={(event) => onPut({ x, y, [axis]: Number(event.target.value) }, on)} onFocus={() => onHold?.(on)} onBlur={() => onHold?.(null)} className="sr-only" />
+      ))}
+    </div>
+  );
+}
+const FollowButton = ({ name, value, onChange }: { name: string; value: Point | Follow; onChange: (value: Point | Follow) => void }) => <MotionButton pointer name={name} on={isMotion(value)} onClick={() => onChange(isMotion(value) ? placeOf(value) : startFollow(value))} />;
+
+function Pad({ id, name, back, control, value, moves, ground = FRAME, onChange, onHold }: Named & { control: Of<"point">; value: Place }) {
+  const at = placeOf(value, ground);
+  const inset = isInset(value) ? value : null;
   return (
     <div className="py-1.5 text-label">
       <div className="flex items-center gap-1">
         <span id={id} className="mr-auto">{name}</span>
         {back}
+        {control.px && !isMotion(value) && <RulerButton name={name} on={Boolean(inset)} onClick={() => onChange(inset ? { x: round(at.x), y: round(at.y) } : insetOf(at, ground))} />}
+        {inset ? (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            {(["x", "y"] as const).map((axis) => <Typed key={axis} name={`${name}, ${axis === "x" ? "from the side" : "from the top or bottom"}`} value={parseFloat(inset[axis])} onChange={(n) => onChange({ ...inset, [axis]: `${n}px` } satisfies Inset)} />)}
+            px
+          </span>
+        ) : (
+          <output className="text-muted-foreground tabular-nums">{percent(at.x)}, {percent(at.y)}</output>
+        )}
+        {moves && !control.still && (inset ? EMPTY : <FollowButton name={name} value={value as Point | Follow} onChange={onChange} />)}
+      </div>
+      <Board label={id} dots={[{ name, at, follows: isMotion(value) }]} on={0} home={placeOf(control.default)} onPut={(to) => onChange(placed(value, to, ground))} onHold={(dot) => onHold?.(dot === null ? null : control.prop)} />
+      {inset && <p className="mt-1.5 text-pretty text-muted-foreground">{FROM[String(ground.origin)] ?? FROM.center}</p>}
+      {isMotion(value) && <Trail motion={value} onChange={onChange} />}
+    </div>
+  );
+}
+const corner = (name: string) => `How far it stays from the ${name} of the frame. Pick another one under Origin.`;
+const FROM: Record<string, string> = {
+  "top-left": corner("top left corner"),
+  "top-center": corner("top"),
+  "top-right": corner("top right corner"),
+  "center-left": corner("left edge"),
+  center: "How far it stays from the middle of the frame. Pick a corner under Origin.",
+  "center-right": corner("right edge"),
+  "bottom-left": corner("bottom left corner"),
+  "bottom-center": corner("bottom"),
+  "bottom-right": corner("bottom right corner"),
+};
+
+/** Where another light can go. */
+const SPOTS: Point[] = [0.2, 0.5, 0.8].flatMap((y) => [0.2, 0.5, 0.8].map((x) => ({ x, y })));
+const small = "grid size-9 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 max-lg:size-11";
+
+/** Lamps on one small picture of the frame. One of them is open: where it is, its color, how bright it is. */
+function Lights({ id, name, back, control, value, moves, onChange, onHold }: Named & { control: Of<"lights">; value: Light[] }) {
+  const [picked, pick] = React.useState(0);
+  const on = Math.min(picked, value.length - 1);
+  const light = value[on];
+  const title = `Light ${on + 1} of ${value.length}`;
+  const at = placeOf(light.position);
+  const put = (change: Partial<Light>, i = on) => onChange(value.map((one, n) => (n === i ? { ...one, ...change } : one)));
+  const add = () => {
+    // As far from the others as it can be.
+    const near = (spot: Point) => Math.min(...value.map(({ position }) => Math.hypot(placeOf(position).x - spot.x, placeOf(position).y - spot.y)));
+    onChange([...value, { ...light, position: SPOTS.reduce((best, spot) => (near(spot) > near(best) ? spot : best)) }]);
+    pick(value.length);
+  };
+  const remove = () => {
+    onChange(value.filter((_, n) => n !== on));
+    pick(Math.max(0, on - 1));
+  };
+  return (
+    <div className="py-1.5 text-label">
+      <div className="flex items-center gap-1">
+        <span id={id} className="sr-only">{name}</span>
+        <span className="mr-auto">{title}</span>
+        {back}
         <output className="text-muted-foreground tabular-nums">{percent(at.x)}, {percent(at.y)}</output>
-        {moves && !control.still && <MotionButton pointer name={name} on={Boolean(follow)} onClick={() => onChange(follow ? at : startFollow(at))} />}
+        {moves && <FollowButton name={`light ${on + 1}`} value={light.position} onChange={(position) => put({ position })} />}
       </div>
-      <div
-        role="group"
-        aria-labelledby={id}
-        className="relative mt-1.5 h-24 cursor-crosshair touch-none overflow-hidden rounded-lg bg-secondary outline-offset-2 outline-ring has-focus-visible:outline-2"
-        onPointerEnter={() => hold(true)}
-        onPointerLeave={() => !held.current && hold(false)}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          held.current = true;
-          hold(true);
-          move(event);
-        }}
-        onPointerMove={(event) => held.current && move(event)}
-        onPointerUp={() => (held.current = false)}
-        onLostPointerCapture={(event) => {
-          held.current = false;
-          if (event.pointerType !== "mouse") hold(false);
-        }}
-        onKeyDown={(event) => {
-          const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-          if (!step) return;
-          event.preventDefault();
-          const by = event.shiftKey ? 0.1 : 0.01;
-          put({ x: round(at.x + step[0] * by), y: round(at.y + step[1] * by) });
-        }}
-      >
-        <span aria-hidden className="absolute inset-y-0 w-px bg-input" style={{ left: `${inside(at.x) * 100}%` }} />
-        <span aria-hidden className="absolute inset-x-0 h-px bg-input" style={{ top: `${inside(at.y) * 100}%` }} />
-        <span aria-hidden className={cn("absolute size-4.5 -translate-1/2 rounded-full ring-4 ring-secondary", follow ? "border-2 border-foreground bg-secondary" : "bg-foreground")} style={{ left: `${inside(at.x) * 100}%`, top: `${inside(at.y) * 100}%` }} />
-        {(["x", "y"] as const).map((axis) => (
-          <input key={axis} type="range" min={-1} max={2} step={0.01} value={at[axis]} aria-label={`${name}, ${axis === "x" ? "left to right" : "top to bottom"}`} aria-valuetext={percent(at[axis])} onChange={(event) => put({ ...at, [axis]: Number(event.target.value) })} onFocus={() => hold(true)} onBlur={() => hold(false)} className="sr-only" />
-        ))}
+      <Board
+        label={id}
+        dots={value.map(({ position, color }, i) => ({ name: `Light ${i + 1}`, at: placeOf(position), follows: isMotion(position), color }))}
+        on={on}
+        onPick={pick}
+        onPut={(to, i) => put({ position: placed(value[i].position, to) }, i)}
+        onHold={(dot) => onHold?.(dot === null ? null : `${control.prop}.${dot}`)}
+      />
+      {isMotion(light.position) && <Trail motion={light.position} onChange={(position) => put({ position })} />}
+      <div className="flex items-center gap-1">
+        <button type="button" disabled={value.length >= MOST_LIGHTS} onClick={add} title="Add a light" aria-label="Add a light" className={cn(small, "-ml-2")}><PlusIcon size={16} /></button>
+        <button type="button" disabled={value.length < 2} onClick={remove} title="Remove this light" aria-label="Remove this light" className={cn(small, "mr-auto")}><TrashIcon size={16} /></button>
+        <label htmlFor={`${id}color`} className="sr-only">Color of light {on + 1}</label>
+        <ColorField id={`${id}color`} name={`Light ${on + 1}`} value={light.color} onChange={(color) => put({ color })} />
       </div>
-      {follow && <Trail motion={follow} onChange={onChange} />}
+      <div className="mt-2"><Slider name="Brightness" min={0} max={8} step={0.1} value={light.intensity} onChange={(intensity) => put({ intensity })} /></div>
     </div>
   );
 }
@@ -298,8 +429,8 @@ function Stops({ id, name, back, value, onChange }: { id: string; name: string; 
         ))}
       </div>
       <div className="flex items-center gap-1">
-        <button type="button" disabled={full} onClick={() => add(round(gap.at))} title="Add a color" aria-label="Add a color" className="-ml-2 grid size-9 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 max-lg:size-11"><PlusIcon size={16} /></button>
-        <button type="button" disabled={few} onClick={remove} title="Remove this color" aria-label="Remove this color" className="mr-auto grid size-9 place-items-center rounded-full hover:bg-secondary disabled:opacity-40 max-lg:size-11"><TrashIcon size={16} /></button>
+        <button type="button" disabled={full} onClick={() => add(round(gap.at))} title="Add a color" aria-label="Add a color" className={cn(small, "-ml-2")}><PlusIcon size={16} /></button>
+        <button type="button" disabled={few} onClick={remove} title="Remove this color" aria-label="Remove this color" className={cn(small, "mr-auto")}><TrashIcon size={16} /></button>
         <label htmlFor={`${id}color`} className="sr-only">Color {at + 1}</label>
         <ColorField id={`${id}color`} name={`Color ${at + 1}`} value={stop.color} onChange={(color) => change({ color })} />
       </div>
@@ -307,10 +438,13 @@ function Stops({ id, name, back, value, onChange }: { id: string; name: string; 
   );
 }
 
-function Shapes({ id, name, back, control, value, moves, onChange, logo, onLogo }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"shape" | "form">; value: Shape }) {
-  const kinds = Object.entries(shapesLike(value));
+const CHOOSE = { logo: { text: "Choose an SVG file", accept: ".svg,image/svg+xml" }, model: { text: "Choose a .glb file", accept: ".glb,.gltf,model/gltf-binary" } };
+
+function Shapes({ id, name, back, control, value, moves, smooth, onChange }: Named & { control: Of<"shape" | "form">; value: Shape }) {
+  const { files, bring } = useOwnFiles();
+  const what = fileOf(value)?.what;
+  const kinds = shapesFor(control);
   const start = shapeOf(control.default, value.type);
-  const own = shapesLike(value)[value.type].moves;
   return (
     <div className="py-1.5 text-label">
       <Head id={id} name={name} back={back} />
@@ -320,17 +454,27 @@ function Shapes({ id, name, back, control, value, moves, onChange, logo, onLogo 
           return list.length > 0 && <optgroup key={family} label={family}>{list.map(([type, kind]) => <option key={type} value={type}>{kind.label}</option>)}</optgroup>;
         })}
       </Menu>
-      {SVG_SHAPES.includes(value.type) && (
+      {what && (
         <label className="mt-2 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-input px-4 outline-offset-2 outline-ring hover:bg-secondary has-focus-visible:outline-2">
           <UploadIcon size={16} className="shrink-0" />
-          <span className="truncate">{logo ? logo.name : "Choose an SVG file"}</span>
-          <input type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(event) => event.target.files?.[0] && onLogo?.({ name: event.target.files[0].name, url: URL.createObjectURL(event.target.files[0]) })} />
+          <span className="truncate">{files[what]?.name ?? CHOOSE[what].text}</span>
+          <input
+            type="file"
+            accept={CHOOSE[what].accept}
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void bring(what, file);
+              // Choosing the same file once more, after it has been changed, counts too.
+              event.target.value = "";
+            }}
+          />
         </label>
       )}
       <div className="mt-3 space-y-1">
-        {paramsOf(value).map((param) => {
+        {paramsOf(value).filter(({ grain }) => !(grain && smooth)).map((param) => {
           const read = (shape: Shape) => (shape[param.key] ?? param.default) as number | Swing;
-          return <Dial key={`${value.type}${param.key}`} name={param.label} track={trackOf(param)} value={read(value)} home={read(start)} moves={moves && Boolean(own) && !param.still} onChange={(next) => onChange({ ...value, [param.key]: next })} />;
+          return <Dial key={`${value.type}${param.key}`} name={param.label} track={trackOf(param)} value={read(value)} home={read(start)} rest={param.default} moves={moves && canRun(value) && !param.still} onChange={(next) => onChange({ ...value, [param.key]: next })} />;
         })}
       </div>
     </div>
