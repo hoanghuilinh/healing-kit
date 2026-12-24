@@ -84,7 +84,9 @@ const galaxyDrift = defineShader({
       { scale: 0.5 },
     ),
   },
-  paint: wgsl`return vec4f(starfield(uv).rgb + mist(uv).rgb, 1.0);`,
+  paint: wgsl`
+    return vec4f(starfield(uv).rgb + mist(uv).rgb, 1.0);
+  `,
 });
 
 /** The props of the shader above. Add one up there and it is here too. */

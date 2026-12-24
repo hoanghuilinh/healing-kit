@@ -7,6 +7,7 @@ import { shaderRegistry } from "shaders/registry";
 
 import { attribute, literal, openTag } from "../lib/jsx.mjs";
 import { online, plainFile, starterFile } from "./shader-files.mjs";
+import { liveFile, readParts, readTries } from "./starter-live.mjs";
 import "./ts.mjs";
 
 const { encode, parse } = await import("../lib/controls.ts");
@@ -328,6 +329,8 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
 
   const source = (starter ? starterFile : look.file ?? plainFile)({ name, own, look, drawn, starter: starter && { ...starter, word: definition.props[look.says]?.default }, poster: posters[slug] });
   const { spots, params, tag } = readFile(source, name);
+  const live = starter && { ...readParts(`${name}.ts`, starter.code, source), file: liveFile(source, name[0].toLowerCase() + name.slice(1)) };
+  if (live) live.tries = readTries(name, look.tries, source, live.parts);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
   const fixed = stuck(definition);
   /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
@@ -362,7 +365,7 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
     ...(look.show ? { show: look.show } : {}),
-    ...(starter ? { origin: look.origin ?? name } : {}),
+    ...(starter ? { origin: look.origin ?? name, live } : {}),
     uses: [...source.matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => part),
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {

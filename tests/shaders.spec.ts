@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
@@ -163,6 +165,96 @@ test("núm chuyển động: bấm là chạy, bấm nữa là đứng yên đú
   await mark.click();
   expect((await still()).equals(before)).toBe(true);
   expect(list).toEqual([]);
+});
+
+const starters = Object.entries(JSON.parse(readFileSync("lib/generated/shader-details.json", "utf8")) as Record<string, { live?: { tries: { name: string }[] } }>).flatMap(([id, { live }]) => (live ? [{ id, tries: live.tries }] : []));
+/** Khung xem đã trả lời lần sửa gần nhất, và nói thế này. */
+const answer = async (page: Page, text: string | RegExp) => {
+  const said = page.locator("#live-said");
+  await expect(said).toHaveAttribute("aria-busy", "false", { timeout: 60_000 });
+  await expect(said).toContainText(text);
+};
+
+for (const { id, tries } of starters)
+  test(`sửa code ${id}: thay đổi mẫu nào cũng chạy, không lỗi`, async ({ page }) => {
+    const list = errors(page);
+    await page.setViewportSize({ width: 1024, height: 500 });
+    await page.goto(`/shaders/${id}?edit=1`);
+    expect(tries.length).toBeGreaterThan(2);
+    for (const { name } of tries) {
+      const button = page.getByRole("button", { name, exact: true });
+      await button.click();
+      await answer(page, /^Your version is running\. You changed line \d+\.$/);
+      await button.click();
+    }
+    await answer(page, /^Change any of the shaded lines/);
+    expect(list).toEqual([]);
+  });
+
+/** Khung xem trên trang, dạng điểm ảnh. */
+async function framed(page: Page) {
+  const { x, y, width, height } = (await page.locator("iframe").boundingBox())!;
+  return sharp(await page.screenshot({ clip: { x, y, width, height } })).removeAlpha().raw().toBuffer();
+}
+/** Hai ảnh khác nhau bao nhiêu phần trăm. */
+const apart = (a: Buffer, b: Buffer) => (100 * a.reduce((sum, value, i) => sum + Number(Math.abs(value - b[i]) > 8), 0)) / a.length;
+
+test("sửa code: gõ sai thì nói đúng dòng mà hình vẫn giữ, sửa lại là chạy; vòng lặp vô tận không treo trang", async ({ page }) => {
+  // Giảm chuyển động thì hình đứng yên, nên so được từng điểm.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.goto("/shaders/pill?edit=1");
+  const held = page.frameLocator("iframe").locator("[data-state=held]").first();
+  await expect(held).toBeAttached({ timeout: 60_000 });
+  const box = page.getByRole("textbox", { name: /^Shader code/ });
+  const original = await box.inputValue();
+  await page.waitForTimeout(400);
+  const before = await framed(page);
+
+  await box.fill(original.replace("sdRoundBox", "sdRoundBx"));
+  await answer(page, "Line 25: There is no function called sdRoundBx. Did you mean sdRoundBox? The picture shows the original.");
+  await expect(page.locator(".live .line[data-bad]")).toHaveCount(1);
+  await expect(box).toHaveAttribute("aria-invalid", "true");
+  expect(apart(before, await framed(page))).toBeLessThan(0.5);
+
+  await box.fill(original.replace("return d;", "return d + 0.05;"));
+  await answer(page, "Your version is running. You changed line 26.");
+  await expect(page.locator(".live .line[data-bad]")).toHaveCount(0);
+  await expect.poll(async () => apart(before, await framed(page)), { timeout: 20_000 }).toBeGreaterThan(5);
+
+  await box.fill(original.replace("return d;", "loop { }\nreturn d;"));
+  await answer(page, "Your version is running.");
+  await page.getByRole("button", { name: "Original", exact: true }).click();
+  await answer(page, "Change any of the shaded lines");
+  await expect.poll(async () => apart(before, await framed(page)), { timeout: 20_000 }).toBeLessThan(0.5);
+});
+
+test("sửa code: kéo một con số thì hình chạy theo, thả ra thì số ở trong code; link có code hỏng thì vẫn thấy hình gốc", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.goto("/shaders/dreamy-focus?edit=1");
+  await expect(page.frameLocator("iframe").locator("[data-state=held]").first()).toBeAttached({ timeout: 60_000 });
+  const box = page.getByRole("textbox", { name: /^Shader code/ });
+  await page.waitForTimeout(400);
+  const before = await framed(page);
+  const number = (await page.locator(".live .line span").filter({ hasText: /^0\.05$/ }).boundingBox())!;
+  await page.mouse.click(number.x + number.width / 2, number.y + number.height / 2);
+  const slider = page.getByRole("slider", { name: "Line 23" });
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await answer(page, "Your version is running. You changed line 23.");
+  await expect.poll(async () => apart(before, await framed(page)), { timeout: 20_000 }).toBeGreaterThan(1);
+  await expect(box).toHaveValue(/smoothstep\(0\.0, 0\.3/);
+  await page.keyboard.press("Escape");
+  await answer(page, "Your version is running. You changed line 23.");
+
+  await box.fill((await box.inputValue()).replace("mix(", "mxi("));
+  await answer(page, "Line 24: There is no function called mxi. Did you mean mix? The picture shows the last version that worked.");
+  await page.getByRole("button", { name: "Copy link to this version" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(page.getByText("Your version does not run yet, so the picture shows the original.")).toBeVisible({ timeout: 60_000 });
 });
 
 test("tường shader: rê chuột vào thì chạy, rời đi thì dừng", async ({ page }) => {

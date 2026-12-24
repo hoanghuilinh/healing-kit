@@ -1,7 +1,7 @@
 import type { Piece } from "./mix";
 
 // Tô màu code ngay trong trình duyệt, cho code vừa viết ra ở đó. Màu lấy đúng của shiki, bộ tô màu lúc build.
-const INKS: Record<string, [string, string]> = {
+export const INKS: Record<string, [string, string]> = {
   note: ["#59636E", "#9198A1"],
   text: ["#032563", "#ADDCFF"],
   word: ["#A0111F", "#FF9492"],

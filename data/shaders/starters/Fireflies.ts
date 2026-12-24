@@ -48,5 +48,7 @@ export default defineShader({
       { scale: 0.5 },
     ),
   },
-  paint: wgsl`return lights(uv);`,
+  paint: wgsl`
+    return lights(uv);
+  `,
 });

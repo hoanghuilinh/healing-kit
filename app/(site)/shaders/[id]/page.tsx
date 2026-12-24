@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PropsTable } from "@/components/site/props-table";
-import { ShaderBench } from "@/components/site/shader-bench";
+import { ShaderBench, StarterBench } from "@/components/site/shader-bench";
 import { ShaderCard } from "@/components/site/shader-card";
 import { StructuredData } from "@/components/site/structured-data";
 import { catalog } from "@/lib/catalog";
@@ -24,8 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ShaderPage({ params }: Props) {
   const shader = find((await params).id);
-  const { uses, controls, spots, tag, props, code, usage, usageTag, mix } = shaderDetail(shader.id);
-  const [codeHtml, usageHtml] = await Promise.all([highlight(code, spots, tag), highlight(usage, {}, usageTag)]);
+  const { uses, controls, spots, tag, props, code, usage, usageTag, mix, live } = shaderDetail(shader.id);
+  const [codeHtml, usageHtml] = await Promise.all([highlight(code, spots, tag, live?.parts), highlight(usage, {}, usageTag)]);
+  const Bench = live ? StarterBench : ShaderBench;
   const group = shaderGroups[shader.group];
   const same = shaders.filter((other) => other.group === shader.group && other.id !== shader.id);
   const common = (other: (typeof shaders)[number]) => other.tags.filter((word) => shader.tags.includes(word)).length;
@@ -34,7 +35,7 @@ export default async function ShaderPage({ params }: Props) {
   return (
     <main id="main" className="mx-auto max-w-[96rem] px-5 pb-32 md:px-10 lg:pt-8">
       <StructuredData data={shaderData(shader)} />
-      <ShaderBench
+      <Bench
         data={{
           entry: { ...shaderEntry(shader), slug: shader.slug, description: shader.description, groupTitle: group.title },
           facts: `WebGPU, ${shaderSize(shader.id)} plus an engine of about 300 KB that loads after the page`,
@@ -51,17 +52,18 @@ export default async function ShaderPage({ params }: Props) {
           usageTag,
           parts: uses.map((slug) => ({ slug, title: catalog.find((entry) => entry.slug === slug)!.title })),
           mix,
+          live,
         }}
       >
         <div className="space-y-6">
           <PropsTable name={`${shader.own}Props`} props={props} />
           <Moving controls={controls} />
         </div>
-      </ShaderBench>
+      </Bench>
 
       <p className="mt-6 max-w-2xl text-label text-muted-foreground">
         {shader.origin ? (
-          <>All of this shader is in the file, so any line of it is yours to change. It grew out of <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.origin}</a>, an example that Shader Effects Inc. wrote for their Shaders library. Both are MIT licensed.</>
+          <>All of this shader is in the file, so any line of it is yours to change, here or in your project. It grew out of <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.origin}</a>, an example that Shader Effects Inc. wrote for their Shaders library. Both are MIT licensed.</>
         ) : (
           <>The shader itself is <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.own.replace(/Shader$/, "")}</a> from the Shaders library by Shader Effects Inc. The file around it, the pictures and the settings were made for this kit. Both are MIT licensed.</>
         )}

@@ -191,7 +191,11 @@ write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\ne
 write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
 const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
-write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix }]))));
+write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix, live }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix, ...(live ? { live: { ir: live.ir, parts: live.parts, tries: live.tries } } : {}) }]))));
+/** Shader sửa được ngay trên trang: mỗi món thêm một bản mà mã shader lấy từ ô sửa code. */
+const edited = shaders.filter((s) => s.live);
+for (const { id, live } of edited) write(`lib/generated/live/${id}.tsx`, live.file);
+write("lib/generated/live-views.ts", `import dynamic from "next/dynamic";\n\nexport const liveViews = {\n${edited.map(({ id }) => `  ${JSON.stringify(id)}: dynamic(() => import("./live/${id}")),`).join("\n")}\n};\n`);
 
 write("lib/generated/layers.json", json(Object.fromEntries(layers.map(({ id, title, kind, group, tags, layer }) => [id, { title, kind, group, tags, ...layer }]))));
 // Mỗi lớp một file nhỏ: `import()` thẳng gói shaders thì Turbopack đưa về cả engine cùng mọi shader dù chồng chỉ có một lớp.
@@ -199,7 +203,7 @@ for (const { id, layer } of layers) write(`lib/generated/layers/${id}.ts`, `impo
 write("lib/generated/layer-views.ts", `export const layerViews = {\n${layers.map(({ id }) => `  ${JSON.stringify(id)}: () => import("./layers/${id}"),`).join("\n")}\n};\n`);
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.
-for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders], ["lib/generated/layers", ".ts", layers.map(({ id }) => ({ slug: id }))]])
+for (const [dir, ext, keep] of [["public/r", ".json", [...stable, ...shaders]], ["components/ui", ".tsx", catalog], ["registry/shaders", ".tsx", shaders], ["lib/generated/layers", ".ts", layers.map(({ id }) => ({ slug: id }))], ["lib/generated/live", ".tsx", edited.map(({ id }) => ({ slug: id }))]])
   for (const f of existsSync(path.join(ROOT, dir)) ? readdirSync(path.join(ROOT, dir)) : [])
     if (f.endsWith(ext) && !keep.some((c) => c.slug + ext === f)) {
       if (CHECK) stale.push(`${dir}/${f}`);

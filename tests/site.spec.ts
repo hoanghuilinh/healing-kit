@@ -5,7 +5,7 @@ import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import sets from "../data/sets.json" with { type: "json" };
 
-const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/ink-fall", "/shaders/bend?strength=swing+0.31+0.93", "/shaders/circle?center=follow+0.3+0.4+1+0.2", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/ink-fall", "/shaders/curtain?edit=1", "/shaders/bend?strength=swing+0.31+0.93", "/shaders/circle?center=follow+0.3+0.4+1+0.2", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
 
 for (const path of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -255,6 +255,132 @@ test("shader nhóm Starters: mã của hiệu ứng nằm ngay trong file, chỉ
   expect(code).toMatch(/<SoftGel[^>]*tint="#2f6fed"/);
   const shown = await page.locator("pre").first().innerText();
   expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+});
+
+/** Ô nhập của một đoạn mã shader, khi trang đang ở chế độ sửa. */
+const codeBox = (page: Page, part: string) => page.getByRole("textbox", { name: new RegExp(`^Shader code, ${part},`) });
+const pasted = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
+
+test("sửa code: gõ thì code copy và địa chỉ đổi theo, về bản gốc rồi lấy lại được, Done thì bản đã sửa vẫn còn", async ({ page }) => {
+  await page.goto("/shaders/pill");
+  await page.getByRole("button", { name: "Copy code" }).first().click();
+  const original = await pasted(page);
+  await page.getByRole("button", { name: "Edit the code" }).click();
+  const box = codeBox(page, "shape");
+  await expect(box).toBeFocused();
+  await expect(page.getByRole("button", { name: "Yours", exact: true })).toBeDisabled();
+
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("let e = 0.5 * d;");
+  const line = "    let e = 0.5 * d;\n";
+  await expect(box).toHaveValue(new RegExp(`height\\);\\n${line.trimEnd().replace("*", "\\*")}\\n    return d;$`));
+  await page.getByRole("button", { name: "Copy your version" }).click();
+  const mine = await pasted(page);
+  expect(mine).toContain(line);
+  expect(mine.replace(line, "")).toBe(original);
+
+  await page.getByRole("button", { name: "Original", exact: true }).click();
+  await expect(box).not.toHaveValue(/let e/);
+  await expect(page).not.toHaveURL(/code=/);
+  await page.getByRole("button", { name: "Yours", exact: true }).click();
+  await expect(box).toHaveValue(/let e/);
+  await expect(page).toHaveURL(/[?&]code=/);
+  await page.getByRole("button", { name: "Copy link to this version" }).click();
+  const link = await pasted(page);
+  expect(link).not.toContain("edit=");
+
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: "Edit the code" })).toBeFocused();
+  await expect(page).not.toHaveURL(/edit=/);
+  await expect(page.getByText("The command brings the original. To take your version, copy the code.")).toBeVisible();
+  // Mở link ở một trang khác: đủ bản đã sửa, dòng mới có đánh dấu.
+  await page.goto("about:blank");
+  await page.goto(link);
+  await page.getByRole("button", { name: "Copy your version" }).first().click();
+  expect(await pasted(page)).toBe(mine);
+  await expect(page.locator(".live .line[data-new]")).toHaveText(["    let e = 0.5 * d;"]);
+});
+
+test("sửa code: undo đi qua mọi đoạn, bằng phím và bằng nút; Tab đi tiếp chứ không bị giữ lại", async ({ page }) => {
+  await page.goto("/shaders/fireflies?edit=1");
+  const [move, paint] = [codeBox(page, "move"), codeBox(page, "paint")];
+  const [first, second] = [await move.inputValue(), await paint.inputValue()];
+  await move.focus();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.type("// one");
+  await paint.focus();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.type("// two");
+  await page.keyboard.press("Control+z");
+  await expect(paint).toHaveValue(second);
+  await page.keyboard.press("Control+z");
+  await expect(move).toHaveValue(first);
+  await expect(move).toBeFocused();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect(move).toHaveValue(/^\/\/ one/);
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect(paint).toHaveValue(/^\/\/ two/);
+
+  await codeBox(page, "seed").focus();
+  await page.keyboard.press("Tab");
+  await expect(move).toBeFocused();
+});
+
+test("sửa code: thay đổi mẫu bật tắt được, dòng đã sửa tay thì khoá lại; số nào cũng có thanh kéo và phím", async ({ page }) => {
+  await page.goto("/shaders/curtain?edit=1");
+  const box = codeBox(page, "cloth init");
+  const original = await box.inputValue();
+  const folds = page.getByRole("button", { name: "Narrow folds" });
+  await folds.click();
+  await expect(folds).toHaveAttribute("aria-pressed", "true");
+  await expect(box).toHaveValue(/cellUV\.x \* 75\.0/);
+  await folds.click();
+  await expect(box).toHaveValue(original);
+
+  // Bấm vào con số ở dòng thứ hai của đoạn.
+  const number = page.locator(".live .line span").filter({ hasText: /^0\.92$/ }).first();
+  const at = (await number.boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  const slider = page.getByRole("slider", { name: "Line 23" });
+  await expect(slider).toBeVisible();
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(box).toHaveValue(/\* 0\.93 \*/);
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect(box).toHaveValue(/\* 1\.84 \*/);
+  await page.keyboard.press("Escape");
+  await expect(slider).toBeHidden();
+  await expect(box).toBeFocused();
+
+  await box.fill(original.replace("30.0", "31.0"));
+  await expect(folds).toBeDisabled();
+});
+
+test("sửa code trên điện thoại: thay đổi mẫu không kéo trang đi, chạm số ra thanh kéo trước, chạm nữa mới gõ", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/shaders/cursor-heat");
+  await page.getByRole("button", { name: "Edit", exact: true }).last().tap();
+  const torch = page.getByRole("button", { name: "Torch in the dark" });
+  await torch.tap();
+  await expect(torch).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+
+  const box = codeBox(page, "effect");
+  const number = page.locator(".live .line span").filter({ hasText: /^0\.08$/ });
+  await number.evaluate((node) => node.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
+  const tap = async () => {
+    const at = (await number.boundingBox())!;
+    await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+  };
+  await tap();
+  await expect(page.getByRole("slider", { name: "Line 23" })).toBeVisible();
+  await expect(box).not.toBeFocused();
+  await tap();
+  await expect(box).toBeFocused();
+  await context.close();
 });
 
 test("núm chuyển động: một số tự chạy, đi theo con trỏ, rồi đứng yên ở chỗ cũ; link và code giữ đúng", async ({ page }) => {

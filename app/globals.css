@@ -276,6 +276,116 @@
   box-shadow: 2px 0 0 var(--foreground), -2px 0 0 var(--foreground);
 }
 
+/* Sửa code ngay trên trang. Mỗi dòng có số, và số đứng yên khi kéo ngang. */
+.numbered {
+  counter-reset: row;
+}
+.numbered code {
+  padding-left: 0;
+}
+.numbered .line::before {
+  counter-increment: row;
+  content: counter(row);
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 3.5rem;
+  margin-right: 0.75rem;
+  padding-right: 0.75rem;
+  background: var(--paper, var(--card));
+  color: var(--muted-foreground);
+  text-align: right;
+  user-select: none;
+}
+/* Thẻ JSX đã chỉnh nằm nhiều dòng trong một .line: đếm bù những dòng ấy. */
+.numbered .line::after {
+  counter-increment: row var(--more, 0);
+  content: "";
+}
+.live[data-editing] {
+  --paper: color-mix(in oklab, var(--secondary) 45%, var(--card));
+  --rule: var(--input);
+  background: var(--paper);
+  &:focus-within {
+    --rule: var(--ring);
+  }
+  & .line::before {
+    box-shadow: inset 2px 0 var(--rule);
+  }
+}
+.live .line[data-new] {
+  background: color-mix(in oklab, var(--secondary) 70%, transparent);
+  box-shadow: -0.5rem 0 color-mix(in oklab, var(--secondary) 70%, transparent), calc(-0.5rem - 2px) 0 var(--foreground);
+}
+.live[data-editing] .line[data-new] {
+  --rule: var(--foreground);
+  background: none;
+  box-shadow: none;
+  &::before {
+    color: var(--foreground);
+  }
+}
+.live[data-editing] .line[data-bad] {
+  --paper: color-mix(in oklab, var(--destructive) 16%, var(--card));
+  --rule: var(--destructive);
+  background: var(--paper);
+  &::before {
+    color: var(--destructive);
+  }
+}
+.live [data-over] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Chỗ vừa đổi sáng lên một lần rồi tắt. */
+.live-mark {
+  position: absolute;
+  inset-inline: 0 -1.25rem;
+  background: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  animation: live-mark 1.1s ease-out;
+}
+@keyframes live-mark {
+  from {
+    opacity: 0.22;
+  }
+}
+/* Ô nhập trong suốt nằm đúng trên lớp chữ đã tô màu. */
+.live-area {
+  position: absolute;
+  inset: 0 -1.25rem 0 4.25rem;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--foreground);
+  outline: none;
+  &::selection {
+    background: color-mix(in oklab, var(--ring) 40%, transparent);
+  }
+}
+/* iOS phóng to cả trang khi chữ trong ô nhập nhỏ hơn 16px, nên ở đây chữ 16px rồi thu lại cho khớp lớp dưới. */
+@media (pointer: coarse) {
+  .live-area {
+    inset: 0 auto auto 4.25rem;
+    width: calc((100% - 3rem) / 0.8125);
+    height: calc(100% / 0.8125);
+    font-size: 1rem;
+    line-height: calc(1.3125rem / 0.8125);
+    transform: scale(0.8125);
+    transform-origin: 0 0;
+  }
+}
+/* Safari trên iPhone chừa sẵn 3px ở mỗi bên trong textarea, và không cho bỏ. */
+@supports (-webkit-touch-callout: none) {
+  .live-area {
+    margin-left: calc(-3px * 0.8125);
+  }
+}
+
 .stage[data-tile] {
   cursor: pointer;
 }

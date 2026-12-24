@@ -58,7 +58,9 @@ const fireflies = defineShader({
       { scale: 0.5 },
     ),
   },
-  paint: wgsl`return lights(uv);`,
+  paint: wgsl`
+    return lights(uv);
+  `,
 });
 
 /** The props of the shader above, and the speed of its clock. Add one up there and it is here too. */

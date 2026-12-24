@@ -165,12 +165,13 @@ export function tuneTag(code: string, tag: Tag, tuned: Tuned): TagPiece[] {
   });
 }
 
-/** File component với giá trị đang chỉnh. */
-export function tuneSource(code: string, spots: Spots, tuned: Tuned, tag?: Tag) {
+/** File component với giá trị đang chỉnh. `more`: những chỗ khác trong file cũng đã đổi. */
+export function tuneSource(code: string, spots: Spots, tuned: Tuned, tag?: Tag, more: { at: [number, number]; text: string }[] = []) {
   const inTag = Object.fromEntries(Object.entries(tuned).filter(([prop]) => !(prop in spots)));
   const edits = Object.entries(tuned)
     .filter(([prop]) => prop in spots)
-    .map(([prop, value]) => ({ at: spots[prop], text: literal(value) }));
+    .map(([prop, value]) => ({ at: spots[prop], text: literal(value) }))
+    .concat(more);
   if (tag && Object.keys(inTag).length) edits.push({ at: tag.at, text: tuneTag(code, tag, inTag).map((piece) => piece.text).join("") });
   return edits.sort((a, b) => b.at[0] - a.at[0]).reduce((out, { at, text }) => out.slice(0, at[0]) + text + out.slice(at[1]), code);
 }

@@ -36,6 +36,18 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Vòng focus ôm đúng thứ đang cầm (núm kéo), không ôm cả vùng chạm 44px: vùng ấy đè lên dòng tên.
 - Hai núm không được trùng tên trong cùng một nhóm, và núm không có tác dụng thì bỏ (`idle` trong `data/shaders/`).
 
+## Sửa code trên trang (nhóm Starters)
+
+- Vào bằng "Edit the code" ngay dưới nút Copy, hoặc nút Edit trên thẻ code. Vào rồi thì khung xem và code đứng cạnh nhau, vừa một màn hình. Ra thì trang về như cũ, bản đã sửa vẫn còn.
+- Chỉ mã shader sửa được. Phần còn lại của file để đọc, và trông khác hẳn: không nền, không vạch lề.
+- Khung xem không bao giờ trống hay vỡ vì code gõ dở: bản mới chạy thử ở chỗ không ai thấy, chạy được mới lên khung.
+- Hỏng thì nói đủ ba điều: dòng nào, sai gì, và hình đang xem là bản chạy được gần nhất. Lời nói để người chưa quen WGSL cũng hiểu, không chép nguyên lời trình biên dịch.
+- Mỗi món có 3 đến 4 nút "Try a change": bấm là code đổi, dòng vừa đổi được cuộn tới và đánh dấu. Trên điện thoại code nằm dưới hàng nút, nên trang đứng yên và dòng trạng thái ghi số dòng để bấm tới. Người chưa biết WGSL bắt đầu từ đây.
+- Bấm vào một con số thì có thanh kéo. Kéo thì hình chạy theo liền, không chờ dịch lại.
+- Đường quay về luôn ở trước mắt: "Original code" đổi qua lại với bản của mình, undo đi qua mọi đoạn.
+- Copy code và link chia sẻ luôn là bản đã sửa. Lệnh cài chỉ mang được bản gốc thì nói rõ ngay cạnh nó.
+- Phím Tab vẫn để đi tiếp, không bị ô code giữ lại.
+
 ## Lưới
 
 - Ô lưới hiện ảnh tĩnh, chỉ chạy thật khi hover, focus hoặc vào giữa màn hình trên cảm ứng.

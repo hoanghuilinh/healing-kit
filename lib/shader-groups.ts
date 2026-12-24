@@ -19,7 +19,7 @@ export const shaderGroups = {
   blurs: { title: "Blurs", line: "Focus, motion and depth for any picture.", first: ["bokeh-blur", "zoom-blur", "diffuse-blur", "progressive-blur"] },
   color: { title: "Color", line: "Grade a picture the way a film lab would.", first: ["tritone", "duotone", "film-stock", "solarize"] },
   shapes: { title: "Shapes", line: "Clean geometry with a fill, a stroke and soft edges.", first: ["flower", "star", "crescent", "heart"] },
-  starters: { title: "Starters", line: "Short shaders with all of their code in the file. Change a line, or begin your own from one.", first: ["galaxy-drift", "curtain", "ink-fall", "fireflies", "logo-swarm", "break-and-mend", "glow-title", "pond-ripples"] },
+  starters: { title: "Starters", line: "Short shaders with all of their code in the file. Change a line right here and watch what it does, or begin your own from one.", first: ["galaxy-drift", "curtain", "ink-fall", "fireflies", "logo-swarm", "break-and-mend", "glow-title", "pond-ripples"] },
   utilities: { title: "Utilities", line: "Puts several layers in one, to treat them as a single thing.", first: [] as string[] },
 };
 export const groupKeys = Object.keys(shaderGroups) as ShaderGroup[];

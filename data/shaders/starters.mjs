@@ -1,4 +1,5 @@
 // Bố cục của nhóm Starters: mã shader nằm ở data/shaders/starters, mỗi file một cái, được chép nguyên vào file người dùng nhận về.
+// `tries`: các nút "Try a change" ở chỗ sửa code: tên nút, đoạn nào, thay chữ nào, bằng chữ nào. Đổi thì chạy thật và nhìn hình.
 // `origin`: tên trong thư mục packages/core/examples/agent của bản gốc, khi tên ở đây khác. `says`: thông số nào là chữ, để trình đọc màn hình đọc được.
 
 export default {
@@ -10,6 +11,11 @@ export default {
     src: "/art/arches.webp",
     bg: "bg-[#14110f]",
     layers: `<BreakAndMend {...look} />`,
+    tries: [
+      ["Light the cracks", "effect", "edge * 0.35 * k", "edge * 2.0 * k"],
+      ["Spin the shards", "effect", "(rnd.x - 0.5) * 2.5 * k", "(rnd.x - 0.5) * 12.0 * k"],
+      ["Leave it broken", "effect", "let k = easeInOut(sin(c.phase * 3.14159265));", "let k = 1.0;"],
+    ],
   },
   ClickRipples: {
     kind: "rings where you press",
@@ -19,6 +25,11 @@ export default {
     dark: false,
     bg: "bg-[#f3e2cb]",
     layers: `<ClickRipples color="#d8432c" width={0.012} fill={0.4} speed={0.25} {...look} />`,
+    tries: [
+      ["Diamond rings", "paint", "length((uv - e.xy) * vec2f(aspect, 1.0))", "dot(abs((uv - e.xy) * vec2f(aspect, 1.0)), vec2f(0.7))"],
+      ["Double rings", "paint", "abs(d));", "abs(abs(d) - 0.03));"],
+      ["Rainbow rings", "paint", "vec4f(color.rgb,", "vec4f(0.5 + 0.5 * cos(uv.xyx * 6.0 + vec3f(0.0, 2.0, 4.0)),"],
+    ],
   },
   CursorHeat: {
     kind: "glow that follows the pointer",
@@ -27,6 +38,11 @@ export default {
     scene: "pointer",
     src: "/art/night.webp",
     layers: `<CursorHeat strength={1} {...look} />`,
+    tries: [
+      ["Blue flame", "effect", "blackbody(h) * h", "vec3f(0.1, 0.5, 1.0) * h * h * 2.0"],
+      ["Torch in the dark", "effect", "child.rgb + ", "child.rgb * (0.08 + h * 1.6) + "],
+      ["Paint the color back", "effect", "child.rgb + blackbody(h) * h", "mix(vec3f(dot(child.rgb, vec3f(0.3, 0.6, 0.1))), child.rgb, min(h * 2.0, 1.0))"],
+    ],
   },
   Curtain: {
     kind: "picture on hanging cloth",
@@ -36,6 +52,12 @@ export default {
     bg: "bg-[#d9c7ae]",
     dark: false,
     layers: `<Curtain gather={0.3} wind={0.6} {...look} />`,
+    tries: [
+      ["Narrow folds", "cloth.init", "cellUV.x * 30.0", "cellUV.x * 75.0"],
+      ["Open the window", "cloth.step.1", "wind * noise3(vec3f(c.xy * 3.0, time * 0.3))", "wind * 5.0 * noise3(vec3f(c.xy * 3.0, time * 2.0))"],
+      ["Less gravity", "cloth.step.1", "0.9, breeze)", "0.25, breeze)"],
+      ["Harder light", "effect", "0.45 + 0.6 * max(", "0.1 + 1.1 * max("],
+    ],
   },
   DreamyFocus: {
     kind: "tilt shift blur",
@@ -43,6 +65,11 @@ export default {
     tags: ["tilt shift", "blur", "bloom", "miniature", "focus"],
     src: "/art/corner.webp",
     layers: `<DreamyFocus focus={0.62} {...look} />`,
+    tries: [
+      ["Focus on a circle", "effect", "abs(uv.y - focus)", "length((uv - vec2f(0.5, focus)) * vec2f(aspect, 1.0))"],
+      ["Focus on the pointer", "effect", "abs(uv.y - focus)", "abs(uv.y - pointer.y)"],
+      ["Blur the middle", "effect", "mix(child, soft(uv), band)", "mix(soft(uv), child, band)"],
+    ],
   },
   Fireflies: {
     kind: "fireflies in the dark",
@@ -52,12 +79,23 @@ export default {
     src: "/art/meadow.webp",
     warmup: 2500,
     layers: `<Fireflies size={0.7} blendMode="linearDodge" {...look} />`,
+    tries: [
+      ["Scare them off", "move", "(pointer - f.pos) * pull * 0.2", "(f.pos - pointer) * pull * 0.4"],
+      ["Circle the pointer", "move", "(pointer - f.pos) * pull * 0.2", "(pointer - f.pos + 2.0 * vec2f(f.pos.y - pointer.y, pointer.x - f.pos.x)) * pull * 0.4"],
+      ["Blink as one", "move", "sin(time * 3.0 + f32(index))", "sin(time * 3.0)"],
+      ["Many colors", "paint", "return lights(uv);", "return vec4f(lights(uv).r * (0.5 + 0.5 * cos(uv.xyx * 5.0 + vec3f(0.0, 2.0, 4.0))), 1.0);"],
+    ],
   },
   GalaxyDrift: {
     kind: "spiral galaxy",
     about: "Up to a hundred thousand stars in three arms, with clouds between them. The camera takes a few minutes to go once around.",
     tags: ["galaxy", "stars", "space", "particles", "3d"],
     layers: `<GalaxyDrift stars={80000} {...look} />`,
+    tries: [
+      ["Two arms", "helpers", "floor(hash11(id * 3.7) * 3.0) * 2.0944", "floor(hash11(id * 3.7) * 2.0) * 3.14159"],
+      ["Fly around it", "helpers", "t * 0.03", "t * 0.6"],
+      ["Puff it up", "helpers", "(0.06 + 0.3 * exp", "(1.2 + 0.3 * exp"],
+    ],
   },
   GlowTitle: {
     kind: "neon sign text",
@@ -67,6 +105,11 @@ export default {
     words: false,
     bg: "bg-[#120a1c]",
     layers: `<GlowTitle label={label} fontFamily="Pacifico" fontWeight={400} fontSize={0.28} tube="#ffd9ea" glow={50} {...look} />`,
+    tries: [
+      ["Let it breathe", "paint", "halo(uv).a;", "halo(uv).a * (0.75 + 0.25 * sin(time * 2.0));"],
+      ["Rainbow light", "paint", "color.rgb * soft", "(0.5 + 0.5 * cos(uv.xyx * 4.0 + time + vec3f(0.0, 2.0, 4.0))) * soft"],
+      ["Light it up left to right", "paint", "clamp(core + soft, 0.0, 1.0));", "clamp(core + soft, 0.0, 1.0)) * smoothstep(0.0, 0.1, fract(time * 0.25) * 1.5 - uv.x);"],
+    ],
   },
   InkFall: {
     kind: "ink dropped in water",
@@ -75,6 +118,12 @@ export default {
     dark: false,
     warmup: 5000,
     layers: `<InkFall water="#f6efe2" strength={2} gravity={1.6} drops={2.4} size={0.07} {...look} />`,
+    tries: [
+      ["Pour in one spot", "ink.inject", "vec2f(0.15 + hash11(id) * 0.7, 0.08)", "vec2f(0.5, 0.08)"],
+      ["Pour from the pointer", "ink.inject", "vec2f(0.15 + hash11(id) * 0.7, 0.08)", "pointer"],
+      ["Tilt the glass", "ink.forces", "vec2f(0.0, gravity * min(dye.a, 1.0) * 0.6)", "vec2f(0.5, 1.0) * gravity * min(dye.a, 1.0) * 0.6"],
+      ["Dark water", "paint", "mix(water.rgb, c.rgb,", "mix(vec3f(0.005, 0.006, 0.02), c.rgb * 1.5,"],
+    ],
   },
   InkTrail: {
     kind: "brush stroke that fades",
@@ -84,6 +133,11 @@ export default {
     dark: false,
     bg: "bg-[#efe6d6]",
     layers: `<InkTrail ink="#1d3fbf" fade={0.985} size={0.05} {...look} />`,
+    tries: [
+      ["Rainbow ink", "paint", "(ink.rgb * laid", "((0.5 + 0.5 * cos(time * 2.0 + vec3f(0.0, 2.0, 4.0))) * laid"],
+      ["Let it run down", "paint", "last(uv);", "last(uv - vec2f(0.0, 0.002));"],
+      ["Rise like smoke", "paint", "last(uv);", "last(uv + vec2f(sin(uv.y * 40.0 + time) * 0.001, 0.002));"],
+    ],
   },
   LogoSwarm: {
     kind: "words made of particles",
@@ -95,6 +149,11 @@ export default {
     bg: "bg-[#0b1022]",
     warmup: 2500,
     layers: `<LogoSwarm label={label} color="#ffb46b" brightness={1.6} pointSize={3.4} pushStrength={0.7} pushRadius={0.1} pull={5} {...look} />`,
+    tries: [
+      ["Many colors", "dust.draw", "color.rgb * brightness", "(0.5 + 0.5 * cos(p.pos.xyx * 8.0 + vec3f(0.0, 2.0, 4.0))) * brightness"],
+      ["Mixed sizes", "dust.draw", "pointSize * targetSize.y", "pointSize * (0.3 + 1.7 * fract(f32(index) * 0.618)) * targetSize.y"],
+      ["Stand it on a mirror", "paint", "let d = dust(uv);", "let d = dust(uv) + dust(vec2f(uv.x, 1.32 - uv.y)) * 0.25;"],
+    ],
   },
   Pill: {
     kind: "capsule shape",
@@ -107,6 +166,11 @@ export default {
       <Pill color="#d8472f" width={0.3} height={0.1} rotation={325} {...look} />
       <Pill color="#f6b54a" width={0.3} height={0.1} center={{ x: 0.64, y: 0.74 }} rotation={325} />
       <FilmGrain strength={0.3} />`,
+    tries: [
+      ["Hollow it out", "shape", "return d;", "return abs(d) - 0.02;"],
+      ["Square the ends", "shape", "height), height);", "height), 0.02);"],
+      ["Make it wavy", "shape", "sdRoundBox(p,", "sdRoundBox(p + vec2f(0.0, sin(p.x * 20.0) * 0.03),"],
+    ],
   },
   PondRipples: {
     kind: "ripples in water",
@@ -115,6 +179,11 @@ export default {
     scene: "pointer",
     src: "/art/cup.webp",
     layers: `<PondRipples intensity={0.06} shine={0.5} radius={0.6} decay={3} {...look} />`,
+    tries: [
+      ["Split the colors", "effect", "vec4f(bent.rgb + max", "vec4f(vec3f(textureSampleLevel(childTexture, childSampler, uv + s * intensity * 2.0, 0.0).r, bent.gb) + max"],
+      ["Blue water", "effect", "bent.rgb + max", "bent.rgb * vec3f(0.55, 0.85, 1.0) + max"],
+      ["Only the water", "effect", "bent.rgb + max", "vec3f(0.5 + s * 0.5, 0.6) + max"],
+    ],
   },
   RippleWarp: {
     kind: "rings running outward",
@@ -122,6 +191,11 @@ export default {
     tags: ["ripple", "rings", "warp", "water", "distortion"],
     src: "/art/blocks.webp",
     layers: `<RippleWarp amount={0.02} rings={36} {...look} />`,
+    tries: [
+      ["Twist it", "map", "uv + d / max(r, 1e-5)", "uv + vec2f(-d.y, d.x) / max(r, 1e-5)"],
+      ["Cut it like glass", "map", "sin(r * rings - time * 3.0)", "(fract((r * rings - time * 3.0) * 0.159) * 4.0 - 2.0)"],
+      ["Straight waves", "map", "let r = length(d);", "let r = abs(d.y);"],
+    ],
   },
   SoftGel: {
     kind: "shiny gel shape",
@@ -130,5 +204,10 @@ export default {
     dark: false,
     bg: "bg-[#f1e4d3]",
     layers: `<SoftGel tint="#ff5470" gloss={0.95} round={0.18} shape={{ type: "heartSDF", radius: 0.48 }} rotation={346} {...look} />`,
+    tries: [
+      ["Candy stripes", "surface", "tint.rgb * (diffuse + through)", "mix(tint.rgb, vec3f(1.0), step(0.0, sin((uv.x + uv.y) * 60.0)) * 0.8) * (diffuse + through)"],
+      ["Light it with the pointer", "surface", "vec3f(-0.4, -0.6, 0.7)", "vec3f((pointer - 0.5) * 2.0, 0.7)"],
+      ["Soap bubble", "surface", "tint.rgb * (diffuse + through)", "(0.5 + 0.5 * cos(n * 4.0 + vec3f(0.0, 2.0, 4.0))) * (diffuse + through)"],
+    ],
   },
 };

@@ -42,11 +42,14 @@ export interface ShaderDemoProps {
   /** Shows the picture without the shader, to compare. */
   original?: boolean;
   className?: string;
+  /** Drawn in place of the one in the kit. */
+  view?: View;
 }
 
 /** One shader with everything it takes to see it work: a picture, a second one to change to, a pointer that moves. */
-export function ShaderDemo({ id, look, picture, original, className }: ShaderDemoProps) {
-  const { View, src = "", to = "", scene, show } = scenes[id];
+export function ShaderDemo({ id, look, picture, original, className, view }: ShaderDemoProps) {
+  const { src = "", to = "", scene, show } = scenes[id];
+  const View = view ?? scenes[id].View;
   const box = React.useRef<HTMLDivElement>(null);
   const photo = picture ?? src;
   const empty = scene === "pointer" || scene === "press";
