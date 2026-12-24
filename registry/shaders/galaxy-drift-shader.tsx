@@ -7,7 +7,7 @@ import { fbm3, hash11 } from "shaders/std/wgsl";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYABIAPrVKnkmnJCKvMAgB4BaJZwDLpCHgEJPlpLSDYYq7AAD++b2yDKKdT3PgMkHsiOFbtI1C2kT7DpW/1aZr/dxTR9Iza0LNUL9xnHMAAA==";
 
 // Adapted from GalaxyDrift, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

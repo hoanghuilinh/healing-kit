@@ -8,7 +8,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQDG9CHfwI374mleMgqAAP70yNJpQUgu9U6C6Tz/FRJjxwu3frJj/2TOLz4HEaY9N2bm2lRN8zfLHK3sXu8FgAA=";
 
 // Adapted from InkTrail, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

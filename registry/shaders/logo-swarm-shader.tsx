@@ -8,7 +8,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABIAPrVMn0mnJKMhMAgA4BaJZwDE2CHfUUPxv9DZ4KgAAP73dNx08qu9zn3PHeFqGAo1z0QQfKYUmsuFXWjGqCQY1FSq8Tt9GLxDQv3+l7DtzVd/FyAAAAA=";
 
 // Adapted from LogoSwarm, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

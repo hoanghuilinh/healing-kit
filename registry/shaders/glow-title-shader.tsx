@@ -8,7 +8,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoYABIAPrVMn0mnJKKhMAgA4BaJZQC90CHgAZpYGo84ef3YAP74SU99L3n7gNG20KOmj8n8/HvzzBqHvYP/Yp6F8D+BiRdN73VFYdBXO8Daht0pkH73c/cnScthPA//eN7jri1VpZRQK6sjD4EQgAAA";
 
 // Adapted from GlowTitle, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

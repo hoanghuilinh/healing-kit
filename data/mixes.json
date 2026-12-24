@@ -1,17 +1,17 @@
 {
   "start": [
     { "id": "honey", "title": "Honey", "mix": "mix=hex-grid.spherize.reflective-plane&2.radius=0.8&3.height=0.86&bg=f7dfa6" },
+    { "id": "porthole", "title": "Porthole", "mix": "mix=circle.image-texture.ring.film-grain&1.radius=0.7&1.off=1&2.url=tide&2.mask=1&2.grow=0.8&2.beyond=mirror&3.color=f3d9a4&3.radius=0.38&3.thickness=0.05&4.strength=0.25&bg=123a44" },
     { "id": "reeds", "title": "Reeds", "mix": "mix=aurora.fluted-glass.film-grain&1.height=170&2.frequency=14&2.refraction=3.4&3.strength=0.12&bg=070a1c" },
     { "id": "riso", "title": "Riso", "mix": "mix=image-texture.halftone.paper&1.url=petals&2.frequency=60&2.misprint=0.004" },
     { "id": "gem", "title": "Cut gem", "mix": "mix=conic-gradient.glass.film-grain&1.stops=0b2a3c_0+1f7a8c_0.25+a9d6c9_0.45+fdf0d5_0.6+e8734a_0.8+0b2a3c_1&2.shape=gem3D&2.refraction=1.6&3.strength=0.12" },
-    { "id": "op-art", "title": "Op art", "mix": "mix=stripes.twirl.paper&1.colorA=111111&1.colorB=f5f1e8&1.density=14&2.intensity=2.6" },
+    { "id": "sunset", "title": "Sunset", "mix": "mix=linear-gradient.stripes.circle.film-grain&1.stops=2b1055_0+a83279_0.55+ff8c5a_1&1.start=0.5+0&1.end=0.5+1&2.colorA=ffffff&2.colorB=000000&2.density=8&2.balance=0.7&2.off=1&3.color=ffd166&3.radius=0.74&3.center=0.5+0.52&3.mask=2&3.maskType=luminance&4.strength=0.25" },
     { "id": "planet", "title": "Planet", "mix": "mix=marble.spherize.glow.floating-particles&1.colorA=b4552d&1.colorB=7a2e1c&1.colorC=f3d6a8&1.scale=1.6&2.radius=0.62&3.intensity=6&3.threshold=0.3&3.size=80&4.count=200&4.particleSize=1.5&4.particleColor=ffffff&4.speed=0.05&bg=07070d" },
-    { "id": "ribbon", "title": "Ribbon", "mix": "mix=stripes.form-3d.film-grain&1.colorA=c8323c&1.colorB=fff4e0&1.density=9&3.strength=0.08&bg=f3e6d2" },
     { "id": "neon", "title": "Neon", "mix": "mix=text.glow.film-grain&1.text=Stay%0Aa+while&1.color=ff6a5a&1.fontFamily=Unbounded&1.fontSize=0.17&1.center=0.5+0.42&2.intensity=10&2.threshold=0.3&2.size=70&3.strength=0.1&bg=100c16" },
+    { "id": "photo", "title": "Photo", "mix": "mix=image-texture.blur.solid-color.image-texture&1.url=tide&2.intensity=80&3.color=fffaf0&3.grow=0.67&3.turn=7&4.url=tide&4.grow=0.62&4.turn=7" },
     { "id": "knit", "title": "Knit", "mix": "mix=solid-color.flower.wool&1.color=24365e&2.color=f4c95d&3.intensity=1&3.scale=4" },
-    { "id": "etching", "title": "Etching", "mix": "mix=image-texture.engraving.paper&1.url=tide&2.style=line&2.frequency=110&2.inkColor=12305a&2.paperColor=f6efe0" },
-    { "id": "studio", "title": "Studio", "mix": "mix=studio-background.plastic.film-grain&1.color=f2c14e&1.fillColor=ffd98f&1.backColor=f08a3c&1.brightness=60&3.strength=0.1" },
-    { "id": "moss", "title": "Moss", "mix": "mix=flowing-gradient.dither&1.colorA=0a0a0a&1.colorB=444444&1.colorC=bbbbbb&1.colorD=ffffff&2.pixelSize=4&2.colorA=17301f&2.colorB=e6efb0&2.pattern=bayer8" }
+    { "id": "loupe", "title": "Loupe", "mix": "mix=image-texture.circle.halftone.ring&1.url=petals&2.radius=0.62&2.center=follow+0.5+0.5+1+0.2&2.off=1&3.frequency=34&3.mask=2&4.color=2b1d16&4.radius=0.32&4.thickness=0.016&4.center=follow+0.5+0.5+1+0.2" },
+    { "id": "studio", "title": "Studio", "mix": "mix=studio-background.plastic.film-grain&1.color=f2c14e&1.fillColor=ffd98f&1.backColor=f08a3c&1.brightness=60&3.strength=0.1" }
   ],
   "surprise": [
     "mix=mesh-gradient.glass.film-grain&1.stops=0b2a3c_0+1f7a8c_0.33+a9d6c9_0.67+fdf0d5_1&1.seed=12&2.shape=torus3D&2.refraction=1.4&3.strength=0.12",
@@ -55,6 +55,13 @@
     "mix=mesh-gradient.fluted-glass.film-grain&1.stops=3a0f1d_0+b3263e_0.33+f2857a_0.67+fde4d3_1&1.seed=31&2.frequency=16&2.refraction=3.8&3.strength=0.12",
     "mix=image-texture.film-stock.light-leak.film-grain&1.url=ridges&2.stock=portrait400&4.strength=0.25",
     "mix=image-texture.ascii&1.url=cup&2.cellSize=12&bg=0d0c0b",
-    "mix=image-texture.kaleidoscope.film-grain&1.url=blocks&2.segments=6&3.strength=0.12"
+    "mix=image-texture.kaleidoscope.film-grain&1.url=blocks&2.segments=6&3.strength=0.12",
+    "mix=stripes.twirl.paper&1.colorA=111111&1.colorB=f5f1e8&1.density=14&2.intensity=2.6",
+    "mix=stripes.form-3d.film-grain&1.colorA=c8323c&1.colorB=fff4e0&1.density=9&3.strength=0.08&bg=f3e6d2",
+    "mix=image-texture.engraving.paper&1.url=tide&2.style=line&2.frequency=110&2.inkColor=12305a&2.paperColor=f6efe0",
+    "mix=flowing-gradient.dither&1.colorA=0a0a0a&1.colorB=444444&1.colorC=bbbbbb&1.colorD=ffffff&2.pixelSize=4&2.colorA=17301f&2.colorB=e6efb0&2.pattern=bayer8",
+    "mix=text.plasma.film-grain&1.text=Hot&1.fontSize=0.68&1.off=1&2.mask=1&2.colorA=ffb347&2.colorB=d1264a&2.balance=50&3.strength=0.25&bg=fbe9d0",
+    "mix=image-texture.circle.blur&1.url=night&2.radius=0.62&2.softness=0.12&2.center=follow+0.5+0.5+1+0.2&2.off=1&3.mask=2&3.maskType=alphaInverted&3.intensity=70",
+    "mix=stripes.flower.checkerboard.film-grain&2.off=1&2.radius=0.44&3.mask=2&3.turn=20&3.grow=1.4&4.strength=0.2"
   ]
 }

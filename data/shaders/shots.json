@@ -1,6 +1,15 @@
 {
+  "break-and-mend": { "wait": 3200 },
   "chroma-flow": { "wait": 7000 },
+  "cursor-heat": { "frames": 130 },
+  "curtain": { "wait": 2600 },
+  "fireflies": { "wait": 3500 },
+  "ink-fall": { "frames": 480 },
+  "ink-trail": { "frames": 130 },
+  "logo-swarm": { "wait": 3500 },
+  "mix-loupe": { "frames": 70 },
   "pixel-sort": { "wait": 4500 },
+  "pond-ripples": { "frames": 110 },
   "smoke": { "wait": 9000 },
   "smoke-fill": { "wait": 6000 },
   "webcam-texture": { "wait": 2500 }

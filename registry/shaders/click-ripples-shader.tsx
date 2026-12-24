@@ -7,7 +7,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACwAwCdASoYABIAPrVMoEsnJCMhsBgIAOAWiWUAs4AVRJi7SBAUAAD+8NGY9FGLf6Hjfblb0vTDKS6XIZVft+CKdvNiCREBMQvH0XQglm4LlzIj9v8wAA==";
 
 // Adapted from ClickRipples, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

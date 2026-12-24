@@ -8,7 +8,7 @@ import { sdRoundBox } from "shaders/std/wgsl";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAADwBACdASoYABIAPrVQoUwnJKMiKAqo4BaJbAC1FwG/k8p8iOJWTJt4iS/+qUd3vgAA/vHR7Sf9e8jEKHhXb24Dgdew0dTOsAqhkODOzAuY+S3Z9mDV1iVw9WENQXobk7FRI2bnFZ4F/q8LL78xVuu5V7yabR+z6YFmxUu9A64IPpAPi0PscXySXo8Wvrc9f3B1oGL96kJ6Dqqv7ob2Bs9tWQAAAA==";
 
 // Adapted from Pill, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

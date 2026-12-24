@@ -7,7 +7,7 @@ import { hash11 } from "shaders/std/wgsl";
 import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoYABIAPrVMn0snJCKhqA1Q4BaJYwC06BDNzQ3PTHPgFuNJAAD+9hLSnMbcYMFfjEPgXmvbOslARZp5Z7ybkg5TohWbdfy2EoQBKEwBYxjPhNn+AUXhTF/nGReqYmsOexb/U8YdRokRs0JgAAA=";
 
 // Adapted from InkFall, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.

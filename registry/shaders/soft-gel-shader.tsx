@@ -9,7 +9,7 @@ import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage
 import { cn } from "@/lib/utils";
 
 /** What is there before the shader is. */
-const poster = "";
+const poster = "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASoYABIAPrVIn0unI6KhsBgIAOAWiWwArC9DJA/gF2qgKLIqn7ajqSOJhEwK0AD+9NugMmZXnL4qOHV+E9YmARagdhMn/6IU4HEHKCWJ7aAbIwxM4hHfWe3vkoUys/yeGQEPNcjmN4JOgfJ3FcONPNO/b4/SttCWhPeI+P1DsM7JFlrtHGqRGkO7dcyBGMQZLrF6Fgiupdflk7oXBSW2gC2AAAA=";
 
 // Adapted from SoftGel, an example for Shaders: https://github.com/shader-effects-inc/shaders
 // Copyright (c) 2026 Shader Effects Inc., MIT license.
