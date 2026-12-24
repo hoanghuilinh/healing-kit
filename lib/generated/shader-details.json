@@ -4404,7 +4404,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.27,\n  tube: 0.12,\n  rotX: 58,\n  rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -24, outputMax: 24, speed: 0.3 },\n}"
       }
@@ -5001,7 +5001,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"cube3D\",\n  sizeX: 0.24,\n  sizeY: 0.24,\n  sizeZ: 0.24,\n  rounding: 0.06,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.12, easing: \"linear\" },\n}"
       }
@@ -6612,7 +6612,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"blob3D\", radius: 0.31, wobble: 0.08, wobbliness: 4, speed: 0.6 }"
       }
@@ -9646,7 +9646,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"gem3D\",\n  radius: 0.34,\n  height: 0.34,\n  facets: 8,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -13065,7 +13065,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"flowerSDF\", radius: 0.36, sides: 8, innerRatio: 0.55 }"
       }
@@ -16370,7 +16370,7 @@
       {
         "name": "shape3d",
         "group": "Shape",
-        "description": "3D shape and its parameters. If its type changes while it runs, set shape3dType to the new one too",
+        "description": "3D shape and its parameters",
         "type": "object",
         "default": "{ type: \"ribbon\", angle: 18, twist: 46, width: 58, thickness: 12, seed: 0 }"
       },
@@ -17117,7 +17117,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"octahedron3D\",\n  radius: 0.42,\n  rotX: 14,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -18251,7 +18251,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.34 }"
       }
@@ -19861,7 +19861,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.34 }"
       }
@@ -21656,7 +21656,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"flowerSDF\", radius: 0.36, sides: 6, innerRatio: 0.5 }"
       }
@@ -22307,7 +22307,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"gyroscope3D\", radius: 0.36, speed: 0.6, rotX: 18 }"
       }
@@ -22642,7 +22642,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"starSDF\", radius: 0.38, sides: 12, innerRatio: 0.82, rotation: 8 }"
       }
@@ -24328,7 +24328,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"ringSDF\", radius: 0.26, innerRatio: 0.12 }"
       }
@@ -26225,7 +26225,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"roundedRectSDF\", radius: 0.42, height: 0.28, rounding: 0.1 }"
       }
@@ -27713,7 +27713,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"metaballs3D\", balls: 5, ballRadius: 0.16, spread: 0.2, blend: 0.14, speed: 0.6 }"
       }
@@ -30432,7 +30432,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.38 }"
       }
@@ -30917,7 +30917,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.32 }"
       }
@@ -32099,7 +32099,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"dodecahedron3D\",\n  radius: 0.33,\n  rotX: 18,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.12, easing: \"linear\" },\n}"
       }
@@ -33261,6 +33261,7 @@
         "prop": "trails",
         "label": "Trails",
         "group": "Particles",
+        "still": true,
         "type": "range",
         "min": 0,
         "max": 1,
@@ -33930,7 +33931,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.28,\n  tube: 0.11,\n  rotX: 52,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -36034,7 +36035,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"link3D\",\n  radius: 0.17,\n  length: 0.13,\n  tube: 0.085,\n  rotX: 24,\n  rotY: { type: \"auto-animate\", mode: \"ping-pong\", outputMin: -50, outputMax: 50, speed: 0.24 },\n  rotZ: 32,\n}"
       }
@@ -37586,7 +37587,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"octahedron3D\",\n  radius: 0.36,\n  rotX: 20,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.08, easing: \"linear\" },\n}"
       }
@@ -43325,7 +43326,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"circleSDF\", radius: 0.38 }"
       }
@@ -43797,7 +43798,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "A flat shape, a solid one, or your own SVG. If its type changes while it runs, set shapeType to the new one too",
+        "description": "A flat shape, a solid one, or your own SVG",
         "type": "object",
         "default": "{ type: \"heartSDF\", radius: 0.48 }"
       },
@@ -46657,6 +46658,7 @@
         "prop": "octaves",
         "label": "Octaves",
         "group": "Waves",
+        "still": true,
         "type": "range",
         "min": 1,
         "max": 5,
@@ -48386,7 +48388,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"blob3D\", radius: 0.33, wobble: 0.05, wobbliness: 4, speed: 0.7 }"
       }
@@ -51887,7 +51889,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{\n  type: \"torus3D\",\n  radius: 0.26,\n  tube: 0.12,\n  rotX: 58,\n  rotY: { type: \"auto-animate\", mode: \"loop\", outputMin: 0, outputMax: 360, speed: 0.1, easing: \"linear\" },\n}"
       }
@@ -52335,7 +52337,7 @@
       {
         "name": "shape",
         "group": "Shape",
-        "description": "Serialized shape configuration (JSON). If its type changes while it runs, set shapeType to the new one too",
+        "description": "Serialized shape configuration (JSON)",
         "type": "object",
         "default": "{ type: \"sphere3D\", radius: 0.38 }"
       }

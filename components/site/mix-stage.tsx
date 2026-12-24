@@ -8,7 +8,7 @@ import { layerKinds } from "@/lib/layer-kinds";
 import { follows } from "@/lib/motion";
 
 import type { MixLayer } from "./preview-stage";
-import { kindsOf, useWanderer } from "./shader-demo";
+import { useWanderer } from "./shader-demo";
 
 type View = React.ComponentType<Record<string, unknown>>;
 const views = new Map<string, View>();
@@ -52,7 +52,7 @@ export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLaye
           // Never back to a full 1: a layer that is not see-through at all is another program to the engine, and that takes time to build.
           const over = nudge > 0 && i === top && { opacity: ((props.opacity as number | undefined) ?? 1) * (nudge % 2 ? 0.99999 : 0.99998) };
           // A layer goes by its name once another one is masked by it, and the engine only learns that name when the layer comes in.
-          return View && <View key={`${id} ${seen[id]} ${props.id ?? ""}`} {...props} {...kindsOf(props)} {...over} renderOrder={i} />;
+          return View && <View key={`${id} ${seen[id]} ${props.id ?? ""}`} {...props} {...over} renderOrder={i} />;
         })}
       />
     </div>

@@ -30,9 +30,6 @@ const watchCalm = (notify: () => void) => {
 
 const scenes = shaderDemos as unknown as Record<string, Scene>;
 
-/** The engine builds a new program when `shapeType` changes, not when the type inside `shape` does. Without it, a star that becomes a ring stays a star of another size. */
-export const kindsOf = (look: Look = {}): Look => Object.fromEntries(["shape", "shape3d"].filter((prop) => look[prop]).map((prop) => [`${prop}Type`, (look[prop] as { type?: string }).type]));
-
 export const isShader = (id: string) => id in scenes;
 
 export interface ShaderDemoProps {
@@ -62,7 +59,7 @@ export function ShaderDemo({ id, look, picture, original, className, view }: Sha
       {scene === "cut" ? (
         <Turns View={View} from={photo} to={photo === to ? src : to} look={look} />
       ) : (
-        <View className="size-full" {...show} {...(photo && { src: photo })} {...look} {...kindsOf(look)}>
+        <View className="size-full" {...show} {...(photo && { src: photo })} {...look}>
           {scene === "html" && <Interface />}
         </View>
       )}

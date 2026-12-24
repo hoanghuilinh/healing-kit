@@ -126,18 +126,21 @@ test("trang shader: chỉnh màu thì hình đổi theo, xem được trên ản
   expect(list).toEqual([]);
 });
 
-test("trang shader: đổi hình khối thì hình đổi theo, kể cả khi bộ vẽ đang chạy", async ({ page }) => {
-  // Đứng yên để hình chỉ đổi khi thông số đổi.
+test("trang shader: đổi kiểu hình lúc đang chạy thì ra đúng hình như khi mở thẳng", async ({ page }) => {
+  // Đứng yên và tốc độ 0, để hình chỉ khác khi thông số khác.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/shaders/plastic");
-  const frame = page.frameLocator("iframe");
-  await expect(frame.locator("[data-state=held]")).toBeAttached({ timeout: 90_000 });
-  const canvas = frame.locator("canvas").first();
-  const before = await canvas.screenshot();
-  await page.waitForTimeout(700);
-  expect((await canvas.screenshot()).equals(before)).toBe(true);
+  const open = async (path: string) => {
+    await page.goto(path);
+    await expect(page.frameLocator("iframe").locator("[data-state=held]")).toBeAttached({ timeout: 90_000 });
+  };
+  const picture = async () => sharp(await page.locator("iframe").screenshot()).removeAlpha().raw().toBuffer();
+  await open("/shaders/plastic?speed=0&shape=ringSDF");
+  const ring = await picture();
+  await open("/shaders/plastic?speed=0");
+  expect(apart(await picture(), ring)).toBeGreaterThan(5);
+  // Engine mà quên đổi kiểu thì hình vẫn đổi: khối cũ ở cỡ khác. Nên phải so với bản mở thẳng.
   await page.getByRole("combobox", { name: "Kind" }).selectOption({ label: "Ring" });
-  await expect(async () => expect((await canvas.screenshot()).equals(before)).toBe(false)).toPass({ timeout: 20_000 });
+  await expect.poll(async () => apart(await picture(), ring), { timeout: 20_000 }).toBeLessThan(0.5);
 });
 
 test("núm chuyển động: bấm là chạy, bấm nữa là đứng yên đúng như cũ", async ({ page }) => {
