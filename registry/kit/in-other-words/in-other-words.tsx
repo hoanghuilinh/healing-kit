@@ -184,7 +184,7 @@ export function InOtherWords({
   return (
     <div className={cn("@container", className)} {...props}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-10">
-        <div role="group" aria-label={`${across.join(" to ")}, ${upright.join(" to ")}`} className="mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm font-medium [--size:120px] @max-2xl:order-last @md:[--size:160px]">
+        <div role="group" aria-label={`${across.join(" to ")}, ${upright.join(" to ")}`} className="mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm font-medium [--size:clamp(5rem,100cqw-12.5rem,7.5rem)] @max-2xl:order-last @md:[--size:160px]">
           <span aria-hidden className="col-start-2 text-center">{upright[1]}</span>
           <span aria-hidden className="col-start-1 text-right">{across[0]}</span>
           <div

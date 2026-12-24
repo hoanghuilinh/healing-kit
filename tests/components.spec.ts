@@ -26,11 +26,10 @@ for (const { slug, engine } of catalog) {
       });
     }
 
-    test("375px không tràn, gỡ và chạy lại không lỗi", async ({ page }) => {
+    test("không tràn ở 375 và 320px, gỡ và chạy lại không lỗi", async ({ page }) => {
       const list = errors(page);
       await page.setViewportSize({ width: 375, height: 700 });
       await page.goto(`/preview/${slug}`);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       for (let i = 0; i < 3; i++) {
         await page.evaluate(() => window.postMessage({ kit: "replay" }, location.origin));
         await page.waitForTimeout(80);
@@ -41,6 +40,11 @@ for (const { slug, engine } of catalog) {
         await page.waitForTimeout(100);
       }
       await expect(page.locator(".stage")).not.toBeEmpty();
+      // Đo ở đây, khi mọi thứ đã dựng xong. Đo ngay lúc trang vừa mở thì món vẽ bằng canvas chưa có khung.
+      for (const width of [375, 320]) {
+        await page.setViewportSize({ width, height: 700 });
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `tràn ở ${width}px` }).toBeLessThanOrEqual(0);
+      }
       expect(list).toEqual([]);
     });
 

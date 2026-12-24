@@ -39,11 +39,11 @@ export function Finder() {
           load();
           setOpen(true);
         }}
-        className="flex h-11 items-center gap-2.5 rounded-full text-label text-muted-foreground hover:text-foreground max-md:w-11 max-md:justify-center md:w-60 md:bg-secondary md:px-4"
+        className="flex h-11 items-center gap-2.5 rounded-full text-label text-muted-foreground hover:text-foreground max-lg:w-11 max-lg:justify-center lg:w-60 lg:bg-secondary lg:px-4"
       >
         <MagnifierIcon size={17} />
-        <span className="max-md:sr-only">Search everything</span>
-        <kbd aria-hidden className="ml-auto font-sans max-md:hidden">/</kbd>
+        <span className="max-lg:sr-only">Search everything</span>
+        <kbd aria-hidden className="ml-auto font-sans max-lg:hidden">/</kbd>
       </button>
       {Panel && <Panel open={open} onOpenChange={setOpen} />}
     </>

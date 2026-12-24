@@ -98,7 +98,7 @@ Component trong kho muốn dùng shader thì bọc `ShaderStage` (`registry/kit/
 - [ ] Nằm trong một tab đang đóng (khung rộng 0) không vỡ, mở ra thì hiện đúng
 
 **Đẹp và chắc**
-- [ ] Sáng và tối, 375px và 1280px, nội dung dài gấp đôi, nội dung tiếng Việt có dấu
+- [ ] Sáng và tối, 375px và 1280px (không tràn từ 320px), nội dung dài gấp đôi, nội dung tiếng Việt có dấu
 - [ ] Có trạng thái đẹp khi đứng yên: ảnh chụp khung đầu tiên vẫn ra sản phẩm
 - [ ] Chuyển động không tràn khung, không giật ở điểm lặp, không gần như đứng yên
 

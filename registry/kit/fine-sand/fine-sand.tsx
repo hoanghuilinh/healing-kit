@@ -39,7 +39,7 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
     const SIZE = 8;
     let sand = new Float32Array();
     let tones = new Uint32Array();
-    let [wide, tall, sharp, edge, frame, last, clock] = [0, 0, 1, 0, 0, 0, 0];
+    let [wide, tall, sharp, edge, side, frame, last, clock] = [0, 0, 1, 0, 0, 0, 0, 0];
     let picture: ImageData | null = null;
     let pixels = new Uint32Array();
     let [seen, line, size] = [true, 0, grain];
@@ -62,7 +62,7 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
         range.setStart(letters, match.index);
         range.setEnd(letters, match.index + match[0].length);
         const box = range.getClientRects()[0];
-        if (box) ink.fillText(match[0], box.left - frameBox.left + edge, box.top - frameBox.top + edge + (box.height + ink.measureText("x").fontBoundingBoxAscent - ink.measureText("x").fontBoundingBoxDescent) / 2);
+        if (box) ink.fillText(match[0], box.left - frameBox.left + side, box.top - frameBox.top + edge + (box.height + ink.measureText("x").fontBoundingBoxAscent - ink.measureText("x").fontBoundingBoxDescent) / 2);
       }
       const { data, width, height } = ink.getImageData(0, 0, sheet.width, sheet.height);
       const spots: number[] = [];
@@ -184,9 +184,12 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
       size = grain * Math.min(1.25, Math.max(0.6, type / 110));
       // Room around the words, so flying sand is not cut off right at the letters.
       edge = Math.round(type * 0.6);
+      // To the sides only as far as the page goes, or the page would scroll sideways.
+      const { left, right } = node.getBoundingClientRect();
+      side = Math.max(0, Math.floor(Math.min(edge, left, document.documentElement.clientWidth - right)));
       sharp = Math.min(2, window.devicePixelRatio);
-      [wide, tall] = [node.offsetWidth + edge * 2, node.offsetHeight + edge * 2];
-      board.style.inset = `${-edge}px`;
+      [wide, tall] = [node.offsetWidth + side * 2, node.offsetHeight + edge * 2];
+      board.style.inset = `${-edge}px ${-side}px`;
       board.style.width = `${wide}px`;
       board.style.height = `${tall}px`;
       [board.width, board.height] = [Math.round(wide * sharp), Math.round(tall * sharp)];
@@ -212,7 +215,7 @@ export function FineSand({ ref, lines, stay = 4, grain = 1.6, reach = 70, wind =
     theme.observe(document.documentElement, { attributeFilter: ["class", "data-theme", "style"] });
     const move = (event: PointerEvent) => {
       const box = node.getBoundingClientRect();
-      Object.assign(hand, { x: event.clientX - box.left + edge, y: event.clientY - box.top + edge, on: true });
+      Object.assign(hand, { x: event.clientX - box.left + side, y: event.clientY - box.top + edge, on: true });
       if (!calm.matches) wake();
     };
     const leave = () => (hand.on = false);

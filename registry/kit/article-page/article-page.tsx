@@ -70,7 +70,7 @@ export function ArticlePage({ brand, links = [], title, standfirst, author, date
         </figure>
 
         {/* Trail, story, margin. The margin is where the notes go. */}
-        <div className="mx-auto grid max-w-7xl gap-x-12 px-5 pt-12 md:px-10 md:pt-20 lg:grid-cols-[11rem_minmax(0,38rem)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-x-12 px-5 pt-12 md:px-10 md:pt-20 lg:grid-cols-[11rem_minmax(0,38rem)]">
           <ReadingTrail items={parts.map(({ id, title }) => ({ id, title }))} className="sticky top-10 self-start max-lg:hidden" />
           <div className="font-serif text-[1.1875rem] leading-[1.7]">
             {audio && <WavePlayer {...audio} bar={6} height={40} className="mb-10 font-sans leading-normal" />}

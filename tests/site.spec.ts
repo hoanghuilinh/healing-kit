@@ -38,6 +38,33 @@ for (const path of PAGES) {
     expect(small).toEqual([]);
     await context.close();
   });
+  // Khung trang cắt phần tràn ngang đi, nên scrollWidth vẫn đúng mà một nút có thể đã nằm ngoài màn hình.
+  test(`${path}: từ 320 tới 1024px không có chữ hay nút nào bị mép màn hình cắt`, async ({ page }) => {
+    await page.goto(path);
+    for (const width of [320, 360, 768, 820, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const cut = () =>
+        page.evaluate(() => {
+          const wall = document.querySelector(".wall")!;
+          // Hàng tự cuộn ngang, hay chữ dài tự rút gọn, thì không tính.
+          const contained = (el: Element) => {
+            for (let up: Element | null = el; up && up !== wall; up = up.parentElement) if (getComputedStyle(up).overflowX !== "visible") return true;
+            return false;
+          };
+          return [...wall.querySelectorAll("a, button, input, select, img, svg, h1, h2, h3, p, li, label, summary, code, span")]
+            .filter((el) => el.matches("a, button, input, select, img, svg") || [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim()))
+            .filter((el) => el.checkVisibility({ opacityProperty: true }))
+            .filter((el) => {
+              const text = document.createRange();
+              text.selectNodeContents(el);
+              const { left, right, width: wide } = (el.matches("a, button, input, select, img, svg") ? el : text).getBoundingClientRect();
+              return wide > 1 && (left < -0.5 || right > innerWidth + 0.5) && !contained(el);
+            })
+            .map((el) => `${el.tagName} ${(el.getAttribute("aria-label") ?? el.textContent!).trim().slice(0, 40)}`);
+        });
+      await expect.poll(cut, { message: `${width}px` }).toEqual([]);
+    }
+  });
 }
 
 test("chỉnh thông số: đổi ngay trong khung, nằm trên URL, có trong code copy", async ({ page }) => {

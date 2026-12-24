@@ -39,7 +39,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
 - Đã soát trên địa chỉ thật (23/12): 2.302 địa chỉ và file đều sống, 47 trang mở bằng trình duyệt có WebGPU không lỗi console, không tràn ngang, shader nào cũng chạy; cài bằng lệnh thật vào dự án trống, build đạt, shader chạy.
-- Mỗi component có test chung (axe sáng tối, 375px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
+- Mỗi component có test chung (axe sáng tối, không tràn ở 375 và 320px, chuyển động) và 202 component có test hành vi riêng ở `tests/behavior.spec.ts`.
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
