@@ -4,7 +4,7 @@ import * as React from "react";
 import { EyeIcon, LayersPlusIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { tuneSource, tuneTag, written, type Control, type Point, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
+import { placeOf, tuneSource, tuneTag, written, type Control, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
 import { literal } from "@/lib/jsx.mjs";
 import { toMixer, type MixStart } from "@/lib/mix-link";
 import { pictureSrc, SAMPLES } from "@/lib/pictures";
@@ -87,7 +87,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
   const inUse = any ? tuneTag(data.usage, data.usageTag, tuned) : undefined;
   const source = () => tuneSource(data.code, data.spots, tuned, data.tag);
   const got = () => take(entry.slug);
-  const shown = held && (values[held] as Point | null);
+  const shown = held && placeOf(values[held]);
   // Everything set here goes along into the Mixer, the picture too.
   const mixer = data.mix && toMixer(data.mix, Object.fromEntries(changed.filter((c) => !c.preview).map((c) => [c.prop, params.get(c.prop)!])), src && (own.on && own.picture ? "own" : nameOf(sample!)));
 
@@ -144,7 +144,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
               </Link>
             )}
           </div>
-          <Tune controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} />
+          <Tune moves controls={controls} tuning={tuning} onHold={hold} logo={logo} onLogo={setLogo} />
         </aside>
       </div>
 

@@ -1,4 +1,5 @@
 import { attribute, literal, openTag } from "./jsx.mjs";
+import { isMotion, originOf, readFollow, readMotion, spanOf, writeMotion, type Follow, type Lean, type Motion, type Swing } from "./motion";
 import { isSample, pictureOnline, pictureSrc } from "./pictures";
 import { readShape, SVG_SHAPES, writeShape } from "./shapes";
 
@@ -15,7 +16,7 @@ export interface Shape {
   type: string;
   [param: string]: unknown;
 }
-export type Value = number | boolean | string | null | Point | Stop[] | Shape;
+export type Value = number | boolean | string | null | Point | Stop[] | Shape | Motion;
 
 interface Common {
   prop: string;
@@ -26,19 +27,19 @@ interface Common {
   within?: string;
   /** Chỉ có tác dụng khi thông số khác đang mang một trong các giá trị này, hoặc đang khác các giá trị này. Hình thì so bằng tên hình. */
   when?: Record<string, Value[] | { not: Value[] }>;
-  /** Mặc định là tự chạy hoặc đi theo con trỏ, `default` khi đó là null. */
-  moving?: boolean;
-  /** Để ngắm trên trang thôi, không viết vào code. */
+  /** Không tự chạy hay đi theo con trỏ được: gói shaders chỉ đọc số này lúc dựng chương trình, hoặc nó chính là tốc độ. */
+  still?: boolean;
+  /** Trang đang tự kéo nó để ngắm, không viết vào code. `default` là null. */
   preview?: boolean;
 }
 export type Control = Common &
   (
-    | { type: "range"; min: number; max: number; step: number; default: number | null; unit?: string; percent?: boolean }
+    | { type: "range"; min: number; max: number; step: number; default: number | Swing | Lean | null; unit?: string; percent?: boolean }
     | { type: "switch"; default: boolean }
     | { type: "select"; options: (string | number)[]; labels?: string[]; default: string | number }
     | { type: "text" | "font" | "color"; default: string }
     | { type: "palette"; options: Record<string, string | string[]>; default: string }
-    | { type: "point"; default: Point | null }
+    | { type: "point"; default: Point | Follow }
     | { type: "stops"; default: Stop[] | null }
     | { type: "shape" | "form"; default: Shape }
     /** Tên một ảnh mẫu, hoặc "own" là ảnh của người dùng. */
@@ -50,12 +51,15 @@ const HEX = /^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i;
 /** Màu người dùng gõ hoặc màu trên URL, có hay không có dấu #. */
 export const readColor = (text: string) => (text === "transparent" ? text : HEX.test(text.replace("#", "")) ? `#${text.replace("#", "").toLowerCase()}` : null);
 const numbers = (text: string) => text.split(" ").map((word) => (word ? Number(word) : NaN));
+/** Chuyển động viết trên địa chỉ trang thì bắt đầu bằng một chữ, số đứng yên thì không. */
+const moves = (text: string) => /^[a-z]/.test(text);
 
 /** Đọc thông số từ URL. Giá trị lạ hoặc ngoài khoảng thì về mặc định. */
 export function parse(control: Control, raw: string | null): Value {
   if (raw === null) return control.default;
   switch (control.type) {
     case "range": {
+      if (moves(raw)) return (!control.still && !control.preview && readMotion(raw, spanOf(control))) || control.default;
       const [n] = numbers(raw);
       return Number.isFinite(n) ? Math.min(control.max, Math.max(control.min, n)) : control.default;
     }
@@ -68,6 +72,7 @@ export function parse(control: Control, raw: string | null): Value {
     case "color":
       return readColor(raw) ?? control.default;
     case "point": {
+      if (moves(raw)) return (!control.still && readFollow(raw)) || control.default;
       const [x, y] = numbers(raw);
       return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : control.default;
     }
@@ -88,6 +93,7 @@ export function parse(control: Control, raw: string | null): Value {
 /** Ngược lại với `parse`: giá trị viết gọn để nằm trên URL. */
 export function encode(control: Control, value: Value): string {
   if (value === null) return "";
+  if (isMotion(value)) return writeMotion(value);
   switch (control.type) {
     case "color":
       return (value as string).replace("#", "");
@@ -112,6 +118,9 @@ export function inPlay(controls: Control[], values: Values) {
   const listed = controls.some((c) => c.type === "stops" && values[c.prop]);
   return controls.filter((c) => applies(c, values) && !(listed && ["colorA", "colorB"].includes(c.prop)));
 }
+
+/** Chỗ của một vị trí trên khung. Đang đi theo con trỏ thì là chỗ nó đứng khi chưa có con trỏ. */
+export const placeOf = (value: Value) => (isMotion(value) ? originOf(value as Follow) : (value as Point));
 
 /** Giá trị thật truyền vào component. */
 export const resolve = (control: Control, value: Value): unknown => (control.type === "palette" ? control.options[value as string] : control.type === "picture" ? pictureSrc(value === "own" ? control.default : (value as string)) : value);

@@ -192,13 +192,14 @@
   cursor: pointer;
   background: transparent;
   touch-action: pan-y;
+  /* `--line` thay cho cả vạch: thước hai đầu kéo tự vẽ đoạn ở giữa. */
   &::-webkit-slider-runnable-track {
     height: 2px;
-    background: linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at));
+    background: var(--line, linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at)));
   }
   &::-moz-range-track {
     height: 2px;
-    background: linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at));
+    background: var(--line, linear-gradient(to right, var(--foreground) var(--at), var(--input) var(--at)));
   }
   &::-webkit-slider-thumb {
     appearance: none;
@@ -231,6 +232,18 @@
   &:focus-visible::-moz-range-thumb {
     outline: 2px solid var(--ring);
     outline-offset: 4px;
+  }
+}
+
+/* Đầu bắt đầu của thước hai đầu kéo: rỗng ruột, để phân biệt với đầu kết thúc. */
+@utility knob-hollow {
+  &.knob::-webkit-slider-thumb {
+    background: var(--background);
+    border: 2px solid var(--foreground);
+  }
+  &.knob::-moz-range-thumb {
+    background: var(--background);
+    border: 2px solid var(--foreground);
   }
 }
 

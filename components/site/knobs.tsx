@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, UploadIcon, PlusIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
+import { UploadIcon, PlusIcon, TrashIcon } from "@healing-icons/react";
 
 import { alphaOf, colorAt, inOrder, solid } from "@/lib/colors";
-import { readColor, same, type Control, type Point, type Shape, type Stop, type Value } from "@/lib/controls";
-import { paramsOf, shapeOf, shapesLike, SVG_SHAPES } from "@/lib/shapes";
+import { placeOf, readColor, same, type Control, type Point, type Shape, type Stop, type Value } from "@/lib/controls";
+import { isMotion, startFollow, steer, waysOf, type Follow, type Lean, type Swing } from "@/lib/motion";
+import { paramsOf, shapeOf, shapesLike, SVG_SHAPES, trackOf } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
+import { field, Head, inside, Menu, percent, Pill, PutBack, round } from "./knob-parts";
+import { Dial, MotionButton, Trail } from "./motion-knobs";
 import { Pictures } from "./pictures";
 
 type Of<T extends Control["type"]> = Extract<Control, { type: T }>;
@@ -24,22 +27,24 @@ export interface KnobProps {
   onHold?: (prop: string | null) => void;
   logo?: OwnFile;
   onLogo?: (file: OwnFile) => void;
+  /** Numbers and places can be set in motion here. */
+  moves?: boolean;
 }
 
 export const nameOf = ({ label, prop }: Control) => label ?? prop.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).replace(/ ./g, (c) => c.toLowerCase());
-const field = "h-11 rounded-lg border border-input bg-transparent text-base md:h-9 md:text-label";
-const round = (n: number, step = 0.01) => Number((Math.round(n / step) * step).toFixed(4));
-const inside = (n: number) => Math.min(1, Math.max(0, n));
 
 export function Knob(props: KnobProps) {
-  const { control, value, onChange } = props;
+  const { control, value, moves, onChange } = props;
   const id = React.useId();
   const name = nameOf(control);
   const back = same(control, value) ? null : <PutBack name={name} onClick={() => onChange(control.default)} />;
 
   switch (control.type) {
-    case "range":
-      return <Slider id={id} name={name} {...control} home={control.default} value={value as number | null} idle={control.preview ? "playing" : "moving"} back={back} onChange={onChange} />;
+    case "range": {
+      const { unit } = control;
+      const say = control.percent ? percent : unit ? (n: number) => `${n} ${unit}` : undefined;
+      return <Dial name={name} track={control} value={value as number | Swing | Lean | null} home={control.default} say={say} back={back} moves={moves && !control.still && !control.preview} onChange={onChange} />;
+    }
     case "switch":
       return (
         <div className="flex min-h-11 items-center gap-1 text-label">
@@ -69,7 +74,7 @@ export function Knob(props: KnobProps) {
         </div>
       );
     case "point":
-      return <Pad {...props} id={id} name={name} back={back} control={control} value={value as Point | null} />;
+      return <Pad {...props} id={id} name={name} back={back} control={control} value={value as Point | Follow} />;
     case "stops":
       return <Stops id={id} name={name} back={back} value={value as Stop[] | null} onChange={onChange} />;
     case "shape":
@@ -86,7 +91,7 @@ export function Knob(props: KnobProps) {
       return control.type === "select" && control.labels && !fits(control) ? (
         <div className="py-1.5 text-label">
           <Head id={id} name={name} back={back} />
-          <Menu id={id} value={String(value)} onChange={(next) => onChange(control.options.find((option) => String(option) === next)!)}>
+          <Menu id={id} className="mt-1.5" value={String(value)} onChange={(next) => onChange(control.options.find((option) => String(option) === next)!)}>
             {control.options.map((option, i) => <option key={option} value={option}>{control.labels![i]}</option>)}
           </Menu>
         </div>
@@ -98,85 +103,6 @@ export function Knob(props: KnobProps) {
 
 /** Few and short options lie side by side, anything longer goes into a menu. */
 const fits = ({ options, labels }: Of<"select">) => options.length < 5 && labels!.join("").length + options.length * 5 < 38;
-
-function PutBack({ name, onClick }: { name: string; onClick: () => void }) {
-  return (
-    <button type="button" title={`Put ${name} back`} aria-label={`Put ${name} back`} onClick={onClick} className="-my-1 grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground max-lg:hidden">
-      <UndoIcon size={13} />
-    </button>
-  );
-}
-
-function Head({ id, name, back }: { id?: string; name: string; back: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1">
-      <label htmlFor={id} className="mr-auto">{name}</label>
-      {back}
-    </div>
-  );
-}
-
-function Menu({ className, children, onChange, ...props }: Omit<React.ComponentProps<"select">, "onChange"> & { onChange: (value: string) => void }) {
-  return (
-    <span className="relative mt-1.5 block">
-      <select {...props} onChange={(event) => onChange(event.target.value)} className={cn(field, "w-full appearance-none truncate pr-9 pl-3 [&_option]:bg-popover [&_optgroup]:bg-popover", className)}>{children}</select>
-      <ChevronDownIcon size={15} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground" />
-    </span>
-  );
-}
-
-interface SliderProps {
-  id: string;
-  name: string;
-  min: number;
-  max: number;
-  step: number;
-  unit?: string;
-  /** Says 0 to 1 as 0% to 100%. */
-  percent?: boolean;
-  value: number | null;
-  /** Where it was to begin with: marked on the track, and the thumb catches on it. */
-  home: number | null;
-  /** What to say while it has no number of its own. */
-  idle?: string;
-  back?: React.ReactNode;
-  onChange: (value: number) => void;
-}
-
-function Slider({ id, name, min, max, step, unit, percent, value, home, idle = "moving", back, onChange }: SliderProps) {
-  const byHand = React.useRef(false);
-  const share = (n: number) => (n - min) / (max - min);
-  const shown = value === null ? idle : percent ? `${Math.round(value * 100)}%` : `${value}${unit ? ` ${unit}` : ""}`;
-  return (
-    <div>
-      <div className="-mb-2 flex items-center gap-1 text-label">
-        <label htmlFor={id} className="mr-auto">{name}</label>
-        {back}
-        <output htmlFor={id} className="text-muted-foreground tabular-nums">{shown}</output>
-      </div>
-      <div className="relative">
-        {home !== null && <span aria-hidden className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-muted-foreground" style={{ left: `calc(0.5625rem + (100% - 1.125rem) * ${share(home)})` }} />}
-        <input
-          id={id}
-          type="range"
-          className={cn("knob relative", value === null && "opacity-45")}
-          min={min}
-          max={max}
-          step={step}
-          value={value ?? (min + max) / 2}
-          aria-valuetext={shown}
-          style={{ "--at": `${value === null ? 0 : share(value) * 100}%` } as React.CSSProperties}
-          onPointerDown={() => (byHand.current = true)}
-          onKeyDown={() => (byHand.current = false)}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            onChange(byHand.current && home !== null && Math.abs(share(next) - share(home)) < 0.015 ? home : next);
-          }}
-        />
-      </div>
-    </div>
-  );
-}
 
 function Words({ id, control, value, onChange }: { id: string; control: Of<"text" | "font" | "color">; value: string; onChange: (value: string) => void }) {
   const [draft, setDraft] = React.useState<string | null>(null);
@@ -232,23 +158,25 @@ function ColorField({ id, name, value, onChange }: { id: string; name: string; v
   );
 }
 
-function Pad({ id, name, back, control, value, onChange, onHold }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"point">; value: Point | null }) {
+function Pad({ id, name, back, control, value, moves, onChange, onHold }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"point">; value: Point | Follow }) {
   const held = React.useRef(false);
-  const at = value ?? { x: 0.5, y: 0.5 };
-  const home = control.default;
-  const percent = ({ x, y }: Point) => `${Math.round(x * 100)}%, ${Math.round(y * 100)}%`;
+  const follow = isMotion(value) ? value : null;
+  const at = placeOf(value);
+  const home = placeOf(control.default);
   const hold = (on: boolean) => onHold?.(on ? control.prop : null);
+  const put = (next: Point) => onChange(follow ? steer(follow, waysOf(follow), next) : next);
   const move = (event: React.PointerEvent) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const catchOn = (n: number, on: number | undefined) => (on !== undefined && Math.abs(n - on) < 0.025 ? on : Math.abs(n - 0.5) < 0.025 ? 0.5 : round(n));
-    onChange({ x: catchOn(inside((event.clientX - box.left) / box.width), home?.x), y: catchOn(inside((event.clientY - box.top) / box.height), home?.y) });
+    const catchOn = (n: number, on: number) => (Math.abs(n - on) < 0.025 ? on : Math.abs(n - 0.5) < 0.025 ? 0.5 : round(n));
+    put({ x: catchOn(inside((event.clientX - box.left) / box.width), home.x), y: catchOn(inside((event.clientY - box.top) / box.height), home.y) });
   };
   return (
     <div className="py-1.5 text-label">
       <div className="flex items-center gap-1">
         <span id={id} className="mr-auto">{name}</span>
         {back}
-        <output className="text-muted-foreground tabular-nums">{value ? percent(value) : "moving"}</output>
+        <output className="text-muted-foreground tabular-nums">{percent(at.x)}, {percent(at.y)}</output>
+        {moves && !control.still && <MotionButton pointer name={name} on={Boolean(follow)} onClick={() => onChange(follow ? at : startFollow(at))} />}
       </div>
       <div
         role="group"
@@ -273,16 +201,17 @@ function Pad({ id, name, back, control, value, onChange, onHold }: Omit<KnobProp
           if (!step) return;
           event.preventDefault();
           const by = event.shiftKey ? 0.1 : 0.01;
-          onChange({ x: round(at.x + step[0] * by), y: round(at.y + step[1] * by) });
+          put({ x: round(at.x + step[0] * by), y: round(at.y + step[1] * by) });
         }}
       >
         <span aria-hidden className="absolute inset-y-0 w-px bg-input" style={{ left: `${inside(at.x) * 100}%` }} />
         <span aria-hidden className="absolute inset-x-0 h-px bg-input" style={{ top: `${inside(at.y) * 100}%` }} />
-        <span aria-hidden className={cn("absolute size-4.5 -translate-1/2 rounded-full bg-foreground ring-4 ring-secondary", !value && "opacity-45")} style={{ left: `${inside(at.x) * 100}%`, top: `${inside(at.y) * 100}%` }} />
+        <span aria-hidden className={cn("absolute size-4.5 -translate-1/2 rounded-full ring-4 ring-secondary", follow ? "border-2 border-foreground bg-secondary" : "bg-foreground")} style={{ left: `${inside(at.x) * 100}%`, top: `${inside(at.y) * 100}%` }} />
         {(["x", "y"] as const).map((axis) => (
-          <input key={axis} type="range" min={-1} max={2} step={0.01} value={at[axis]} aria-label={`${name}, ${axis === "x" ? "left to right" : "top to bottom"}`} aria-valuetext={value ? `${Math.round(at[axis] * 100)}%` : "moving"} onChange={(event) => onChange({ ...at, [axis]: Number(event.target.value) })} onFocus={() => hold(true)} onBlur={() => hold(false)} className="sr-only" />
+          <input key={axis} type="range" min={-1} max={2} step={0.01} value={at[axis]} aria-label={`${name}, ${axis === "x" ? "left to right" : "top to bottom"}`} aria-valuetext={percent(at[axis])} onChange={(event) => put({ ...at, [axis]: Number(event.target.value) })} onFocus={() => hold(true)} onBlur={() => hold(false)} className="sr-only" />
         ))}
       </div>
+      {follow && <Trail motion={follow} onChange={onChange} />}
     </div>
   );
 }
@@ -378,13 +307,14 @@ function Stops({ id, name, back, value, onChange }: { id: string; name: string; 
   );
 }
 
-function Shapes({ id, name, back, control, value, onChange, logo, onLogo }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"shape" | "form">; value: Shape }) {
+function Shapes({ id, name, back, control, value, moves, onChange, logo, onLogo }: Omit<KnobProps, "control" | "value"> & { id: string; name: string; back: React.ReactNode; control: Of<"shape" | "form">; value: Shape }) {
   const kinds = Object.entries(shapesLike(value));
   const start = shapeOf(control.default, value.type);
+  const own = shapesLike(value)[value.type].moves;
   return (
     <div className="py-1.5 text-label">
       <Head id={id} name={name} back={back} />
-      <Menu id={id} value={value.type} onChange={(type) => onChange(shapeOf(control.default, type))}>
+      <Menu id={id} className="mt-1.5" value={value.type} onChange={(type) => onChange(shapeOf(control.default, type))}>
         {(["Flat", "Solid", "Your own"] as const).map((family) => {
           const list = kinds.filter(([, kind]) => kind.family === family);
           return list.length > 0 && <optgroup key={family} label={family}>{list.map(([type, kind]) => <option key={type} value={type}>{kind.label}</option>)}</optgroup>;
@@ -398,10 +328,9 @@ function Shapes({ id, name, back, control, value, onChange, logo, onLogo }: Omit
         </label>
       )}
       <div className="mt-3 space-y-1">
-        {paramsOf(value).map(({ key, label, min, max, step, default: own }) => {
-          const now = value[key] ?? own;
-          const home = start[key] ?? own;
-          return <Slider key={`${value.type}${key}`} id={`${id}${key}`} name={label} min={min} max={max} step={step} value={typeof now === "number" ? now : null} home={typeof home === "number" ? home : null} idle="turning" onChange={(next) => onChange({ ...value, [key]: next })} />;
+        {paramsOf(value).map((param) => {
+          const read = (shape: Shape) => (shape[param.key] ?? param.default) as number | Swing;
+          return <Dial key={`${value.type}${param.key}`} name={param.label} track={trackOf(param)} value={read(value)} home={read(start)} moves={moves && Boolean(own) && !param.still} onChange={(next) => onChange({ ...value, [param.key]: next })} />;
         })}
       </div>
     </div>
@@ -421,20 +350,17 @@ function Choices({ id, name, back, control, value, onChange }: { id: string; nam
       <div className={cn("mt-1.5 flex flex-wrap", palette ? "gap-2" : "gap-1")}>
         {options.map((option, i) => {
           const text = (!palette && control.labels?.[i]) || String(option);
+          if (!palette) return <Pill key={option} name={id} value={String(option)} text={text} checked={value === option} onPick={() => onChange(option)} />;
           return (
             <label key={option} className="relative cursor-pointer">
               <input type="radio" name={id} value={option} checked={value === option} aria-label={text} onChange={() => onChange(option)} className="peer absolute inset-0 opacity-0" />
-              {palette ? (
-                <span className="block size-11 overflow-hidden rounded-full border-3 border-transparent p-0.5 outline-offset-2 peer-checked:border-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
-                  <span className="flex size-full overflow-hidden rounded-full">
-                    {[control.options[option]].flat().map((color, n) => (
-                      <span key={n} className="flex-1" style={{ background: color }} />
-                    ))}
-                  </span>
+              <span className="block size-11 overflow-hidden rounded-full border-3 border-transparent p-0.5 outline-offset-2 peer-checked:border-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
+                <span className="flex size-full overflow-hidden rounded-full">
+                  {[control.options[option]].flat().map((color, n) => (
+                    <span key={n} className="flex-1" style={{ background: color }} />
+                  ))}
                 </span>
-              ) : (
-                <span className="flex h-11 items-center rounded-full px-3.5 text-muted-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:text-foreground md:h-9">{text}</span>
-              )}
+              </span>
             </label>
           );
         })}

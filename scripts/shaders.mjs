@@ -75,7 +75,8 @@ const plainValue = (value) => {
 };
 /** "Edge Softness" của gói gốc thành "Edge softness" như mọi chữ khác trên trang. "Color A", "UV" giữ nguyên. */
 const sentence = (text) => text.replace(/-/g, (dash, at) => (/^[a-z]+(-[a-z]+)+$/.test(text) && at ? " " : dash)).replace(/(?<=[ (/-])(?!Steinberg)[A-Z][a-z]+/g, (word) => word.toLowerCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
-const driven = (value) => value !== null && typeof value === "object" && ["auto-animate", "mouse", "mouse-position", "map"].includes(value.type);
+/** Những số gói gốc chỉ đọc lúc dựng chương trình, hoặc cộng dồn vào đồng hồ: cho tự chạy thì không thấy gì. */
+const stuck = ({ props, animatedTime, extraAnimatedTimes }) => [...Object.keys(props).filter((prop) => props[prop].compileTime), animatedTime?.speed, ...Object.values(extraAnimatedTimes ?? {})];
 
 /** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. `top` là các lớp nằm ngoài cùng, từ dưới lên. */
 function readLayers(text, name) {
@@ -146,23 +147,21 @@ const needs = (prop, props) => {
   return when && Object.keys(when).length && Object.keys(when).every((key) => key in props) ? when : undefined;
 };
 
-function readControl(prop, { ui }, value, named, when) {
+function readControl(prop, { ui }, value, { named, when, still } = {}) {
   const kinds = [ui.type].flat();
   const group = sentence(ui.group ?? "Options");
   const own = named ?? sentence(ui.label ?? prop);
   const short = own === group && again(prop, kinds);
   const blend = kinds.includes("gradient-stops");
-  const base = { prop, label: short && blend ? short : own, group, ...(short && !blend ? { within: short } : {}), ...(ui.condition || when ? { when: { ...Object.fromEntries(Object.entries(ui.condition ?? {}).map(([key, v]) => [key, [v].flat()])), ...when } } : {}) };
-  // Giá trị đang tự chạy hoặc theo chuột: kéo núm là thành số cố định.
-  const moving = driven(value) ? { default: null, moving: true } : { default: plainValue(value) };
+  const base = { prop, label: short && blend ? short : own, group, ...(short && !blend ? { within: short } : {}), ...(ui.condition || when ? { when: { ...Object.fromEntries(Object.entries(ui.condition ?? {}).map(([key, v]) => [key, [v].flat()])), ...when } } : {}), ...(still && (kinds.includes("range") || kinds.includes("position")) ? { still: true } : {}) };
   const pick = (options) => ({ ...base, type: "select", options: options.map((o) => o.value ?? o), labels: options.map((o) => (/font/i.test(prop) ? (o.label ?? String(o)) : sentence(o.label ?? String(o)))), default: options.map((o) => o.value ?? o).find((o) => String(o).toLowerCase() === String(value).toLowerCase()) ?? value });
-  if (kinds.includes("range")) return { ...base, type: "range", min: ui.min, max: ui.max, step: ui.step ?? 1, ...moving };
+  if (kinds.includes("range")) return { ...base, type: "range", min: ui.min, max: ui.max, step: ui.step ?? 1, default: plainValue(value) };
   if (kinds.includes("color")) return { ...base, type: "color", default: value };
   if (kinds.includes("checkbox")) return { ...base, type: "switch", default: value };
   if (kinds.includes("select")) return pick(ui.options);
   if (kinds.includes("font-weight")) return pick([300, 400, 500, 600, 700, 800]);
   if (kinds.includes("origin")) return pick(["top-left", "top-center", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom-center", "bottom-right"]);
-  if (kinds.includes("position")) return { ...base, type: "point", ...moving };
+  if (kinds.includes("position")) return { ...base, type: "point", default: plainValue(value) };
   for (const [from, to] of [["gradient-stops", "stops"], ["shape", "shape"], ["shape3d", "form"], ["text", "text"], ["font-family", "font"]]) if (kinds.includes(from)) return { ...base, type: to, default: plainValue(value) };
   return null;
 }
@@ -241,7 +240,7 @@ function asMix({ name }, look, top, kinds) {
     const put = (control, value) => {
       const raw = encode(control, value);
       if (raw === encode(control, control.default)) return;
-      if (value === null || encode(control, parse(control, raw)) !== raw) throw new Error(`${tag}.${control.prop} không viết lên địa chỉ được, cần viết "mixer" trong data/shaders`);
+      if (encode(control, parse(control, raw)) !== raw) throw new Error(`${tag}.${control.prop} không viết lên địa chỉ được, cần viết "mixer" trong data/shaders`);
       set[control.prop] = raw;
     };
     const given = Object.fromEntries(attributes.filter((a) => "value" in a).map((a) => [a.prop, a.value]));
@@ -250,8 +249,8 @@ function asMix({ name }, look, top, kinds) {
     const two = !given.stops && kind.start.stops && [{ color: value("colorA"), position: 0 }, { color: value("colorB"), position: 1 }];
     for (const control of kind.controls) {
       if (control.type === "picture") put(control, picture ?? control.default);
-      else if (main && (!(control.prop in given) || driven(value(control.prop)))) continue; // lớp chính mang sẵn thông số của nó
-      else if (!(two && ["colorA", "colorB"].includes(control.prop))) put(control, control.prop === "stops" && two ? two : driven(value(control.prop)) ? null : value(control.prop));
+      else if (main && !(control.prop in given)) continue; // lớp chính mang sẵn thông số của nó
+      else if (!(two && ["colorA", "colorB"].includes(control.prop))) put(control, control.prop === "stops" && two ? two : value(control.prop));
     }
     if (!main) for (const [prop, base] of [["opacity", 1], ["blendMode", "normal"]]) if ((given[prop] ?? base) !== (kind.start[prop] ?? base)) set[prop] = String(given[prop] ?? base);
     return { id: kind.id, set };
@@ -294,13 +293,14 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
   const source = (starter ? starterFile : look.file ?? plainFile)({ name, own, look, drawn, starter: starter && { ...starter, word: definition.props[look.says]?.default }, poster: posters[slug] });
   const { spots, params, tag } = readFile(source, name);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
+  const fixed = stuck(definition);
   /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
   const wired = drawn.main.attributes.filter((a) => a.prop && !("value" in a) && !(a.prop in params)).map((a) => a.prop);
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !wired.includes(prop) && !CODE_ONLY.includes(spec.ui.type) && !look.idle?.includes(prop))
     .map(([prop, spec]) => {
-      if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", default: null, moving: true, preview: true };
-      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, look.labels?.[prop], needs(prop, definition.props)) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
+      if (prop === drive) return { ...readControl("progress", spec, null), label: "Progress", preview: true };
+      return readControl(prop, spec, prop in params ? params[prop] : prop in written ? written[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) }) ?? void say(`chưa có núm cho ${prop} (${spec.ui.type})`);
     })
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
@@ -333,7 +333,7 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
       const spec = definition.props[c.prop === "progress" && drive ? drive : c.prop];
       // Engine chỉ dựng lại chương trình khi `shapeType` đổi.
       const also = c.type === "shape" || c.type === "form" ? `. If its type changes while it runs, set ${c.prop}Type to the new one too` : "";
-      return { name: c.prop, group: c.group, description: `${plain(spec.description)}${also}`, type: typeOf(c), default: c.moving ? "moving" : literal(c.default) };
+      return { name: c.prop, group: c.group, description: `${plain(spec.description)}${also}`, type: typeOf(c), default: c.preview ? "moving" : literal(c.default) };
     }),
     usage: sample,
     usageTag: readTag(sample, own).tag,
@@ -345,9 +345,10 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
 /** Shader này khi là một lớp trong Shader Mixer: đứng một mình, không kèm ảnh nền hay lớp phụ của bố cục mẫu. */
 function readLayer({ name, definition, look, from, written }) {
   const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
+  const fixed = stuck(definition);
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
-    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, look.labels?.[prop], needs(prop, definition.props))))
+    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) })))
     .filter(Boolean);
   return {
     name,

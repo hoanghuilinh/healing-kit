@@ -5,6 +5,7 @@ import * as React from "react";
 import { ShaderStage } from "@/components/ui/shader-stage";
 import { layerViews } from "@/lib/generated/layer-views";
 import { layerKinds } from "@/lib/mix";
+import { follows } from "@/lib/motion";
 
 import type { MixLayer } from "./preview-stage";
 import { kindsOf, useWanderer } from "./shader-demo";
@@ -33,7 +34,7 @@ export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLaye
       off = true;
     };
   }, [layers]);
-  useWanderer(box, drawn.some(({ id }) => layerKinds[id].pointer), drawn.some(({ id }) => layerKinds[id].press));
+  useWanderer(box, drawn.some(({ id, props }) => layerKinds[id].pointer || follows(props)), drawn.some(({ id }) => layerKinds[id].press));
 
   const seen: Record<string, number> = {};
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
+import { AnimationObjIcon, ChevronDownIcon, ColorPalette2Icon, PlusIcon, UndoIcon } from "@healing-icons/react";
 
 import { mix, recolor } from "@/lib/colors";
 import { encode, inPlay, parse, same, type Control, type Values } from "@/lib/controls";
@@ -37,7 +37,7 @@ const ORDER = ["Layer", "Shape", "Text", "Transition", "Colors", "Color", "Inks"
 const rank = (group = "") => (ORDER.includes(group) ? ORDER.indexOf(group) : ORDER.indexOf(""));
 const button = "flex h-11 items-center gap-1.5 rounded-full px-2 text-label hover:text-foreground";
 
-interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo"> {
+interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo" | "moves"> {
   controls: Control[];
   tuning: Tuning;
   className?: string;
@@ -88,6 +88,11 @@ export function Tune({ controls, tuning, className, ...rest }: TuneProps) {
           </button>
         )}
       </div>
+      {rest.moves && shown.some((c) => (c.type === "range" || c.type === "point") && !c.still && !c.preview) && (
+        <p className="mb-2 text-label text-muted-foreground">
+          Press <AnimationObjIcon size={13} className="mx-0.5 inline -translate-y-px" /> to set a number in motion.
+        </p>
+      )}
       {flat ? (
         <div className="mt-2 space-y-1">{sorted.map(knob)}</div>
       ) : (

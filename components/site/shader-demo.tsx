@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { shaderDemos } from "@/lib/generated/shader-demos";
+import { follows } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type Look = Record<string, unknown>;
@@ -48,7 +49,7 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
   const { View, src = "", to = "", scene, show } = scenes[id];
   const box = React.useRef<HTMLDivElement>(null);
   const photo = picture ?? src;
-  useWanderer(box, scene === "pointer" || scene === "press", scene === "press");
+  useWanderer(box, scene === "pointer" || scene === "press" || follows(look), scene === "press");
 
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>

@@ -9,7 +9,7 @@ import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
 import { pictureSrc } from "@/lib/pictures";
-import type { Control, Point, Shape } from "@/lib/controls";
+import { placeOf, type Control, type Shape } from "@/lib/controls";
 import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
@@ -155,7 +155,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   };
 
   const preset = presets.get(text);
-  const spot = held && tuning && (tuning.values[held] as Point | null);
+  const spot = held && tuning && placeOf(tuning.values[held]);
   const pieces = mixCode(mix, poster);
   const files = filesOf(stack);
   const code = () => pieces.map((piece) => piece.text).join("");
@@ -259,6 +259,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                     <button type="button" aria-label={`Remove ${kind.title}`} title="Remove" onClick={() => remove(at)} className={cn(small, "lg:-mr-2")}><TrashIcon size={17} /></button>
                   </div>
                   <Tune
+                    moves
                     key={`${layer.id} ${at}`}
                     controls={kind.controls}
                     tuning={tuning}
