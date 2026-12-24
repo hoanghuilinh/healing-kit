@@ -58,8 +58,9 @@ const tuned = (layer: Layer, write: (control: Control, value: Values[string]) =>
   return { ...transformOf(values), ...Object.fromEntries(changed.map((c) => [c.prop, write(c, values[c.prop])])) };
 };
 
-/** Một lớp được vẽ ra. `ties` nối nó với lớp che nó, hoặc với lớp nó che. */
+/** Một lớp được vẽ ra. `at`: lớp thứ mấy trong chồng. `ties` nối nó với lớp che nó, hoặc với lớp nó che. */
 export interface Shown extends Layer {
+  at: number;
   ties: Tuned;
 }
 /** Mọi thông số truyền vào lớp này. */
@@ -98,7 +99,7 @@ export function drawn(stack: Layer[]): Shown[] {
       const by = names.get(maskOf(stack[i]));
       // Hiệu ứng ở kiểu "normal" thay hết những gì nằm dưới nó. Có mask thì phải trộn, nếu không phần ngoài mask sẽ trống.
       const mixed = by && layerKinds[id].needs && layerValues(stack[i]).blendMode === "normal";
-      return { ...stack[i], ties: { ...(names.has(i) && { id: names.get(i), ...(off && { visible: false }) }), ...(by && { maskSource: by, ...(set.maskType && { maskType: set.maskType }) }), ...(mixed && { blendMode: "normal-oklab" }) } };
+      return { ...stack[i], at: i, ties: { ...(names.has(i) && { id: names.get(i), ...(off && { visible: false }) }), ...(by && { maskSource: by, ...(set.maskType && { maskType: set.maskType }) }), ...(mixed && { blendMode: "normal-oklab" }) } };
     });
 }
 

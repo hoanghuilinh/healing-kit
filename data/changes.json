@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-25", "href": "/shaders/mix", "name": "Drag layers on the picture", "text": "Pick a layer in the Mixer and move it right where you see it. The corners scale it, the round handle turns it, and a shader with a center of its own lets you drag that. On a phone, two fingers do all three." },
   { "date": "2026-12-25", "href": "/shaders/curtain?edit=1", "name": "Edit a starter on the page", "text": "All 15 Starters now let you change their shader code right on the page. The picture follows what you type, a number becomes a slider, and a mistake is explained in plain words, with its line. Copy or share your own version." },
   { "date": "2026-12-24", "href": "/shaders?group=starters", "name": "Starters", "text": "15 short shaders with all of their code in the file: fireflies, a curtain, ink that falls through water, a galaxy. Change a line, or begin your own from one." },
   { "date": "2026-12-24", "href": "/shaders/mix", "name": "Masks in the Mixer", "text": "One layer can now cut another: a sunset inside a porthole, a print under a loupe. Every layer can be moved, scaled and turned on its own." },

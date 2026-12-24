@@ -22,10 +22,10 @@ export function useMix() {
   const last = React.useRef({ what: "", at: 0 });
 
   const show = (next: string) => patch({ ...Object.fromEntries([...params.keys()].filter(inMix).map((key) => [key, null])), ...Object.fromEntries(new URLSearchParams(next)) });
-  /** `what` names the change, so that more of the same joins it. */
+  /** `what` names the change, so that more of the same joins it. A drag has a name of its own, and is one step however long it takes. */
   const put = (next: Partial<Mix>, what = "") => {
     const now = performance.now();
-    if (!what || what !== last.current.what || now - last.current.at > PAUSE) setPast([...past, text].slice(-60));
+    if (!what || what !== last.current.what || (now - last.current.at > PAUSE && !what.startsWith("drag "))) setPast([...past, text].slice(-60));
     last.current = { what, at: now };
     setUndone([]);
     show(writeMix({ ...mix, ...next }).toString());

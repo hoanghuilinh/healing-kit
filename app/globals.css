@@ -352,6 +352,16 @@
     opacity: 0.22;
   }
 }
+/* Khung bao của lớp vừa chọn hiện lên một lúc rồi tắt, để người dùng biết có thứ để kéo. Lại gần thì nó hiện lại. */
+.layer-hint {
+  animation: layer-hint 1.8s ease-in;
+}
+@keyframes layer-hint {
+  0%,
+  70% {
+    opacity: 1;
+  }
+}
 /* Ô nhập trong suốt nằm đúng trên lớp chữ đã tô màu. */
 .live-area {
   position: absolute;

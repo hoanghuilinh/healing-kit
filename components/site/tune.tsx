@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { Knob, type KnobProps } from "./knobs";
 import { useUrl } from "./use-url";
 
-type Patch = (changes: Record<string, string | null>) => void;
+/** `what` names the step this belongs to, where steps can be undone. */
+type Patch = (changes: Record<string, string | null>, what?: string) => void;
 export type Tuning = ReturnType<typeof tuningOf>;
 export const readValues = (controls: Control[], read: (prop: string) => string | null): Values => Object.fromEntries(controls.map((c) => [c.prop, parse(c, read(c.prop))]));
 /** What is set, what has changed, and how to change more. Where it is kept is up to `patch`. */
@@ -20,7 +21,7 @@ export function tuningOf(controls: Control[], values: Values, patch: Patch) {
     values,
     shown,
     changed: shown.filter((c) => !same(c, values[c.prop])),
-    set: (next: Values) => patch(Object.fromEntries(controls.filter((c) => c.prop in next).map((c) => [c.prop, same(c, next[c.prop]) ? null : encode(c, next[c.prop])]))),
+    set: (next: Values, what?: string) => patch(Object.fromEntries(controls.filter((c) => c.prop in next).map((c) => [c.prop, same(c, next[c.prop]) ? null : encode(c, next[c.prop])])), what),
     reset: () => patch(Object.fromEntries(controls.map((c) => [c.prop, null]))),
   };
 }
@@ -43,10 +44,12 @@ const canMove = (c: Control) => (c.type === "range" || c.type === "point") && !c
 interface TuneProps extends Pick<KnobProps, "onHold" | "logo" | "onLogo" | "moves"> {
   controls: Control[];
   tuning: Tuning;
+  /** Says when somebody is at the settings for where the layer lies. */
+  onPlacing?: (on: boolean) => void;
   className?: string;
 }
 
-export function Tune({ controls, tuning, className, moves, ...rest }: TuneProps) {
+export function Tune({ controls, tuning, onPlacing, className, moves, ...rest }: TuneProps) {
   const { values, shown, changed, set, reset } = tuning;
   const [turn, setTurn] = React.useState(0);
   const palette = recolor(shown, turn);
@@ -111,7 +114,7 @@ export function Tune({ controls, tuning, className, moves, ...rest }: TuneProps)
                     {own > 0 && <span className="font-normal text-muted-foreground group-open:hidden">{own} changed</span>}
                     <ChevronDownIcon size={15} className="text-muted-foreground transition-transform duration-150 group-open:rotate-180" />
                   </summary>
-                  <div className="space-y-1 pt-1 pb-3">{list.map(knob)}</div>
+                  <div className="space-y-1 pt-1 pb-3" {...(name === SHUT && onPlacing && { onPointerEnter: () => onPlacing(true), onPointerLeave: () => onPlacing(false), onFocus: () => onPlacing(true), onBlur: () => onPlacing(false) })}>{list.map(knob)}</div>
                 </details>
               )
             );

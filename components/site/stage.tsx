@@ -10,6 +10,8 @@ import type { StageOrder, StageReport } from "./preview-stage";
 
 export const tool = "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground aria-pressed:text-foreground aria-pressed:bg-secondary";
 
+export type Post = (message: StageOrder) => void;
+
 interface StageProps {
   title: string;
   /** Address of the page that runs alone in the frame. */
@@ -28,6 +30,10 @@ interface StageProps {
   onReport?: (report: StageReport) => void;
   /** Drawn over the frame. */
   over?: React.ReactNode;
+  /** Lies over the frame too, and may reach a little past its edges. */
+  grip?: React.ReactNode;
+  /** Hands out a way to speak to what runs in the frame. */
+  post?: React.Ref<Post>;
   /** Left end of the row under the frame. */
   left?: React.ReactNode;
   tools?: React.ReactNode;
@@ -42,7 +48,7 @@ interface StageProps {
 }
 
 /** The frame where one piece runs: it can be resized, started over and shown full screen. */
-export function Stage({ title, src, alone = src, still, until = "ready", orders, width, onWidth, onReport, over, left, tools, stays, low, shielded, stuck }: StageProps) {
+export function Stage({ title, src, alone = src, still, until = "ready", orders, width, onWidth, onReport, over, grip, post, left, tools, stays, low, shielded, stuck }: StageProps) {
   const wall = React.useRef<HTMLDivElement>(null);
   const screen = React.useRef<HTMLIFrameElement>(null);
   const [awake, setAwake] = React.useState(false);
@@ -71,7 +77,8 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
     };
   }, []);
 
-  const send = (message: StageOrder) => screen.current?.contentWindow?.postMessage(message, location.origin);
+  const send: Post = (message) => screen.current?.contentWindow?.postMessage(message, location.origin);
+  React.useImperativeHandle(post, () => send, []);
   const texts = orders.map((order) => JSON.stringify(order));
   const sent = React.useRef<string[]>([]);
   React.useEffect(() => {
@@ -96,6 +103,7 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
             <iframe ref={screen} title={`${title} preview`} src={awake ? src : undefined} allow="clipboard-write; camera" className={cn("absolute top-0 left-0 max-w-none origin-top-left transition-opacity duration-200", !shown && "opacity-0", (dragging || shielded) && "pointer-events-none")} style={{ width: fixed ? asked : "100%", height: `${100 / scale}%`, transform: scale < 1 ? `scale(${scale})` : undefined }} />
             {over}
           </div>
+          {grip}
           <div
             role="slider"
             tabIndex={0}

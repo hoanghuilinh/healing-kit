@@ -48,6 +48,18 @@ Sửa file này trước, rồi mới code. Chuẩn trải nghiệm: `docs/chuan
 - Copy code và link chia sẻ luôn là bản đã sửa. Lệnh cài chỉ mang được bản gốc thì nói rõ ngay cạnh nó.
 - Phím Tab vẫn để đi tiếp, không bị ô code giữ lại.
 
+## Kéo lớp trên khung hình (Shader Mixer)
+
+- Chọn lớp nào thì khung bao của lớp đó sáng lên một lúc rồi tắt, rê chuột vào hình thì hiện lại. Không chọn gì thì hình không bị che.
+- Kéo bên trong là kéo thứ người ta nhìn thấy: shader có vị trí riêng (tâm hình tròn, hai đầu đường thẳng) thì dời vị trí đó, không có thì dời cả lớp. Kéo đường viền luôn là dời cả lớp, bốn góc để phóng, nút tròn để xoay.
+- Lại gần giữa khung, mép khung, 100%, góc 45 độ thì tự vào đúng chỗ, có đường kẻ báo. Shift để đi thẳng, hoặc xoay từng 15 độ.
+- Mọi tay nắm luôn nằm trong khung, dù lớp to hơn khung hay nhỏ như con tem.
+- Số đang đổi hiện ngay dưới hình, cùng tên với núm ở bảng bên. Rê vào nhóm Layer position thì khung bao cũng hiện.
+- Một lần kéo là một lần undo, kéo lâu bao nhiêu cũng vậy. Esc giữa chừng thì về chỗ cũ, Esc lần nữa thì cất khung bao. Người dùng đã tự cất thì không tự bật lại.
+- Phím mũi tên dời 1%, thêm Shift thì 10%.
+- Điện thoại phải bấm nút mới kéo được, vì lúc đó ngón tay trên hình không cuộn trang nữa. Hai ngón để dời, phóng và xoay cùng lúc. Xong thì bấm Done.
+- Con trỏ vẫn tới được shader ở dưới, nên hiệu ứng nghe con trỏ vẫn chạy khi khung bao đang bật.
+
 ## Lưới
 
 - Ô lưới hiện ảnh tĩnh, chỉ chạy thật khi hover, focus hoặc vào giữa màn hình trên cảm ứng.

@@ -6,6 +6,8 @@ import { shaderDemos } from "@/lib/generated/shader-demos";
 import { follows } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+import { RELAYED } from "./stand-in";
+
 type Look = Record<string, unknown>;
 type View = React.ComponentType<Look>;
 interface Scene {
@@ -111,7 +113,7 @@ export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boo
     let pressed = 0;
     let frame = 0;
     const real = (event: Event) => {
-      if (event.isTrusted) touched = performance.now();
+      if (event.isTrusted || (event as MouseEvent).detail === RELAYED) touched = performance.now();
     };
     const walk = (now: number) => {
       frame = requestAnimationFrame(walk);

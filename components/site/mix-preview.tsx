@@ -6,6 +6,7 @@ import { drawn as visible, layerProps, readMix } from "@/lib/mix";
 
 import type { MixLayer } from "./preview-stage";
 import { useOrders } from "./shader-preview";
+import { pointAt } from "./stand-in";
 import { useGpu } from "./use-gpu";
 import { useUrl } from "./use-url";
 
@@ -52,6 +53,7 @@ export function MixPreview() {
   useOrders(stage, "mix", (order, report) => {
     if (order.kit === "mix") setTold(order);
     if (order.kit === "replay") setRun((n) => n + 1);
+    if (order.kit === "point") pointAt(order);
     if (order.kit === "shot") {
       const small = Boolean(order.width);
       // Held still, nothing is being drawn. The small one can wait for another time, for the large one it runs again.

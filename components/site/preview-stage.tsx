@@ -16,6 +16,8 @@ export type StageOrder =
   | { kit: "dial"; props: Record<string, number> }
   /** For the mixer: every layer that shows, the lowest one first, and the color of the frame. */
   | { kit: "mix"; layers: MixLayer[]; bg: string }
+  /** Where the pointer is over the frame, from 0 to 1 each way, while the page keeps the real one to itself. */
+  | { kit: "point"; x: number; y: number; press?: boolean }
   /** Asks for what is on screen now as a file. With a width it is a tiny one. */
   | { kit: "shot"; run: number; width?: number };
 /** One layer of a mix, with everything its shader needs to know. */

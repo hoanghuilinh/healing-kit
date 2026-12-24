@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { DiceIcon, DownloadIcon, DuplicateIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
+import { DiceIcon, DownloadIcon, DuplicateIcon, EditSquareIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
 import { LAID, layerKinds } from "@/lib/layer-kinds";
@@ -11,7 +11,7 @@ import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
 import { pictureSrc } from "@/lib/pictures";
-import { placeOf, type Control, type Shape } from "@/lib/controls";
+import type { Control, Shape } from "@/lib/controls";
 import { shapeOf, SVG_SHAPES } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
@@ -20,12 +20,13 @@ import { CodeTabs, CodeView } from "./code-view";
 import { CopyButton } from "./copy-button";
 import { InstallLine } from "./install-line";
 import { Knob, type OwnFile } from "./knobs";
+import { LayerBox } from "./layer-box";
 import { LayerList } from "./layer-list";
 import { LayerPicker } from "./layer-picker";
 import { shaderPicture } from "./load";
 import { useDrop, useOwnPicture } from "./own-files";
 import type { MixLayer, StageReport } from "./preview-stage";
-import { Stage, tool } from "./stage";
+import { Stage, tool, type Post } from "./stage";
 import { Tune, tuningOf } from "./tune";
 import { useMix } from "./use-mix";
 
@@ -42,6 +43,11 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const [picking, setPicking] = React.useState<"add" | "swap" | null>(null);
   const [trial, setTrial] = React.useState<string | null>(null);
   const [held, hold] = React.useState<string | null>(null);
+  const [placing, setPlacing] = React.useState(false);
+  /** Whether the open layer can be moved right on the picture. Until somebody says so themselves, picking one with a mouse is enough. */
+  const [gripped, grip] = React.useState<{ on: boolean; said?: boolean }>({ on: false });
+  /** The layer that has been taken hold of. */
+  const [lifted, lift] = React.useState(-1);
   const [still, setStill] = React.useState(false);
   const [logo, setLogo] = React.useState<OwnFile>();
   const [poster, setPoster] = React.useState<string>();
@@ -49,6 +55,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const deck = React.useRef<string[]>([]);
   const own = useOwnPicture();
   const panel = React.useRef<HTMLElement>(null);
+  const post = React.useRef<Post>(null);
 
   const at = Math.min(Math.max(picked, 0), stack.length - 1);
   const above = picked < 0 ? stack.length : at + 1;
@@ -59,12 +66,12 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const tuning =
     layer &&
     kind &&
-    tuningOf(controls, layerValues(layer), (changes) => {
+    tuningOf(controls, layerValues(layer), (changes, what = `${at} ${Object.keys(changes)}`) => {
       const set = Object.fromEntries(Object.entries({ ...layer.set, ...changes }).filter((entry): entry is [string, string] => entry[1] !== null));
       // A layer that fills the frame has no outside. What it has is light and dark.
       const by = changes.mask && stack[Number(changes.mask) - 1];
       if (by && !set.maskType && layerKinds[by.id].fills) set.maskType = "luminance";
-      put({ layers: arrange(stack.with(at, { ...layer, set }), undefined, stack) }, `${at} ${Object.keys(changes)}`);
+      put({ layers: arrange(stack.with(at, { ...layer, set }), undefined, stack) }, what);
     });
   /** Every layer by its number, to say which one goes where. */
   const order: (number | Layer)[] = [...stack.keys()];
@@ -74,8 +81,17 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const shown = trial ? withKind(trial) : mix;
   const text = writeMix(shown).toString();
 
-  const open = (next: number, focus?: boolean) => {
+  /** Opens a layer. With a mouse at hand it can be dragged at once. On a touch screen that takes the picture away from the page that scrolls, so there it has to be asked for. */
+  const choose = (next: number) => {
     pick(next);
+    if (!gripped.said && matchMedia("(hover: hover)").matches) grip({ on: true });
+  };
+  const letGo = () => {
+    grip({ on: false, said: true });
+    panel.current?.querySelector<HTMLElement>("[data-grip]")?.focus({ preventScroll: true });
+  };
+  const open = (next: number, focus?: boolean) => {
+    choose(next);
     if (focus) requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("[data-row][aria-current]")?.focus({ preventScroll: true }));
   };
   /** On a phone the shaders to pick from are a long page of their own. It starts right under the frame, and so do the layers after it. */
@@ -103,6 +119,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     put(readMix(new URLSearchParams(next)));
     closePicker();
     pick(-1);
+    if (!gripped.said) grip({ on: false });
   };
 
   /** Every one comes by once before any comes back. */
@@ -119,9 +136,12 @@ export function Mixer({ children }: { children: React.ReactNode }) {
       if (control.type === "picture" && value === "own") props[control.prop] = own.picture?.url ?? pictureSrc(control.default);
       if (control.type === "shape" && logo && SVG_SHAPES.includes((value as Shape).type)) props[control.prop] = { ...(value as Shape), svgUrl: logo.url };
     }
+    // A layer right in its own place is drawn in a simpler way, and the engine halts for a moment to change between the two. This one is never quite there, so it can be dragged past that place.
+    if (layer.at === lifted) props.transform = { offsetX: 1e-6, ...(props.transform as object | undefined) };
     return { id: layer.id, props };
   };
-  const layers = drawn(shown.layers).map(real);
+  const visible = drawn(shown.layers);
+  const layers = visible.map(real);
 
   const dropping = useDrop(true, (file) => {
     const shape = kind?.controls.find((c): c is Extract<Control, { type: "shape" | "form" }> => c.type === "shape");
@@ -139,7 +159,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     const first = stack.findIndex(({ id }) => layerKinds[id].needs);
     const spot = first < 0 ? stack.length : first;
     put({ layers: arrange(stack, order.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } })) });
-    pick(spot);
+    choose(spot);
   });
 
   // A tiny picture of the mix goes into the code, for the moment before the shader runs.
@@ -161,8 +181,8 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
+  const seen = kind && tuning && !picking && !dropping && !still && visible.some((layer) => layer.at === at);
   const preset = presets.get(text);
-  const spot = held && tuning && placeOf(tuning.values[held]);
   const pieces = mixCode(mix, poster);
   const files = filesOf(stack);
   const code = () => pieces.map((piece) => piece.text).join("");
@@ -202,10 +222,15 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           stuck={still && "This browser has no WebGPU, so the mix cannot run here. The code still follows your layers."}
           over={
             <>
-              {spot && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }} />}
               {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : "An effect needs a layer below it to work on."}</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">Drop it into the mix</p>}
             </>
+          }
+          post={post}
+          grip={
+            seen && (gripped.on || held || placing) && (
+              <LayerBox key={`${layer.id} ${at}`} id={layer.id} title={kind.title} tuning={tuning} on={gripped.on} held={held ?? (placing ? "place" : null)} send={(message) => post.current?.(message)} onLift={() => lift(at)} onUndo={() => undo?.()} onClose={letGo} />
+            )
           }
           tools={
             <>
@@ -241,7 +266,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                 <LayerList
                   stack={stack}
                   at={at}
-                  onPick={pick}
+                  onPick={choose}
                   onMove={(from, to) => {
                     put({ layers: arrange(stack, order.toSpliced(from, 1).toSpliced(to, 0, from)) });
                     pick(to);
@@ -260,8 +285,13 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                       <h2 className="truncate text-body font-medium"><Link href={`/shaders/${layer.id}`} title="Open its own page" className="rounded-sm underline-offset-4 hover:underline">{kind.title}</Link></h2>
                       <p className="truncate text-label text-muted-foreground first-letter:uppercase">{kind.kind}</p>
                     </div>
+                    <button type="button" aria-pressed={gripped.on} aria-label={`Place ${kind.title} on the picture`} title="Move it on the picture" disabled={!seen} onClick={(event) => {
+                      grip({ on: !gripped.on, said: true });
+                      // Pressed with a key: the arrow keys can move it right away.
+                      if (!gripped.on && !event.detail) requestAnimationFrame(() => document.querySelector<HTMLElement>("[role=application]")?.focus({ preventScroll: true }));
+                    }} data-grip className={cn(small, "aria-pressed:bg-secondary aria-pressed:text-foreground")}><EditSquareIcon size={17} /></button>
                     <button type="button" aria-label={`Swap ${kind.title} for another shader`} title="Swap for another shader" onClick={() => openPicker("swap")} className={small}><ShuffleIcon size={17} /></button>
-                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: arrange(stack, order.toSpliced(at + 1, 0, structuredClone(layer))) }), pick(at + 1))} className={small}><DuplicateIcon size={17} /></button>
+                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: arrange(stack, order.toSpliced(at + 1, 0, structuredClone(layer))) }), choose(at + 1))} className={small}><DuplicateIcon size={17} /></button>
                     <button type="button" aria-label={`Remove ${kind.title}`} title="Remove" onClick={() => remove(at)} className={cn(small, "lg:-mr-2")}><TrashIcon size={17} /></button>
                   </div>
                   <Tune
@@ -270,6 +300,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                     controls={controls}
                     tuning={tuning}
                     onHold={hold}
+                    onPlacing={setPlacing}
                     logo={logo}
                     onLogo={setLogo}
                     className="mt-2 border-t-0 pt-0"

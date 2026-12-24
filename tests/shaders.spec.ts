@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
@@ -357,4 +358,149 @@ test("mixer: thêm, đổi chỗ, ẩn lớp thì hình đổi theo; lưu đư�
   await page.getByRole("button", { name: "Copy link to this mix" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("/shaders/mix?mix=twirl.stripes.invert&1.intensity=2&3.off=1&bg=123456");
   expect(list).toEqual([]);
+});
+
+/** Trong khung xem của Mixer: một chỗ tính theo phần của khung, màu ở chỗ đó, và kéo từ chỗ này sang chỗ khác. */
+async function board(page: Page) {
+  const { x: left, y: top, width, height } = (await page.locator("iframe").boundingBox())!;
+  const at = ([x, y]: readonly number[]) => [left + width * x, top + height * y] as const;
+  return {
+    at,
+    ink: async ([x, y]: readonly number[]) => ink(page, [at([x, y])[0] / page.viewportSize()!.width, at([x, y])[1] / page.viewportSize()!.height]),
+    drag: async (from: readonly number[] | string, to: readonly number[]) => {
+      const box = typeof from === "string" ? await page.locator(from).boundingBox() : null;
+      const [x, y] = box ? [box.x + box.width / 2, box.y + box.height / 2] : at(from as readonly number[]);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 24; i++) await page.mouse.move(x + ((at(to)[0] - x) * i) / 24, y + ((at(to)[1] - y) * i) / 24);
+      return page.mouse.up();
+    },
+  };
+}
+/** Thông số của lớp thứ mấy, đọc từ địa chỉ trang. */
+const setting = (page: Page, prop: string) => (new URL(page.url()).searchParams.get(prop) ?? "").split(" ").map(Number);
+
+test("mixer: kéo lớp ngay trên khung hình: dời, phóng, xoay; một lần kéo là một lần undo", async ({ page }) => {
+  const list = errors(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/shaders/mix?mix=solid-color.solid-color&1.color=ffffff&2.color=000000&2.grow=0.4");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const box = page.getByRole("application", { name: "Solid Color on the picture" });
+  await expect(box).toHaveCount(0);
+  await page.locator("[data-row]").first().click();
+  await expect(box).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).exclude("iframe").analyze();
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 200)}`)).toEqual([]);
+  const { ink, drag } = await board(page);
+
+  await drag([0.5, 0.5], [0.7, 0.62]);
+  await expect.poll(() => setting(page, "2.place")[0]).toBeCloseTo(0.7, 1);
+  await expect.poll(() => ink([0.84, 0.75])).toBe("tối");
+  expect(await ink([0.36, 0.4])).toBe("sáng");
+  await page.keyboard.press("Control+z");
+  await expect(page).not.toHaveURL(/place/);
+
+  // Lại gần giữa khung thì tự vào giữa.
+  await drag([0.5, 0.5], [0.8, 0.8]);
+  await drag([0.8, 0.8], [0.504, 0.496]);
+  await expect(page).not.toHaveURL(/place/);
+
+  await drag('[data-part="corner 2"]', [0.9, 0.9]);
+  await expect(page).toHaveURL(/2\.grow=0\.8/);
+  await expect.poll(() => ink([0.86, 0.14])).toBe("tối");
+  await drag('[data-part="turn"]', [0.9, 0.5]);
+  // Gói shaders tính góc ngược chiều kim đồng hồ.
+  await expect(page).toHaveURL(/2\.turn=-90/);
+  // Khung nằm ngang, nên xoay một phần tư vòng thì hai bên trống ra.
+  await expect.poll(() => ink([0.14, 0.5])).toBe("sáng");
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await expect(page).toHaveURL(/2\.grow=0\.4/);
+  await expect(page).not.toHaveURL(/turn/);
+
+  // Bỏ ngang bằng Esc thì về chỗ cũ, Esc lần nữa thì cất khung bao.
+  const { at } = await board(page);
+  await page.mouse.move(...at([0.5, 0.5]));
+  await page.mouse.down();
+  await page.mouse.move(...at([0.3, 0.3]), { steps: 6 });
+  await expect(page).toHaveURL(/2\.place/);
+  await page.keyboard.press("Escape");
+  await expect(page).not.toHaveURL(/place/);
+  await page.mouse.up();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(page).toHaveURL(/2\.place=0\.6(\+|%20| )0\.51/);
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Place Solid Color on the picture" })).toBeFocused();
+  // Đã tự tắt rồi thì chọn lớp khác cũng không bật lại.
+  await page.locator("[data-row]").last().click();
+  await expect(box).toHaveCount(0);
+  expect(list).toEqual([]);
+});
+
+test("mixer: shader có vị trí riêng thì kéo đúng vị trí đó, kể cả khi lớp đang nghiêng; con trỏ vẫn tới được shader", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/shaders/mix?mix=solid-color.circle.line&1.color=ffffff&2.color=000000&2.radius=0.3&2.grow=0.8&2.turn=30&3.color=ffffff&3.off=1");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await page.locator("[data-row]").nth(1).click();
+  const { ink, drag } = await board(page);
+  await drag([0.5, 0.5], [0.3, 0.35]);
+  await expect(page).toHaveURL(/2\.center=/);
+  await expect(page).not.toHaveURL(/place/);
+  // Ngay giữa hình là chấm để kéo, nên nhìn màu ở bên cạnh.
+  await expect.poll(() => ink([0.34, 0.35])).toBe("tối");
+  expect(await ink([0.5, 0.5])).toBe("sáng");
+  await drag('[data-part="point center"]', [0.68, 0.6]);
+  await expect.poll(() => ink([0.72, 0.6])).toBe("tối");
+  // Lớp đang ẩn thì không có gì để kéo.
+  await page.locator("[data-row]").first().click();
+  await expect(page.getByRole("application")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Place Line on the picture" })).toBeDisabled();
+
+  await page.goto("/shaders/mix?mix=solid-color.circle.spherize&1.color=ffffff&2.color=000000&2.radius=0.4&2.center=follow+0.5+0.5");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await page.locator("[data-row]").first().click();
+  const board2 = await board(page);
+  let n = 0;
+  await expect
+    .poll(async () => {
+      await page.mouse.move(...board2.at([0.25 + (n++ % 2) / 200, 0.3]));
+      return board2.ink([0.5, 0.6]);
+    }, { timeout: 20_000 })
+    .toBe("sáng");
+});
+
+test("mixer: trên điện thoại phải bấm nút mới kéo được lớp, hai ngón thì phóng và xoay, Done thì trang cuộn lại", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/shaders/mix?mix=solid-color.solid-color&1.color=ffffff&2.color=000000&2.grow=0.5");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const box = page.getByRole("application");
+  await page.locator("[data-row]").first().tap();
+  await expect(box).toHaveCount(0);
+  await page.getByRole("button", { name: "Place Solid Color on the picture" }).tap();
+  await expect(box).toBeVisible();
+  const finger = await context.newCDPSession(page);
+  const swipe = async (from: (readonly number[])[], to: (readonly number[])[]) => {
+    const { at } = await board(page);
+    const points = (part: number) => from.map((start, id) => ({ id, x: at(start)[0] + (at(to[id])[0] - at(start)[0]) * part, y: at(start)[1] + (at(to[id])[1] - at(start)[1]) * part }));
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(0) });
+    for (let i = 1; i <= 12; i++) await finger.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(i / 12) });
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const top = await page.evaluate(() => scrollY);
+  await swipe([[0.5, 0.5]], [[0.7, 0.75]]);
+  await expect.poll(() => setting(page, "2.place")[1]).toBeCloseTo(0.72, 1);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+  await page.getByRole("button", { name: "Undo" }).tap();
+  await expect(page).not.toHaveURL(/place/);
+  await swipe([[0.4, 0.5], [0.6, 0.5]], [[0.34, 0.5], [0.66, 0.5]]);
+  await expect.poll(() => setting(page, "2.grow")[0]).toBeCloseTo(0.8, 1);
+  await expect(page).not.toHaveURL(/turn/);
+  await page.getByRole("button", { name: "Done" }).tap();
+  await expect(box).toHaveCount(0);
+  await swipe([[0.5, 1.6]], [[0.5, 0.9]]);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 40);
+  await context.close();
 });
