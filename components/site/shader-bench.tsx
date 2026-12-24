@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CircleWarningIcon, EyeIcon, LayersPlusIcon, PenWritingIcon, RedoIcon, UndoIcon } from "@healing-icons/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { placeOf, tuneSource, tuneTag, written, type Control, type Shape, type Spots, type Tag, type TagPiece } from "@/lib/controls";
@@ -17,13 +18,13 @@ import { CopyBar, CopyCode, Heading, Needs } from "./bench";
 import { CodeTabs, CodeView } from "./code-view";
 import { InstallLine } from "./install-line";
 import type { OwnFile } from "./knobs";
-import { LiveBar, LiveHead, Tries } from "./live-bar";
+import type { LiveBar, LiveHead, Tries } from "./live-bar";
 import { shaderPicture } from "./load";
 import { useDrop, useOwnPicture } from "./own-files";
 import { Pictures } from "./pictures";
 import { Stage, tool } from "./stage";
 import { Tune, useTuning } from "./tune";
-import { useLiveCode, type LiveCode } from "./use-live-code";
+import type { LiveCode } from "./use-live-code";
 import { useTaken } from "./use-url";
 
 export interface ShaderBenchData {
@@ -52,16 +53,22 @@ export interface ShaderBenchData {
 
 const nameOf = (src: string) => /([\w-]+)\.webp$/.exec(src)?.[1] ?? "";
 
-/** The same for a starter. Its code can be changed right here, and the picture follows. */
-export function StarterBench(props: { data: ShaderBenchData; children: React.ReactNode }) {
-  return <ShaderBench {...props} live={useLiveCode(props.data.live!, props.data.code)} />;
+/** What a starter has on top: its code can be changed right here, and the picture follows. */
+export interface Editor {
+  live: LiveCode;
+  Bar: typeof LiveBar;
+  Head: typeof LiveHead;
+  Tries: typeof Tries;
 }
+/** The bench of a starter. It comes in a file of its own, so the pages of all other shaders do without it. */
+export const StarterBench = dynamic(() => import("./starter-bench"));
 
 const second = "flex h-11 items-center justify-center gap-2 rounded-full border border-input px-4 text-label font-medium hover:bg-secondary";
 
 /** Everything you do with one shader: watch it on any picture, tune it, take it. */
-export function ShaderBench({ data, live, children }: { data: ShaderBenchData; live?: LiveCode; children: React.ReactNode }) {
+export function ShaderBench({ data, editor, children }: { data: ShaderBenchData; editor?: Editor; children: React.ReactNode }) {
   const { entry, controls, src } = data;
+  const live = editor?.live;
   const tuning = useTuning(controls);
   const { params, patch, values, changed, set } = tuning;
   const [taken, take] = useTaken();
@@ -127,13 +134,13 @@ export function ShaderBench({ data, live, children }: { data: ShaderBenchData; l
   return (
     <>
       <div className={cn(open && "flex flex-col lg:grid lg:h-[calc(100svh-8rem)] lg:min-h-144 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-4")}>
-        {live && open && (
-          <LiveBar live={live} title={entry.title}>
+        {editor && open && (
+          <editor.Bar live={editor.live} title={entry.title}>
             <div className="flex gap-2 max-lg:hidden">
               <CopyCode {...copying} className="h-11 w-auto px-5 text-[0.8125rem]" />
               <button type="button" onClick={leave} className={second}>Done</button>
             </div>
-          </LiveBar>
+          </editor.Bar>
         )}
         <div className={open ? "max-lg:contents lg:flex lg:min-h-0 lg:flex-col" : "flex flex-col gap-x-14 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]"}>
           <Stage
@@ -176,8 +183,8 @@ export function ShaderBench({ data, live, children }: { data: ShaderBenchData; l
           />
 
           <aside className={open ? "max-lg:contents lg:-mx-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-3 lg:pb-3" : "relative flex flex-col max-lg:mt-4"}>
-            {live && open ? (
-              <Tries live={live} />
+            {editor && open ? (
+              <editor.Tries live={editor.live} />
             ) : (
               <>
                 <Heading {...entry} taken={taken.has(entry.slug)} from={{ href: `/shaders?group=${entry.group}`, text: entry.groupTitle }} facts={data.facts} />
@@ -223,7 +230,7 @@ export function ShaderBench({ data, live, children }: { data: ShaderBenchData; l
         <CodeTabs
           open={open}
           tuned={yours ? "changes" : any && "settings"}
-          code={<CodeView html={data.codeHtml} values={Object.fromEntries(Object.keys(data.spots).filter((prop) => prop in tuned).map((prop) => [prop, literal(tuned[prop])]))} tag={tag} file={`components/ui/${entry.slug}.tsx`} copy={source} onCopy={got} live={live} onEdit={enter} head={live && open && <LiveHead live={live} still={still} />} />}
+          code={<CodeView html={data.codeHtml} values={Object.fromEntries(Object.keys(data.spots).filter((prop) => prop in tuned).map((prop) => [prop, literal(tuned[prop])]))} tag={tag} file={`components/ui/${entry.slug}.tsx`} copy={source} onCopy={got} live={live} onEdit={enter} head={editor && open && <editor.Head live={editor.live} still={still} />} />}
           usage={<CodeView html={data.usageHtml} tag={inUse} file="On your page" copy={() => tuneSource(data.usage, {}, tuned, data.usageTag)} />}
           props={children}
         />
