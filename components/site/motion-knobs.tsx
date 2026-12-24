@@ -64,7 +64,7 @@ export function Dial({ name, track, value, home, say = String, back, moves, onCh
       <Ends name={name} step={track.step} span={spanOf(track)} from={motion.outputMin} to={motion.outputMax} say={say} back={back} aside={aside} onChange={(outputMin, outputMax) => onChange({ ...motion, outputMin, outputMax })} />
       <Panel>
         <Pills name={`What moves ${name}`} value={motion.type} options={{ "auto-animate": "By itself", mouse: "With the pointer" }} onChange={(type) => onChange(type === "mouse" ? leanFrom(motion as Swing) : swingFrom(motion as Lean))} />
-        {motion.type === "auto-animate" ? <Pace motion={motion} onChange={onChange} /> : <Pull motion={motion} onChange={onChange} />}
+        {motion.type === "auto-animate" ? <Pace motion={motion} onChange={onChange} /> : <Pull motion={motion} rest={say(motion.outputMin)} onChange={onChange} />}
       </Panel>
     </div>
   );
@@ -90,10 +90,14 @@ function Pace({ motion, onChange }: { motion: Swing; onChange: (motion: Swing) =
   );
 }
 
+/** Where it is while there is nothing to follow, as on a phone nobody has touched yet. */
+const Wait = ({ children }: { children: React.ReactNode }) => <p className="mb-2 text-muted-foreground">On your page it waits {children} for a pointer. The preview walks one around until you bring yours.</p>;
+
 /** How a number follows the pointer. */
-function Pull({ motion, onChange }: { motion: Lean; onChange: (motion: Lean) => void }) {
+function Pull({ motion, rest, onChange }: { motion: Lean; rest: string; onChange: (motion: Lean) => void }) {
   return (
     <>
+      <div className="mt-2"><Wait>at {rest}</Wait></div>
       <div className="mt-2"><Pills name="Which way the pointer goes" value={motion.axis} options={{ x: "Left to right", y: "Top to bottom" }} onChange={(axis) => onChange(moved(motion, { axis }))} /></div>
       <Lag motion={motion} onChange={onChange} />
     </>
@@ -116,7 +120,7 @@ export function Trail({ motion, onChange }: { motion: Follow; onChange: (motion:
   const { reach = 1 } = motion;
   return (
     <Panel>
-      <p className="mb-2 text-muted-foreground">Stays here until there is a pointer to follow.</p>
+      <Wait>here</Wait>
       <Pills name="Which way it goes" value={waysOf(motion)} options={{ both: "Anywhere", x: "Sideways", y: "Up and down" }} onChange={(ways) => onChange(steer(motion, ways, originOf(motion)))} />
       <div className="mt-2"><Slider name="Reach" min={-1} max={2} step={0.05} value={reach} home={1} shown={percent(reach)} onChange={(next) => onChange(moved(motion, { reach: next }))} /></div>
       <Lag motion={motion} onChange={onChange} />

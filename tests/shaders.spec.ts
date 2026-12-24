@@ -28,6 +28,13 @@ async function colors(page: Page) {
     return [...seen];
   }, shot);
 }
+/** Màu ở một điểm của khung, tính theo phần của chiều ngang và chiều dọc. */
+async function ink(page: Page, [x, y]: readonly number[]) {
+  const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const i = (Math.floor(y * info.height) * info.width + Math.floor(x * info.width)) * 3;
+  const [r, g, b] = data.subarray(i, i + 3);
+  return r + g + b > 600 ? "sáng" : r + g + b < 160 ? "tối" : `${r} ${g} ${b}`;
+}
 const order = (page: Page, message: object) => page.evaluate((message) => window.postMessage(message, location.origin), message);
 
 for (const { id } of shaders)
@@ -67,7 +74,7 @@ for (const [path, picture] of [["/shaders/aurora", "aurora"], ["/shaders/mix", "
   });
 
 // Khung Shader Stage lo việc đứng yên cho mọi shader, nên thử mỗi kiểu một món.
-for (const id of ["aurora", "twirl", "ink-flow", "page-peel", "video-texture"])
+for (const id of ["aurora", "twirl", "ink-flow", "page-peel", "video-texture", "ink-fall"])
   test(`${id}: giảm chuyển động thì đứng yên`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 480, height: 360 });
@@ -116,6 +123,48 @@ test("trang shader: chỉnh màu thì hình đổi theo, xem được trên ản
   expect(list).toEqual([]);
 });
 
+test("trang shader: đổi hình khối thì hình đổi theo, kể cả khi bộ vẽ đang chạy", async ({ page }) => {
+  // Đứng yên để hình chỉ đổi khi thông số đổi.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/shaders/plastic");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("[data-state=held]")).toBeAttached({ timeout: 90_000 });
+  const canvas = frame.locator("canvas").first();
+  const before = await canvas.screenshot();
+  await page.waitForTimeout(700);
+  expect((await canvas.screenshot()).equals(before)).toBe(true);
+  await page.getByRole("combobox", { name: "Kind" }).selectOption({ label: "Ring" });
+  await expect(async () => expect((await canvas.screenshot()).equals(before)).toBe(false)).toPass({ timeout: 20_000 });
+});
+
+test("núm chuyển động: bấm là chạy, bấm nữa là đứng yên đúng như cũ", async ({ page }) => {
+  const list = errors(page);
+  await page.goto("/shaders/twirl?intensity=1");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const canvas = frame.locator("canvas").first();
+  const still = async () => {
+    let now = await canvas.screenshot();
+    await expect(async () => {
+      const last = now;
+      await page.waitForTimeout(400);
+      now = await canvas.screenshot();
+      expect(now.equals(last)).toBe(true);
+    }).toPass({ timeout: 20_000 });
+    return now;
+  };
+  const before = await still();
+  const mark = page.getByRole("button", { name: "Set Intensity in motion" });
+  await mark.click();
+  for (let i = 0; i < 2; i++) {
+    const last = await canvas.screenshot();
+    await expect(async () => expect((await canvas.screenshot()).equals(last)).toBe(false)).toPass({ timeout: 20_000 });
+  }
+  await mark.click();
+  expect((await still()).equals(before)).toBe(true);
+  expect(list).toEqual([]);
+});
+
 test("tường shader: rê chuột vào thì chạy, rời đi thì dừng", async ({ page }) => {
   await page.goto("/shaders?q=satin");
   const card = page.locator("[data-work]").first();
@@ -136,6 +185,43 @@ for (const { id, mix } of mixes.start)
     await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBeGreaterThan(3);
     expect(list).toEqual([]);
   });
+
+// Nền trắng, nên chỗ nào đúng hay sai thì nhìn một điểm là biết.
+for (const [name, mix, dark, light] of [
+  ["mask: chỉ hiện trong hình", "solid-color.invert.circle&2.mask=3&3.off=1", [0.5, 0.5], [0.04, 0.06]],
+  ["mask: chỉ hiện ngoài hình", "solid-color.invert.circle&2.mask=3&2.maskType=alphaInverted&3.off=1", [0.04, 0.06], [0.5, 0.5]],
+  ["mask: chỉ hiện ở chỗ tối", "solid-color.invert.stripes&2.mask=3&2.maskType=luminanceInverted&3.off=1&3.angle=0&3.density=1&3.colorA=000000&3.colorB=ffffff", [0.2, 0.5], [0.55, 0.5]],
+  ["chỗ đứng: dời sang trái", "solid-color.circle&2.color=000000&2.radius=0.4&2.place=0.2+0.5", [0.2, 0.5], [0.5, 0.5]],
+  ["chỗ đứng: phóng to ra khỏi hình cũ", "solid-color.circle&2.color=000000&2.radius=0.4&2.grow=3", [0.5, 0.12], [0.02, 0.02]],
+] as const)
+  test(`mixer, ${name}`, async ({ page }) => {
+    const list = errors(page);
+    await page.setViewportSize({ width: 480, height: 360 });
+    await page.goto(`/preview/mix?mix=${mix}&1.color=ffffff`);
+    await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+    await expect.poll(() => ink(page, dark), { timeout: 20_000 }).toBe("tối");
+    expect(await ink(page, light)).toBe("sáng");
+    expect(list).toEqual([]);
+  });
+
+test("mixer: một vị trí đi theo con trỏ; giảm chuyển động thì đứng ở chỗ đã đặt", async ({ page }) => {
+  const path = "/preview/mix?mix=solid-color.circle&1.color=ffffff&2.color=000000&2.radius=0.4&2.center=follow+0.5+0.5";
+  await page.setViewportSize({ width: 480, height: 360 });
+  await page.goto(path);
+  await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  // Khung xem tự cho một con trỏ dạo quanh khi không ai rê chuột, nên cứ rê hoài.
+  let n = 0;
+  await expect
+    .poll(async () => {
+      await page.mouse.move(96 + (n++ % 2), 72);
+      return `${await ink(page, [0.2, 0.2])}, ${await ink(page, [0.5, 0.5])}`;
+    }, { timeout: 20_000 })
+    .toBe("tối, sáng");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(path);
+  await expect(page.locator("[data-state=held]")).toBeAttached({ timeout: 90_000 });
+  await expect.poll(() => ink(page, [0.5, 0.5]), { timeout: 20_000 }).toBe("tối");
+});
 
 test("mixer: thêm, đổi chỗ, ẩn lớp thì hình đổi theo; lưu được PNG, link chép đúng", async ({ page }) => {
   const list = errors(page);

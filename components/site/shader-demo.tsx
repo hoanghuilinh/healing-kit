@@ -49,7 +49,8 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
   const { View, src = "", to = "", scene, show } = scenes[id];
   const box = React.useRef<HTMLDivElement>(null);
   const photo = picture ?? src;
-  useWanderer(box, scene === "pointer" || scene === "press" || follows(look), scene === "press");
+  const empty = scene === "pointer" || scene === "press";
+  useWanderer(box, empty || follows(look), empty, scene === "press");
 
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>
@@ -94,8 +95,11 @@ function Turns({ View, from, to, look }: { View: View; from: string; to: string;
   );
 }
 
-/** Walks a pointer over the shader while nobody moves a real one, and presses now and then if there is something to press. The engine listens on the window. For people who want less motion it only walks until there is a picture to hold. */
-export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean, presses = false) {
+/**
+ * Walks a pointer over the shader while nobody moves a real one, and presses now and then if there is something to press. The engine listens on the window.
+ * For people who want less motion it only walks over a shader that is `empty` without a pointer, until there is a picture to hold.
+ */
+export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boolean, empty: boolean, presses = false) {
   React.useEffect(() => {
     if (!on) return;
     const node = box.current!;
@@ -108,7 +112,7 @@ export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boo
     };
     const walk = (now: number) => {
       frame = requestAnimationFrame(walk);
-      if (now - touched < 2500 || (calm.matches && node.querySelector("[data-state=held]"))) return;
+      if (now - touched < 2500 || (calm.matches && (!empty || node.querySelector("[data-state=held]")))) return;
       const { left, top, width, height } = node.getBoundingClientRect();
       const t = now / 1000;
       const clientX = left + width * (0.5 + 0.33 * Math.sin(t * 1.5));
@@ -127,7 +131,7 @@ export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boo
       cancelAnimationFrame(frame);
       signs.forEach((sign) => window.removeEventListener(sign, real));
     };
-  }, [box, on, presses]);
+  }, [box, on, empty, presses]);
 }
 
 /** Something real to press and type into, for the shader that draws HTML. */

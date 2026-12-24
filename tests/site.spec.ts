@@ -5,7 +5,7 @@ import catalog from "../lib/generated/catalog.json" with { type: "json" };
 import shaders from "../lib/generated/shader-names.json" with { type: "json" };
 import sets from "../data/sets.json" with { type: "json" };
 
-const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
+const PAGES = ["/", "/components", "/components/hold-to-confirm", "/shaders", "/shaders/twirl", "/shaders/glass", "/shaders/mesh-gradient", "/shaders/ink-fall", "/shaders/bend?strength=swing+0.31+0.93", "/shaders/circle?center=follow+0.3+0.4+1+0.2", "/shaders/mix", "/sets", "/sets/shop", "/docs", "/changelog"];
 
 for (const path of PAGES) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -25,8 +25,15 @@ for (const path of PAGES) {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("button, a, input")]
         .filter((el) => el.checkVisibility() && !el.closest("p, h2, h3, .sr-only, nextjs-portal") && !el.classList.contains("sr-only") && !el.closest("[data-work], [data-phase]"))
-        .map((el) => ({ el: el.outerHTML.slice(0, 120), h: Math.round((el.closest("label") ?? el).getBoundingClientRect().height) }))
-        .filter(({ h }) => h > 0 && h < 44),
+        .map((el) => ({ el, h: Math.round((el.closest("label") ?? el).getBoundingClientRect().height) }))
+        .filter(({ h }) => h > 0 && h < 44)
+        // Nút nhìn nhỏ mà vùng chạm nới ra ngoài thì chạm thử sát hai mép của ô 44px: phải trúng chính nó.
+        .filter(({ el }) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+          const { left, top, width, height } = el.getBoundingClientRect();
+          return [-21, 21].some((by) => document.elementFromPoint(left + width / 2, top + height / 2 + by) !== el);
+        })
+        .map(({ el, h }) => ({ el: el.outerHTML.slice(0, 160), h })),
     );
     expect(small).toEqual([]);
     await context.close();
@@ -201,12 +208,87 @@ test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn
   await expect(page).toHaveURL(/\/shaders\/twirl$/);
 });
 
+test("shader nhóm Starters: mã của hiệu ứng nằm ngay trong file, chỉnh thông số vẫn đúng chỗ", async ({ page }) => {
+  await page.goto("/shaders/soft-gel?tint=2f6fed");
+  await page.getByRole("button", { name: "Copy tuned code" }).first().click();
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toMatch(/defineShader\(\{[\s\S]*wgsl`/);
+  expect(code).toMatch(/<SoftGel[^>]*tint="#2f6fed"/);
+  const shown = await page.locator("pre").first().innerText();
+  expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+});
+
+test("núm chuyển động: một số tự chạy, đi theo con trỏ, rồi đứng yên ở chỗ cũ; link và code giữ đúng", async ({ page }) => {
+  await page.goto("/shaders/bend?strength=0.4");
+  const code = page.locator("pre").first();
+  const mark = page.getByRole("button", { name: "Set Strength in motion" });
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/strength=swing\+/);
+  await expect(code).toContainText(/strength=\{\{ type: "auto-animate", mode: "ping-pong", outputMin: [\d.]+, outputMax: [\d.]+ \}\}/);
+  // Hai đầu của quãng đường, bằng bàn phím.
+  await page.getByRole("slider", { name: "Strength, from" }).press("Home");
+  await page.getByRole("slider", { name: "Strength, to" }).press("End");
+  await expect(page).toHaveURL(/strength=swing\+-1\+1$/);
+  // Vòng tròn: hết là chạy lại từ đầu, và nhịp đều.
+  await page.getByRole("radio", { name: "Start over" }).check();
+  await page.getByRole("slider", { name: "Duration" }).press("ArrowRight");
+  await expect(code).toContainText('mode: "loop"');
+  await expect(code).toContainText('easing: "linear"');
+  await page.getByRole("combobox", { name: "Easing" }).selectOption("expo");
+  await expect(page).toHaveURL(/strength=loop\+-1\+1\+[\d.]+\+expo$/);
+  // Đi theo con trỏ thì giữ nguyên hai đầu.
+  await page.getByRole("radio", { name: "With the pointer" }).check();
+  await page.getByRole("radio", { name: "Top to bottom" }).check();
+  await expect(code).toContainText('strength={{ type: "mouse", axis: "y", outputMin: -1, outputMax: 1, smoothing: 0.3 }}');
+  // Thanh địa chỉ viết theo sau một chút.
+  await expect(page).toHaveURL(/strength=y\+-1\+1\+0\.3$/);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Top to bottom" })).toBeChecked();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Copy tuned code" }).first().click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect((await code.innerText()).replace(/\s+/g, "")).toBe(copied.replace(/\s+/g, ""));
+  // Bấm lần nữa là đứng yên. Trong cùng một lần mở trang thì về đúng số trước khi bấm, và nhớ chuyển động vừa rồi.
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await expect(code).not.toContainText("type:");
+  await page.goto("/shaders/bend?strength=0.4");
+  await mark.click();
+  await mark.click();
+  await expect(page).toHaveURL(/strength=0\.4$/);
+  // Thông số mà bản này của gói không cho chạy thì không có nút.
+  await page.goto("/shaders/hue-shift");
+  await expect(page.getByRole("slider", { name: "Shift" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /in motion$/ })).toHaveCount(0);
+});
+
+test("núm chuyển động: một vị trí đi theo con trỏ, mọi hướng hoặc chỉ một chiều", async ({ page }) => {
+  await page.goto("/shaders/circle");
+  const code = page.locator("pre").first();
+  const mark = page.getByRole("button", { name: "Let Center position follow the pointer" });
+  await page.locator("summary").filter({ hasText: "Position" }).click();
+  await mark.click();
+  await expect(page).toHaveURL(/center=follow\+/);
+  await expect(code).toContainText('center={{ type: "mouse-position"');
+  await page.getByRole("radio", { name: "Sideways" }).check();
+  await expect(page).toHaveURL(/center=followx\+/);
+  await expect(code).toContainText(/type: "mouse-position", [^}]*y: 0\.5/);
+  await page.getByRole("slider", { name: "Reach" }).press("Home");
+  await expect(code).toContainText("reach: -1");
+  await mark.click();
+  await expect(page).toHaveURL(/\/shaders\/circle$/);
+});
+
 test("trang danh sách shader: lọc theo nhóm, tìm theo việc cần làm, không có thì gợi ý", async ({ page }) => {
   await page.goto("/shaders");
   await expect(page.locator("[data-work]")).toHaveCount(shaders.length);
   await page.getByRole("button", { name: /^Transitions/ }).click();
   await expect(page).toHaveURL(/group=transitions/);
   await expect(page.locator("[data-work]")).toHaveCount(13);
+  await page.getByRole("button", { name: /^Starters/ }).click();
+  await expect(page).toHaveURL(/group=starters/);
+  await expect(page.locator("[data-work]")).toHaveCount(15);
   await page.goto("/shaders?q=glass");
   await expect(page.locator("[data-work]").first()).toContainText("Glass");
   await page.getByRole("textbox").first().fill("zzqx");
@@ -303,6 +385,70 @@ test("mixer: chỉnh từng lớp, đổi lớp khác, nhân đôi; code copy đ
   expect(code.indexOf("<Aurora")).toBeLessThan(code.indexOf("<Paper"));
   const shown = await page.locator("pre").first().innerText();
   expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+});
+
+test("mixer: mask đi theo lớp của nó khi đổi chỗ, nhân đôi, bỏ lớp; làm lại được", async ({ page, context }) => {
+  await page.goto("/shaders/mix?mix=image-texture.circle.pixelate");
+  const row = (name: string) => page.locator("[data-row]").filter({ hasText: new RegExp(`^${name}`) });
+  const code = page.locator("pre").first();
+  await row("Pixelate").click();
+  await page.getByRole("combobox", { name: "Mask" }).selectOption({ label: "Circle" });
+  // Lớp thành mask thì tự ẩn, nhưng vẫn nằm trong code.
+  await expect(row("Pixelate")).toContainText("Masked by Circle");
+  await expect(row("Circle")).toContainText("Mask for Pixelate");
+  await expect(page.getByRole("button", { name: "Show Circle" })).toHaveAttribute("aria-pressed", "false");
+  await expect(code).toContainText('<Circle id="circle" visible={false}');
+  await expect(code).toContainText('<Pixelate maskSource="circle"');
+  await page.getByRole("combobox", { name: "Visible" }).selectOption({ label: "Outside the mask" });
+  await expect(code).toContainText('maskType="alphaInverted"');
+  const { violations } = await new AxeBuilder({ page }).include("aside").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 200)}`)).toEqual([]);
+  // Đưa lớp bị che xuống dưới lớp mask: số thứ tự đổi, mask thì không.
+  await page.getByRole("button", { name: "Move Pixelate, 1 of 3" }).press("ArrowDown");
+  await expect(page).toHaveURL(/mix=image-texture\.pixelate\.circle&2\.mask=3&2\.maskType=alphaInverted&3\.off=1/);
+  await expect(row("Pixelate")).toContainText("Masked by Circle");
+  const friend = await context.newPage();
+  await friend.goto(page.url());
+  await expect(friend.locator("[data-row]").filter({ hasText: /^Pixelate/ })).toContainText("Masked by Circle");
+  await friend.close();
+  await row("Pixelate").click();
+  await page.getByRole("button", { name: "Duplicate Pixelate" }).click();
+  await expect(row("Circle")).toContainText("Mask for 2 layers");
+  // Bỏ lớp mask thì hai lớp kia hết bị che.
+  await row("Circle").press("Delete");
+  await expect(page.locator("[data-row]").filter({ hasText: "Masked" })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/mask/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row("Circle")).toContainText("Mask for 2 layers");
+  await page.getByRole("button", { name: "Undo" }).click();
+  // Thôi mask thì lớp kia hiện lại.
+  await row("Pixelate").click();
+  await page.getByRole("combobox", { name: "Mask" }).selectOption({ label: "None" });
+  await expect(page.getByRole("button", { name: "Show Circle" })).toHaveAttribute("aria-pressed", "true");
+  await expect(code).not.toContainText("maskSource");
+  // Hình vẽ kín khung thì không có phần ngoài, nên che theo độ sáng.
+  await page.getByRole("combobox", { name: "Mask" }).selectOption({ label: "Image Texture" });
+  await expect(page.getByRole("combobox", { name: "Visible" })).toHaveValue("luminance");
+});
+
+test("mixer: dời, phóng, xoay được mọi lớp; mask trong địa chỉ gõ sai thì bỏ", async ({ page }) => {
+  await page.goto("/shaders/mix?mix=solid-color.halftone&2.mask=2&1.mask=2&2.beyond=wrap");
+  const code = page.locator("pre").first();
+  // Lớp tự che chính nó, hay che bằng hiệu ứng: không có nghĩa gì. Mép ngoài cũng vậy khi lớp chưa dời đi đâu.
+  await expect(page.locator("[data-row]").filter({ hasText: "Mask" })).toHaveCount(0);
+  await expect(code).not.toContainText(/mask|edges/);
+  await page.locator("[data-row]").last().click();
+  await page.locator("summary").filter({ hasText: "Layer position" }).click();
+  const group = page.locator("details").filter({ hasText: "Layer position" });
+  await expect(group.getByRole("combobox", { name: "Edges" })).toHaveCount(0);
+  await group.getByRole("slider", { name: "Size" }).press("Home");
+  await group.getByRole("slider", { name: "Rotation" }).press("End");
+  await expect(page).toHaveURL(/1\.grow=0\.05&1\.turn=180/);
+  await expect(code).toContainText(/<SolidColor[^>]*transform=\{\{ [^}]*scale: 0\.05[^}]*rotation: 180/);
+  await group.getByRole("combobox", { name: "Edges" }).selectOption("wrap");
+  await expect(code).toContainText('edges: "wrap"');
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(code).not.toContainText("transform");
 });
 
 test("mixer: link gõ sai thì bỏ phần không hiểu, khung trống thì chỉ đường, hiệu ứng tự có ảnh ở dưới", async ({ page }) => {

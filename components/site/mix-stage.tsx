@@ -34,7 +34,8 @@ export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLaye
       off = true;
     };
   }, [layers]);
-  useWanderer(box, drawn.some(({ id, props }) => layerKinds[id].pointer || follows(props)), drawn.some(({ id }) => layerKinds[id].press));
+  const empty = drawn.some(({ id }) => layerKinds[id].pointer);
+  useWanderer(box, empty || drawn.some(({ props }) => follows(props)), empty, drawn.some(({ id }) => layerKinds[id].press));
 
   const seen: Record<string, number> = {};
   const top = drawn.findLastIndex(({ props }) => props.visible !== false);
