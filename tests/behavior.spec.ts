@@ -2790,6 +2790,25 @@ test("call-by-name: tìm không cần dấu, tên đi liền một khối, xoá 
   await expect(told).toHaveText("Kofi and Hạnh will get a note");
 });
 
+test("call-by-name: bàn phím điện thoại bớt một chữ ở cuối tên thì cả tên đi theo, con trỏ về đúng chỗ ngay lúc đó", async ({ page }) => {
+  await open(page, "call-by-name");
+  const field = page.getByLabel("Your comment");
+  const first = await field.inputValue();
+  await field.focus();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" @");
+  await expect(page.getByRole("option")).toHaveCount(6);
+  // Đúng những gì bàn phím điện thoại làm: chữ bớt đi, con trỏ lùi lại, rồi mới báo cho trang.
+  const after = await field.evaluate((node: HTMLTextAreaElement) => {
+    const text = node.value;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(node, text.slice(0, 8) + text.slice(9));
+    node.setSelectionRange(8, 8);
+    node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+    return [node.selectionStart, node.value];
+  });
+  expect(after).toEqual([0, `${first.slice(9)} @`]);
+});
+
 test("call-by-name: địa chỉ email không bật danh sách, Escape thì thôi hỏi, chọn bằng chuột, gửi đi vẫn còn dấu tên", async ({ page }) => {
   await open(page, "call-by-name");
   const field = page.getByLabel("Your comment");
@@ -4360,9 +4379,13 @@ test("fine-tune: bấm thì gõ được, gõ phép tính cũng xong, phím mũi
   }).toPass();
   await page.keyboard.type("(12+4)*2.5px");
   await expect(page.getByText("= 40")).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(size).toHaveValue("40");
-  // Sau Enter thì cả số được chọn, gõ tiếp là thay. Bắt đầu bằng dấu thì tính tiếp từ số cũ.
+  // Enter thì cả số được chọn, ngay trong lúc nhận phím. Chờ tới khung hình sau thì người gõ nhanh mất ký tự đầu.
+  const chosen = await size.evaluate((node: HTMLInputElement) => {
+    node.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    return node.value.slice(node.selectionStart!, node.selectionEnd!);
+  });
+  expect(chosen).toBe("40");
+  // Gõ tiếp là thay. Bắt đầu bằng dấu thì tính tiếp từ số cũ.
   await page.keyboard.type("+8");
   await page.keyboard.press("Enter");
   await expect(size).toHaveValue("48");

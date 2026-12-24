@@ -199,8 +199,10 @@ test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn
   await page.goto("/shaders/twirl");
   await expect(page.getByRole("status").filter({ hasText: "no WebGPU" })).toBeVisible();
   await expect(page.locator('img[src="/shaders/twirl.webp"]')).toBeVisible();
-  const intensity = page.getByRole("slider", { name: "Intensity" });
-  await intensity.focus();
+  // Nó tự chạy qua lại sẵn, nên có hai tay nắm. Bấm nút bên cạnh thì đứng yên, còn một.
+  await expect(page.getByRole("slider", { name: "Intensity, to" })).toHaveValue("2.4");
+  await page.getByRole("button", { name: "Set Intensity in motion" }).click();
+  await page.getByRole("slider", { name: "Intensity", exact: true }).focus();
   await page.keyboard.press("End");
   await expect(page).toHaveURL(/intensity=/);
   await page.getByRole("combobox", { name: "Edges" }).selectOption("mirror");
@@ -211,6 +213,7 @@ test("trang shader: không có WebGPU thì giữ ảnh tĩnh, núm chỉnh vẫn
   // Code đang hiện trên trang phải giống hệt code vừa copy.
   const shown = await page.locator("pre").first().innerText();
   expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
+  await expect(page).toHaveURL(/edges=mirror/);
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Edges" })).toHaveValue("mirror");
   await page.getByRole("button", { name: "Reset" }).click();
@@ -483,7 +486,6 @@ test("mixer: từ trang một shader sang thì giữ nguyên hình, thông số 
   const at = new URL(page.url()).searchParams;
   expect([at.get("1.url"), at.get("2.frequency")]).toEqual(["cup", "60"]);
   await page.locator("[data-row]").first().click();
-  await page.locator("summary").filter({ hasText: "1 changed" }).click();
   await expect(page.getByRole("slider", { name: "Frequency" })).toHaveValue("60");
   await page.locator("[data-row]").last().click();
   await expect(page.getByRole("button", { name: "Coffee cup" })).toHaveAttribute("aria-pressed", "true");

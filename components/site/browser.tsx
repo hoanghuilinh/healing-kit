@@ -9,7 +9,7 @@ import { search } from "@/lib/search";
 import type { Kit } from "@/lib/sets";
 import { cn } from "@/lib/utils";
 
-import { chip, Chips, SearchField, sideColumn, wallGrid } from "./filters";
+import { chip, Chips, Found, SearchField, sideColumn, wallGrid } from "./filters";
 import { useTaken, useUrl } from "./use-url";
 import { Work } from "./work";
 
@@ -69,7 +69,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
       </div>
 
       <div className="relative min-h-[60vh]">
-        <p role="status" className={cn("text-label text-muted-foreground", !filtered && "sr-only")}>
+        <Found filtered={filtered} onClear={() => patch({ q: null, category: null, engine: null, taken: null, new: null })}>
           {!shown.length
             ? "Nothing matches these filters."
             : elsewhere?.exact
@@ -77,12 +77,7 @@ export function Browser({ entries, kits }: { entries: Item[]; kits: Kit[] }) {
               : !found.exact
                 ? `Nothing is called “${query}”. These come closest.`
                 : `${shown.length} ${shown.length === 1 ? "component" : "components"}`}
-          {filtered && (
-            <button type="button" onClick={() => patch({ q: null, category: null, engine: null, taken: null, new: null })} className="ml-3 min-h-11 text-foreground underline underline-offset-4 lg:min-h-0">
-              Clear all
-            </button>
-          )}
-        </p>
+        </Found>
         {whole?.exact && whole.entries.slice(0, 2).map((kit) => (
           <Link key={kit.slug} href={`/sets/${kit.slug}`} className="group mt-5 flex max-w-2xl items-center gap-4 rounded-xl bg-secondary p-3 pr-5 sm:gap-6">
             <span aria-hidden className="flex shrink-0 pl-9">

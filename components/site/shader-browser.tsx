@@ -6,7 +6,7 @@ import { search } from "@/lib/search";
 import { groupKeys, shaderGroups, type ShaderEntry, type ShaderGroup } from "@/lib/shader-groups";
 import { cn } from "@/lib/utils";
 
-import { chip, Chips, SearchField, sideColumn, wallGrid } from "./filters";
+import { chip, Chips, Found, SearchField, sideColumn, wallGrid } from "./filters";
 import { ShaderCard } from "./shader-card";
 import { useTaken, useUrl } from "./use-url";
 
@@ -49,7 +49,7 @@ export function ShaderBrowser({ entries }: { entries: ShaderEntry[] }) {
       </div>
 
       <div className="relative min-h-[60vh]">
-        <p role="status" className={cn("text-label text-muted-foreground", !filtered && "sr-only")}>
+        <Found filtered={filtered} onClear={() => patch({ q: null, group: null, taken: null })}>
           {!shown.length
             ? "Nothing matches these filters."
             : elsewhere?.exact
@@ -57,12 +57,7 @@ export function ShaderBrowser({ entries }: { entries: ShaderEntry[] }) {
               : !found.exact
                 ? `Nothing is called “${query}”. These come closest.`
                 : `${shown.length} ${shown.length === 1 ? "shader" : "shaders"}${group && !query ? `. ${shaderGroups[group].line}` : ""}`}
-          {filtered && (
-            <button type="button" onClick={() => patch({ q: null, group: null, taken: null })} className="ml-3 min-h-11 text-foreground underline underline-offset-4 lg:min-h-0">
-              Clear all
-            </button>
-          )}
-        </p>
+        </Found>
         {filtered ? (
           <Grid items={shown} eager heading="h2" />
         ) : (

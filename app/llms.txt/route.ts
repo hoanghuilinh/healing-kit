@@ -37,6 +37,15 @@ They run on WebGPU through the \`shaders\` package (MIT, Shader Effects Inc.), a
 
 To combine several, link to the Shader Mixer: \`${SITE_URL}/shaders/mix?mix=aurora.fluted-glass.film-grain&3.strength=0.2&bg=070a1c\`. \`mix\` holds the names from the lowest layer up, \`3.strength\` sets a prop of the third one, colors have no \`#\`, and \`bg\` is the color behind them. The page writes the stack out as one React component.
 
+Any layer can be moved, scaled and turned: \`2.place=0.3+0.5&2.grow=1.5&2.turn=20\`. One layer can mask another: \`2.mask=3&3.off=1\` shows the second one only inside the third, and \`2.maskType\` takes \`alphaInverted\`, \`luminance\` or \`luminanceInverted\`.
+
+Most numbers can move, in a link (on the page of one shader too, without the number of the layer) and in code:
+
+- Back and forth: \`strength=swing+0.2+0.6\`, in code \`strength={{ type: "auto-animate", mode: "ping-pong", outputMin: 0.2, outputMax: 0.6 }}\`
+- Around and around: \`angle=loop+0+360+0.25+linear\`, in code \`{{ type: "auto-animate", mode: "loop", outputMin: 0, outputMax: 360, speed: 0.25, easing: "linear" }}\`. At \`speed\` 1 a round takes 5 seconds
+- With the pointer: \`strength=x+0.2+0.6\` from left to right, or \`y\` from top to bottom, in code \`{{ type: "mouse", axis: "x", outputMin: 0.2, outputMax: 0.6 }}\`
+- A position that follows the pointer: \`center=follow+0.5+0.5\`, in code \`{{ type: "mouse-position" }}\`
+
 ${effects.join("\n\n")}
 `;
   return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
