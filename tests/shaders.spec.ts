@@ -261,6 +261,21 @@ test("sửa code: kéo một con số thì hình chạy theo, thả ra thì số
   await expect(page.getByText("Your version does not run yet, so the picture shows the original.")).toBeVisible({ timeout: 60_000 });
 });
 
+test("sửa code: mở link thì chỉ báo đang chạy khi hình đã hiện ra", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.goto("/shaders/ink-fall?edit=1");
+  await page.getByRole("button", { name: "Dark water", exact: true }).click();
+  await expect(page).toHaveURL(/code=/);
+  await page.reload();
+  // Đúng khung hình mà dòng chữ đổi, ảnh chờ của bản gốc phải đi rồi.
+  const poster = await page.waitForFunction(
+    () => document.querySelector("#live-said")?.textContent.startsWith("Your version") && { left: document.querySelectorAll("img[fetchpriority=high]").length },
+    undefined,
+    { timeout: 60_000 },
+  );
+  expect(await poster.jsonValue()).toEqual({ left: 0 });
+});
+
 test("tường shader: rê chuột vào thì chạy, rời đi thì dừng", async ({ page }) => {
   await page.goto("/shaders?q=satin");
   const card = page.locator("[data-work]").first();

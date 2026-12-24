@@ -79,6 +79,9 @@ export function useLiveCode(live: Live, code: string) {
   const stiff = React.useRef(false);
   /** Whether anything from here has been on the stage. */
   const stood = React.useRef(false);
+  /** Whether the frame has anything to show yet, and the good news that came before it had. */
+  const lit = React.useRef(false);
+  const early = React.useRef<StageReport>(undefined);
   const last = React.useRef({ what: "", at: 0 });
   const sending = React.useRef<Timer>(undefined);
   const waiting = React.useRef<Timer>(undefined);
@@ -174,9 +177,16 @@ export function useLiveCode(live: Live, code: string) {
     send(edits, 0);
   };
 
-  const hear = (report: StageReport) => {
+  const hear = (report: StageReport): void => {
+    if (report.kit === "live") {
+      lit.current = true;
+      if (early.current) hear(early.current);
+      return;
+    }
     const ask = asked.current;
     if (report.kit !== "code" || report.turn !== ask?.turn) return;
+    // The words wait for the picture.
+    if (!report.said && !lit.current) return void (early.current = report);
     clearTimeout(waiting.current);
     if (!report.said) {
       if (ask.spare) return;
