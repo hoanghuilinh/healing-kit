@@ -4,6 +4,7 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 
 ## Deploy
 - **Vercel Hobby: 100 lượt deploy mỗi ngày, tính chung mọi dự án của tài khoản.** Healing Icons từng bị khoá 24 giờ. Tắt preview cho nhánh `claude/**` trong `vercel.json` (`git.deploymentEnabled`), gom 1 đến 2 lần merge mỗi ngày.
+- **Import repo lần nữa trên Vercel là tạo thêm một dự án mới** (tên có đuôi lạ như `-h7l6`), không phải cập nhật dự án cũ. Kho từng có ba bản giống hệt nhau vì vậy. Muốn lên bản mới thì chỉ cần merge vào `main`.
 - Workflow tự commit lên `main` sau merge làm deploy hai lần. Mọi file sinh ra phải nằm sẵn trong PR.
 
 ## Chuyển động
