@@ -16,7 +16,7 @@ export interface HueShiftShaderProps extends Look, Pick<ShaderStageProps, "ref" 
   alt?: string;
 }
 
-/** Turns the color wheel under the picture. Here it never stops turning. */
+/** Turns the color wheel under the picture, so one flower comes in every color. */
 export function HueShiftShader({ ref, className, children, paused, src = photo, alt, ...look }: HueShiftShaderProps) {
   return (
     <ShaderStage

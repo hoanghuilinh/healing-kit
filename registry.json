@@ -6147,7 +6147,7 @@
       "name": "hue-shift-shader",
       "type": "registry:ui",
       "title": "Hue Shift Shader",
-      "description": "Turns the color wheel under the picture. Here it never stops turning.",
+      "description": "Turns the color wheel under the picture, so one flower comes in every color.",
       "dependencies": [
         "shaders@5"
       ],

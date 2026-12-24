@@ -1696,7 +1696,7 @@
     "title": "Hue Shift",
     "group": "color",
     "kind": "change every hue",
-    "description": "Turns the color wheel under the picture. Here it never stops turning.",
+    "description": "Turns the color wheel under the picture, so one flower comes in every color.",
     "tags": [
       "hue",
       "color",

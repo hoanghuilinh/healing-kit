@@ -25,6 +25,8 @@ const ECHO = ["shapeSdfUrl", "shapeType", "shape3dType"];
 const CODE_ONLY = ["layer", "list"];
 /** Không làm lớp được trong Shader Mixer: cái cần HTML thật, cái phải xin camera, cái đọc một lớp khác theo tên, cái chỉ để gom nhóm. */
 const NO_LAYER = ["HTMLInCanvas", "WebcamTexture", "VideoTexture", "DisplacementMap", "Group"];
+/** Những lớp vẽ kín khung, đo bằng cách chụp trên hai màu nền. Chúng không có chỗ nào trong suốt, nên khi làm mask thì tính theo sáng tối. */
+const FULL = "block-noise brick-pattern checkerboard chevron color-wheel conic-gradient curl-noise diamond-gradient erosion-noise fireflies flowing-gradient fractal-noise gabor-noise galaxy-drift hex-grid image-texture ink-fall isometric-cubes linear-gradient marble mesh-gradient multi-point-gradient perlin-noise plasma radial-gradient ripples satin scratches simplex-noise solid-color spiral stripes studio-background sun-burst swirl triangular-grid truchet voronoi wavelet-noise worley-noise".split(" ");
 /** Màu lộ ra sau kiểu chuyển cảnh trong Shader Mixer: ở đó chỉ có một ảnh, ảnh thứ hai chưa có chỗ nằm. */
 const BEHIND = "#17130f";
 /** Thông số chung mà một lớp được mang theo từ bố cục mẫu. */
@@ -75,8 +77,42 @@ const plainValue = (value) => {
 };
 /** "Edge Softness" của gói gốc thành "Edge softness" như mọi chữ khác trên trang. "Color A", "UV" giữ nguyên. */
 const sentence = (text) => text.replace(/-/g, (dash, at) => (/^[a-z]+(-[a-z]+)+$/.test(text) && at ? " " : dash)).replace(/(?<=[ (/-])(?!Steinberg)[A-Z][a-z]+/g, (word) => word.toLowerCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
-/** Những số gói gốc chỉ đọc lúc dựng chương trình, hoặc cộng dồn vào đồng hồ: cho tự chạy thì không thấy gì. */
-const stuck = ({ props, animatedTime, extraAnimatedTimes }) => [...Object.keys(props).filter((prop) => props[prop].compileTime), animatedTime?.speed, ...Object.values(extraAnimatedTimes ?? {})];
+/** Những số không cho chuyển động: gói gốc chỉ đọc lúc dựng chương trình, hoặc cộng dồn vào đồng hồ. Số ngẫu nhiên ban đầu (seed) thì chạy là cả hình nhấp nháy. */
+const stuck = ({ name, props, animatedTime, extraAnimatedTimes }) => [...Object.keys(props).filter((prop) => props[prop].compileTime), animatedTime?.speed, ...Object.values(extraAnimatedTimes ?? {}), "seed", ...(UNMOVED[name] ?? []), ...(JUMPY[name] ?? [])];
+/**
+ * Những số mà bản 5.2.0 của gói gốc không cho chạy, đã thử bằng ảnh và đọc mã gốc ngày 24/12. Lúc dựng hiệu ứng, nó coi số
+ * đang chạy là số mặc định. Mặc định của những số này nghĩa là "tắt", nên hiệu ứng bị bỏ hẳn ra ngoài. Lưới của Grid Distortion
+ * thì đúc cứng số ô vào chương trình. Nâng gói thì thử lại.
+ */
+const UNMOVED = {
+  BrightnessContrast: ["brightness", "contrast"],
+  DiffuseBlur: ["chromatic"],
+  Exposure: ["exposure"],
+  Glass: ["blur"],
+  GridDistortion: ["gridSize"],
+  HueShift: ["shift"],
+  PrismaticGlass: ["caustics"],
+  ProgressiveBlur: ["dispersion"],
+  Repeater: ["hueShift"],
+  Saturation: ["intensity"],
+  Sharpness: ["sharpness"],
+  Sparkle: ["expand"],
+  TiltShift: ["dispersion"],
+  Vibrance: ["intensity"],
+};
+/** Tốc độ nhân thẳng với đồng hồ, không cộng dồn: đổi một chút là cả hình nhảy sang chỗ khác. */
+const JUMPY = {
+  BrickPattern: ["speedVariance"],
+  ConcentricSpin: ["speedRandomness"],
+  DotGrid: ["speedVariance"],
+  FallingLines: ["speedVariance"],
+  Glitch: ["speed"],
+  GradientMap: ["speed"],
+  Hologram: ["scanlineSpeed"],
+  Neon: ["flickerSpeed", "flowSpeed"],
+  TriangularGrid: ["speedVariance"],
+  VHS: ["speed"],
+};
 
 /** Đọc đoạn JSX trong data/shaders rồi viết lại cho gọn. `main` là lớp có {...look}: các núm chỉnh tác động lên nó. `top` là các lớp nằm ngoài cùng, từ dưới lên. */
 function readLayers(text, name) {
@@ -305,7 +341,7 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
   const sample = usage({ own, slug, look });
-  const layer = NO_LAYER.includes(name) ? null : readLayer({ name, definition, look, from: starter && slug, written: { ...written, ...(look.idle ? params : {}) } });
+  const layer = NO_LAYER.includes(name) ? null : readLayer({ id, name, definition, look, from: starter && slug, written: { ...written, ...(look.idle ? params : {}) } });
 
   return {
     name,
@@ -343,12 +379,12 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
 }
 
 /** Shader này khi là một lớp trong Shader Mixer: đứng một mình, không kèm ảnh nền hay lớp phụ của bố cục mẫu. */
-function readLayer({ name, definition, look, from, written }) {
+function readLayer({ id, name, definition, look, from, written }) {
   const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
   const fixed = stuck(definition);
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
-    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) })))
+    .map(([prop, spec]) => (prop === "url" ? { prop, label: "Picture", within: "Which one", group: "Picture", type: "picture", default: "petals" } : readControl(prop, spec, prop in start ? start[prop] : spec.default, { named: look.labels?.[prop], when: needs(prop, definition.props), still: fixed.includes(prop) })))
     .filter(Boolean);
   return {
     name,
@@ -358,6 +394,7 @@ function readLayer({ name, definition, look, from, written }) {
     ...(look.scene === "pointer" || look.scene === "press" ? { pointer: true } : {}),
     ...(look.scene === "press" ? { press: true } : {}),
     ...(look.warmup ? { warmup: look.warmup } : {}),
+    ...(FULL.includes(id) ? { fills: true } : {}),
     ...(look.bg ? { bg: /#[\da-f]+/i.exec(look.bg)[0] } : look.scene === "cut" ? { bg: BEHIND } : {}),
     start,
     controls,

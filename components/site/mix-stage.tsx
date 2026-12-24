@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { ShaderStage } from "@/components/ui/shader-stage";
 import { layerViews } from "@/lib/generated/layer-views";
-import { layerKinds } from "@/lib/mix";
+import { layerKinds } from "@/lib/layer-kinds";
 import { follows } from "@/lib/motion";
 
 import type { MixLayer } from "./preview-stage";
@@ -37,6 +37,7 @@ export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLaye
   useWanderer(box, drawn.some(({ id, props }) => layerKinds[id].pointer || follows(props)), drawn.some(({ id }) => layerKinds[id].press));
 
   const seen: Record<string, number> = {};
+  const top = drawn.findLastIndex(({ props }) => props.visible !== false);
   return (
     <div ref={box} className={className}>
       <ShaderStage
@@ -48,8 +49,9 @@ export function MixStage({ layers, bg, nudge = 0, className }: { layers: MixLaye
           seen[id] = (seen[id] ?? 0) + 1;
           // The engine looks at the page to find the order only once, when a layer comes in. Here they change places.
           // Never back to a full 1: a layer that is not see-through at all is another program to the engine, and that takes time to build.
-          const over = nudge > 0 && i === drawn.length - 1 && { opacity: ((props.opacity as number | undefined) ?? 1) * (nudge % 2 ? 0.99999 : 0.99998) };
-          return View && <View key={`${id} ${seen[id]}`} {...props} {...kindsOf(props)} {...over} renderOrder={i} />;
+          const over = nudge > 0 && i === top && { opacity: ((props.opacity as number | undefined) ?? 1) * (nudge % 2 ? 0.99999 : 0.99998) };
+          // A layer goes by its name once another one is masked by it, and the engine only learns that name when the layer comes in.
+          return View && <View key={`${id} ${seen[id]} ${props.id ?? ""}`} {...props} {...kindsOf(props)} {...over} renderOrder={i} />;
         })}
       />
     </div>

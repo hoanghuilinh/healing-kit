@@ -4,7 +4,9 @@ import * as React from "react";
 import { DiceIcon, DownloadIcon, DuplicateIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { describeMix, drawn, filesOf, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
+import { LAID, layerKinds } from "@/lib/layer-kinds";
+import { arrange, controlsOf, masksIn } from "@/lib/masks";
+import { describeMix, drawn, filesOf, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix, type Shown } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
@@ -52,17 +54,23 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const above = picked < 0 ? stack.length : at + 1;
   const layer = stack.at(at) as Layer | undefined;
   const kind = layer && layerKinds[layer.id];
+  const controls = layer ? controlsOf(stack, at) : [];
   const full = stack.length >= MOST;
   const tuning =
     layer &&
     kind &&
-    tuningOf(kind.controls, layerValues(layer), (changes) => {
+    tuningOf(controls, layerValues(layer), (changes) => {
       const set = Object.fromEntries(Object.entries({ ...layer.set, ...changes }).filter((entry): entry is [string, string] => entry[1] !== null));
-      put({ layers: stack.with(at, { ...layer, set }) }, `${at} ${Object.keys(changes)}`);
+      // A layer that fills the frame has no outside. What it has is light and dark.
+      const by = changes.mask && stack[Number(changes.mask) - 1];
+      if (by && !set.maskType && layerKinds[by.id].fills) set.maskType = "luminance";
+      put({ layers: arrange(stack.with(at, { ...layer, set }), undefined, stack) }, `${at} ${Object.keys(changes)}`);
     });
+  /** Every layer by its number, to say which one goes where. */
+  const order: (number | Layer)[] = [...stack.keys()];
 
   /** The mix with a shader added over the open layer, or put in its place. */
-  const withKind = (id: string): Mix => (!layer ? mixFrom(id) : { ...mix, layers: picking === "swap" ? stack.with(at, { id, set: keep(layer) }) : stack.toSpliced(above, 0, { id, set: {} }) });
+  const withKind = (id: string): Mix => (!layer ? mixFrom(id) : { ...mix, layers: picking === "swap" ? arrange(stack.with(at, { id, set: keep(layer), ...(layer.off && masksIn(stack).has(at) && { off: true }) }), undefined, stack) : arrange(stack, order.toSpliced(above, 0, { id, set: {} })) });
   const shown = trial ? withKind(trial) : mix;
   const text = writeMix(shown).toString();
 
@@ -88,7 +96,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     open(!layer ? next.layers.length - 1 : picking === "swap" ? at : above, true);
   };
   const remove = (i: number) => {
-    put({ layers: stack.toSpliced(i, 1) });
+    put({ layers: arrange(stack, order.toSpliced(i, 1)) });
     open(Math.max(0, i > at ? at : at - 1), stack.length > 1);
   };
   const load = (next: string) => {
@@ -103,16 +111,15 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     load(draw(deck.current));
   };
 
-  const real = ({ id, ...rest }: Layer): MixLayer => {
-    const mine = { id, ...rest };
-    const values = layerValues(mine);
-    const props = layerProps(mine);
-    for (const control of layerKinds[id].controls) {
+  const real = (layer: Shown): MixLayer => {
+    const values = layerValues(layer);
+    const props = layerProps(layer);
+    for (const control of layerKinds[layer.id].controls) {
       const value = values[control.prop];
       if (control.type === "picture" && value === "own") props[control.prop] = own.picture?.url ?? pictureSrc(control.default);
       if (control.type === "shape" && logo && SVG_SHAPES.includes((value as Shape).type)) props[control.prop] = { ...(value as Shape), svgUrl: logo.url };
     }
-    return { id, props };
+    return { id: layer.id, props };
   };
   const layers = drawn(shown.layers).map(real);
 
@@ -131,7 +138,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     // Under the first effect, so that every effect works on it.
     const first = stack.findIndex(({ id }) => layerKinds[id].needs);
     const spot = first < 0 ? stack.length : first;
-    put({ layers: stack.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } }) });
+    put({ layers: arrange(stack, order.toSpliced(spot, 0, { id: "image-texture", set: { url: "own" } })) });
     pick(spot);
   });
 
@@ -237,7 +244,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                   at={at}
                   onPick={pick}
                   onMove={(from, to) => {
-                    put({ layers: stack.toSpliced(from, 1).toSpliced(to, 0, stack[from]) });
+                    put({ layers: arrange(stack, order.toSpliced(from, 1).toSpliced(to, 0, from)) });
                     pick(to);
                   }}
                   onHide={(i) => put({ layers: stack.with(i, { ...stack[i], off: !stack[i].off || undefined }) })}
@@ -255,13 +262,13 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                       <p className="truncate text-label text-muted-foreground first-letter:uppercase">{kind.kind}</p>
                     </div>
                     <button type="button" aria-label={`Swap ${kind.title} for another shader`} title="Swap for another shader" onClick={() => openPicker("swap")} className={small}><ShuffleIcon size={17} /></button>
-                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: stack.toSpliced(at + 1, 0, structuredClone(layer)) }), pick(at + 1))} className={small}><DuplicateIcon size={17} /></button>
+                    <button type="button" aria-label={`Duplicate ${kind.title}`} title="Duplicate" disabled={full} onClick={() => (put({ layers: arrange(stack, order.toSpliced(at + 1, 0, structuredClone(layer))) }), pick(at + 1))} className={small}><DuplicateIcon size={17} /></button>
                     <button type="button" aria-label={`Remove ${kind.title}`} title="Remove" onClick={() => remove(at)} className={cn(small, "lg:-mr-2")}><TrashIcon size={17} /></button>
                   </div>
                   <Tune
                     moves
                     key={`${layer.id} ${at}`}
-                    controls={kind.controls}
+                    controls={controls}
                     tuning={tuning}
                     onHold={hold}
                     logo={logo}
@@ -302,5 +309,5 @@ export function Mixer({ children }: { children: React.ReactNode }) {
 
 /** Takes any one out of a list. */
 const draw = (from: string[]) => from.splice(Math.floor(Math.random() * from.length), 1)[0];
-/** What a layer keeps when another shader takes its place: how it lies on the others. */
-const keep = ({ set }: Layer) => Object.fromEntries(Object.entries(set).filter(([prop]) => prop === "opacity" || prop === "blendMode"));
+/** What a layer keeps when another shader takes its place: where it is, and how it lies on the others. */
+const keep = ({ set }: Layer) => Object.fromEntries(Object.entries(set).filter(([prop]) => LAID.includes(prop)));

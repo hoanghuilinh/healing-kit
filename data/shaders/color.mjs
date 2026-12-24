@@ -37,7 +37,7 @@ export default {
   },
   HueShift: {
     kind: "change every hue",
-    about: "Turns the color wheel under the picture. Here it never stops turning.",
+    about: "Turns the color wheel under the picture, so one flower comes in every color.",
     tags: ["hue", "color", "rotate", "rainbow", "photo filter"],
     src: "/art/petals.webp",
     layers: `<HueShift shift={-150} {...look} />`,

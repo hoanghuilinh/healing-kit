@@ -131,7 +131,7 @@ for (const [where, mix] of [...mixes.start.map(({ id, mix }) => [id, mix]), ...m
   const stack = (params.get("mix") ?? "").split(".").map((id) => layers.find((s) => s.id === id)?.layer ?? void problems.push(`data/mixes.json, ${where}: không có lớp "${id}"`));
   for (const key of params.keys()) {
     const [, at, prop] = /^(\d+)\.(\w+)$/.exec(key) ?? [];
-    if (key !== "mix" && key !== "bg" && !(at && ["opacity", "blendMode", "off", ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
+    if (key !== "mix" && key !== "bg" && !(at && ["opacity", "blendMode", "place", "grow", "turn", "beyond", "mask", "maskType", "off", ...(stack[at - 1]?.controls ?? []).map((c) => c.prop)].includes(prop))) problems.push(`data/mixes.json, ${where}: không có thông số "${key}"`);
   }
 }
 for (const { id } of mixes.start) if (!existsSync(path.join(ROOT, `public/shaders/small/mix-${id}.webp`))) problems.push(`data/mixes.json, ${id}: thiếu ảnh, chạy node scripts/shader-shots.mjs mix-${id}`);

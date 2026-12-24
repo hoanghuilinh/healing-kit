@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronDownIcon, XmarkIcon } from "@healing-icons/react";
 
-import { layerKinds } from "@/lib/mix";
+import { layerKinds } from "@/lib/layer-kinds";
 import { search } from "@/lib/search";
 import { groupKeys, shaderGroups, type ShaderGroup } from "@/lib/shader-groups";
 import { cn } from "@/lib/utils";
