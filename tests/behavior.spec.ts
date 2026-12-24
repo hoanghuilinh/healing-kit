@@ -6515,6 +6515,8 @@ test("give-and-take: gõ số, kéo vạch, giữ phần nào thì phần đó �
   let now = await shares(page);
   expect(now[0], "tiền nhà đang giữ").toBe(38);
   expect(now.reduce((a, b) => a + b)).toBe(100);
+  // Các ô còn đang trượt về chỗ mới. Chờ chúng đứng yên, không thì bấm hụt vạch.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((one) => one.finished)).then(() => {}));
   // Kéo vạch giữa Food và Savings sang trái: Food nhường, Savings nhận.
   const edge = (await page.getByRole("separator", { name: "Between Food and Savings" }).boundingBox())!;
   await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);

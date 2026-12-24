@@ -11,6 +11,26 @@ function errors(page: Page) {
   return list;
 }
 
+/**
+ * Lúc React gỡ component, DOM mất trước rồi phần dọn dẹp mới chạy. Khung hình nào chen vào giữa thì thấy mình không còn trên trang.
+ * Khi `gone` bật, khung hình nào cũng rơi đúng vào lúc đó.
+ */
+const leave = () => {
+  const real = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (run) =>
+    real((time) => {
+      const stage = (window as { gone?: boolean }).gone && document.querySelector(".stage");
+      if (!stage) return run(time);
+      const place = document.createComment("");
+      stage.replaceWith(place);
+      try {
+        run(time);
+      } finally {
+        place.replaceWith(stage);
+      }
+    });
+};
+
 for (const { slug, engine } of catalog) {
   test.describe(slug, () => {
     for (const theme of ["light", "dark"] as const) {
@@ -29,7 +49,12 @@ for (const { slug, engine } of catalog) {
     test("không tràn ở 375 và 320px, gỡ và chạy lại không lỗi", async ({ page }) => {
       const list = errors(page);
       await page.setViewportSize({ width: 375, height: 700 });
+      await page.addInitScript(leave);
       await page.goto(`/preview/${slug}`);
+      await expect(page.locator(".stage")).not.toBeEmpty();
+      await page.evaluate(() => (Object.assign(window, { gone: true }), window.postMessage({ kit: "replay" }, location.origin)));
+      await page.waitForTimeout(250);
+      await page.evaluate(() => Object.assign(window, { gone: false }));
       for (let i = 0; i < 3; i++) {
         await page.evaluate(() => window.postMessage({ kit: "replay" }, location.origin));
         await page.waitForTimeout(80);
