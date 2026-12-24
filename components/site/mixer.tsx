@@ -199,12 +199,11 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
           shielded={dropping}
-          stuck={still}
+          stuck={still && "This browser has no WebGPU, so the mix cannot run here. The code still follows your layers."}
           over={
             <>
               {spot && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }} />}
               {!layers.length && !dropping && <p className="absolute inset-0 grid place-items-center bg-card px-8 text-center text-body text-muted-foreground">{!stack.length ? "An empty frame. Add a layer, or start from one of the mixes above." : stack.every(({ off }) => off) ? "Every layer is hidden." : "An effect needs a layer below it to work on."}</p>}
-              {still && layers.length > 0 && !dropping && <p role="status" className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-popover px-4 py-2 text-center text-label text-popover-foreground shadow-work">This browser has no WebGPU, so the mix cannot run here. The code still follows your layers.</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">Drop it into the mix</p>}
             </>
           }

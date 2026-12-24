@@ -105,11 +105,10 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
           width={params.get("w") ?? ""}
           onWidth={(w) => patch({ w })}
           shielded={dropping}
-          stuck={still}
+          stuck={still && "This browser has no WebGPU, so here is a still picture. The code still follows your settings."}
           over={
             <>
               {shown && <span aria-hidden className="pointer-events-none absolute size-7 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(0_0_0/0.4)]" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%` }} />}
-              {still && !dropping && <p role="status" className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-full bg-popover px-4 py-2 text-center text-label text-popover-foreground shadow-work">This browser has no WebGPU, so here is a still picture. The code still follows your settings.</p>}
               {dropping && <p className="absolute inset-0 grid place-items-center bg-background/85 text-lead font-medium">{src ? "Drop it to see it like this" : "Drop an SVG to use its shape"}</p>}
             </>
           }

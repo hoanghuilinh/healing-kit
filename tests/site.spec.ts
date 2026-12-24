@@ -552,6 +552,24 @@ test("mixer: ngón tay kéo tay nắm thì lớp đổi chỗ, vuốt trên tên
   await context.close();
 });
 
+// Trang mở được một lúc mới biết máy không có WebGPU. Nút dưới khung xem mất đi lúc đó, mà ngón tay có khi đang chạm vào danh sách ở dưới.
+for (const [path, below] of [["/shaders/twirl", "Twirl"], ["/shaders/mix", "Layers"]]) {
+  test(`${path}: biết máy không có WebGPU thì lời nhắn thế chỗ hàng nút, phần bên dưới không nhảy`, async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: { requestAdapter: () => new Promise((tell) => Object.assign(window, { refuse: () => tell(null) })) } }));
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(path);
+    const asked = () => page.frame({ url: /\/preview\// })?.evaluate(() => "refuse" in window).catch(() => false);
+    await expect.poll(asked).toBe(true);
+    const heading = page.getByRole("heading", { name: below, exact: true });
+    const before = (await heading.boundingBox())!.y;
+    await expect(page.getByRole("button", { name: "Full screen" })).toBeVisible();
+    await page.frame({ url: /\/preview\// })!.evaluate(() => (window as unknown as { refuse: () => void }).refuse());
+    await expect(page.getByRole("status").filter({ hasText: "no WebGPU" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Full screen" })).toBeHidden();
+    expect((await heading.boundingBox())!.y).toBe(before);
+  });
+}
+
 test("mixer: không có WebGPU thì nói rõ, vẫn chọn lớp và lấy code được", async ({ page }) => {
   await page.goto("/shaders/mix");
   await expect(page.getByRole("status").filter({ hasText: "no WebGPU" })).toBeVisible();

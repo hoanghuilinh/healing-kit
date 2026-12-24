@@ -34,7 +34,7 @@ export function Header() {
             key={href}
             href={href}
             aria-current={path.startsWith(href) ? "page" : undefined}
-            className={cn("flex h-11 items-center rounded-full px-2 text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground sm:px-2.5 md:px-3", !["/components", "/shaders"].includes(href) && "max-sm:hidden")}
+            className={cn("flex h-11 items-center rounded-full px-2 text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground max-[23.5rem]:px-1.5 sm:px-2.5 md:px-3", !["/components", "/shaders"].includes(href) && "max-sm:hidden")}
           >
             {label}
           </Link>

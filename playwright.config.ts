@@ -18,7 +18,8 @@ export default defineConfig({
     // Không cờ thì WebGL vẫn chạy bằng phần mềm, phần còn lại vẽ nhanh như thường.
   },
   projects: [
-    { name: "kit", testIgnore: /shaders\.spec/ },
+    // Máy CI làm tròn bề rộng từng chữ nên chữ rộng hơn vài phần trăm. Đặt cố định để chạy ở đâu cũng ra cùng kết quả.
+    { name: "kit", testIgnore: /shaders\.spec/, use: { launchOptions: { args: ["--font-render-hinting=full"] } } },
     // WebGPU vẽ bằng CPU thì chậm và chiếm hết máy, nên đứng riêng để không làm lỡ nhịp các test khác.
     { name: "shaders", testMatch: /shaders\.spec/, timeout: 120_000, use: { launchOptions: { args: [...GPU, "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] } } },
   ],
