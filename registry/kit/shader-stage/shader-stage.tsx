@@ -29,6 +29,26 @@ const watchCalm = (notify: () => void) => {
 const describe = (layers: React.ReactNode) =>
   JSON.stringify(layers, (key, value) => (key.startsWith("_") ? undefined : typeof value === "function" ? value.displayName || value.name : value));
 
+/** The type inside a shape, which may also come as JSON. A plain word like "streak" is no outline. */
+const kindOf = (shape: unknown): string | undefined => {
+  try {
+    return (typeof shape === "string" ? JSON.parse(shape) : shape)?.type;
+  } catch {}
+};
+
+/**
+ * Gives every layer with a `shape` the matching `shapeType`, which is the name the engine goes by. Without it the outline
+ * stays what it was when `shape` gets another type, and two stages on a page that differ in nothing else both draw the first one's.
+ */
+const withKinds = (layers: React.ReactNode): React.ReactNode =>
+  React.Children.map(layers, (layer) => {
+    if (!React.isValidElement<Record<string, unknown>>(layer)) return layer;
+    const { shape, shape3d, children, ...props } = layer.props;
+    const [flat, solid] = [kindOf(shape), kindOf(shape3d)];
+    const inside = children && typeof children === "object" ? [withKinds(children as React.ReactNode)] : [];
+    return React.cloneElement(layer, { ...(flat && { shapeType: flat }), ...(solid && { shape3dType: solid }), ...props }, ...inside);
+  });
+
 /** Resolves once the poster has loaded. Effects that work on a picture have nothing to show before that. */
 const developed = async (photo: HTMLImageElement | null) => photo?.decode().catch(() => {});
 
@@ -114,7 +134,7 @@ export function ShaderStage({ ref, layers, poster, alt = "", paused = false, war
             }}
             onUnavailable={() => setMissing(true)}
           >
-            {layers}
+            {withKinds(layers)}
           </Shader>
         </div>
       )}

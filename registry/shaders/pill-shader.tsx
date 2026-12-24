@@ -21,7 +21,10 @@ const pill = defineShader({
     height: { default: 0.15, description: "Half its height, as a part of the frame", ui: { type: "range", min: 0.05, max: 1, step: 0.01, label: "Height", group: "Shape" } },
   },
   inputs: { sdRoundBox },
-  shape: wgsl`return sdRoundBox(p, vec2f(width, height), height);`,
+  shape: wgsl`
+    let d = sdRoundBox(p, vec2f(width, height), height);
+    return d;
+  `,
   bounds: { size: { width: "width", height: "height" } },
 });
 

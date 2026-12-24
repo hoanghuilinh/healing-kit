@@ -11,8 +11,13 @@ export type StageOrder =
   /** For shaders: another picture to work on, and the picture without the shader. */
   | { kit: "picture"; src: string }
   | { kit: "original"; show: boolean }
+  /** For the starters: their shader as somebody has changed it, and where the number is that somebody holds. */
+  | { kit: "code"; turn: number; ir: unknown }
+  | { kit: "dial"; props: Record<string, number> }
   /** For the mixer: every layer that shows, the lowest one first, and the color of the frame. */
   | { kit: "mix"; layers: MixLayer[]; bg: string }
+  /** Where the pointer is over the frame, from 0 to 1 each way, while the page keeps the real one to itself. */
+  | { kit: "point"; x: number; y: number; press?: boolean }
   /** Asks for what is on screen now as a file. With a width it is a tiny one. */
   | { kit: "shot"; run: number; width?: number };
 /** One layer of a mix, with everything its shader needs to know. */
@@ -21,7 +26,11 @@ export interface MixLayer {
   props: Record<string, unknown>;
 }
 /** `live` and `still` come from shaders, which take a moment to start or cannot run here. */
-export type StageReport = { kit: "ready" | "open" | "live" | "still"; slug: string } | { kit: "shot"; slug: string; file: Blob | null; small: boolean };
+export type StageReport =
+  | { kit: "ready" | "open" | "live" | "still"; slug: string }
+  | { kit: "shot"; slug: string; file: Blob | null; small: boolean }
+  /** The changed shader runs, or it does not, and this is what the compiler said. */
+  | { kit: "code"; slug: string; turn: number; said?: string[] };
 
 const FOCUSABLE = "a[href],button,input,select,textarea,[tabindex]";
 

@@ -27,7 +27,9 @@ export default defineShader({
       mobile: { max: 10000 },
       spawn: samplePoints(word),
       forces: [{ spring: p("pull") }, { cursor: p("pushStrength"), radius: p("pushRadius") }, { wander: p("wander") }, { drag: p("settling") }],
-      draw: wgsl`return Point(p.pos, max(pointSize * targetSize.y / 1080.0, 1.0), vec4f(color.rgb * brightness, 1.0));`,
+      draw: wgsl`
+        return Point(p.pos, max(pointSize * targetSize.y / 1080.0, 1.0), vec4f(color.rgb * brightness, 1.0));
+      `,
     }),
   },
   paint: wgsl`

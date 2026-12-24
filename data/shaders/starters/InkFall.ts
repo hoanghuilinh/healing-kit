@@ -22,7 +22,9 @@ export default defineShader({
       dye: { res: 384, space: "oklab" },
       boundary: { floor: "solid", walls: "solid" },
       drain: { floor: 0.04 },
-      forces: wgsl`return vec2f(0.0, gravity * min(dye.a, 1.0) * 0.6);`,
+      forces: wgsl`
+        return vec2f(0.0, gravity * min(dye.a, 1.0) * 0.6);
+      `,
       inject: wgsl`
         let period = 1.0 / max(drops, 0.01);
         let id = floor(time / period);

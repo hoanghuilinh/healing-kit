@@ -89,7 +89,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
       </div>
 
       <CodeTabs
-        tuned={changed.length > 0}
+        tuned={changed.length > 0 && "settings"}
         code={<CodeView html={data.codeHtml} values={literals} file={`components/ui/${entry.slug}.tsx`} copy={source} onCopy={() => take(entry.slug)} />}
         usage={<CodeView html={data.usageHtml} usage={written} file="The example in the frame above" copy={() => tuneUsage(data.usage, written)} />}
         props={children}
@@ -116,8 +116,8 @@ export function Heading({ title, kind, description, facts, from, taken }: { titl
   );
 }
 
-export function CopyCode({ text, tuned, onCopy }: { text: () => string; tuned: boolean; onCopy: () => void }) {
-  return <CopyButton text={text} label={tuned ? "Copy tuned code" : "Copy code"} done="Copied, paste it in" onCopy={onCopy} className="h-12 w-full rounded-full bg-primary text-body font-medium text-primary-foreground hover:bg-primary/85" />;
+export function CopyCode({ text, tuned, label = tuned ? "Copy tuned code" : "Copy code", onCopy, className }: { text: () => string; tuned: boolean; label?: string; onCopy: () => void; className?: string }) {
+  return <CopyButton text={text} label={label} done="Copied, paste it in" onCopy={onCopy} className={cn("h-12 w-full rounded-full bg-primary text-body font-medium text-primary-foreground hover:bg-primary/85", className)} />;
 }
 
 /** On a phone the copy button stays within reach of the thumb. */

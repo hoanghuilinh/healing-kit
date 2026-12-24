@@ -7,6 +7,7 @@ import { shaderRegistry } from "shaders/registry";
 
 import { attribute, literal, openTag } from "../lib/jsx.mjs";
 import { online, plainFile, starterFile } from "./shader-files.mjs";
+import { liveFile, readParts, readTries } from "./starter-live.mjs";
 import "./ts.mjs";
 
 const { encode, parse } = await import("../lib/controls.ts");
@@ -19,7 +20,7 @@ const STARTERS = path.join(DATA, "starters");
 const COMMON = ["id", "visible", "opacity", "blendMode", "maskSource", "maskType", "transform", "boundingBox", "absolute", "flow", "renderOrder"];
 /** Những prop thuộc về khung, không thuộc về shader. */
 const FRAME = ["ref", "className", "children", "paused"];
-/** Bản sao của thông số khác, gói gốc tự điền. */
+/** Bản sao của thông số khác, khung Shader Stage tự điền. */
 const ECHO = ["shapeSdfUrl", "shapeType", "shape3dType"];
 /** Kiểu thông số chỉ sửa được trong code: tên của lớp khác, danh sách đèn. */
 const CODE_ONLY = ["layer", "list"];
@@ -78,9 +79,9 @@ const sentence = (text) => text.replace(/-/g, (dash, at) => (/^[a-z]+(-[a-z]+)+$
 /** Những số không cho chuyển động: gói gốc chỉ đọc lúc dựng chương trình, hoặc cộng dồn vào đồng hồ. Số ngẫu nhiên ban đầu (seed) thì chạy là cả hình nhấp nháy. */
 const stuck = ({ name, props, animatedTime, extraAnimatedTimes }) => [...Object.keys(props).filter((prop) => props[prop].compileTime), animatedTime?.speed, ...Object.values(extraAnimatedTimes ?? {}), "seed", ...(UNMOVED[name] ?? []), ...(JUMPY[name] ?? [])];
 /**
- * Những số mà bản 5.2.0 của gói gốc không cho chạy, đã thử bằng ảnh và đọc mã gốc ngày 24/12. Lúc dựng hiệu ứng, nó coi số
- * đang chạy là số mặc định. Mặc định của những số này nghĩa là "tắt", nên hiệu ứng bị bỏ hẳn ra ngoài. Lưới của Grid Distortion
- * thì đúc cứng số ô vào chương trình. Nâng gói thì thử lại.
+ * Những số mà bản 5.2.0 của gói gốc không cho chạy, đã đo bằng ảnh cả 1.143 số ngày 24/12. Lúc dựng hiệu ứng, nó coi số
+ * đang chạy là số mặc định. Mặc định của những số này nghĩa là "tắt", nên hiệu ứng bị bỏ hẳn ra ngoài. Số ô của Grid Distortion
+ * và số lớp chi tiết của Surface 3D thì đúc cứng vào chương trình. Nâng gói thì đo lại.
  */
 const UNMOVED = {
   BrightnessContrast: ["brightness", "contrast"],
@@ -89,12 +90,14 @@ const UNMOVED = {
   Glass: ["blur"],
   GridDistortion: ["gridSize"],
   HueShift: ["shift"],
+  ParticleFlow: ["trails"],
   PrismaticGlass: ["caustics"],
   ProgressiveBlur: ["dispersion"],
   Repeater: ["hueShift"],
   Saturation: ["intensity"],
   Sharpness: ["sharpness"],
   Sparkle: ["expand"],
+  Surface3D: ["octaves"],
   TiltShift: ["dispersion"],
   Vibrance: ["intensity"],
 };
@@ -328,6 +331,8 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
 
   const source = (starter ? starterFile : look.file ?? plainFile)({ name, own, look, drawn, starter: starter && { ...starter, word: definition.props[look.says]?.default }, poster: posters[slug] });
   const { spots, params, tag } = readFile(source, name);
+  const live = starter && { ...readParts(`${name}.ts`, starter.code, source), file: liveFile(source, name[0].toLowerCase() + name.slice(1)) };
+  if (live) live.tries = readTries(name, look.tries, source, live.parts);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
   const fixed = stuck(definition);
   /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
@@ -362,14 +367,12 @@ function buildOne({ name, category, definition, starter, look, known, posters, s
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
     ...(look.show ? { show: look.show } : {}),
-    ...(starter ? { origin: look.origin ?? name } : {}),
+    ...(starter ? { origin: look.origin ?? name, live } : {}),
     uses: [...source.matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => part),
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {
       const spec = definition.props[c.prop === "progress" && drive ? drive : c.prop];
-      // Engine chỉ dựng lại chương trình khi `shapeType` đổi.
-      const also = c.type === "shape" || c.type === "form" ? `. If its type changes while it runs, set ${c.prop}Type to the new one too` : "";
-      return { name: c.prop, group: c.group, description: `${plain(spec.description)}${also}`, type: typeOf(c), default: c.preview ? "moving" : literal(c.default) };
+      return { name: c.prop, group: c.group, description: plain(spec.description), type: typeOf(c), default: c.preview ? "moving" : literal(c.default) };
     }),
     usage: sample,
     usageTag: readTag(sample, own).tag,

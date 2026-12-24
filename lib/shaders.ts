@@ -3,6 +3,7 @@ import { gzipSync } from "node:zlib";
 import type { Control, Spots, Tag } from "./controls";
 import details from "./generated/shader-details.json";
 import data from "./generated/shaders.json";
+import type { Live } from "./live";
 import type { MixStart } from "./mix-link";
 import { groupKeys, shaderGroups, type ShaderEntry } from "./shader-groups";
 
@@ -31,6 +32,8 @@ export interface ShaderDetail {
   usageTag: Tag;
   /** Vài shader không làm lớp trong Shader Mixer được thì không có. */
   mix?: MixStart;
+  /** Mã shader nằm hết trong file thì sửa được ngay trên trang. */
+  live?: Live;
 }
 
 const place = ({ id, group }: ShaderEntry) => {

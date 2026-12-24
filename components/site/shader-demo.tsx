@@ -6,6 +6,8 @@ import { shaderDemos } from "@/lib/generated/shader-demos";
 import { follows } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+import { RELAYED } from "./stand-in";
+
 type Look = Record<string, unknown>;
 type View = React.ComponentType<Look>;
 interface Scene {
@@ -28,9 +30,6 @@ const watchCalm = (notify: () => void) => {
 
 const scenes = shaderDemos as unknown as Record<string, Scene>;
 
-/** The engine builds a new program when `shapeType` changes, not when the type inside `shape` does. Without it, a star that becomes a ring stays a star of another size. */
-export const kindsOf = (look: Look = {}): Look => Object.fromEntries(["shape", "shape3d"].filter((prop) => look[prop]).map((prop) => [`${prop}Type`, (look[prop] as { type?: string }).type]));
-
 export const isShader = (id: string) => id in scenes;
 
 export interface ShaderDemoProps {
@@ -42,11 +41,14 @@ export interface ShaderDemoProps {
   /** Shows the picture without the shader, to compare. */
   original?: boolean;
   className?: string;
+  /** Drawn in place of the one in the kit. */
+  view?: View;
 }
 
 /** One shader with everything it takes to see it work: a picture, a second one to change to, a pointer that moves. */
-export function ShaderDemo({ id, look, picture, original, className }: ShaderDemoProps) {
-  const { View, src = "", to = "", scene, show } = scenes[id];
+export function ShaderDemo({ id, look, picture, original, className, view }: ShaderDemoProps) {
+  const { src = "", to = "", scene, show } = scenes[id];
+  const View = view ?? scenes[id].View;
   const box = React.useRef<HTMLDivElement>(null);
   const photo = picture ?? src;
   const empty = scene === "pointer" || scene === "press";
@@ -57,7 +59,7 @@ export function ShaderDemo({ id, look, picture, original, className }: ShaderDem
       {scene === "cut" ? (
         <Turns View={View} from={photo} to={photo === to ? src : to} look={look} />
       ) : (
-        <View className="size-full" {...show} {...(photo && { src: photo })} {...look} {...kindsOf(look)}>
+        <View className="size-full" {...show} {...(photo && { src: photo })} {...look}>
           {scene === "html" && <Interface />}
         </View>
       )}
@@ -108,7 +110,7 @@ export function useWanderer(box: React.RefObject<HTMLDivElement | null>, on: boo
     let pressed = 0;
     let frame = 0;
     const real = (event: Event) => {
-      if (event.isTrusted) touched = performance.now();
+      if (event.isTrusted || (event as MouseEvent).detail === RELAYED) touched = performance.now();
     };
     const walk = (now: number) => {
       frame = requestAnimationFrame(walk);
