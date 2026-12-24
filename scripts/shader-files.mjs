@@ -51,6 +51,59 @@ ${drawn.code}
 ${last(own)}`;
 }
 
+/** Shader có cả mã trong file: định nghĩa ở trên, một lớp dùng được như mọi lớp của gói shaders, rồi cái khung như mọi file khác. */
+export function starterFile({ name, own, look, drawn, starter, poster }) {
+  const { src, bg, says } = look;
+  const at = name[0].toLowerCase() + name.slice(1);
+  const [, notes, imports, body] = /^((?:\/\/.*\n)+)((?:import .*\n)+)\n([^]+)$/.exec(starter.code);
+  const { lent, clock } = starter;
+  const taken = [...[...drawn.used].filter((tag) => tag !== name), "CustomShader", "type CustomShaderProps", "type ShaderDefinition", ...(lent ? [`type ${lent.from}`] : [])];
+  const bare = (text) => text.replace("type ", "");
+  const names = ["ref", "className", "children", "paused", ...(says ? [`${says} = ${JSON.stringify(starter.word)}`] : []), ...(src ? ["src = photo", "alt"] : []), "...look"];
+  const props = ["ref={ref}", `className=${frame(bg)}`, "paused={paused}", ...(look.warmup ? [`warmup={${look.warmup}}`] : []), src ? "poster={src}" : "poster={poster}", ...(src ? ["alt={alt}"] : [])];
+  const fields = [
+    ...(says ? ["  /** What it says. A new line is \\n. */", `  ${says}?: string;`] : []),
+    ...(src ? [`  /** The picture ${look.under ?? "it works on"}. */`, "  src?: string;", "  /** What the picture shows, if it is more than decoration. */", "  alt?: string;"] : []),
+  ];
+  return `"use client";
+
+${lent ? 'import type { ComponentProps } from "react";\n' : ""}import { ${taken.sort((a, b) => bare(a).localeCompare(bare(b))).join(", ")} } from "shaders/react";
+${imports}
+import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
+${cn(bg)}
+${src ? `const photo = "${online(src)}";\n` : small(poster)}
+// Adapted from ${look.origin ?? name}, an example for Shaders: https://github.com/shader-effects-inc/shaders
+// Copyright (c) 2026 Shader Effects Inc., MIT license.
+//
+${notes}${body.replace("export default defineShader(", `const ${at} = defineShader(`)}
+/** The props of the shader above${clock ? ", and the speed of its clock" : ""}. Add one up there and it is here too. */
+type Settings = typeof ${at} extends ShaderDefinition<infer Props> ? Props${clock ? " & { speed: number }" : ""} : never;
+type Look = Omit<CustomShaderProps<Settings>, "src">${lent ? ` &\n  Pick<ComponentProps<typeof ${lent.from}>, ${lent.props.map((prop) => `"${prop}"`).join(" | ")}>` : ""};
+
+/** The shader by itself, to stack with other layers from shaders/react. */
+export function ${name}(props: Look) {
+  return <CustomShader src={${at}} {...props} />;
+}
+
+export interface ${own}Props extends Omit<Look, "children"${says ? ` | "${says}"` : ""}>, ${FRAME} {${fields.length ? `\n${fields.join("\n")}\n` : ""}}
+
+/** ${look.about} */
+export function ${own}({ ${names.join(", ")} }: ${own}Props) {
+  return (
+    <ShaderStage
+${props.map((p) => `      ${p}`).join("\n")}
+      layers={
+${drawn.code}
+      }
+    >
+${says ? `      <span className="sr-only">{${says}}</span>\n` : ""}      {children}
+    </ShaderStage>
+  );
+}
+
+${last(own)}`;
+}
+
 /** Chữ vẽ bằng shader không ai đọc được ngoài mắt, nên để thêm một bản cho trình đọc màn hình. */
 export function textFile({ name, own, look, drawn, poster }) {
   return `"use client";

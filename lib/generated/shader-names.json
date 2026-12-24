@@ -177,6 +177,18 @@
     ]
   },
   {
+    "id": "break-and-mend",
+    "title": "Break And Mend",
+    "kind": "shattering picture",
+    "tags": [
+      "glass",
+      "shatter",
+      "shards",
+      "loop",
+      "voronoi"
+    ]
+  },
+  {
     "id": "brick-pattern",
     "title": "Brick Pattern",
     "kind": "brick wall",
@@ -345,6 +357,18 @@
     ]
   },
   {
+    "id": "click-ripples",
+    "title": "Click Ripples",
+    "kind": "rings where you press",
+    "tags": [
+      "click",
+      "tap",
+      "ripple",
+      "rings",
+      "feedback"
+    ]
+  },
+  {
     "id": "color-wheel",
     "title": "Color Wheel",
     "kind": "cycling gradient",
@@ -472,6 +496,18 @@
     ]
   },
   {
+    "id": "cursor-heat",
+    "title": "Cursor Heat",
+    "kind": "glow that follows the pointer",
+    "tags": [
+      "heat",
+      "ember",
+      "trail",
+      "pointer",
+      "glow"
+    ]
+  },
+  {
     "id": "cursor-ripples",
     "title": "Cursor Ripples",
     "kind": "ripples under the pointer",
@@ -493,6 +529,18 @@
       "pointer",
       "ribbon",
       "hover"
+    ]
+  },
+  {
+    "id": "curtain",
+    "title": "Curtain",
+    "kind": "picture on hanging cloth",
+    "tags": [
+      "cloth",
+      "fabric",
+      "curtain",
+      "physics",
+      "pointer"
     ]
   },
   {
@@ -576,6 +624,18 @@
       "grid",
       "background",
       "twinkle"
+    ]
+  },
+  {
+    "id": "dreamy-focus",
+    "title": "Dreamy Focus",
+    "kind": "tilt shift blur",
+    "tags": [
+      "tilt shift",
+      "blur",
+      "bloom",
+      "miniature",
+      "focus"
     ]
   },
   {
@@ -693,6 +753,18 @@
       "35mm",
       "vintage",
       "photo filter"
+    ]
+  },
+  {
+    "id": "fireflies",
+    "title": "Fireflies",
+    "kind": "fireflies in the dark",
+    "tags": [
+      "fireflies",
+      "night",
+      "lights",
+      "particles",
+      "pointer"
     ]
   },
   {
@@ -827,6 +899,18 @@
     ]
   },
   {
+    "id": "galaxy-drift",
+    "title": "Galaxy Drift",
+    "kind": "spiral galaxy",
+    "tags": [
+      "galaxy",
+      "stars",
+      "space",
+      "particles",
+      "3d"
+    ]
+  },
+  {
     "id": "glass",
     "title": "Glass",
     "kind": "solid glass",
@@ -873,6 +957,18 @@
       "light",
       "dreamy",
       "night"
+    ]
+  },
+  {
+    "id": "glow-title",
+    "title": "Glow Title",
+    "kind": "neon sign text",
+    "tags": [
+      "neon",
+      "text",
+      "sign",
+      "glow",
+      "headline"
     ]
   },
   {
@@ -1069,6 +1165,18 @@
     ]
   },
   {
+    "id": "ink-fall",
+    "title": "Ink Fall",
+    "kind": "ink dropped in water",
+    "tags": [
+      "ink",
+      "water",
+      "fluid",
+      "drops",
+      "color"
+    ]
+  },
+  {
     "id": "ink-flow",
     "title": "Ink Flow",
     "kind": "ink in water",
@@ -1078,6 +1186,18 @@
       "paint",
       "draw",
       "pointer"
+    ]
+  },
+  {
+    "id": "ink-trail",
+    "title": "Ink Trail",
+    "kind": "brush stroke that fades",
+    "tags": [
+      "brush",
+      "draw",
+      "trail",
+      "pointer",
+      "ink"
     ]
   },
   {
@@ -1271,6 +1391,18 @@
       "warp",
       "pointer",
       "hover"
+    ]
+  },
+  {
+    "id": "logo-swarm",
+    "title": "Logo Swarm",
+    "kind": "words made of particles",
+    "tags": [
+      "particles",
+      "text",
+      "swarm",
+      "pointer",
+      "headline"
     ]
   },
   {
@@ -1490,6 +1622,18 @@
     ]
   },
   {
+    "id": "pill",
+    "title": "Pill",
+    "kind": "capsule shape",
+    "tags": [
+      "pill",
+      "capsule",
+      "shape",
+      "sdf",
+      "geometry"
+    ]
+  },
+  {
     "id": "pixel-sort",
     "title": "Pixel Sort",
     "kind": "sort pixels as you point",
@@ -1572,6 +1716,18 @@
       "triangle",
       "octagon",
       "geometry"
+    ]
+  },
+  {
+    "id": "pond-ripples",
+    "title": "Pond Ripples",
+    "kind": "ripples in water",
+    "tags": [
+      "water",
+      "ripple",
+      "pond",
+      "pointer",
+      "simulation"
     ]
   },
   {
@@ -1714,6 +1870,18 @@
       "donut",
       "circle",
       "geometry"
+    ]
+  },
+  {
+    "id": "ripple-warp",
+    "title": "Ripple Warp",
+    "kind": "rings running outward",
+    "tags": [
+      "ripple",
+      "rings",
+      "warp",
+      "water",
+      "distortion"
     ]
   },
   {
@@ -1880,6 +2048,18 @@
       "pointer",
       "trail",
       "fluid"
+    ]
+  },
+  {
+    "id": "soft-gel",
+    "title": "Soft Gel",
+    "kind": "shiny gel shape",
+    "tags": [
+      "gel",
+      "candy",
+      "button",
+      "gloss",
+      "shape"
     ]
   },
   {

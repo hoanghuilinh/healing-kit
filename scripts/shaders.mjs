@@ -6,7 +6,7 @@ import ts from "typescript";
 import { shaderRegistry } from "shaders/registry";
 
 import { attribute, literal, openTag } from "../lib/jsx.mjs";
-import { online, plainFile } from "./shader-files.mjs";
+import { online, plainFile, starterFile } from "./shader-files.mjs";
 import "./ts.mjs";
 
 const { encode, parse } = await import("../lib/controls.ts");
@@ -14,6 +14,7 @@ const { writeMix } = await import("../lib/mix-link.ts");
 
 const ROOT = path.join(import.meta.dirname, "..");
 const DATA = path.join(ROOT, "data/shaders");
+const STARTERS = path.join(DATA, "starters");
 /** Thông số lớp nào cũng có. */
 const COMMON = ["id", "visible", "opacity", "blendMode", "maskSource", "maskType", "transform", "boundingBox", "absolute", "flow", "renderOrder"];
 /** Những prop thuộc về khung, không thuộc về shader. */
@@ -28,8 +29,37 @@ const NO_LAYER = ["HTMLInCanvas", "WebcamTexture", "VideoTexture", "Displacement
 const BEHIND = "#17130f";
 /** Thông số chung mà một lớp được mang theo từ bố cục mẫu. */
 const LAID = ["opacity", "blendMode"];
-export const GROUPS = { Textures: "textures", Shapes: "shapes", "Shape Effects": "materials", Blurs: "blurs", Distortions: "distortions", Adjustments: "color", Stylize: "stylize", Interactive: "pointer", Transitions: "transitions", Utilities: "utilities" };
+export const GROUPS = { Textures: "textures", Shapes: "shapes", "Shape Effects": "materials", Blurs: "blurs", Distortions: "distortions", Adjustments: "color", Stylize: "stylize", Interactive: "pointer", Transitions: "transitions", Utilities: "utilities", Starters: "starters" };
 const TITLES = { CRTScreen: "CRT Screen", VHS: "VHS", HTMLInCanvas: "HTML in Canvas", Form3D: "Form 3D", Surface3D: "Surface 3D" };
+
+/** Thông số mà `defineShader` tự thêm: ô chữ mang theo cách dàn chữ, ô hình mang theo màu và vị trí, đồng hồ mang theo tốc độ. */
+const GIVEN = {
+  speed: "How fast time runs. 0 stops it",
+  fontFamily: "A family from Google Fonts",
+  fontWeight: "How heavy the letters are",
+  italic: "Leans the letters",
+  textTransform: "All in capitals, for example",
+  fontSize: "Height of the letters, as a part of the height of the frame",
+  letterSpacing: "Room between the letters, in em",
+  lineHeight: "Room between the lines, as a multiple of the size",
+  textAlign: "How the lines of a longer text line up",
+  width: "Where long lines wrap, as a part of the width of the frame. 0 never wraps them",
+  shape: "A flat shape, a solid one, or your own SVG",
+  origin: "Which point of it sits on the center position",
+  center: "Where it is. 0 is left and top, 1 is right and bottom",
+  scale: "Makes it larger or smaller",
+  rotation: "Turns it, in degrees",
+  color: "Color of the inside",
+  softness: "How soft the edge is",
+  strokeThickness: "How thick the outline is. 0 is no outline",
+  strokeColor: "Color of the outline",
+  strokePosition: "Whether the outline is outside, on or inside the edge",
+  colorSpace: "How the fill and the outline blend",
+};
+
+/** Shader trong gói có sẵn đúng những thông số đó, để mượn kiểu. */
+const LENDERS = ["Text", "Plastic", "RoundedRect"];
+const library = new Map(shaderRegistry.map((s) => [s.name, s.definition]));
 
 const words = (name) => TITLES[name] ?? name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 const kebab = (name) => words(name).toLowerCase().replaceAll(" ", "-");
@@ -137,12 +167,43 @@ function readControl(prop, { ui }, value, named, when) {
   return null;
 }
 
+/** Shader viết sẵn cả mã: mỗi file ở data/shaders/starters là một `defineShader`, được chép nguyên vào file người dùng nhận về. */
+async function readStarters() {
+  return Promise.all(
+    readdirSync(STARTERS).sort().map(async (file) => {
+      const { default: definition } = await import(path.join(STARTERS, file));
+      const code = readFileSync(path.join(STARTERS, file), "utf8");
+      if (file !== `${definition.name}.ts`) throw new Error(`data/shaders/starters/${file}: tên bên trong là ${definition.name}`);
+      // Gói gốc không giữ lại `description` của từng thông số, nên đọc từ chính file đó.
+      const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+      const told = {};
+      (function walk(node) {
+        if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.initializer)) {
+          const note = node.initializer.properties.find((part) => part.name?.getText(tree) === "description");
+          if (note) told[node.name.getText(tree)] = note.initializer.text;
+        }
+        ts.forEachChild(node, walk);
+      })(tree);
+      // Những thông số được thêm vào đã có kiểu sẵn ở một shader của gói gốc.
+      const clock = Boolean(definition.animatedTime) && !told.speed;
+      const added = Object.keys(definition.props).filter((prop) => !told[prop] && prop !== "shapeSdfUrl" && !(clock && prop === "speed"));
+      const lender = added.length && LENDERS.find((tag) => added.every((prop) => prop in library.get(tag).props));
+      if (lender === undefined) throw new Error(`data/shaders/starters/${file}: chưa biết kiểu của ${added.join(", ")}`);
+      const props = Object.fromEntries(Object.entries(definition.props).map(([prop, spec]) => [prop, { ...spec, description: told[prop] ?? GIVEN[prop] }]));
+      return { name: definition.name, category: "Starters", definition: { ...definition, props }, starter: { code, clock, lent: lender ? { from: lender, props: added } : null } };
+    }),
+  );
+}
+
 export async function buildShaders(problems) {
   const looks = {};
   for (const file of readdirSync(DATA).filter((f) => f.endsWith(".mjs")).sort()) Object.assign(looks, (await import(path.join(DATA, file))).default);
   const saved = path.join(DATA, "posters.json");
   const posters = existsSync(saved) ? JSON.parse(readFileSync(saved, "utf8")) : {};
-  const known = new Map(shaderRegistry.map((s) => [s.name, s.definition]));
+  const starters = await readStarters();
+  for (const { name } of starters) if (shaderRegistry.some((s) => s.name === name)) problems.push(`data/shaders/starters/${name}.ts trùng tên với một shader của gói shaders`);
+  const every = [...shaderRegistry, ...starters];
+  const known = new Map(every.map((s) => [s.name, s.definition]));
   for (const name of Object.keys(looks)) if (!known.has(name)) problems.push(`shader ${name} không có trong gói shaders`);
   const missing = [...known.keys()].filter((name) => !looks[name]);
   if (missing.length) problems.push(`chưa có bố cục cho ${missing.length} shader: ${missing.join(", ")}`);
@@ -155,9 +216,9 @@ export async function buildShaders(problems) {
       return null;
     }
   };
-  const all = shaderRegistry
+  const all = every
     .filter((s) => looks[s.name])
-    .map(({ name, category, definition }) => attempt(name, (say) => buildOne({ name, category, definition, look: looks[name], known, posters, say })))
+    .map(({ name, category, definition, starter }) => attempt(name, (say) => buildOne({ name, category, definition, starter, look: looks[name], known, posters, say })))
     .filter(Boolean)
     .sort((a, b) => a.title.localeCompare(b.title));
   const kinds = new Map(all.filter(({ layer }) => layer).map(({ id, name, layer }) => [name, { id, ...layer, defaults: Object.fromEntries(Object.entries(known.get(name).props).map(([prop, spec]) => [prop, plainValue(spec.default)])) }]));
@@ -199,7 +260,7 @@ function asMix({ name }, look, top, kinds) {
   return { text: writeMix({ layers, bg: look.mixer?.bg ?? kinds.get(name).bg ?? "transparent" }).toString(), at: at(({ attributes }) => attributes.some((a) => a.rest)), picture: at(({ tag }) => tag === "ImageTexture") || undefined };
 }
 
-function buildOne({ name, category, definition, look, known, posters, say }) {
+function buildOne({ name, category, definition, starter, look, known, posters, say }) {
   const id = kebab(name);
   const slug = `${id}-shader`;
   const own = `${name}Shader`;
@@ -230,7 +291,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     if (options && !options.some((o) => (o.value ?? o) === value)) say(`${prop}="${value}" không có trong ${options.map((o) => o.value ?? o).join(", ")}`);
   }
 
-  const source = (look.file ?? plainFile)({ name, own, look, drawn, poster: posters[slug] });
+  const source = (starter ? starterFile : look.file ?? plainFile)({ name, own, look, drawn, starter: starter && { ...starter, word: definition.props[look.says]?.default }, poster: posters[slug] });
   const { spots, params, tag } = readFile(source, name);
   const drive = look.scene === "cut" ? (look.drive ?? "progress") : null;
   /** Thông số lấy từ biến trong file (ảnh, video) thì không có núm. `idle`: thông số không đổi được gì trong bố cục này. */
@@ -244,7 +305,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     .filter(Boolean);
   const defaults = Object.fromEntries(controls.map((c) => [c.prop, c.default]));
   const sample = usage({ own, slug, look });
-  const layer = NO_LAYER.includes(name) ? null : readLayer({ name, definition, look, written: { ...written, ...(look.idle ? params : {}) } });
+  const layer = NO_LAYER.includes(name) ? null : readLayer({ name, definition, look, from: starter && slug, written: { ...written, ...(look.idle ? params : {}) } });
 
   return {
     name,
@@ -265,11 +326,14 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
     ...(look.to ? { to: look.to } : {}),
     ...(look.scene ? { scene: look.scene } : {}),
     ...(look.show ? { show: look.show } : {}),
+    ...(starter ? { origin: look.origin ?? name } : {}),
     uses: [...source.matchAll(/"@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => part),
     pointer: Boolean(definition.usesPointer),
     props: controls.map((c) => {
       const spec = definition.props[c.prop === "progress" && drive ? drive : c.prop];
-      return { name: c.prop, group: c.group, description: plain(spec.description), type: typeOf(c), default: c.moving ? "moving" : literal(c.default) };
+      // Engine chỉ dựng lại chương trình khi `shapeType` đổi.
+      const also = c.type === "shape" || c.type === "form" ? `. If its type changes while it runs, set ${c.prop}Type to the new one too` : "";
+      return { name: c.prop, group: c.group, description: `${plain(spec.description)}${also}`, type: typeOf(c), default: c.moving ? "moving" : literal(c.default) };
     }),
     usage: sample,
     usageTag: readTag(sample, own).tag,
@@ -279,7 +343,7 @@ function buildOne({ name, category, definition, look, known, posters, say }) {
 }
 
 /** Shader này khi là một lớp trong Shader Mixer: đứng một mình, không kèm ảnh nền hay lớp phụ của bố cục mẫu. */
-function readLayer({ name, definition, look, written }) {
+function readLayer({ name, definition, look, from, written }) {
   const start = Object.fromEntries(Object.entries(written).filter(([prop]) => prop in definition.props || LAID.includes(prop)));
   const controls = Object.entries(definition.props)
     .filter(([prop, spec]) => spec.ui && !ECHO.includes(prop) && !CODE_ONLY.includes(spec.ui.type))
@@ -287,8 +351,11 @@ function readLayer({ name, definition, look, written }) {
     .filter(Boolean);
   return {
     name,
+    ...(from ? { from } : {}),
+    ...(look.says ? { says: look.says } : {}),
     ...(definition.requiresChild ? { needs: true } : {}),
-    ...(look.scene === "pointer" ? { pointer: true } : {}),
+    ...(look.scene === "pointer" || look.scene === "press" ? { pointer: true } : {}),
+    ...(look.scene === "press" ? { press: true } : {}),
     ...(look.warmup ? { warmup: look.warmup } : {}),
     ...(look.bg ? { bg: /#[\da-f]+/i.exec(look.bg)[0] } : look.scene === "cut" ? { bg: BEHIND } : {}),
     start,

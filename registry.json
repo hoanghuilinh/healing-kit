@@ -4364,6 +4364,28 @@
       ]
     },
     {
+      "name": "break-and-mend-shader",
+      "type": "registry:ui",
+      "title": "Break And Mend Shader",
+      "description": "The picture breaks into shards, they drift apart, and then it all goes back together. Never the same cracks twice.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/break-and-mend-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "brick-pattern-shader",
       "type": "registry:ui",
       "title": "Brick Pattern Shader",
@@ -4672,6 +4694,28 @@
       ]
     },
     {
+      "name": "click-ripples-shader",
+      "type": "registry:ui",
+      "title": "Click Ripples Shader",
+      "description": "Press anywhere and a ring opens from there. Eight at once, so a drumroll works too.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/click-ripples-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "color-wheel-shader",
       "type": "registry:ui",
       "title": "Color Wheel Shader",
@@ -4914,6 +4958,28 @@
       ]
     },
     {
+      "name": "cursor-heat-shader",
+      "type": "registry:ui",
+      "title": "Cursor Heat Shader",
+      "description": "The pointer is a hot poker. Whatever it passes over glows red, then orange, then cools down again.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/cursor-heat-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "cursor-ripples-shader",
       "type": "registry:ui",
       "title": "Cursor Ripples Shader",
@@ -4955,6 +5021,28 @@
       "categories": [
         "shaders",
         "pointer"
+      ]
+    },
+    {
+      "name": "curtain-shader",
+      "type": "registry:ui",
+      "title": "Curtain Shader",
+      "description": "Your picture printed on a cloth that hangs from its top edge. It sways a little, and it gives way when you brush past.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/curtain-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -5109,6 +5197,28 @@
       "categories": [
         "shaders",
         "textures"
+      ]
+    },
+    {
+      "name": "dreamy-focus-shader",
+      "type": "registry:ui",
+      "title": "Dreamy Focus Shader",
+      "description": "One band of the picture stays sharp, the rest goes soft and glows. Large things start to look like toys.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/dreamy-focus-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -5329,6 +5439,28 @@
       "categories": [
         "shaders",
         "color"
+      ]
+    },
+    {
+      "name": "fireflies-shader",
+      "type": "registry:ui",
+      "title": "Fireflies Shader",
+      "description": "Sixty four fireflies over a meadow at night. They drift about on their own and come to see what the pointer is.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/fireflies-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -5574,6 +5706,28 @@
       ]
     },
     {
+      "name": "galaxy-drift-shader",
+      "type": "registry:ui",
+      "title": "Galaxy Drift Shader",
+      "description": "Up to a hundred thousand stars in three arms, with clouds between them. The camera takes a few minutes to go once around.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/galaxy-drift-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "glass-shader",
       "type": "registry:ui",
       "title": "Glass Shader",
@@ -5659,6 +5813,28 @@
       "categories": [
         "shaders",
         "stylize"
+      ]
+    },
+    {
+      "name": "glow-title-shader",
+      "type": "registry:ui",
+      "title": "Glow Title Shader",
+      "description": "Any words, in any Google font, lit like a sign over a bar. The light spreads as far as you let it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/glow-title-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -6012,6 +6188,28 @@
       ]
     },
     {
+      "name": "ink-fall-shader",
+      "type": "registry:ui",
+      "title": "Ink Fall Shader",
+      "description": "Three inks fall into a glass of water, curl as they sink, and mix on the way down.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ink-fall-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "ink-flow-shader",
       "type": "registry:ui",
       "title": "Ink Flow Shader",
@@ -6031,6 +6229,28 @@
       "categories": [
         "shaders",
         "pointer"
+      ]
+    },
+    {
+      "name": "ink-trail-shader",
+      "type": "registry:ui",
+      "title": "Ink Trail Shader",
+      "description": "Draw with the pointer. The faster you go, the darker the stroke, and it fades as soon as you look at it.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ink-trail-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -6383,6 +6603,28 @@
       "categories": [
         "shaders",
         "pointer"
+      ]
+    },
+    {
+      "name": "logo-swarm-shader",
+      "type": "registry:ui",
+      "title": "Logo Swarm Shader",
+      "description": "Thirty thousand specks that know which letter they belong to. Push them around and they find their way back.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/logo-swarm-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -6782,6 +7024,28 @@
       ]
     },
     {
+      "name": "pill-shader",
+      "type": "registry:ui",
+      "title": "Pill Shader",
+      "description": "A bar with round ends, one line of math long. The place to start if you want to draw a shape of your own.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/pill-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
+      ]
+    },
+    {
       "name": "pixel-sort-shader",
       "type": "registry:ui",
       "title": "Pixel Sort Shader",
@@ -6933,6 +7197,28 @@
       "categories": [
         "shaders",
         "shapes"
+      ]
+    },
+    {
+      "name": "pond-ripples-shader",
+      "type": "registry:ui",
+      "title": "Pond Ripples Shader",
+      "description": "The picture lies under shallow water. Draw a finger through it and the ripples run to the edge and back.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/pond-ripples-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -7197,6 +7483,28 @@
       "categories": [
         "shaders",
         "shapes"
+      ]
+    },
+    {
+      "name": "ripple-warp-shader",
+      "type": "registry:ui",
+      "title": "Ripple Warp Shader",
+      "description": "Rings leave the center and bend the picture as they go. Fifteen lines, and the easiest one here to turn into something else.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/ripple-warp-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {
@@ -7505,6 +7813,28 @@
       "categories": [
         "shaders",
         "pointer"
+      ]
+    },
+    {
+      "name": "soft-gel-shader",
+      "type": "registry:ui",
+      "title": "Soft Gel Shader",
+      "description": "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG.",
+      "dependencies": [
+        "shaders@5"
+      ],
+      "registryDependencies": [
+        "hoanghuilinh/healing-kit/shader-stage"
+      ],
+      "files": [
+        {
+          "path": "registry/shaders/soft-gel-shader.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "shaders",
+        "starters"
       ]
     },
     {

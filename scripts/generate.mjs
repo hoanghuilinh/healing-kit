@@ -189,13 +189,13 @@ write("lib/generated/details.json", json(Object.fromEntries(catalog.map((c) => [
 const scenes = shaders.map(({ id, slug, src, to, scene, show }) => `  ${JSON.stringify(id)}: { View: dynamic(() => import("@/registry/shaders/${slug}"))${Object.entries({ src, to, scene, show }).filter(([, value]) => value).map(([key, value]) => `, ${key}: ${JSON.stringify(value)}`).join("")} },`);
 write("lib/generated/shader-demos.ts", `import dynamic from "next/dynamic";\n\nexport const shaderDemos = {\n${scenes.join("\n")}\n};\n`);
 write("lib/generated/shader-names.json", json(shaders.map(({ id, title, kind, tags }) => ({ id, title, kind, tags }))));
-const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer });
+const brief = ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin }) => ({ id, slug, own, title, group, kind, description, tags, src, to, scene, pointer, origin });
 write("lib/generated/shaders.json", json(shaders.map(brief)));
 write("lib/generated/shader-details.json", json(Object.fromEntries(shaders.map(({ id, uses, controls, spots, tag, props, source, usage, usageTag, mix }) => [id, { uses, controls, spots, tag, props, code: source, usage, usageTag, mix }]))));
 
 write("lib/generated/layers.json", json(Object.fromEntries(layers.map(({ id, title, kind, group, tags, layer }) => [id, { title, kind, group, tags, ...layer }]))));
-// Mỗi lớp một file nhỏ: `import()` thẳng gói shaders thì Turbopack đưa về cả 201 shader dù chồng chỉ có một lớp.
-for (const { id, layer } of layers) write(`lib/generated/layers/${id}.ts`, `import { ${layer.name} } from "shaders/react";\n\nexport default ${layer.name};\n`);
+// Mỗi lớp một file nhỏ: `import()` thẳng gói shaders thì Turbopack đưa về cả engine cùng mọi shader dù chồng chỉ có một lớp.
+for (const { id, layer } of layers) write(`lib/generated/layers/${id}.ts`, `import { ${layer.name} } from "${layer.from ? `@/registry/shaders/${layer.from}` : "shaders/react"}";\n\nexport default ${layer.name};\n`);
 write("lib/generated/layer-views.ts", `export const layerViews = {\n${layers.map(({ id }) => `  ${JSON.stringify(id)}: () => import("./layers/${id}"),`).join("\n")}\n};\n`);
 
 // Dọn file của component đã đổi tên hoặc chuyển về draft.

@@ -4,7 +4,7 @@ import * as React from "react";
 import { DiceIcon, DownloadIcon, DuplicateIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
-import { describeMix, drawn, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
+import { describeMix, drawn, filesOf, layerKinds, layerProps, layerValues, MIX_USAGE, mixCode, mixFrom, MOST, readMix } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { paint } from "@/lib/paint";
@@ -157,6 +157,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const preset = presets.get(text);
   const spot = held && tuning && (tuning.values[held] as Point | null);
   const pieces = mixCode(mix, poster);
+  const files = filesOf(stack);
   const code = () => pieces.map((piece) => piece.text).join("");
 
   return (
@@ -278,9 +279,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
         <div className="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <ol className="space-y-8 text-body">
             <li>
-              <h3 className="font-medium">1. Add the frame it runs in</h3>
-              <p className="mt-1 mb-3 text-label text-muted-foreground"><Link href="/components/shader-stage" className="text-foreground underline underline-offset-4">Shader Stage</Link> starts the engine when it is about to be seen, holds still for people who want less motion, and stays put without WebGPU.</p>
-              <InstallLine slug="shader-stage" />
+              <h3 className="font-medium">1. Add {files.length > 1 ? "what it needs" : "the frame it runs in"}</h3>
+              <p className="mt-1 mb-3 text-label text-muted-foreground"><Link href="/components/shader-stage" className="text-foreground underline underline-offset-4">Shader Stage</Link> starts the engine when it is about to be seen, holds still for people who want less motion, and stays put without WebGPU.{files.length > 1 && ` ${files.length > 2 ? "The other files hold" : "The other file holds"} shader code that is yours to change.`}</p>
+              <InstallLine slug={files} />
             </li>
             <li>
               <h3 className="font-medium">2. Paste your mix</h3>

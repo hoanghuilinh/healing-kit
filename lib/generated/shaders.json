@@ -264,6 +264,25 @@
     "pointer": false
   },
   {
+    "id": "break-and-mend",
+    "slug": "break-and-mend-shader",
+    "own": "BreakAndMendShader",
+    "title": "Break And Mend",
+    "group": "starters",
+    "kind": "shattering picture",
+    "description": "The picture breaks into shards, they drift apart, and then it all goes back together. Never the same cracks twice.",
+    "tags": [
+      "glass",
+      "shatter",
+      "shards",
+      "loop",
+      "voronoi"
+    ],
+    "src": "/art/arches.webp",
+    "pointer": false,
+    "origin": "Shatter"
+  },
+  {
     "id": "brick-pattern",
     "slug": "brick-pattern-shader",
     "own": "BrickPatternShader",
@@ -510,6 +529,25 @@
     "pointer": false
   },
   {
+    "id": "click-ripples",
+    "slug": "click-ripples-shader",
+    "own": "ClickRipplesShader",
+    "title": "Click Ripples",
+    "group": "starters",
+    "kind": "rings where you press",
+    "description": "Press anywhere and a ring opens from there. Eight at once, so a drumroll works too.",
+    "tags": [
+      "click",
+      "tap",
+      "ripple",
+      "rings",
+      "feedback"
+    ],
+    "scene": "press",
+    "pointer": true,
+    "origin": "ClickRipples"
+  },
+  {
     "id": "color-wheel",
     "slug": "color-wheel-shader",
     "own": "ColorWheelShader",
@@ -696,6 +734,26 @@
     "pointer": false
   },
   {
+    "id": "cursor-heat",
+    "slug": "cursor-heat-shader",
+    "own": "CursorHeatShader",
+    "title": "Cursor Heat",
+    "group": "starters",
+    "kind": "glow that follows the pointer",
+    "description": "The pointer is a hot poker. Whatever it passes over glows red, then orange, then cools down again.",
+    "tags": [
+      "heat",
+      "ember",
+      "trail",
+      "pointer",
+      "glow"
+    ],
+    "src": "/art/night.webp",
+    "scene": "pointer",
+    "pointer": true,
+    "origin": "CursorHeat"
+  },
+  {
     "id": "cursor-ripples",
     "slug": "cursor-ripples-shader",
     "own": "CursorRipplesShader",
@@ -731,6 +789,25 @@
     ],
     "scene": "pointer",
     "pointer": true
+  },
+  {
+    "id": "curtain",
+    "slug": "curtain-shader",
+    "own": "CurtainShader",
+    "title": "Curtain",
+    "group": "starters",
+    "kind": "picture on hanging cloth",
+    "description": "Your picture printed on a cloth that hangs from its top edge. It sways a little, and it gives way when you brush past.",
+    "tags": [
+      "cloth",
+      "fabric",
+      "curtain",
+      "physics",
+      "pointer"
+    ],
+    "src": "/art/tide.webp",
+    "pointer": true,
+    "origin": "Curtain"
   },
   {
     "id": "data-mosh",
@@ -856,6 +933,25 @@
       "twinkle"
     ],
     "pointer": false
+  },
+  {
+    "id": "dreamy-focus",
+    "slug": "dreamy-focus-shader",
+    "own": "DreamyFocusShader",
+    "title": "Dreamy Focus",
+    "group": "starters",
+    "kind": "tilt shift blur",
+    "description": "One band of the picture stays sharp, the rest goes soft and glows. Large things start to look like toys.",
+    "tags": [
+      "tilt shift",
+      "blur",
+      "bloom",
+      "miniature",
+      "focus"
+    ],
+    "src": "/art/corner.webp",
+    "pointer": false,
+    "origin": "DreamyFocus"
   },
   {
     "id": "drop-shadow",
@@ -1027,6 +1123,26 @@
     ],
     "src": "/art/corner.webp",
     "pointer": false
+  },
+  {
+    "id": "fireflies",
+    "slug": "fireflies-shader",
+    "own": "FirefliesShader",
+    "title": "Fireflies",
+    "group": "starters",
+    "kind": "fireflies in the dark",
+    "description": "Sixty four fireflies over a meadow at night. They drift about on their own and come to see what the pointer is.",
+    "tags": [
+      "fireflies",
+      "night",
+      "lights",
+      "particles",
+      "pointer"
+    ],
+    "src": "/art/meadow.webp",
+    "scene": "pointer",
+    "pointer": true,
+    "origin": "Fireflies"
   },
   {
     "id": "flip",
@@ -1220,6 +1336,24 @@
     "pointer": false
   },
   {
+    "id": "galaxy-drift",
+    "slug": "galaxy-drift-shader",
+    "own": "GalaxyDriftShader",
+    "title": "Galaxy Drift",
+    "group": "starters",
+    "kind": "spiral galaxy",
+    "description": "Up to a hundred thousand stars in three arms, with clouds between them. The camera takes a few minutes to go once around.",
+    "tags": [
+      "galaxy",
+      "stars",
+      "space",
+      "particles",
+      "3d"
+    ],
+    "pointer": false,
+    "origin": "GalaxyDrift"
+  },
+  {
     "id": "glass",
     "slug": "glass-shader",
     "own": "GlassShader",
@@ -1291,6 +1425,24 @@
     ],
     "src": "/art/night.webp",
     "pointer": false
+  },
+  {
+    "id": "glow-title",
+    "slug": "glow-title-shader",
+    "own": "GlowTitleShader",
+    "title": "Glow Title",
+    "group": "starters",
+    "kind": "neon sign text",
+    "description": "Any words, in any Google font, lit like a sign over a bar. The light spreads as far as you let it.",
+    "tags": [
+      "neon",
+      "text",
+      "sign",
+      "glow",
+      "headline"
+    ],
+    "pointer": false,
+    "origin": "GlowTitle"
   },
   {
     "id": "godrays",
@@ -1574,6 +1726,24 @@
     "pointer": false
   },
   {
+    "id": "ink-fall",
+    "slug": "ink-fall-shader",
+    "own": "InkFallShader",
+    "title": "Ink Fall",
+    "group": "starters",
+    "kind": "ink dropped in water",
+    "description": "Three inks fall into a glass of water, curl as they sink, and mix on the way down.",
+    "tags": [
+      "ink",
+      "water",
+      "fluid",
+      "drops",
+      "color"
+    ],
+    "pointer": true,
+    "origin": "InkFall"
+  },
+  {
     "id": "ink-flow",
     "slug": "ink-flow-shader",
     "own": "InkFlowShader",
@@ -1590,6 +1760,25 @@
     ],
     "scene": "pointer",
     "pointer": true
+  },
+  {
+    "id": "ink-trail",
+    "slug": "ink-trail-shader",
+    "own": "InkTrailShader",
+    "title": "Ink Trail",
+    "group": "starters",
+    "kind": "brush stroke that fades",
+    "description": "Draw with the pointer. The faster you go, the darker the stroke, and it fades as soon as you look at it.",
+    "tags": [
+      "brush",
+      "draw",
+      "trail",
+      "pointer",
+      "ink"
+    ],
+    "scene": "pointer",
+    "pointer": true,
+    "origin": "InkTrail"
   },
   {
     "id": "invert",
@@ -1877,6 +2066,25 @@
     "src": "/art/blocks.webp",
     "scene": "pointer",
     "pointer": true
+  },
+  {
+    "id": "logo-swarm",
+    "slug": "logo-swarm-shader",
+    "own": "LogoSwarmShader",
+    "title": "Logo Swarm",
+    "group": "starters",
+    "kind": "words made of particles",
+    "description": "Thirty thousand specks that know which letter they belong to. Push them around and they find their way back.",
+    "tags": [
+      "particles",
+      "text",
+      "swarm",
+      "pointer",
+      "headline"
+    ],
+    "scene": "pointer",
+    "pointer": true,
+    "origin": "LogoSwarm"
   },
   {
     "id": "magnetic-filings",
@@ -2195,6 +2403,24 @@
     "pointer": false
   },
   {
+    "id": "pill",
+    "slug": "pill-shader",
+    "own": "PillShader",
+    "title": "Pill",
+    "group": "starters",
+    "kind": "capsule shape",
+    "description": "A bar with round ends, one line of math long. The place to start if you want to draw a shape of your own.",
+    "tags": [
+      "pill",
+      "capsule",
+      "shape",
+      "sdf",
+      "geometry"
+    ],
+    "pointer": false,
+    "origin": "Pill"
+  },
+  {
     "id": "pixel-sort",
     "slug": "pixel-sort-shader",
     "own": "PixelSortShader",
@@ -2319,6 +2545,26 @@
       "geometry"
     ],
     "pointer": false
+  },
+  {
+    "id": "pond-ripples",
+    "slug": "pond-ripples-shader",
+    "own": "PondRipplesShader",
+    "title": "Pond Ripples",
+    "group": "starters",
+    "kind": "ripples in water",
+    "description": "The picture lies under shallow water. Draw a finger through it and the ripples run to the edge and back.",
+    "tags": [
+      "water",
+      "ripple",
+      "pond",
+      "pointer",
+      "simulation"
+    ],
+    "src": "/art/cup.webp",
+    "scene": "pointer",
+    "pointer": true,
+    "origin": "PondRipples"
   },
   {
     "id": "posterize",
@@ -2532,6 +2778,25 @@
       "geometry"
     ],
     "pointer": false
+  },
+  {
+    "id": "ripple-warp",
+    "slug": "ripple-warp-shader",
+    "own": "RippleWarpShader",
+    "title": "Ripple Warp",
+    "group": "starters",
+    "kind": "rings running outward",
+    "description": "Rings leave the center and bend the picture as they go. Fifteen lines, and the easiest one here to turn into something else.",
+    "tags": [
+      "ripple",
+      "rings",
+      "warp",
+      "water",
+      "distortion"
+    ],
+    "src": "/art/blocks.webp",
+    "pointer": false,
+    "origin": "RippleWarp"
   },
   {
     "id": "ripple-wipe",
@@ -2779,6 +3044,24 @@
     ],
     "scene": "pointer",
     "pointer": true
+  },
+  {
+    "id": "soft-gel",
+    "slug": "soft-gel-shader",
+    "own": "SoftGelShader",
+    "title": "Soft Gel",
+    "group": "starters",
+    "kind": "shiny gel shape",
+    "description": "A soft gel with a highlight and a bright rim. It takes any shape, flat or solid, or your own SVG.",
+    "tags": [
+      "gel",
+      "candy",
+      "button",
+      "gloss",
+      "shape"
+    ],
+    "pointer": false,
+    "origin": "SoftGel"
   },
   {
     "id": "solarize",

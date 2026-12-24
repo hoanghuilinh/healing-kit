@@ -39,7 +39,7 @@ export default async function ShaderPage({ params }: Props) {
           facts: `WebGPU, ${shaderSize(shader.id)} plus an engine of about 300 KB that loads after the page`,
           src: shader.src,
           turns: shader.scene === "cut",
-          pointer: shader.pointer || shader.scene === "pointer",
+          hint: shader.scene === "press" ? "Press anywhere on it." : shader.pointer || shader.scene === "pointer" ? "Move your pointer over it." : undefined,
           controls,
           code,
           codeHtml,
@@ -59,7 +59,11 @@ export default async function ShaderPage({ params }: Props) {
       </ShaderBench>
 
       <p className="mt-6 max-w-2xl text-label text-muted-foreground">
-        The shader itself is <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.own.replace(/Shader$/, "")}</a> from the Shaders library by Shader Effects Inc. The file around it, the pictures and the settings were made for this kit. Both are MIT licensed.
+        {shader.origin ? (
+          <>All of this shader is in the file, so any line of it is yours to change. It grew out of <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.origin}</a>, an example that Shader Effects Inc. wrote for their Shaders library. Both are MIT licensed.</>
+        ) : (
+          <>The shader itself is <a href={originalOf(shader)} className="text-foreground underline underline-offset-4">{shader.own.replace(/Shader$/, "")}</a> from the Shaders library by Shader Effects Inc. The file around it, the pictures and the settings were made for this kit. Both are MIT licensed.</>
+        )}
       </p>
 
       {related.length > 0 && (

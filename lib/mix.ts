@@ -12,12 +12,18 @@ export interface LayerKind {
   kind: string;
   group: ShaderGroup;
   tags: string[];
-  /** Tên trong gói shaders. */
+  /** Tên trong gói shaders, hoặc trong file `from`. */
   name: string;
+  /** Tên file mang theo cả mã shader, khi gói shaders không có sẵn lớp này. */
+  from?: string;
+  /** Thông số nào là chữ người ta đọc được. */
+  says?: string;
   /** Biến đổi những lớp ở dưới, một mình thì không vẽ gì. */
   needs?: boolean;
   /** Đi theo con trỏ. */
   pointer?: boolean;
+  /** Đợi người ta bấm. */
+  press?: boolean;
   /** Mực, khói cần chừng này mili giây để loang. */
   warmup?: number;
   /** Màu đẹp nhất để nằm dưới nó, vì nó không vẽ kín khung. */
@@ -87,13 +93,19 @@ export function drawn(stack: Layer[]) {
   return first < 0 ? [] : on.slice(first);
 }
 
+/** Những file phải mang về cùng: khung chạy, và mã của các lớp mà gói shaders không có. */
+export const filesOf = (stack: Layer[]) => ["shader-stage", ...new Set(drawn(stack).flatMap(({ id }) => layerKinds[id].from ?? []).sort())];
+
 const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 export const describeMix = (stack: Layer[]) => listed(drawn(stack).map(({ id }) => layerKinds[id].title));
 
 /** Cả chồng thành một file component, chỉ gồm những lớp được vẽ ra. */
 export function mixCode({ layers: stack, bg }: Mix, poster?: string): Piece[] {
   const shown = drawn(stack);
-  const names = [...new Set(shown.map(({ id }) => layerKinds[id].name))].sort((a, b) => a.localeCompare(b));
+  const files = filesOf(stack);
+  const kinds = [...new Map(shown.map(({ id }) => [id, layerKinds[id]])).values()].sort((a, b) => a.name.localeCompare(b.name));
+  const names = kinds.filter(({ from }) => !from).map(({ name }) => name);
+  const brought = kinds.filter(({ from }) => from).map(({ name, from }) => `import { ${name} } from "@/components/ui/${from}";\n`);
   const pad = shown.length === 1 ? 8 : 10;
   const space = " ".repeat(pad);
   const layers = shown.flatMap((layer, i): Piece[] => {
@@ -104,15 +116,18 @@ export function mixCode({ layers: stack, bg }: Mix, poster?: string): Piece[] {
     return [{ text: `${i ? "\n" : ""}${space}` }, ...pieces.map((text, j) => ({ text, tuned: j % 2 === 0 && j > 0 && j < pieces.length - 1 && props[j / 2 - 1][0] in layer.set }))];
   });
   const warmup = Math.max(0, ...shown.map(({ id }) => layerKinds[id].warmup ?? 0));
-  const words = shown.filter(({ id }) => id === "text").map((layer) => String(layerValues(layer).text));
+  const words = shown.flatMap((layer) => {
+    const { says } = layerKinds[layer.id];
+    return says ? [String(layerValues(layer)[says])] : [];
+  });
   const filled = bg !== "transparent";
   const body = layers.length ? [{ text: shown.length === 1 ? "" : "        <>\n" }, ...layers, { text: shown.length === 1 ? "" : "\n        </>" }] : [{ text: "        null" }];
   return [
     {
       text: `"use client";
 
-// Runs in Shader Stage. Bring it along with: ${command("shader-stage")}
-${names.length ? `import { ${names.join(", ")} } from "shaders/react";\n\n` : ""}import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
+// ${files.length > 1 ? "Needs the files it imports from components/ui" : "Runs in Shader Stage"}. Bring ${files.length > 1 ? "them" : "it"} along with: ${command(files)}
+${names.length ? `import { ${names.join(", ")} } from "shaders/react";\n\n` : ""}${brought.join("")}import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 ${filled ? 'import { cn } from "@/lib/utils";\n' : ""}
 ${poster ? `/** What is there before the shader is. */\nconst poster = "${poster}";\n\n` : ""}/** ${describeMix(stack) || "Nothing yet"}, mixed in Healing Kit. */
 export function ShaderMix({ ${[...(filled ? ["className"] : []), ...(words.length ? ["children"] : []), "...props"].join(", ")} }: Omit<ShaderStageProps, "layers">) {

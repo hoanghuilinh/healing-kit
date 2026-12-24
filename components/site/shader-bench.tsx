@@ -29,7 +29,8 @@ export interface ShaderBenchData {
   src?: string;
   /** Whether it goes from one picture to another. */
   turns: boolean;
-  pointer: boolean;
+  /** What to do with it, when it answers to somebody. */
+  hint?: string;
   controls: Control[];
   code: string;
   codeHtml: string;
@@ -116,7 +117,7 @@ export function ShaderBench({ data, children }: { data: ShaderBenchData; childre
             src ? (
               <Pictures first={nameOf(src)} value={own.on && own.picture ? "own" : nameOf(sample!)} onPick={(name) => (own.show(name === "own"), name !== "own" && patch({ picture: name === nameOf(src) ? null : name }))} className="max-lg:-ml-1 lg:px-2" />
             ) : (
-              data.pointer && <p className="px-3 text-label text-muted-foreground max-lg:hidden">Move your pointer over it.</p>
+              data.hint && <p className="px-3 text-label text-muted-foreground max-lg:hidden">{data.hint}</p>
             )
           }
           tools={

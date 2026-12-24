@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dreamy-focus-shader",
+  "type": "registry:ui",
+  "title": "Dreamy Focus Shader",
+  "description": "One band of the picture stays sharp, the rest goes soft and glows. Large things start to look like toys.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/dreamy-focus-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { bloom, blur, child, defineShader, p, wgsl } from \"shaders/std\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/corner.webp\";\n\n// Adapted from DreamyFocus, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `blur` and `bloom` are done by the engine, once each. The rest is one question per pixel: how far is it from the sharp band?\nconst dreamyFocus = defineShader({\n  name: \"DreamyFocus\",\n  props: {\n    focus: { default: 0.5, description: \"Where the sharp band is, from 0 at the top to 1 at the bottom\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Focus height\" } },\n    softness: { default: 40, description: \"How blurred everything else is\", ui: { type: [\"range\", \"map\"], min: 0, max: 100, step: 1, label: \"Softness\" } },\n    glow: { default: 0.6, description: \"How much the bright parts glow outside the band\", ui: { type: \"range\", min: 0, max: 2, step: 0.01, label: \"Glow\" } },\n  },\n  inputs: { soft: blur(child, { radius: p(\"softness\") }), halo: bloom(child, { threshold: 0.7, radius: 40 }) },\n  effect: wgsl`\n    let band = smoothstep(0.05, 0.3, abs(uv.y - focus));\n    let base = mix(child, soft(uv), band);\n    return vec4f(base.rgb + halo(uv).rgb * glow * band, base.a);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof dreamyFocus extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function DreamyFocus(props: Look) {\n  return <CustomShader src={dreamyFocus} {...props} />;\n}\n\nexport interface DreamyFocusShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** One band of the picture stays sharp, the rest goes soft and glows. Large things start to look like toys. */\nexport function DreamyFocusShader({ ref, className, children, paused, src = photo, alt, ...look }: DreamyFocusShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <DreamyFocus focus={0.62} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default DreamyFocusShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "starters"
+  ]
+}

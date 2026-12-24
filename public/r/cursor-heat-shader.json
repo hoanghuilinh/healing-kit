@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cursor-heat-shader",
+  "type": "registry:ui",
+  "title": "Cursor Heat Shader",
+  "description": "The pointer is a hot poker. Whatever it passes over glows red, then orange, then cools down again.",
+  "dependencies": [
+    "shaders@5"
+  ],
+  "registryDependencies": [
+    "hoanghuilinh/healing-kit/shader-stage"
+  ],
+  "files": [
+    {
+      "path": "registry/shaders/cursor-heat-shader.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nimport { CustomShader, type CustomShaderProps, ImageTexture, type ShaderDefinition } from \"shaders/react\";\nimport { defineShader, pointerTrail, wgsl } from \"shaders/std\";\nimport { blackbody } from \"shaders/std/wgsl\";\n\nimport { ShaderStage, type ShaderStageProps } from \"@/components/ui/shader-stage\";\n\nconst photo = \"https://raw.githubusercontent.com/hoanghuilinh/healing-kit/main/public/art/night.webp\";\n\n// Adapted from CursorHeat, an example for Shaders: https://github.com/shader-effects-inc/shaders\n// Copyright (c) 2026 Shader Effects Inc., MIT license.\n//\n// `pointerTrail` remembers where the pointer has been and lets it fade. `blackbody` turns that into the colors of hot metal: red, then orange, then nearly white.\nconst cursorHeat = defineShader({\n  name: \"CursorHeat\",\n  props: {\n    strength: { default: 0.8, description: \"How hot it gets\", ui: { type: \"range\", min: 0, max: 1, step: 0.01, label: \"Heat\" } },\n  },\n  inputs: { blackbody, trail: pointerTrail({ decay: 0.7, radius: 0.05 }) },\n  effect: wgsl`\n    let h = trail(uv).x * strength;\n    return vec4f(child.rgb + blackbody(h) * h, child.a);\n  `,\n});\n\n/** The props of the shader above. Add one up there and it is here too. */\ntype Settings = typeof cursorHeat extends ShaderDefinition<infer Props> ? Props : never;\ntype Look = Omit<CustomShaderProps<Settings>, \"src\">;\n\n/** The shader by itself, to stack with other layers from shaders/react. */\nexport function CursorHeat(props: Look) {\n  return <CustomShader src={cursorHeat} {...props} />;\n}\n\nexport interface CursorHeatShaderProps extends Omit<Look, \"children\">, Pick<ShaderStageProps, \"ref\" | \"className\" | \"children\" | \"paused\"> {\n  /** The picture it works on. */\n  src?: string;\n  /** What the picture shows, if it is more than decoration. */\n  alt?: string;\n}\n\n/** The pointer is a hot poker. Whatever it passes over glows red, then orange, then cools down again. */\nexport function CursorHeatShader({ ref, className, children, paused, src = photo, alt, ...look }: CursorHeatShaderProps) {\n  return (\n    <ShaderStage\n      ref={ref}\n      className={className}\n      paused={paused}\n      poster={src}\n      alt={alt}\n      layers={\n        <>\n          <ImageTexture url={src} objectFit=\"cover\" />\n          <CursorHeat strength={1} {...look} />\n        </>\n      }\n    >\n      {children}\n    </ShaderStage>\n  );\n}\n\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default CursorHeatShader;\n"
+    }
+  ],
+  "categories": [
+    "shaders",
+    "starters"
+  ]
+}
