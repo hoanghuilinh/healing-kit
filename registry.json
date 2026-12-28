@@ -712,6 +712,24 @@
       ]
     },
     {
+      "name": "every-other-tuesday",
+      "type": "registry:ui",
+      "title": "Every Other Tuesday",
+      "description": "A repeat picker without the form. Point at a day in the calendar and take one out, and it works out the rule, says it in one sentence and lights up every date to come. When a rule could mean two things it asks. It hands you an RRULE that any calendar can read.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/every-other-tuesday/every-other-tuesday.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
       "name": "face-stack",
       "type": "registry:ui",
       "title": "Face Stack",
@@ -793,6 +811,24 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "fill-down",
+      "type": "registry:ui",
+      "title": "Fill Down",
+      "description": "A table to fill in the way a spreadsheet is. Type over a cell, or drag the corner and the series carries on: Mondays, months, Bed 4 after Bed 3, shown before you let go. Copies and pastes with Excel and Sheets, reads \"12*4\" and \"Apr 3\", keeps what makes no sense and says why, adds up what you pick, and undoes all of it. Thousands of rows stay quick.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/fill-down/fill-down.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "data"
       ]
     },
     {
@@ -1198,6 +1234,24 @@
       ],
       "categories": [
         "ai"
+      ]
+    },
+    {
+      "name": "in-the-room",
+      "type": "registry:ui",
+      "title": "In the Room",
+      "description": "Everybody's pointer on the same page, live. A pointer holds on to the thing it points at, not to a spot on the screen, so it is on the right word on a laptop and on a phone alike. Names go quiet when nobody moves, people out of sight wait at the edge, and the slash key lets you say something where you point.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/in-the-room/in-the-room.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "overlays"
       ]
     },
     {
@@ -2039,6 +2093,24 @@
       ]
     },
     {
+      "name": "page-turner",
+      "type": "registry:ui",
+      "title": "Page Turner",
+      "description": "A book whose pages you take by the corner. The paper folds where your hand pulls it, with light and shade along the crease, and it falls back if you change your mind. What is printed on it stays real: text to select, links to click. On a phone it shows one page at a time.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/page-turner/page-turner.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "media"
+      ]
+    },
+    {
       "name": "paint-and-ask",
       "type": "registry:ui",
       "title": "Paint and Ask",
@@ -2418,6 +2490,21 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "rare-find",
+      "type": "registry:ui",
+      "title": "Rare Find",
+      "description": "Foil you want to tilt again. The colors are not a gradient: they are worked out from the light, the grooves in the foil and the way the card leans, so each flake flares up at its own moment. Put it over a photo, a ticket or a badge. On a phone, tilting the phone tilts the card.",
+      "files": [
+        {
+          "path": "registry/kit/rare-find/rare-find.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "cards"
       ]
     },
     {
@@ -3480,6 +3567,24 @@
       ],
       "categories": [
         "forms"
+      ]
+    },
+    {
+      "name": "take-it-back",
+      "type": "registry:ui",
+      "title": "Take It Back",
+      "description": "A button for what cannot be undone later. One press and it turns into Undo right under your finger, while its color runs out like sand. Nothing is sent before the last second is gone, and a double click does not take it back by accident.",
+      "dependencies": [
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/take-it-back/take-it-back.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "buttons"
       ]
     },
     {

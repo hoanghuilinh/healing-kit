@@ -1,0 +1,19 @@
+{
+  "slug": "fill-down",
+  "title": "Fill Down",
+  "kind": "spreadsheet grid",
+  "description": "A table to fill in the way a spreadsheet is. Type over a cell, or drag the corner and the series carries on: Mondays, months, Bed 4 after Bed 3, shown before you let go. Copies and pastes with Excel and Sheets, reads \"12*4\" and \"Apr 3\", keeps what makes no sense and says why, adds up what you pick, and undoes all of it. Thousands of rows stay quick.",
+  "category": "data",
+  "tags": ["spreadsheet", "data grid", "excel", "editable table", "inline edit", "autofill", "paste", "bulk edit", "cells", "virtual scroll"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 1000,
+  "controls": [
+    { "prop": "rowHeight", "type": "range", "min": 32, "max": 56, "step": 2, "default": 40, "unit": "px" },
+    { "prop": "growing", "type": "switch", "default": true }
+  ],
+  "source": { "id": "original" }
+}

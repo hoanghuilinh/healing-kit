@@ -1,0 +1,22 @@
+{
+  "slug": "rare-find",
+  "title": "Rare Find",
+  "kind": "holographic foil card",
+  "description": "Foil you want to tilt again. The colors are not a gradient: they are worked out from the light, the grooves in the foil and the way the card leans, so each flake flares up at its own moment. Put it over a photo, a ticket or a badge. On a phone, tilting the phone tilts the card.",
+  "category": "cards",
+  "tags": ["holographic", "holo", "foil", "trading card", "iridescent", "rainbow", "tilt", "3d", "webgl", "shiny", "sticker"],
+  "dependencies": [],
+  "engine": "webgl",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 900,
+  "controls": [
+    { "prop": "foil", "type": "select", "options": ["ice", "rays", "rings", "scales"], "default": "ice" },
+    { "prop": "scale", "type": "range", "min": 0.5, "max": 2, "step": 0.1, "default": 1 },
+    { "prop": "shine", "type": "range", "min": 0, "max": 1.5, "step": 0.1, "default": 1 },
+    { "prop": "lean", "type": "range", "min": 0, "max": 25, "step": 1, "default": 12, "unit": "°" },
+    { "prop": "drift", "type": "range", "min": 0, "max": 4, "step": 0.1, "default": 1 }
+  ],
+  "source": { "id": "original" }
+}

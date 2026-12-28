@@ -1,0 +1,19 @@
+{
+  "slug": "in-the-room",
+  "title": "In the Room",
+  "kind": "live cursors",
+  "description": "Everybody's pointer on the same page, live. A pointer holds on to the thing it points at, not to a spot on the screen, so it is on the right word on a laptop and on a phone alike. Names go quiet when nobody moves, people out of sight wait at the edge, and the slash key lets you say something where you point.",
+  "category": "overlays",
+  "tags": ["cursor", "multiplayer", "presence", "collaboration", "realtime", "pointer", "cursor chat", "figma", "avatars", "team"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 1000,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 1, "max": 10, "step": 1, "default": 5 },
+    { "prop": "names", "type": "range", "min": 1, "max": 10, "step": 1, "default": 3, "unit": "s" }
+  ],
+  "source": { "id": "original" }
+}

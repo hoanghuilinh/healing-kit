@@ -1,0 +1,18 @@
+{
+  "slug": "every-other-tuesday",
+  "title": "Every Other Tuesday",
+  "kind": "repeat schedule picker",
+  "description": "A repeat picker without the form. Point at a day in the calendar and take one out, and it works out the rule, says it in one sentence and lights up every date to come. When a rule could mean two things it asks. It hands you an RRULE that any calendar can read.",
+  "category": "forms",
+  "tags": ["recurrence", "recurring event", "rrule", "calendar", "schedule", "repeat", "reminder", "cron", "date picker"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 960,
+  "controls": [
+    { "prop": "weekStart", "type": "range", "min": 0, "max": 6, "step": 1, "default": 1, "label": "Week starts on" }
+  ],
+  "source": { "id": "original" }
+}

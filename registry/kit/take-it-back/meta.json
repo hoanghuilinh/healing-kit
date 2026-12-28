@@ -1,0 +1,19 @@
+{
+  "slug": "take-it-back",
+  "title": "Take It Back",
+  "kind": "undo send button",
+  "description": "A button for what cannot be undone later. One press and it turns into Undo right under your finger, while its color runs out like sand. Nothing is sent before the last second is gone, and a double click does not take it back by accident.",
+  "category": "buttons",
+  "tags": ["undo", "send", "delay", "countdown", "delete", "publish", "email", "regret", "timer"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 560,
+  "controls": [
+    { "prop": "seconds", "type": "range", "min": 2, "max": 15, "step": 1, "default": 5, "unit": "s" },
+    { "prop": "tone", "type": "select", "options": ["default", "destructive"], "default": "default" }
+  ],
+  "source": { "id": "original" }
+}
