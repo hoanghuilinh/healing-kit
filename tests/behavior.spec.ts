@@ -6964,7 +6964,8 @@ test("page-turner: chữ trên trang bôi được, số trang nghe theo bên ng
   await page.waitForTimeout(400);
   await expect(page.getByText("Pages 8 and 9 of 12"), "bên ngoài chưa đổi số thì đứng yên").toBeVisible();
 
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 480 }, baseURL: test.info().project.use.baseURL });
+  // Khung thấp hơn trang sách, nên vuốt dọc còn chỗ để cuộn.
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 360 }, baseURL: test.info().project.use.baseURL });
   const phone = await context.newPage();
   await phone.goto("/preview/page-turner");
   const cdp = await context.newCDPSession(phone);
@@ -6984,6 +6985,26 @@ test("page-turner: chữ trên trang bôi được, số trang nghe theo bên ng
   await expect.poll(() => phone.evaluate(() => scrollY)).toBeGreaterThan(40);
   await expect(phone.getByText("Page 5 of 12", { exact: true })).toBeVisible();
   await context.close();
+});
+
+test("page-turner: sách nằm trọn trong khung ở mọi cỡ màn, đủ chỗ thì mở hai trang", async ({ page }) => {
+  // Cỡ khung xem trên trang component: laptop 1280×720 và 1280×800, tablet, điện thoại, rồi cả màn hình.
+  for (const [width, height, pages] of [[824, 518, 2], [824, 576, 2], [568, 553, 1], [740, 480, 1], [350, 480, 1], [1280, 800, 2]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/preview/page-turner");
+    await expect(page.locator("[data-page]").filter({ visible: true }), `${width}×${height}`).toHaveCount(pages);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), `${width}×${height} thừa chiều cao`).toBeLessThanOrEqual(0);
+    // Mép lật không đè lên chữ.
+    const edge = (await page.locator("[data-edge='1']").boundingBox())!;
+    const right = await page.locator("[data-page] p, [data-page] h2").filter({ visible: true }).evaluateAll((all) =>
+      Math.max(...all.map((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().right;
+      })),
+    );
+    expect(right, `${width}×${height} chữ nằm dưới mép lật`).toBeLessThanOrEqual(edge.x);
+  }
 });
 
 test("in-the-room: trỏ vào món nào ở khung này thì khung kia thấy con trỏ ở đúng món đó, dù hai bố cục khác nhau", async ({ page }) => {

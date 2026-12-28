@@ -2511,7 +2511,7 @@
       "name": "rare-find",
       "type": "registry:ui",
       "title": "Rare Find",
-      "description": "Foil you want to tilt again. The colors are not a gradient: they are worked out from the light, the grooves in the foil and the way the card leans, so each flake flares up at its own moment. Put it over a photo, a ticket or a badge. On a phone, tilting the phone tilts the card.",
+      "description": "Foil you want to tilt again. The colors are not a gradient: they are worked out from the light, the grooves in the foil and the way the card leans, so each flake flares up at its own moment. Put it over a photo, a ticket or a badge. On a phone it follows your finger, and on Android it leans when the phone does.",
       "files": [
         {
           "path": "registry/kit/rare-find/rare-find.tsx",

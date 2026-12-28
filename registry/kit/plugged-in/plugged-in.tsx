@@ -429,7 +429,7 @@ export function PluggedIn({ apps, value, defaultValue = [], onValueChange, child
                   {icon && (
                     <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground transition-colors duration-300 group-data-live/app:bg-(--wire) group-data-live/app:text-[#1b1a17]">{icon}</span>
                   )}
-                  <span className="min-w-0">
+                  <span className="min-w-0 wrap-anywhere">
                     <span className="block font-medium">{name}</span>
                     {line && <span className="block text-sm leading-snug text-muted-foreground">{line}</span>}
                   </span>

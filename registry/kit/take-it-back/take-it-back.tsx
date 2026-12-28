@@ -6,7 +6,10 @@ import { CheckIcon, PaperPlaneIcon, UndoIcon } from "@healing-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface TakeItBackProps extends Omit<React.ComponentProps<"button">, "onClick" | "type"> {
-  /** Does the thing. It runs when the time is up, not before. Return a promise and the button waits for it. */
+  /**
+   * Does the thing. It runs when the time is up, not before. Return a promise and the button waits for it.
+   * If the page is closed while the time is running, it runs on the way out: use `fetch` with `keepalive` so the request survives that.
+   */
   onSend?: () => unknown;
   /** Runs when it was taken back in time. */
   onTakeBack?: () => void;

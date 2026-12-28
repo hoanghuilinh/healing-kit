@@ -313,7 +313,7 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
   const paper = "overflow-hidden bg-card text-card-foreground [container-type:size]";
   /** The hollow next to the spine, on every page that lies flat. */
   const hollow = (left: boolean) => (
-    <span aria-hidden className={cn("pointer-events-none absolute inset-y-0 w-[14%] from-black/20 via-black/5 to-transparent", left ? "right-0 bg-linear-to-l @max-2xl/book:hidden" : "left-0 bg-linear-to-r")} />
+    <span aria-hidden className={cn("pointer-events-none absolute inset-y-0 w-[14%] from-black/20 via-black/5 to-transparent", left ? "right-0 bg-linear-to-l @max-xl/book:hidden" : "left-0 bg-linear-to-r")} />
   );
 
   return (
@@ -336,7 +336,7 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
       </style>
       <div
         ref={book}
-        className="relative mx-auto aspect-(--page) touch-pan-y @2xl/book:my-[calc(var(--rise)*50cqw/var(--page)+0.75rem)] @2xl/book:w-[calc(100%-4rem)] motion-safe:transition-[translate] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.4,0,.2,1)] @2xl/book:[aspect-ratio:calc(var(--page)*2)] @2xl/book:translate-x-(--shift) @max-2xl/book:overflow-hidden @max-2xl/book:rounded-sm"
+        className="relative mx-auto aspect-(--page) touch-pan-y @xl/book:my-[calc(var(--rise)*50cqw/var(--page)+0.75rem)] @xl/book:w-[calc(100%-4rem)] motion-safe:transition-[translate] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.4,0,.2,1)] @xl/book:[aspect-ratio:calc(var(--page)*2)] @xl/book:translate-x-(--shift) @max-xl/book:overflow-hidden @max-xl/book:rounded-sm"
         style={{ "--page": ratio, "--rise": RISE, "--shift": at === 0 ? "-25%" : at === ends && last % 2 ? "25%" : "0%" } as React.CSSProperties}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse" && event.isPrimary && !calm()) swipe.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -359,13 +359,13 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
           drop(event);
         }}
       >
-        <span aria-hidden className={cn("absolute inset-y-0 rounded-sm shadow-[0_1.5rem_2.5rem_-1.25rem_rgb(0_0_0/.4)] @max-2xl/book:hidden", hasLeft ? "left-0" : "left-1/2", hasRight ? "right-0" : "right-1/2")} />
+        <span aria-hidden className={cn("absolute inset-y-0 rounded-sm shadow-[0_1.5rem_2.5rem_-1.25rem_rgb(0_0_0/.4)] @max-xl/book:hidden", hasLeft ? "left-0" : "left-1/2", hasRight ? "right-0" : "right-1/2")} />
         {/* What is left of the book on either side. */}
         {[hasLeft ? now - 1 : 0, hasRight ? ends - now - 1 : 0].map((sheets, i) => (
           <span
             key={i}
             aria-hidden
-            className={cn("absolute inset-y-[0.4%] bg-[repeating-linear-gradient(90deg,var(--color-border)_0_1px,var(--color-card)_1px_2px)] @max-2xl/book:hidden motion-safe:transition-[width] motion-safe:duration-500", i ? "left-full rounded-r-xs" : "right-full rounded-l-xs")}
+            className={cn("absolute inset-y-[0.4%] bg-[repeating-linear-gradient(90deg,var(--color-border)_0_1px,var(--color-card)_1px_2px)] @max-xl/book:hidden motion-safe:transition-[width] motion-safe:duration-500", i ? "left-full rounded-r-xs" : "right-full rounded-l-xs")}
             style={{ width: Math.min(6, sheets) * 2 }}
           />
         ))}
@@ -381,11 +381,11 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
               inert={role === "under" || undefined}
               data-page={n}
               className={cn(
-                "absolute inset-y-0 w-full @2xl/book:w-1/2",
+                "absolute inset-y-0 w-full @xl/book:w-1/2",
                 paper,
-                left ? "left-0 rounded-l-sm" : "left-0 rounded-r-sm @2xl/book:left-1/2",
+                left ? "left-0 rounded-l-sm" : "left-0 rounded-r-sm @xl/book:left-1/2",
                 role === "under" ? "z-0" : "z-1",
-                beyond && "@max-2xl/book:hidden",
+                beyond && "@max-xl/book:hidden",
                 "motion-reduce:animate-[page-turner-in_.25s]",
               )}
             >
@@ -397,7 +397,7 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
         })}
         {turn && turn.under === null && turn.wide && <span ref={under} hidden />}
         {turn && (
-          <div ref={back} inert aria-hidden className={cn("pointer-events-none absolute top-0 left-0 z-2 h-full w-full origin-top-left drop-shadow-[0_0_10px_rgb(0_0_0/.28)] @2xl/book:w-1/2", turn.wide && "left-1/2")}>
+          <div ref={back} inert aria-hidden className={cn("pointer-events-none absolute top-0 left-0 z-2 h-full w-full origin-top-left drop-shadow-[0_0_10px_rgb(0_0_0/.28)] @xl/book:w-1/2", turn.wide && "left-1/2")}>
             <div className={cn("absolute inset-0", paper)}>
               {turn.back !== null ? (
                 <>
@@ -423,7 +423,7 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
                 key={by}
                 aria-hidden
                 data-edge={by}
-                className={cn("absolute inset-y-0 z-3 w-[5%] min-w-8 cursor-grab touch-pan-y active:cursor-grabbing motion-reduce:cursor-pointer", by < 0 ? "left-0 @max-2xl/book:hidden" : "right-0")}
+                className={cn("absolute inset-y-0 z-3 w-[5%] min-w-6 cursor-grab touch-pan-y active:cursor-grabbing motion-reduce:cursor-pointer", by < 0 ? "left-0 @max-xl/book:hidden" : "right-0")}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== "mouse" || event.buttons || calm()) return;
                   const box = book.current!.getBoundingClientRect();
@@ -455,10 +455,10 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
           <ChevronLeftIcon className="size-4.5" />
         </button>
         <p role="status" className="min-w-36 text-center text-muted-foreground tabular-nums">
-          <span className="@2xl/book:hidden">
+          <span className="@xl/book:hidden">
             Page {open + 1} of {last + 1}
           </span>
-          <span className="@max-2xl/book:hidden">{names}</span>
+          <span className="@max-xl/book:hidden">{names}</span>
         </p>
         <button type="button" aria-label="Page after" aria-disabled={!after} onClick={() => after && ask(beside(wanted, 1) ?? last)} className={button}>
           <ChevronRightIcon className="size-4.5" />

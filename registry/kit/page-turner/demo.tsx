@@ -46,7 +46,7 @@ const PAGES = [
 export default function PageTurnerDemo(props: Partial<PageTurnerProps>) {
   return (
     <div className="grid min-h-svh content-center bg-secondary/60 px-5 py-4 sm:px-8">
-      <PageTurner aria-label="One Slow Day" className="mx-auto max-w-[min(56rem,118svh)]" pages={PAGES} defaultPage={3} {...props} />
+      <PageTurner aria-label="One Slow Day" className="mx-auto max-w-[max(17rem,72svh-4.5rem)] sm:[@media(min-height:31.5rem)]:max-w-[min(56rem,128svh-4.25rem)]" pages={PAGES} defaultPage={3} {...props} />
     </div>
   );
 }

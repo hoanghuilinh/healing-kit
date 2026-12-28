@@ -323,6 +323,27 @@ Những lỗi đã tốn thời gian thật. Đọc trước khi làm phần li�
 - Trên điện thoại, chỗ bấm và chỗ thấy kết quả phải nằm trong cùng một màn hình. Bố cục hai cột trên máy tính xếp dọc lại thì hay tách hai thứ đó ra xa nhau.
 - Lịch theo giờ bằng CSS grid: mỗi hàng 15 phút với `minmax(cao, auto)` thì chữ dài làm hàng cao lên và vạch giờ bên cạnh dời theo, không cần đo. Giờ sau nửa đêm viết 24,5 thay vì 0,5 để phép so sánh vẫn đúng.
 
+## Từ lô 31
+
+- Thả chuột là một lần đo nữa, không phải dùng lại lần đo trước. Kéo thả tính theo từng khung hình mà nhả tay ngay sau khi di chuyển thì dữ liệu cũ hơn tay một khung, rơi nhầm chỗ (Fill Down, Then What). Lúc `pointerup` thì lấy toạ độ và phím Alt từ chính sự kiện đó, tính lại rồi mới thả.
+- Chuyển động đếm theo số khung hình thì màn 120Hz chạy nhanh gấp đôi, máy yếu thì lê từng bước. Đếm theo giờ thật: dồn phần thời gian còn nợ rồi chạy đủ số bước cố định, có trần để quay lại tab không phải chạy bù cả phút. `SLOW=1` lộ ra ngay.
+- Chỗ dừng của một chuyển động phải gán đúng bằng đích. Dừng khi "gần tới" thì thẻ nằm ở 375,9px và chữ hơi nhoè.
+- Vùng bấm ở mép phải hẹp hơn lề chữ. Mép lật trang rộng 14% một trang trong khi lề chỉ 11%, nên chữ đầu dòng không bôi được và link ở đó không bấm được.
+- `setPointerCapture` làm cú `click` rơi vào khung cha, không phải vào thứ vừa bấm. Cần cả kéo lẫn bấm thì nghe `pointermove` và `pointerup` trên `window`.
+- Thứ kéo được nằm sát mép phải trên điện thoại thì để `touch-pan-y`: ngón tay đi dọc vẫn cuộn trang, đi ngang mới là kéo.
+- Đang kéo thì giữ nguyên cấu trúc DOM, chỉ đổi vị trí. Dời hẳn phần tử sang nhánh khác giữa chừng là mất con trỏ và mất focus.
+- Đồ vật do JavaScript đặt vị trí thì ẩn cho tới lần vẽ đầu, không thì chớp một khung ở góc trên bên trái.
+- Dây vẽ bằng màu trong suốt mà chồng lên nhau thì chỗ chồng đậm hơn. Pha sẵn màu đặc bằng `color-mix`.
+- Khung cuộn ngang nằm trong grid đẩy rộng cả trang trên điện thoại. `w-0 min-w-full` là đủ. Góc kéo của ô cuối cùng nới vùng cuộn thêm vài pixel: `overflow-clip` ở lớp trong.
+- `text-muted-foreground` trên `bg-muted` chỉ đạt 4,34:1. Nền trộn một nửa muted với background thì qua 4,5.
+- Khung xem trên trang component ở màn 1280×720 chỉ có 824×518, nên bố cục đẹp nhất phải chạy từ `@2xl` (672px) trở xuống, không đợi tới `@4xl`. Chụp trang thật ở cỡ đó trước khi coi là xong: Page Turner đo theo chiều cao cho hai trang, khung thấp hơn thì rớt xuống một trang cao 913px, bị cắt mất nửa. Thứ có tỉ lệ cố định thì mỗi bố cục có công thức bề rộng riêng, tính cả hàng nút ở dưới.
+- Trang xem lại cho Linh cũng là một lần soát: khung ở đó cao 566px, và lỗi trên lộ ra ngay khi chụp tám món trong khung.
+- Tên ứng dụng hay tên bước là chữ của người dùng: thử một từ dài 58 ký tự không có khoảng trắng. `wrap-anywhere` cho nó xuống dòng, không có thì tràn 78px ở 375.
+- Lịch lặp phải đối chiếu với thư viện khác, bằng vài nghìn luật ngẫu nhiên. Cách đó lộ ra `COUNT` tính dư những ngày bị bỏ nằm sau lần cuối. Gói `rrule` trên npm không đọc được `DTSTART;VALUE=DATE` mà âm thầm lấy hôm nay làm ngày đầu: phải bỏ `;VALUE=DATE` trước khi đưa vào.
+- Núm chỉnh có nghĩa thì ghi nghĩa. "Week starts on: 0, 1, 6" không ai đoán ra, "Sunday, Monday, Saturday" thì khỏi đoán. Núm `select` nhận `labels` đi kèm giá trị là số.
+- Animation nào cũng phải có `motion-safe:`, kể cả vòng sáng nhỏ ở lỗ cắm. Test chung "giảm chuyển động thì đứng yên" bắt được, nhìn bằng mắt thì không.
+- Test kéo thả phải chờ thẻ về hẳn chỗ rồi mới đo toạ độ cho lần kéo sau, và đừng đo đích sau khi đã nhấc: mọi thứ ở dưới đã dồn lên.
+
 ## Từ khu Shaders
 
 - Lỗi chỉ hiện ở một số cỡ khung thì ảnh chụp một cỡ không bao giờ thấy. Hiệu ứng nào đọc màu ở mép ảnh phải thử nhiều cỡ; đếm điểm ảnh trống trên nền hồng nhanh và chắc hơn nhìn bằng mắt.
