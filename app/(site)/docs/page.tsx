@@ -101,7 +101,7 @@ export default function DocsPage() {
             To put several on top of each other, open the <Link href="/shaders/mix" className={link}>Shader Mixer</Link>. It gives you the whole stack as one file. Inside it is one Shader Stage with the shaders as <code className={code}>layers</code>, the lowest one first, and an effect such as Halftone or Twirl works on everything before it. Pick a layer to move, scale and turn it right on the picture, let one layer mask another, or put an effect around a few layers so it leaves the rest alone.
           </p>
           <p>
-            To write a shader of your own, begin with one of the <Link href="/shaders?group=starters" className={link}>Starters</Link>. All of their shader code is in the file, short enough to read in one sitting. Press Edit the code and the picture follows what you type.
+            To write a shader of your own, begin with one of the <Link href="/shaders?group=starters" className={link}>Starters</Link>. All of their shader code is in the file, short enough to read in one sitting. Press Edit the code and the picture follows what you type. When something does not compile, the page says what is wrong and in which line, and if there is only one way to put it right, Fix it does that for you.
           </p>
           <p>Shader Stage also holds the shader still for people who ask for less motion, stops it when it leaves the screen, and turns off the usage data that the package sends by default.</p>
         </div>

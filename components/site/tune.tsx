@@ -10,6 +10,7 @@ import { canRun } from "@/lib/shapes";
 import { cn } from "@/lib/utils";
 
 import { Knob, type KnobProps } from "./knobs";
+import { useSteps } from "./use-steps";
 import { useUrl } from "./use-url";
 
 /** `what` names the step this belongs to, where steps can be undone. */
@@ -31,11 +32,19 @@ export function tuningOf(controls: Control[], values: Values, patch: Patch, whol
   };
 }
 
-/** The settings of one piece, kept in the address of the page. */
+/** The settings of one piece, kept in the address of the page, and the way back to how they were. */
 export function useTuning(controls: Control[]) {
   const [params, patch] = useUrl();
   const values = React.useMemo(() => readValues(controls, (prop) => params.get(prop)), [controls, params]);
-  return { params, patch, ...tuningOf(controls, values, patch) };
+  const kept = (all: URLSearchParams) => controls.map(({ prop }) => [prop, all.get(prop)] as const);
+  const now = new URLSearchParams(kept(params).filter((one): one is [string, string] => one[1] !== null)).toString();
+  // While code is being changed next to them, the undo keys belong to the code until somebody is at the settings.
+  const { mark, undo, redo } = useSteps(now, (text) => patch(Object.fromEntries(kept(new URLSearchParams(text)))), { ours: () => !params.has("edit") || Boolean(document.activeElement?.closest("[aria-label=Settings]")) });
+  const change: Patch = (changes, what = Object.keys(changes).join(" ")) => {
+    mark(what);
+    patch(changes);
+  };
+  return { params, patch, undo, redo, ...tuningOf(controls, values, change) };
 }
 
 // Groups people reach for first, and the ones that are rarely needed.
@@ -66,10 +75,12 @@ interface TuneProps extends Pick<KnobProps, "onHold" | "moves"> {
   frame?: Frame;
   /** Says when somebody is at the settings for where the layer lies. */
   onPlacing?: (on: boolean) => void;
+  /** Takes back the last change. A reset takes everything at once, so right after one there has to be a way back. */
+  undo?: (() => void) | null;
   className?: string;
 }
 
-export function Tune({ controls, tuning, frame = FRAME, onPlacing, className, moves, ...rest }: TuneProps) {
+export function Tune({ controls, tuning, frame = FRAME, onPlacing, undo, className, moves, ...rest }: TuneProps) {
   const { values, shown, changed, set, reset } = tuning;
   const ground = { ...frame, origin: values.origin };
   const [turn, setTurn] = React.useState(0);
@@ -98,17 +109,18 @@ export function Tune({ controls, tuning, frame = FRAME, onPlacing, className, mo
     <section aria-label="Settings" className={cn("mt-6 border-t pt-4", className)}>
       <div className="flex h-9 items-center">
         <h2 className="mr-auto text-body font-medium">Tune it</h2>
-        {changed.length > 0 && (
-          <button type="button" onClick={reset} className={button}>
+        {(changed.length > 0 || undo) && (
+          <button type="button" onClick={changed.length > 0 ? reset : undo!} className={button}>
             <UndoIcon size={15} />
-            Reset
+            {changed.length > 0 ? "Reset" : "Undo"}
           </button>
         )}
         {palette && (
           <button
             type="button"
             onClick={() => {
-              set(palette);
+              // Every palette is a step of its own, also when they go by quickly.
+              set(palette, "");
               setTurn(turn + 1);
             }}
             className={cn(button, "-mr-2")}

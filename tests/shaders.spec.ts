@@ -233,6 +233,47 @@ test("sửa code: gõ sai thì nói đúng dòng mà hình vẫn giữ, sửa l�
   await expect.poll(async () => apart(before, await framed(page)), { timeout: 20_000 }).toBeLessThan(0.5);
 });
 
+test("sửa code: Fix it sửa đúng chỗ rồi chạy, Ctrl + . cũng thế; undo một lần là về lúc gõ sai", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.goto("/shaders/pill?edit=1");
+  await expect(page.frameLocator("iframe").locator("[data-state=held]").first()).toBeAttached({ timeout: 60_000 });
+  const box = page.getByRole("textbox", { name: /^Shader code/ });
+  const fix = page.getByRole("button", { name: "Fix it" });
+  const original = await box.inputValue();
+  /** Chữ nằm ngay trước con trỏ trong ô gõ. */
+  const behind = () => box.evaluate((area: HTMLTextAreaElement) => document.activeElement === area && area.value.slice(0, area.selectionStart).split("\n").at(-1)!.trim());
+
+  const wrong = original.replace("sdRoundBox", "sdRoundBx");
+  await box.fill(wrong);
+  await answer(page, "Did you mean sdRoundBox?");
+  await fix.click();
+  await expect(box).toHaveValue(original);
+  await expect.poll(behind).toBe("let d = sdRoundBox");
+  await answer(page, "Change any of the shaded lines");
+  await expect(fix).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(box).toHaveValue(wrong);
+  await answer(page, "Did you mean sdRoundBox?");
+
+  await box.fill(original.replace("return d;", "float e = 0.05;\n    return d + e;"));
+  await answer(page, "Line 26: A line does not start with float here. Write let e.");
+  await page.keyboard.press("Control+.");
+  await expect(box).toHaveValue(/\n    let e = 0\.05;\n/);
+  expect(await behind()).toBe("let");
+  await answer(page, "Your version is running.");
+
+  // Quên dấu chấm phẩy ở dòng cuối thì trình biên dịch chỉ vào dấu ngoặc ở dưới, ngoài đoạn này.
+  await box.fill(original.replace("return d;", "return d"));
+  await answer(page, "Line 26: This line needs a ; at the end.");
+  // Có hai cách sửa thì để người viết tự chọn.
+  await box.fill(original.replace("vec2f(width, height)", "vec3f(width)"));
+  await answer(page, "Value 2 of sdRoundBox has to be vec2f, and this one is vec3f.");
+  await expect(fix).toHaveCount(0);
+  await page.keyboard.press("Control+.");
+  await expect(box).toHaveValue(/vec3f\(width\)/);
+});
+
 test("sửa code: kéo một con số thì hình chạy theo, thả ra thì số ở trong code; link có code hỏng thì vẫn thấy hình gốc", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1024, height: 500 });
@@ -341,11 +382,14 @@ test("mixer: tone mapping và P3 đổi màu thật", async ({ page }) => {
   for (const scene of ["", "&tone=hable", "&p3=1"]) {
     await page.goto(`/preview/mix?mix=solid-color&1.color=ff7733${scene}`);
     await expect(page.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
-    await expect.poll(async () => (await colors(page)).length, { timeout: 20_000 }).toBe(1);
-    seen.push(await ink(page, [0.5, 0.5]));
+    // Khung trắng lúc chưa vẽ cũng chỉ có một màu, rồi hình còn hiện dần. Hai lần đo liền nhau bằng nhau mới là xong.
+    let last = "sáng";
+    await expect.poll(async () => { const now = await ink(page, [0.5, 0.5]); return [now === last && now !== "sáng", (last = now)][0]; }, { timeout: 20_000 }).toBe(true);
+    expect(await colors(page)).toHaveLength(1);
+    seen.push(last);
   }
   expect(seen[0]).toBe("255 119 51");
-  expect(new Set(seen).size).toBe(3);
+  expect(new Set(seen).size, seen.join(" | ")).toBe(3);
   expect(list).toEqual([]);
 });
 
@@ -462,6 +506,17 @@ async function board(page: Page) {
     },
   };
 }
+/** Vuốt trên khung xem bằng một hay nhiều ngón. */
+async function touch(page: Page) {
+  const finger = await page.context().newCDPSession(page);
+  return async (from: (readonly number[])[], to: (readonly number[])[]) => {
+    const { at } = await board(page);
+    const points = (part: number) => from.map((start, id) => ({ id, x: at(start)[0] + (at(to[id])[0] - at(start)[0]) * part, y: at(start)[1] + (at(to[id])[1] - at(start)[1]) * part }));
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(0) });
+    for (let i = 1; i <= 12; i++) await finger.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(i / 12) });
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+}
 /** Thông số của lớp thứ mấy, đọc từ địa chỉ trang. */
 const setting = (page: Page, prop: string) => (new URL(page.url()).searchParams.get(prop) ?? "").split(" ").map(Number);
 
@@ -566,14 +621,7 @@ test("mixer: trên điện thoại phải bấm nút mới kéo được lớp, 
   await expect(box).toHaveCount(0);
   await page.getByRole("button", { name: "Place Solid Color on the picture" }).tap();
   await expect(box).toBeVisible();
-  const finger = await context.newCDPSession(page);
-  const swipe = async (from: (readonly number[])[], to: (readonly number[])[]) => {
-    const { at } = await board(page);
-    const points = (part: number) => from.map((start, id) => ({ id, x: at(start)[0] + (at(to[id])[0] - at(start)[0]) * part, y: at(start)[1] + (at(to[id])[1] - at(start)[1]) * part }));
-    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points(0) });
-    for (let i = 1; i <= 12; i++) await finger.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points(i / 12) });
-    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  };
+  const swipe = await touch(page);
   const top = await page.evaluate(() => scrollY);
   const undo = page.getByRole("button", { name: "Undo" });
   const redo = page.getByRole("button", { name: "Redo" });
@@ -594,5 +642,60 @@ test("mixer: trên điện thoại phải bấm nút mới kéo được lớp, 
   await expect(box).toHaveCount(0);
   await swipe([[0.5, 1.6]], [[0.5, 0.9]]);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 40);
+  await context.close();
+});
+
+test("trang shader: kéo vòng tròn trên hình thì hình dời theo, bằng chuột và bằng phím; một lần kéo là một lần undo", async ({ page }) => {
+  const list = errors(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/shaders/circle?radius=0.3&color=000000");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const ring = page.locator('[data-part="point center"]');
+  await expect(ring).toBeAttached();
+  await expect(page.getByText("Drag the ring on the picture.")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).exclude("iframe").analyze();
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html.slice(0, 200)}`)).toEqual([]);
+
+  const { ink, drag } = await board(page);
+  await expect.poll(() => ink([0.56, 0.5])).toBe("tối");
+  await drag('[data-part="point center"]', [0.3, 0.3]);
+  await expect.poll(() => setting(page, "center")[0]).toBeCloseTo(0.3, 1);
+  await expect.poll(() => ink([0.36, 0.3])).toBe("tối");
+  expect(await ink([0.56, 0.5])).toBe("sáng");
+  await page.keyboard.press("Control+z");
+  await expect(page).not.toHaveURL(/center/);
+  await expect.poll(() => ink([0.56, 0.5])).toBe("tối");
+
+  await page.getByRole("application", { name: "Circle on the picture" }).focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await expect(page).toHaveURL(/center=0\.6(\+|%20| )0\.51/);
+  // Chỗ nào không có vòng tròn thì không kéo được gì.
+  await drag([0.1, 0.1], [0.4, 0.4]);
+  await expect(page).toHaveURL(/center=0\.6(\+|%20| )0\.51/);
+  await page.getByRole("button", { name: "Drag it on the picture" }).click();
+  await expect(ring).toHaveCount(0);
+  expect(list).toEqual([]);
+});
+
+test("trang shader trên điện thoại: vuốt trên hình là cuộn trang, bấm nút rồi thì kéo được vòng tròn mà trang đứng yên", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/shaders/circle?radius=0.3&color=000000");
+  await expect(page.frameLocator("iframe").locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  const ring = page.locator('[data-part="point center"]');
+  await expect(ring).toHaveCount(0);
+  await page.getByRole("button", { name: "Drag it on the picture" }).tap();
+  await expect(ring).toBeVisible();
+  const swipe = await touch(page);
+  const { ink } = await board(page);
+  const top = await page.evaluate(() => scrollY);
+  await swipe([[0.5, 0.5]], [[0.7, 0.75]]);
+  await expect.poll(() => setting(page, "center")[1]).toBeCloseTo(0.75, 1);
+  await expect.poll(() => ink([0.8, 0.75])).toBe("tối");
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+  await swipe([[0.2, 0.9]], [[0.2, 0.2]]);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 40);
+  await expect.poll(() => setting(page, "center")[1]).toBeCloseTo(0.75, 1);
   await context.close();
 });

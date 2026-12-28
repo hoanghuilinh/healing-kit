@@ -87,6 +87,45 @@ test("chỉnh thông số: đổi ngay trong khung, nằm trên URL, có trong c
   await expect(page).not.toHaveURL(/label=/);
 });
 
+test("chỉnh thông số: vặn một núm là một bước undo; lỡ bấm Reset thì lấy lại được, ở component và ở shader", async ({ page }) => {
+  await page.goto("/components/hold-to-confirm");
+  const label = page.getByRole("textbox", { name: "Label", exact: true });
+  const duration = page.getByRole("slider", { name: "Duration", exact: true });
+  await duration.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await label.fill("Hold to archive");
+  await expect(page).toHaveURL(/label=/);
+  const both = new URL(page.url()).search;
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page).toHaveURL(/hold-to-confirm$/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => new URL(page.url()).search).toBe(both);
+  await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+
+  await duration.focus();
+  await page.keyboard.press("Control+z");
+  await expect(label).toHaveValue("Hold to delete");
+  await expect(page).toHaveURL(/duration=/);
+  await page.keyboard.press("Control+z");
+  await expect(page).toHaveURL(/hold-to-confirm$/);
+  await page.keyboard.press("Control+Shift+z");
+  await page.keyboard.press("Control+Shift+z");
+  await expect.poll(() => new URL(page.url()).search).toBe(both);
+
+  // Đổi màu ngẫu nhiên thì mỗi lần bấm là một bước, dù bấm nhanh.
+  await page.goto("/shaders/aurora");
+  const paint = page.getByRole("button", { name: "New colors" });
+  await paint.click();
+  await expect(page).toHaveURL(/color/);
+  const first = new URL(page.url()).search;
+  await paint.click();
+  await expect.poll(() => new URL(page.url()).search).not.toBe(first);
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => new URL(page.url()).search).toBe(first);
+  await page.keyboard.press("Control+z");
+  await expect(page).toHaveURL(/\/shaders\/aurora$/);
+});
+
 for (const path of ["/components/hold-to-confirm?label=Hold+to+archive&seconds=2", "/shaders/twirl?intensity=2&edges=mirror", "/shaders/mix"])
   test(`${path}: giá trị đã chỉnh trong code đọc được ở nền sáng và nền tối`, async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {

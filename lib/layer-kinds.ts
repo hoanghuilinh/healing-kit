@@ -2,6 +2,7 @@
 import { parse, type Control, type Tuned, type Values } from "./controls";
 import data from "./generated/layers.json" with { type: "json" };
 import type { Layer } from "./mix-link";
+import { PINS } from "./pixels";
 import type { ShaderGroup } from "./shader-groups";
 
 /** Một shader khi là một lớp. */
@@ -49,8 +50,6 @@ const laid = (start: Tuned): Control[] => [
   { prop: "blendMode", label: "Blend", group: "Layer", type: "select", options: Object.keys(BLENDS), labels: Object.values(BLENDS), default: (start.blendMode as string) ?? "normal" },
 ];
 export const PLACING = "Layer position";
-/** Chín chỗ để neo, tên của gói shaders. */
-export const PINS: Record<string, string> = { "top-left": "Top left", "top-center": "Top", "top-right": "Top right", "center-left": "Left", center: "Center", "center-right": "Right", "bottom-left": "Bottom left", "bottom-center": "Bottom", "bottom-right": "Bottom right" };
 const pins = { type: "select" as const, options: Object.keys(PINS), labels: Object.values(PINS), default: "center" };
 const PART = { room: ["part"] };
 const FIXED = { room: ["fixed"] };

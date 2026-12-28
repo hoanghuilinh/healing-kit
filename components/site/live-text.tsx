@@ -194,6 +194,10 @@ function Part({ part, live, view }: { part: LivePart } & LiveTextProps) {
               event.preventDefault();
               return live[back]?.(true);
             }
+            if (event.key === "." && (event.ctrlKey || event.metaKey) && trouble?.mend) {
+              event.preventDefault();
+              return live.mend(true);
+            }
             const way = event.altKey && { ArrowUp: 1, ArrowDown: -1 }[event.key];
             const found = way && numberAt(text, event.currentTarget.selectionStart);
             if (!found) return;

@@ -282,6 +282,22 @@ export function useLiveCode(live: Live, code: string) {
       const text = textOf(partOf(one.part));
       return text.includes(one.to) ? "on" : toggleTry(one, live.tries, text) === null ? "gone" : "off";
     },
+    /** Makes the repair that comes with the trouble, unless that line has moved on since. */
+    mend: (focus?: boolean) => {
+      const { part = "", mend } = trouble ?? {};
+      if (state !== "broken" || !mend) return;
+      const before = textOf(partOf(part));
+      const rows = before.split("\n");
+      if (rows[mend.line] !== mend.was) return;
+      const after = rows.with(mend.line, mend.row).join("\n");
+      setHeld(undefined);
+      change({ ...edits, [part]: after }, { wait: 0 });
+      // The cursor goes behind the word that was mended, not into it.
+      const [, last] = changeIn(before, after);
+      const end = last + /^\w*/.exec(after.slice(last))![0].length;
+      if (focus) look(part, [end, end], { focus, mark: true });
+      else show(part, before, after);
+    },
     toggle: (one: Try) => {
       const before = textOf(partOf(one.part));
       const next = toggleTry(one, live.tries, before);

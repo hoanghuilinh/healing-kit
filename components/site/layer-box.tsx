@@ -5,8 +5,7 @@ import { ArrowRotateClockwiseIcon } from "@healing-icons/react";
 
 import { placed, placeOf, spotsOf, spotted, type Point, type Values } from "@/lib/controls";
 import { angleOf, around, catchOn, edges, FLAT, into, laidAt, lieOf, middle, outOf, plus, spin, stopsOf, stretched, type Lie, type Stop } from "@/lib/layer-box";
-import { layerKinds, PINS } from "@/lib/layer-kinds";
-import { isInset } from "@/lib/pixels";
+import { isInset, PINS } from "@/lib/pixels";
 import { cn } from "@/lib/utils";
 
 import { percent, round } from "./knob-parts";
@@ -57,8 +56,10 @@ interface LayerBoxProps {
   id: string;
   title: string;
   tuning: Tuning;
+  /** Whether it is drawn again to fit a smaller frame. If not, it is only cut off. */
+  fits?: boolean;
   /** The layers it is inside of, the nearest one first. Whatever they do to their picture happens to this one too. */
-  inside: { values: Values; group: boolean }[];
+  inside?: { values: Values; group: boolean }[];
   /** The width somebody asked the preview to have, or 0. Where there is less room, it is shown smaller. */
   asked: number;
   /** Whether it can be taken hold of. If not, it only shows where the setting is that somebody holds in the panel. */
@@ -66,16 +67,19 @@ interface LayerBoxProps {
   /** The setting that is held in the panel. */
   held: string | null;
   /** Speaks to what runs in the frame. */
-  send: Post;
+  send?: Post;
   /** Somebody takes hold of the layer itself, not of what its shader draws. */
-  onLift: () => void;
+  onLift?: () => void;
   /** Takes back the last step. */
   onUndo: () => void;
   onClose: () => void;
 }
 
-/** The open layer of a mix, right on the picture: drag it, scale it by a corner, turn it, or drag the points its shader has. */
-export function LayerBox({ id, title, tuning, inside, asked, on, held, send, onLift, onUndo, onClose }: LayerBoxProps) {
+/**
+ * The open layer of a mix, right on the picture: drag it, scale it by a corner, turn it, or drag the points its shader has.
+ * On its own page a shader is no layer. There it is only the points, and everywhere else the pointer goes to the shader.
+ */
+export function LayerBox({ id, title, tuning, fits, inside = [], asked, on, held, send, onLift, onUndo, onClose }: LayerBoxProps) {
   const frame = React.useRef<HTMLDivElement>(null);
   const fingers = React.useRef(new Map<number, Point>());
   const grab = React.useRef<Grab | null>(null);
@@ -104,10 +108,11 @@ export function LayerBox({ id, title, tuning, inside, asked, on, held, send, onL
   const { values, shown } = tuning;
   const { width, height, inset } = size;
   const scale = asked ? width / within(asked, 280, 1600) : 1;
-  const boxed = values.room !== "frame";
-  const lie = lieOf(values, size, scale);
+  const alone = !("room" in values);
+  const boxed = !alone && values.room !== "frame";
+  const lie = alone ? FLAT : lieOf(values, size, scale);
   /** Where the points of the shader are measured. In a box it is either drawn again to fit, or only cut off. */
-  const paper = (now: Lie) => (!boxed || layerKinds[id].fits ? now : FLAT);
+  const paper = (now: Lie) => (!boxed || fits ? now : FLAT);
   const points = spotsOf(shown.filter(({ prop }) => prop !== "place"), values);
   /** The frame as the shader sees it, for places that are measured in pixels. */
   const ground = { width: width / scale, height: height / scale, origin: values.origin };
@@ -160,19 +165,19 @@ export function LayerBox({ id, title, tuning, inside, asked, on, held, send, onL
     return { x: event.clientX - left, y: event.clientY - top };
   };
   /** The shaders go on following the pointer, although it is up here. */
-  const pass = (at: Point, press?: boolean) => width > 0 && send({ kit: "point", x: at.x / width, y: at.y / height, press });
+  const pass = (at: Point, press?: boolean) => width > 0 && send?.({ kit: "point", x: at.x / width, y: at.y / height, press });
   const take = (part: Part, before: Grab | null) => {
     grab.current = { part, what: before?.what ?? `drag ${++drags}`, from: handOf([...fingers.current.values()]), lie, spots, moved: before?.moved ?? false };
   };
 
   const press = (event: React.PointerEvent<HTMLDivElement>) => {
     const target = (event.target as Element).closest<HTMLElement>("[data-part]");
-    if (event.button || !target || fingers.current.size > 1) return;
+    if (event.button || !target || fingers.current.size > (alone ? 0 : 1)) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     fingers.current.set(event.pointerId, sink(spotOf(event)));
     const part = (fingers.current.size > 1 ? "pinch" : target.dataset.part) as Part;
     take(part, grab.current);
-    if (part !== "thing" && !part.startsWith("point ")) onLift();
+    if (part !== "thing" && !part.startsWith("point ")) onLift?.();
     pick(part.startsWith("point ") ? part.slice(6) : null);
     if (part !== inner) setBusy({ part, cursor: getComputedStyle(target).cursor });
   };
@@ -322,15 +327,19 @@ export function LayerBox({ id, title, tuning, inside, asked, on, held, send, onL
       onKeyDown={type}
       onBlur={() => !grab.current && setBusy(null)}
       style={{ cursor: busy?.cursor }}
-      className={cn("group/box absolute inset-0 z-10 rounded-[3px] outline-offset-4 outline-ring select-none focus-visible:outline-2 max-lg:rounded-none max-lg:-outline-offset-2", on ? "touch-none" : "pointer-events-none")}
+      className={cn("group/box absolute inset-0 z-10 rounded-[3px] outline-offset-4 outline-ring select-none focus-visible:outline-2 max-lg:rounded-none max-lg:-outline-offset-2", on && "touch-none", (!on || alone) && "pointer-events-none")}
     >
-      {on && <div data-part={inner} className={cn("absolute inset-0", busy?.cursor ? "cursor-[inherit]" : "cursor-move")} />}
+      {on && !alone && <div data-part={inner} className={cn("absolute inset-0", busy?.cursor ? "cursor-[inherit]" : "cursor-move")} />}
       {width > 0 && (
-        <div className={cn("pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover/box:opacity-100! group-focus-visible/box:opacity-100! motion-reduce:transition-none pointer-coarse:opacity-100!", on && "layer-hint", lit && "opacity-100!")}>
+        <div className={cn("pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover/frame:opacity-100! group-focus-visible/box:opacity-100! motion-reduce:transition-none pointer-coarse:opacity-100!", on && !alone && "layer-hint", lit && "opacity-100!")}>
           <svg aria-hidden className="absolute inset-0 size-full rounded-[inherit]">
-            <polygon points={drawn(sheet)} fill="none" stroke="#000" strokeOpacity={0.4} strokeWidth={3.5} />
-            <polygon points={drawn(sheet)} fill="none" stroke="#fff" strokeWidth={1.5} />
-            {on && <polygon points={drawn(sheet)} fill="none" data-part="sheet" stroke="transparent" strokeWidth={18} className="pointer-events-[stroke] cursor-move" />}
+            {!alone && (
+              <>
+                <polygon points={drawn(sheet)} fill="none" stroke="#000" strokeOpacity={0.4} strokeWidth={3.5} />
+                <polygon points={drawn(sheet)} fill="none" stroke="#fff" strokeWidth={1.5} />
+                {on && <polygon points={drawn(sheet)} fill="none" data-part="sheet" stroke="transparent" strokeWidth={18} className="pointer-events-[stroke] cursor-move" />}
+              </>
+            )}
             {[
               ...(busy?.x != null ? [[{ x: busy.x, y: 0 }, { x: busy.x, y: height }].map(rise)] : []),
               ...(busy?.y != null ? [[{ x: 0, y: busy.y }, { x: width, y: busy.y }].map(rise)] : []),
@@ -341,19 +350,19 @@ export function LayerBox({ id, title, tuning, inside, asked, on, held, send, onL
               </React.Fragment>
             ))}
           </svg>
-          <div className="absolute bottom-3 left-1/2 flex max-w-[calc(100%-5rem)] -translate-x-1/2 items-center rounded-full bg-black/70 text-label text-white">
+          <div className={cn("absolute bottom-3 left-1/2 flex max-w-[calc(100%-5rem)] -translate-x-1/2 items-center rounded-full bg-black/70 text-label text-white", alone && !lit && "hidden")}>
             <output className="truncate px-3 py-1 tabular-nums">{text}</output>
-            {on && !busy && (
+            {on && !busy && !alone && (
               <button type="button" onClick={onClose} className="pointer-events-auto relative hidden shrink-0 cursor-pointer border-l border-white/30 py-1 pr-3.5 pl-3 font-medium before:absolute before:-inset-x-1 before:-inset-y-2.5 pointer-coarse:block">Done</button>
             )}
           </div>
           {on && sides.map(({ at, cursor, i }) => (
             <span key={i} data-part={`side ${i}`} className={cn(knob, "rounded-full", i < 2 ? "h-1.5 w-5" : "h-5 w-1.5")} style={{ left: at.x, top: at.y, rotate: `${lean}deg`, cursor }} />
           ))}
-          {on && corners.map(({ at, cursor }, i) => (
+          {on && !alone && corners.map(({ at, cursor }, i) => (
             <span key={i} data-part={`corner ${i}`} className={cn(knob, "size-2.75 rounded-[2px] pointer-coarse:size-3.5", small && i !== 2 && "hidden")} style={{ left: at.x, top: at.y, rotate: `${lean}deg`, cursor }} />
           ))}
-          {on && (
+          {on && !alone && (
             <span data-part="turn" title="Turn it" className={cn(knob, "grid size-6.5 cursor-grab place-items-center rounded-full text-neutral-900")} style={{ left: handle.x, top: handle.y }}>
               <ArrowRotateClockwiseIcon size={14} />
             </span>

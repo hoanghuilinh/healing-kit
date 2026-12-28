@@ -5,9 +5,12 @@ import { expect, test } from "@playwright/test";
 import ts from "typescript";
 
 import { parse, resolve, same, tuneSource, tuneUsage, written, type Control, type Spots, type Tag } from "../lib/controls";
-import { BLENDS, layerKinds, PINS } from "../lib/layer-kinds";
+import { BLENDS, layerKinds } from "../lib/layer-kinds";
+import type { Live } from "../lib/live";
+import { readTrouble } from "../lib/live-trouble";
 import { mixCode, readMix } from "../lib/mix";
 import { CHANNELS, EASINGS } from "../lib/motion";
+import { PINS } from "../lib/pixels";
 import { shapesFor } from "../lib/shapes";
 import { TONES } from "../lib/tones";
 
@@ -124,5 +127,47 @@ test("Mixer có đủ mọi lựa chọn chung mà gói shaders khai; nâng gói
   for (const [start, ours] of Object.entries(lists)) {
     expect(inEngine(start).length, `Không thấy "${start}" trong gói`).toBeGreaterThan(2);
     expect([...ours].sort(), start).toEqual(inEngine(start));
+  }
+});
+
+/** Gõ thế này vào đoạn `shape` của Pill, trình biên dịch chỉ vào dòng thứ mấy và nói gì (câu chép từ Chrome), trang nói lại ra sao, và sửa thành gì. Có nhiều cách sửa thì chỉ nói, không sửa giúp. */
+const slips: [typed: string, line: number, fault: string, told: string, mended?: string][] = [
+  ["let d = sdRoundBx(p);\nreturn d;", 0, "unresolved call target 'sdRoundBx'", "There is no function called sdRoundBx. Did you mean sdRoundBox?", "let d = sdRoundBox(p);\nreturn d;"],
+  ["let dist = width; // dits\nreturn dits;", 1, "unresolved value 'dits'", "There is nothing called dits here. Did you mean dist?", "let dist = width; // dits\nreturn dist;"],
+  ["return cos(widht) + widht; // widht", 0, "unresolved value 'widht'", "There is nothing called widht here. Did you mean width?", "return cos(width) + width; // widht"],
+  ["return somethingElse;", 0, "unresolved value 'somethingElse'", "There is nothing called somethingElse here."],
+  ["let d = width // the bar\nreturn d;", 1, "expected ';' for variable declaration", "This line needs a ; at the end.", "let d = width; // the bar\nreturn d;"],
+  ["let d = width;\nreturn d", 1, "expected ';' for return statement", "This line needs a ; at the end.", "let d = width;\nreturn d;"],
+  ["d = width;\nreturn d;", 0, "unresolved value 'd'", "There is no d yet. Write let in front of it to make one.", "let d = width;\nreturn d;"],
+  ["d = width;\nd += 0.1;\nreturn d;", 0, "unresolved value 'd'", "There is no d yet. Write var in front of it to make one.", "var d = width;\nd += 0.1;\nreturn d;"],
+  ["let d = width;\nlet e = d;\nd = 0.1;\nreturn d;", 2, "cannot assign to 'let d'", "d was made with let, so it cannot change. Make it with var.", "var d = width;\nlet e = d;\nd = 0.1;\nreturn d;"],
+  ["float r = 0.05;\nreturn r;", 0, "expected '=' for assignment", "A line does not start with float here. Write let r.", "let r = 0.05;\nreturn r;"],
+  ["float r = 1;\nreturn r;", 0, "expected '=' for assignment", "A line does not start with float here. Write let r.", "let r: f32 = 1;\nreturn r;"],
+  ["float r;\nr = 0.1;\nreturn r;", 0, "expected '=' for assignment", "A line does not start with float here. Write var r.", "var r: f32;\nr = 0.1;\nreturn r;"],
+  ["vec2 q; q = p;\nreturn q.x;", 0, "expected '=' for assignment", "A line does not start with vec2 here. Write var q.", "var q: vec2f; q = p;\nreturn q.x;"],
+  ["const vec2f q = p;\nreturn q.x;", 0, "expected '=' for 'const' declaration", "A line does not start with vec2f here. Write let q.", "let q = p;\nreturn q.x;"],
+  ["var d = 0.0;\nfor (int i = 0; i < 3; i++) { d += 0.1; }\nreturn d;", 1, "expected '=' for assignment", "A loop does not start with int here. Write var i.", "var d = 0.0;\nfor (var i = 0; i < 3; i++) { d += 0.1; }\nreturn d;"],
+  ["return lerp(width, 0.2, 0.1);", 0, "unresolved call target 'lerp'", "There is no lerp here. Write mix(a, b, t).", "return mix(width, 0.2, 0.1);"],
+  ["return mod(p.x + 0.3, 0.6) - 0.3;", 0, "unresolved call target 'mod'", "There is no mod here. Write a - b * floor(a / b).", "return ((p.x + 0.3) - 0.6 * floor((p.x + 0.3) / 0.6)) - 0.3;"],
+  ["return fmod(width, 0.2);", 0, "unresolved call target 'fmod'", "There is no fmod here. Write a % b.", "return (width % 0.2);"],
+  ["return sin(p.x * PI) / PI;", 0, "unresolved value 'PI'", "PI is called something else here. Write 3.14159.", "return sin(p.x * 3.14159) / 3.14159;"],
+  ["return length(iMouse);", 0, "unresolved value 'iMouse'", "iMouse is called something else here. Write pointer * viewport.", "return length((pointer * viewport));"],
+  ["return atan(p.y, p.x);", 0, "no matching call to 'atan(f32, f32)'\n\n2 candidate functions:\n \u2022 'atan(T  \u2713 ) -> T' where:", "atan takes 1 value here. Write atan2 for two.", "return atan2(p.y, p.x);"],
+  ["let n = 3;\nreturn width * n;", 1, "no matching overload for 'operator * (f32, i32)'", "f32 * i32 does not work. Whole numbers do not mix with f32. Write 3.0 for 3, or put f32( ) around the i32."],
+  ["return sdRoundBox(p, vec3f(1.0), height);", 0, "type mismatch for argument 2 in call to 'sdRoundBox', expected 'vec2<f32>', got 'vec3<f32>'", "Value 2 of sdRoundBox has to be vec2f, and this one is vec3f."],
+  ["if (width) { return 0.0; }\nreturn 1.0;", 0, "if statement condition must be bool, got f32", "This has to be a yes or a no, such as x > 0.5, and it is f32."],
+  // Mấy lỗi này đọc code là thấy, trình biên dịch thì chỉ sang chỗ khác.
+  ["return p.x > 0.0 ? width : width + 0.05;", 0, "invalid character found", "There is no ? : here. Write select(no, yes, test).", "return select(width + 0.05, width, p.x > 0.0);"],
+  ["return min(width, (p.x > 0.0 ? 0.2 : 0.1)); // half", 0, "invalid character found", "There is no ? : here. Write select(no, yes, test).", "return min(width, (select(0.1, 0.2, p.x > 0.0))); // half"],
+  ["let d = min(width, height;\nreturn d;", 0, "expected ',' for function call", "This ( is never closed.", "let d = min(width, height);\nreturn d;"],
+  ["let d = min(width, height));\nreturn d;", 0, "expected ';' for variable declaration", "This ) closes nothing.", "let d = min(width, height);\nreturn d;"],
+  ["let d = width; /* the bar\nreturn d;", 0, "expected '}'", "This comment is never closed. It needs a */.", "let d = width; /* the bar */\nreturn d;"],
+];
+test("sửa code: câu của trình biên dịch được nói lại cho dễ hiểu, và chỉ sửa giúp khi có đúng một cách sửa", () => {
+  const { live, code } = read<{ live: Live; code: string }>("shader-details").pill;
+  for (const [typed, line, fault, told, mended] of slips) {
+    const rows = typed.split("\n");
+    const { text, tip = "", mend, part } = readTrouble([`[shaders] It_1:\nerror: ${fault}\n${rows[line]}\n ^`], live, code, { shape: typed });
+    expect.soft({ part, said: `${text} ${tip}`.trim(), code: mend && rows.with(mend.line, mend.row).join("\n") }, typed).toEqual({ part: "shape", said: told, code: mended });
   }
 });

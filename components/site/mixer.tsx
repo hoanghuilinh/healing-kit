@@ -275,6 +275,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                 id={layer.id}
                 title={kind.title}
                 tuning={tuning}
+                fits={kind.fits}
                 inside={holdersOf(stack, at).map((i) => ({ values: layerValues(stack[i]), group: isGroup(stack[i]) }))}
                 asked={Number(params.get("w")) || 0}
                 on={gripped.on}
