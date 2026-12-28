@@ -319,9 +319,10 @@ export function EveryOtherTuesday({
       <div className="min-h-72 @xl/every:min-h-48">
         {value ? (
           <>
-            <label className={cn("relative w-fit cursor-pointer text-3xl leading-[1.1] font-semibold tracking-tight text-balance @xl/every:text-5xl", word)}>
+            {/* The arrow stands in the padding and takes no room of its own, so it never falls to a line by itself. */}
+            <label className={cn("relative block w-fit cursor-pointer pr-[0.75em] text-3xl leading-[1.1] font-semibold tracking-tight text-balance @xl/every:text-5xl", word)}>
               {say(value)}
-              <ChevronDownIcon aria-hidden className="ml-[0.2em] inline size-[0.55em] align-[0.02em] text-muted-foreground" />
+              <ChevronDownIcon aria-hidden className="-mr-[0.75em] ml-[0.2em] inline size-[0.55em] align-[0.02em] text-muted-foreground" />
               <select
                 aria-label="How often"
                 value={say(value)}
