@@ -14,27 +14,48 @@ import { useUrl } from "./use-url";
 // Everything that draws comes in once it is known that it can.
 const MixStage = React.lazy(() => import("./mix-stage").then(({ MixStage }) => ({ default: MixStage })));
 
-/** A copy of what is on screen, as a file. What the engine draws lasts until the end of the frame, so it is taken right after the engine has had its turn. */
+/** The end of a frame: all that draws in it has had its turn, and nothing has been wiped yet. Sizes are looked at then, and one that was never looked at before is always news. */
+const endOfFrame = (node: HTMLElement) =>
+  new Promise<void>((done) =>
+    requestAnimationFrame(() => {
+      const watch = new ResizeObserver(() => {
+        watch.disconnect();
+        done();
+      });
+      watch.observe(node);
+    }),
+  );
+
+function copyOf(canvas: HTMLCanvasElement, width = canvas.width) {
+  const copy = new OffscreenCanvas(width, Math.max(1, Math.round((width * canvas.height) / canvas.width)));
+  const pen = copy.getContext("2d", { willReadFrequently: true })!;
+  pen.imageSmoothingQuality = "high";
+  pen.drawImage(canvas, 0, 0, copy.width, copy.height);
+  return { copy, pen };
+}
+
+/** What is on screen, as a file. What the engine draws is gone once the frame is over, so it is taken right before that. */
 async function shoot(stage: HTMLElement, bg: string, wake: () => void, width?: number) {
-  let frames = 0;
-  for (const end = performance.now() + 5000; performance.now() < end; ) {
-    await new Promise((done) => setTimeout(() => requestAnimationFrame(done)));
-    // A mix in which nothing moves is drawn once, and then the engine rests.
-    if (++frames % 6 === 0) wake();
+  for (const end = performance.now() + 15_000; ; ) {
+    await endOfFrame(stage);
+    const late = performance.now() > end;
     const canvas = stage.querySelector("canvas");
-    if (!canvas?.width) continue;
-    const size = width ? [width, Math.round((width * canvas.height) / canvas.width)] : [canvas.width, canvas.height];
-    const copy = new OffscreenCanvas(size[0], size[1]);
-    const pen = copy.getContext("2d", { willReadFrequently: true })!;
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(canvas, 0, 0, size[0], size[1]);
-    if (!pen.getImageData(0, 0, size[0], size[1]).data.some((n) => n)) continue;
+    if (!canvas?.width) {
+      if (late) return null;
+      continue;
+    }
+    // Nothing there. It may still be coming together, or nothing in it moves and the engine rests: this has it draw once more.
+    const { copy: small, pen: look } = copyOf(canvas, 48);
+    if (!late && !look.getImageData(0, 0, small.width, small.height).data.some((n) => n)) {
+      wake();
+      continue;
+    }
+    const { copy, pen } = copyOf(canvas, width);
     pen.globalCompositeOperation = "destination-over";
     pen.fillStyle = bg;
-    pen.fillRect(0, 0, size[0], size[1]);
+    pen.fillRect(0, 0, copy.width, copy.height);
     return copy.convertToBlob(width ? { type: "image/webp", quality: 0.6 } : { type: "image/png" });
   }
-  return null;
 }
 
 const dressed = (layer: Shown): MixLayer => ({ id: layer.id, props: layerProps(layer), kids: layer.kids.map(dressed) });

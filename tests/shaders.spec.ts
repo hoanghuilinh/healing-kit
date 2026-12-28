@@ -489,6 +489,22 @@ test("mixer: thêm, đổi chỗ, ẩn lớp thì hình đổi theo; lưu đư�
   expect(list).toEqual([]);
 });
 
+test("mixer: không lấy được hình thì nút lưu nói ra, có hình lại thì lưu được", async ({ page }) => {
+  await page.goto("/shaders/mix?mix=stripes&bg=123456");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("[data-state=live]")).toBeAttached({ timeout: 90_000 });
+  await frame.locator("canvas").evaluateAll((all) => all.forEach((one) => one.remove()));
+  const save = page.getByRole("button", { name: "Save as PNG" });
+  await save.click();
+  await expect(save).toHaveAttribute("aria-busy", "true");
+  await expect(save.getByRole("status")).toHaveText("The picture did not come out. Try again.", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Run again" }).click();
+  await expect(frame.locator("canvas").first()).toBeAttached({ timeout: 60_000 });
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), save.click()]);
+  expect(file.suggestedFilename()).toBe("shader-mix.png");
+  await expect(save.getByRole("status")).toBeEmpty();
+});
+
 /** Trong khung xem của Mixer: một chỗ tính theo phần của khung, màu ở chỗ đó, và kéo từ chỗ này sang chỗ khác. */
 async function board(page: Page) {
   const { x: left, y: top, width, height } = (await page.locator("iframe").boundingBox())!;

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { DiceIcon, DownloadIcon, DuplicateIcon, EditSquareIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
+import { AlertWarningIcon, DiceIcon, DownloadIcon, DuplicateIcon, EditSquareIcon, LinkIcon, PlusIcon, RedoIcon, ShuffleIcon, TrashIcon, UndoIcon } from "@healing-icons/react";
 import Link from "next/link";
 
 import type { Control, Shape } from "@/lib/controls";
@@ -61,6 +61,8 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const [camera, allowCamera] = React.useState(false);
   const [poster, setPoster] = React.useState<string>();
   const [shot, ask] = React.useState<{ run: number; width?: number }>({ run: 0 });
+  /** The picture somebody asked for is on its way, or never came. */
+  const [picture, setPicture] = React.useState<"coming" | "failed">();
   const deck = React.useRef<string[]>([]);
   const own = useOwnFiles();
   const panel = React.useRef<HTMLElement>(null);
@@ -205,7 +207,9 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   }, [text]);
   const onReport = (report: StageReport) => {
     if (report.kit === "still") setStill(true);
-    if (report.kit !== "shot" || !report.file) return;
+    if (report.kit !== "shot") return;
+    if (!report.small) setPicture(report.file ? undefined : "failed");
+    if (!report.file) return;
     if (report.small) {
       const reader = new FileReader();
       reader.onload = () => setPoster(String(reader.result));
@@ -289,8 +293,23 @@ export function Mixer({ children }: { children: React.ReactNode }) {
           }
           tools={
             <>
-              <button type="button" title="Save as PNG" aria-label="Save as PNG" disabled={!layers.length} onClick={() => ask({ run: shot.run + 1 })} className={cn(tool, "disabled:opacity-35")}>
-                <DownloadIcon size={19} />
+              <button
+                type="button"
+                title={picture === "failed" ? "The picture did not come out. Try again." : "Save as PNG"}
+                aria-label="Save as PNG"
+                aria-busy={picture === "coming"}
+                disabled={!layers.length}
+                onClick={() => {
+                  if (picture === "coming") return;
+                  setPicture("coming");
+                  ask({ run: shot.run + 1 });
+                }}
+                className={cn(tool, "disabled:opacity-35 motion-safe:aria-busy:animate-pulse")}
+              >
+                {picture === "failed" ? <AlertWarningIcon size={19} /> : <DownloadIcon size={19} />}
+                <span role="status" className="sr-only">
+                  {picture === "failed" && "The picture did not come out. Try again."}
+                </span>
               </button>
               <CopyButton iconOnly icon={LinkIcon} size={19} text={() => `${location.origin}/shaders/mix?${writeMix(mix)}`} label="Copy link to this mix" title="Copy link to this mix" done="Link copied" className={tool} />
             </>
