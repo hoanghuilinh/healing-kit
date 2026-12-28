@@ -43,6 +43,8 @@ export const measured = (value: number | Run) => (typeof value === "number" ? (`
 /** Làm một phép tính với một số, hoặc với hai đầu của nó khi nó đang chạy. */
 export const each = <V extends number | Run>(value: V, change: (n: number) => number) => (typeof value === "number" ? change(value) : { ...(value as Run), outputMin: change(value.outputMin), outputMax: change(value.outputMax) }) as V;
 
+/** Chín chỗ để neo, tên của gói shaders. */
+export const PINS: Record<string, string> = { "top-left": "Top left", "top-center": "Top", "top-right": "Top right", "center-left": "Left", center: "Center", "center-right": "Right", "bottom-left": "Bottom left", "bottom-center": "Bottom", "bottom-right": "Bottom right" };
 /** Neo vào phía nào của khung, theo mỗi chiều: -1 là phía đầu, 1 là phía cuối, 0 là chính giữa. */
 export const pinned = (pin: unknown): Point => ({ x: String(pin).endsWith("left") ? -1 : String(pin).endsWith("right") ? 1 : 0, y: String(pin).startsWith("top") ? -1 : String(pin).startsWith("bottom") ? 1 : 0 });
 /** Khoảng cách từ mép đang neo thành tâm của một vật dài `long`, và ngược lại. Hai chiều cùng một phép tính. */

@@ -76,8 +76,15 @@ export function LiveHead({ live, still }: { live: LiveCode; /** Nothing runs in 
             <CircleWarningIcon size={18} className="shrink-0 text-destructive" />
             <p>
               {trouble?.part && trouble.line !== undefined && <>{jump(trouble.part, trouble.line, `Line ${first[trouble.part] + trouble.line}`, true)}: </>}
-              {trouble?.text} <span className="text-muted-foreground">The picture shows {ran ? "the last version that worked" : "the original"}.</span>
+              {trouble?.text} {trouble?.tip && `${trouble.tip} `}
+              <span className={cn("text-muted-foreground", trouble?.mend && "max-lg:hidden")}>The picture shows {ran ? "the last version that worked" : "the original"}.</span>
             </p>
+            {trouble?.mend && (
+              // Whoever is typing goes on typing. Whoever got here with the keyboard goes back to the code, since the button leaves.
+              <button type="button" title="Fix it, or press Ctrl + ." onMouseDown={(event) => event.preventDefault()} onClick={(event) => live.mend(!event.detail || document.activeElement?.matches(".live-area"))} className="relative -mr-2 ml-auto h-9 shrink-0 rounded-full bg-primary px-4 font-medium text-primary-foreground before:absolute before:-inset-1 hover:opacity-85">
+                Fix it
+              </button>
+            )}
           </>
         ) : (
           <p className="text-muted-foreground">
@@ -118,7 +125,7 @@ export function LiveHead({ live, still }: { live: LiveCode; /** Nothing runs in 
           ))}
         </nav>
       )}
-      <p id="live-help" className="sr-only">Tab leaves the code. Alt with the up or down arrow changes the number the cursor is on.</p>
+      <p id="live-help" className="sr-only">Tab leaves the code. Alt with the up or down arrow changes the number the cursor is on. When a fix is offered, Control with the period key makes it.</p>
     </div>
   );
 }

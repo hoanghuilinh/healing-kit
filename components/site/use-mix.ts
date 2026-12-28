@@ -6,41 +6,21 @@ import { inMix, readMix } from "@/lib/mix";
 import { writeMix, type Mix } from "@/lib/mix-link";
 import { MIXES } from "@/lib/mixes";
 
-import { useUndoKeys } from "./keys";
+import { useSteps } from "./use-steps";
 import { useUrl } from "./use-url";
 
-/** Turning one knob for a while is one step to undo. */
-const PAUSE = 1500;
-
-/** The mix lives in the address of the page, so a link to it is always at hand. The steps back to it live here. */
+/** The mix lives in the address of the page, so a link to it is always at hand. */
 export function useMix() {
   const [params, patch] = useUrl();
   const text = params.has("mix") ? new URLSearchParams([...params].filter(([key]) => inMix(key))).toString() : MIXES[0].mix;
   const mix = React.useMemo(() => readMix(new URLSearchParams(text)), [text]);
-  const [past, setPast] = React.useState<string[]>([]);
-  const [undone, setUndone] = React.useState<string[]>([]);
-  const last = React.useRef({ what: "", at: 0 });
 
   const show = (next: string) => patch({ ...Object.fromEntries([...params.keys()].filter(inMix).map((key) => [key, null])), ...Object.fromEntries(new URLSearchParams(next)) });
-  /** `what` names the change, so that more of the same joins it. A drag has a name of its own, and is one step however long it takes. */
-  const put = (next: Partial<Mix>, what = "") => {
-    const now = performance.now();
-    if (!what || what !== last.current.what || (now - last.current.at > PAUSE && !what.startsWith("drag "))) setPast([...past, text].slice(-60));
-    last.current = { what, at: now };
-    setUndone([]);
+  const { mark, undo, redo } = useSteps(text, show);
+  const put = (next: Partial<Mix>, what?: string) => {
+    mark(what);
     show(writeMix({ ...mix, ...next }).toString());
   };
-  const step = (from: string[], setFrom: typeof setPast, to: string[], setTo: typeof setPast) => () => {
-    if (!from.length) return;
-    setFrom(from.slice(0, -1));
-    setTo([...to, text]);
-    last.current.what = "";
-    show(from.at(-1)!);
-  };
-  const undo = step(past, setPast, undone, setUndone);
-  const redo = step(undone, setUndone, past, setPast);
 
-  useUndoKeys({ undo, redo });
-
-  return { params, patch, mix, put, undo: past.length ? undo : null, redo: undone.length ? redo : null };
+  return { params, patch, mix, put, undo, redo };
 }

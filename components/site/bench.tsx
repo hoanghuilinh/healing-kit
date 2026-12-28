@@ -85,7 +85,7 @@ export function Bench({ data, children }: { data: BenchData; children: React.Rea
           <div className="mt-6 max-lg:hidden"><CopyCode text={source} tuned={changed.length > 0} onCopy={() => take(entry.slug)} /></div>
           <div className="mt-3"><InstallLine slug={entry.slug} onCopy={() => take(entry.slug)} /></div>
           <Needs slug={entry.slug} packages={data.needs} parts={data.parts} />
-          <Tune controls={controls} tuning={tuning} />
+          <Tune controls={controls} tuning={tuning} undo={tuning.undo} />
         </aside>
       </div>
 

@@ -112,7 +112,7 @@ export function Stage({ title, src, alone = src, still, until = "ready", orders,
     <div className={cn("relative min-w-0", stays && "max-lg:contents", stays && !low && "lg:sticky lg:top-6 lg:self-start")}>
       <div aria-hidden className={cn("spotlight pointer-events-none absolute -inset-x-[12%] -top-[20%] bottom-[-4%]", stays && "max-lg:hidden")} />
       <div ref={wall} className={cn("relative", stays && "max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:-mx-5 max-lg:md:-mx-10")}>
-        <div className={cn("relative mx-auto bg-card shadow-work", low ? "h-[46svh] min-h-56" : "h-[min(38rem,72svh)] min-h-88", stays ? "max-lg:h-[36svh] max-lg:min-h-44" : "max-lg:h-[min(30rem,62svh)]")} style={{ width: fixed ? wide : undefined }}>
+        <div className={cn("group/frame relative mx-auto bg-card shadow-work", low ? "h-[46svh] min-h-56" : "h-[min(38rem,72svh)] min-h-88", stays ? "max-lg:h-[36svh] max-lg:min-h-44" : "max-lg:h-[min(30rem,62svh)]")} style={{ width: fixed ? wide : undefined }}>
           <div ref={box} className={cn("absolute inset-0 overflow-hidden rounded-[3px]", stays && "max-lg:rounded-none")}>
             {!shown && still}
             <iframe ref={screen} title={`${title} preview`} src={awake ? src : undefined} allow="clipboard-write; camera" className={cn("absolute top-0 left-0 max-w-none origin-top-left transition-opacity duration-200", !shown && "opacity-0", (dragging || shielded) && "pointer-events-none")} style={{ width: fixed ? asked : "100%", height: `${100 / scale}%`, transform: scale < 1 ? `scale(${scale})` : undefined }} />
