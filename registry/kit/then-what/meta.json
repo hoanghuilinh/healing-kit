@@ -1,0 +1,20 @@
+{
+  "slug": "then-what",
+  "title": "Then What",
+  "kind": "workflow builder",
+  "description": "An automation, built by answering one question over and over. Press the plus on any line and say what happens next; the whole thing lays itself out, so there is nothing to line up and nothing to untangle. Paths fork and come back together, turn into an outline on a phone, and light up as a run goes through them.",
+  "category": "ai",
+  "tags": ["workflow", "automation", "flowchart", "builder", "agent", "steps", "branches", "conditions", "diagram", "drag and drop", "undo", "keyboard"],
+  "dependencies": ["@base-ui/react", "@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 1200,
+  "controls": [
+    { "prop": "spread", "type": "select", "options": ["auto", "beside", "below"], "default": "auto" },
+    { "prop": "gap", "type": "range", "min": 32, "max": 80, "step": 2, "default": 40, "unit": "px" },
+    { "prop": "question", "type": "text", "default": "Then what?" }
+  ],
+  "source": { "id": "original" }
+}

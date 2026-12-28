@@ -13,7 +13,7 @@
   "tile": 860,
   "controls": [
     { "prop": "atLeast", "type": "range", "min": 0, "max": 7, "step": 1, "default": 1 },
-    { "prop": "weekStart", "type": "range", "min": 0, "max": 6, "step": 1, "default": 1 },
+    { "prop": "weekStart", "type": "select", "options": [1, 0, 6], "labels": ["Monday", "Sunday", "Saturday"], "default": 1, "label": "Week starts on" },
     { "prop": "locale", "type": "select", "options": ["en-US", "vi-VN", "ja-JP", "de-DE"], "default": "en-US" }
   ],
   "source": { "id": "original" }

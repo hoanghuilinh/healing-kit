@@ -9,6 +9,7 @@
     ["bento-wall", "What it does, at a glance"],
     ["feature-loop", "How it works, one thing at a time"],
     ["dry-run", "Or as commands, if that is who it is for"],
+    ["plugged-in", "What it already works with, on cables"],
     ["word-of-mouth", "What others say about it"],
     ["keep-count", "How much of it there has been, counted by hand"],
     ["pricing-fit", "The price, without a call to sales"],
@@ -41,7 +42,7 @@
     ["tilt-card", "One thing to look into"],
     ["lamp-lit", "And a few reasons to go on, under one lamp"]
   ] },
-  { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "also": ["software", "admin", "account", "login", "onboarding", "settings"], "cover": ["sign-in-page", "command-bar", "change-hats"], "items": [
+  { "slug": "saas-app", "title": "A web app", "line": "The parts around your own screens: how people get in, find things, and hear back.", "also": ["software", "admin", "account", "login", "onboarding", "settings", "integrations"], "cover": ["sign-in-page", "command-bar", "change-hats"], "items": [
     ["sign-in-page", "The way in"],
     ["change-hats", "One account, and every team it belongs to"],
     ["fold-sidebar", "The frame around every screen"],
@@ -53,6 +54,8 @@
     ["nothing-yet", "A list before it has anything in it"],
     ["ledger-table", "The same list, a year later"],
     ["sift-through", "And a way to find one thing in it"],
+    ["fill-down", "Or to change a hundred things in it at once"],
+    ["then-what", "And what happens without anyone asking"],
     ["call-by-name", "A comment that reaches the right person"],
     ["card-on-file", "The card for next month"],
     ["invoice-page", "And the bill, for those who pay by bank"],
@@ -62,6 +65,7 @@
     ["toast-stack", "A short answer after every action"],
     ["think-twice", "A delete they can still take back"],
     ["settings-page", "Where people go when something is off"],
+    ["plugged-in", "The other tools it talks to, plugged in by hand"],
     ["still-up", "Whether it works, and since when it does not"],
     ["status-page", "And one page that says whether it is you or them"]
   ] },
@@ -95,6 +99,7 @@
     ["red-line", "And its code, one change at a time"],
     ["in-other-words", "The same answer, warmer or shorter"],
     ["who-said-what", "A meeting to read, instead of sitting through it again"],
+    ["then-what", "And a job it does every time, drawn once"],
     ["four-takes", "Pictures, when words are not enough"],
     ["paint-and-ask", "And a way to change one part of them"],
     ["room-left", "How much it can still remember"],
@@ -107,10 +112,12 @@
     ["frame-by-frame", "The best one, taken apart as they scroll"],
     ["all-around", "Or turned by hand, from every side"],
     ["life-size", "And as big as it really is"],
+    ["rare-find", "And the rare ones, which shine when they lean"],
     ["strong-suit", "Two of them compared, on what matters to them"],
     ["range-hills", "A price range that shows where things are"],
     ["slide-tray", "The other photos"],
     ["fresh-linen", "Or the whole lot, hung out on a line"],
+    ["page-turner", "Or the catalog, for people who like to leaf"],
     ["lens-zoom", "The stitching, up close"],
     ["round-here", "The nearest shop, if they want to hold it first"],
     ["look-closer", "A whole room, and each thing in it"],
@@ -132,6 +139,7 @@
     ["drum-roll", "Or rolled on a wheel, for a thumb"],
     ["week-grid", "What is free this week"],
     ["any-time-but-monday", "Or when all of them are free, if they come as a group"],
+    ["every-other-tuesday", "And the same hour every week, for those who keep coming"],
     ["dots-left", "How long the seat is held"],
     ["code-input", "Proof that it is them"],
     ["long-distance", "Where to call if plans change"],
@@ -141,7 +149,7 @@
     ["save-the-date", "And in their calendar, before they forget"],
     ["paper-pop", "A small party when it is booked"]
   ] },
-  { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "also": ["designer", "photographer", "personal", "agency", "freelance", "cv"], "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
+  { "slug": "portfolio", "title": "A portfolio", "line": "Work first, words second, and a way to write to you at the end.", "also": ["designer", "photographer", "personal", "agency", "freelance", "cv", "lookbook"], "cover": ["image-accordion", "open-wide", "compare-slider"], "items": [
     ["portfolio-page", "A whole page to start from"],
     ["rise-and-shine", "A blind that goes up while the pictures load"],
     ["through-letters", "Your name, with the work inside it"],
@@ -154,6 +162,7 @@
     ["image-accordion", "Five projects in one row"],
     ["loose-prints", "All the rest, thrown on a table"],
     ["wander-off", "Or on a wall that has no edge"],
+    ["page-turner", "Or bound, as a book to leaf through"],
     ["out-of-step", "Or in a grid that loosens up as they scroll"],
     ["radio-check", "A list of links that answers when pointed at"],
     ["compare-slider", "Before and after"],
@@ -174,6 +183,7 @@
     ["open-hours", "When you answer, and when you do not"],
     ["dear-you", "Their first letter"],
     ["save-the-date", "The first call, in both calendars"],
+    ["every-other-tuesday", "And the one every other week after that"],
     ["signed-here", "An agreement, signed by hand"],
     ["some-slack", "When each part will be ready, and what waits for it"],
     ["one-of-those-weeks", "The month ahead, with more room where it is busy"],
@@ -181,11 +191,14 @@
     ["margin-note", "What they want changed, next to the line they mean"],
     ["compare-slider", "How it was, and how it is now"],
     ["rubber-stamp", "Their yes, with the date on it"],
+    ["fill-down", "The hours you put in, added up"],
     ["invoice-page", "The bill, with a slip that comes off once it is paid"],
+    ["take-it-back", "A few seconds to spot the typo, after pressing Send"],
     ["give-and-take", "Where the money goes, once it is here"]
   ] },
-  { "slug": "reading", "title": "A place to read", "line": "Blogs, docs and long stories, for people who read to the end.", "also": ["blog", "article", "magazine", "news", "essay", "editorial"], "cover": ["article-page", "small-cinema", "margin-note"], "items": [
+  { "slug": "reading", "title": "A place to read", "line": "Blogs, docs and long stories, for people who read to the end.", "also": ["blog", "article", "magazine", "news", "essay", "editorial", "book"], "cover": ["article-page", "small-cinema", "margin-note"], "items": [
     ["article-page", "The article"],
+    ["page-turner", "Or a book, with pages to turn"],
     ["low-tide", "A header that steps aside while they read"],
     ["way-back", "Where this page lives"],
     ["reading-trail", "What is in it, and how far along you are"],
@@ -224,6 +237,7 @@
     ["tag-input", "Or words of their own"],
     ["long-distance", "A phone number, from anywhere"],
     ["stay-picker", "Two dates"],
+    ["every-other-tuesday", "Or a day that keeps coming back"],
     ["clock-hands", "A time"],
     ["drum-roll", "Or a wheel, for things with an order to them"],
     ["range-hills", "From here to there"],
@@ -236,7 +250,8 @@
     ["code-input", "The code from the message"],
     ["strong-word", "A password, and what would make it better"],
     ["save-status", "So nobody loses a word"],
-    ["follow-through", "The button at the end"]
+    ["follow-through", "The button at the end"],
+    ["take-it-back", "Or one that can still be called back"]
   ] },
   { "slug": "course", "title": "A course", "line": "From the first lesson to the day they know it by heart.", "also": ["learning", "education", "school", "lesson", "quiz", "language", "study", "edtech", "training"], "cover": ["by-heart", "margin-note", "heat-calendar"], "items": [
     ["first-steps", "The first lesson, with a hand to hold"],
@@ -252,6 +267,7 @@
     ["lend-an-ear", "Or a teacher to ask"],
     ["mother-tongue", "All of it in the language they think in"],
     ["save-the-date", "The next class, in their own calendar"],
+    ["every-other-tuesday", "And every class after that"],
     ["heat-calendar", "Every day they came back"],
     ["keep-count", "And how many that makes, counted by hand"],
     ["step-progress", "How far it still is"],
@@ -271,6 +287,7 @@
     ["look-outside", "Whether to bring an umbrella"],
     ["good-seats", "Who sits where"],
     ["tear-ticket", "A ticket to hold on to"],
+    ["rare-find", "Or one that nobody can copy"],
     ["point-here", "A code for the poster"],
     ["pass-it-on", "For bringing a friend"],
     ["lucky-coin", "A small win for everyone who came"],
@@ -334,6 +351,7 @@
     ["look-closer", "A look around the room"],
     ["step-back", "What hangs on the walls"],
     ["open-hand", "Tonight's menu, or five things on the wall"],
+    ["page-turner", "The long menu, as a booklet"],
     ["turn-over", "A card with the story on its back"],
     ["unfold-card", "The way there"],
     ["round-here", "Or a needle that points there, without a map"],
@@ -347,7 +365,7 @@
     ["cover-for-me", "Who is in on Saturday, and who could step in"],
     ["wrong-turn-page", "For an address that has moved"]
   ] },
-  { "slug": "team-tool", "title": "A tool for a team", "line": "The page everyone at work has open all day.", "also": ["intranet", "internal", "crm", "project management", "office", "admin", "workspace"], "cover": ["fold-sidebar", "who-to-ask", "lane-board"], "items": [
+  { "slug": "team-tool", "title": "A tool for a team", "line": "The page everyone at work has open all day.", "also": ["intranet", "internal", "crm", "project management", "office", "admin", "workspace", "collaboration"], "cover": ["fold-sidebar", "who-to-ask", "lane-board"], "items": [
     ["fold-sidebar", "Everything, one click to the left"],
     ["inbox-page", "What came in"],
     ["lane-board", "What is being done about it"],
@@ -356,13 +374,17 @@
     ["one-of-those-weeks", "The month, with more room for the busy weeks"],
     ["cover-for-me", "Which hours are short of people, and who could help"],
     ["rubber-stamp", "A yes that nobody can miss"],
+    ["then-what", "And what it sets off, without anyone having to remember"],
     ["pecking-order", "What comes first, and what has to wait"],
     ["day-log", "And who did what"],
+    ["fill-down", "And how much of it, typed, dragged or pasted in"],
     ["show-of-hands", "A vote, without a meeting"],
     ["any-time-but-monday", "The one hour that suits everybody"],
+    ["every-other-tuesday", "And when it comes back"],
     ["who-said-what", "What was said in it, and who has to do what"],
     ["who-to-ask", "Who knows, and who they work with"],
     ["face-stack", "Who is here now"],
+    ["in-the-room", "And what each of them is pointing at"],
     ["near-hand", "The right things under a right click"],
     ["drill-menu", "A menu with menus in it"],
     ["glide-tooltip", "A name for every icon"],
@@ -372,7 +394,7 @@
     ["spot-tour", "A short walk for the new ones"],
     ["studio-dashboard", "How it is all going"]
   ] },
-  { "slug": "editor", "title": "An editor", "line": "For drawing, writing, cutting or composing: the tools stay close, and out of the way.", "also": ["design tool", "canvas", "whiteboard", "creative", "studio", "video editor", "photo editor", "toolbar"], "cover": ["quick-flick", "slow-fade", "elbow-room"], "items": [
+  { "slug": "editor", "title": "An editor", "line": "For drawing, writing, cutting or composing: the tools stay close, and out of the way.", "also": ["design tool", "canvas", "whiteboard", "creative", "studio", "video editor", "photo editor", "toolbar", "multiplayer"], "cover": ["quick-flick", "slow-fade", "elbow-room"], "items": [
     ["elbow-room", "Panels that people set the way they like"],
     ["branch-tree", "Everything the project is made of"],
     ["too-many-tabs", "What is open, and what has been forgotten"],
@@ -389,6 +411,7 @@
     ["paint-and-ask", "Point at a thing and say what should change"],
     ["write-over", "Words, changed where they stand"],
     ["in-other-words", "The same words in another tone"],
+    ["in-the-room", "Everybody's pointer on the same page"],
     ["margin-note", "What the others think, next to the line they mean"],
     ["red-line", "What changed since last time, and what only moved"],
     ["save-status", "Whether it is all safe"],
@@ -423,6 +446,7 @@
     ["room-left", "No more room, said before it is too late"],
     ["hold-to-confirm", "A delete that takes a second"],
     ["think-twice", "Or one they can still take back"],
+    ["take-it-back", "And a message that has not left yet"],
     ["ask-first", "A helper that asks before it breaks something"],
     ["heads-up", "News that cannot wait, above everything"],
     ["still-up", "What broke, since when, and what still works"],
@@ -434,6 +458,7 @@
   { "slug": "community", "title": "A community", "line": "For people who come for each other: names, votes, stories, and something to celebrate.", "also": ["forum", "social network", "club", "members", "comments", "voting", "neighborhood"], "cover": ["story-time", "show-of-hands", "keep-count"], "items": [
     ["first-steps", "The first day"],
     ["turn-over", "Who somebody is, on the back of their card"],
+    ["rare-find", "A badge for the ones who have been here longest"],
     ["stack-deck", "Someone new to meet, one card at a time"],
     ["face-stack", "Who else is here"],
     ["story-time", "What they were up to today"],

@@ -1,0 +1,19 @@
+{
+  "slug": "plugged-in",
+  "title": "Plugged In",
+  "kind": "integrations section",
+  "description": "Everything your product works with, as cables. Flip an app on and its plug flies over and goes in; pull it out and it drops, swings and is reeled back. They hang and sway like real cables, move when you brush past them, and every one is a plain switch for a keyboard or a screen reader.",
+  "category": "blocks",
+  "tags": ["integrations", "connections", "apps", "marketplace", "cable", "switch", "landing page", "features", "physics", "drag"],
+  "dependencies": [],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 800,
+  "controls": [
+    { "prop": "slack", "type": "range", "min": 0, "max": 3, "step": 0.1, "default": 1 },
+    { "prop": "thickness", "type": "range", "min": 2, "max": 12, "step": 1, "default": 6, "unit": "px" }
+  ],
+  "source": { "id": "original" }
+}

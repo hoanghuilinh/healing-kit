@@ -876,6 +876,29 @@
     "tile": 1200
   },
   {
+    "slug": "every-other-tuesday",
+    "title": "Every Other Tuesday",
+    "kind": "repeat schedule picker",
+    "description": "A repeat picker without the form. Point at a day in the calendar and take one out, and it works out the rule, says it in one sentence and lights up every date to come. When a rule could mean two things it asks. It hands you an RRULE that any calendar can read.",
+    "category": "forms",
+    "tags": [
+      "recurrence",
+      "recurring event",
+      "rrule",
+      "calendar",
+      "schedule",
+      "repeat",
+      "reminder",
+      "cron",
+      "date picker"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 960
+  },
+  {
     "slug": "face-stack",
     "title": "Face Stack",
     "kind": "avatar group",
@@ -980,6 +1003,30 @@
     "addedAt": "2026-12-22",
     "batch": 5,
     "tile": 560
+  },
+  {
+    "slug": "fill-down",
+    "title": "Fill Down",
+    "kind": "spreadsheet grid",
+    "description": "A table to fill in the way a spreadsheet is. Type over a cell, or drag the corner and the series carries on: Mondays, months, Bed 4 after Bed 3, shown before you let go. Copies and pastes with Excel and Sheets, reads \"12*4\" and \"Apr 3\", keeps what makes no sense and says why, adds up what you pick, and undoes all of it. Thousands of rows stay quick.",
+    "category": "data",
+    "tags": [
+      "spreadsheet",
+      "data grid",
+      "excel",
+      "editable table",
+      "inline edit",
+      "autofill",
+      "paste",
+      "bulk edit",
+      "cells",
+      "virtual scroll"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 1000
   },
   {
     "slug": "fine-sand",
@@ -1493,6 +1540,30 @@
     "status": "stable",
     "addedAt": "2026-12-23",
     "batch": 25,
+    "tile": 1000
+  },
+  {
+    "slug": "in-the-room",
+    "title": "In the Room",
+    "kind": "live cursors",
+    "description": "Everybody's pointer on the same page, live. A pointer holds on to the thing it points at, not to a spot on the screen, so it is on the right word on a laptop and on a phone alike. Names go quiet when nobody moves, people out of sight wait at the edge, and the slash key lets you say something where you point.",
+    "category": "overlays",
+    "tags": [
+      "cursor",
+      "multiplayer",
+      "presence",
+      "collaboration",
+      "realtime",
+      "pointer",
+      "cursor chat",
+      "figma",
+      "avatars",
+      "team"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
     "tile": 1000
   },
   {
@@ -2535,6 +2606,30 @@
     "tile": 640
   },
   {
+    "slug": "page-turner",
+    "title": "Page Turner",
+    "kind": "page flip book",
+    "description": "A book whose pages you take by the corner. The paper folds where your hand pulls it, with light and shade along the crease, and it falls back if you change your mind. What is printed on it stays real: text to select, links to click. On a phone it shows one page at a time.",
+    "category": "media",
+    "tags": [
+      "flipbook",
+      "book",
+      "page turn",
+      "magazine",
+      "catalog",
+      "lookbook",
+      "menu",
+      "brochure",
+      "page curl",
+      "reader"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 900
+  },
+  {
     "slug": "paint-and-ask",
     "title": "Paint and Ask",
     "kind": "AI image editor",
@@ -2682,6 +2777,30 @@
     "addedAt": "2026-12-22",
     "batch": 12,
     "tile": 900
+  },
+  {
+    "slug": "plugged-in",
+    "title": "Plugged In",
+    "kind": "integrations section",
+    "description": "Everything your product works with, as cables. Flip an app on and its plug flies over and goes in; pull it out and it drops, swings and is reeled back. They hang and sway like real cables, move when you brush past them, and every one is a plain switch for a keyboard or a screen reader.",
+    "category": "blocks",
+    "tags": [
+      "integrations",
+      "connections",
+      "apps",
+      "marketplace",
+      "cable",
+      "switch",
+      "landing page",
+      "features",
+      "physics",
+      "drag"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 800
   },
   {
     "slug": "point-here",
@@ -2997,6 +3116,31 @@
     "addedAt": "2026-12-22",
     "batch": 8,
     "tile": 480
+  },
+  {
+    "slug": "rare-find",
+    "title": "Rare Find",
+    "kind": "holographic foil card",
+    "description": "Foil you want to tilt again. The colors are not a gradient: they are worked out from the light, the grooves in the foil and the way the card leans, so each flake flares up at its own moment. Put it over a photo, a ticket or a badge. On a phone it follows your finger, and on Android it leans when the phone does.",
+    "category": "cards",
+    "tags": [
+      "holographic",
+      "holo",
+      "foil",
+      "trading card",
+      "iridescent",
+      "rainbow",
+      "tilt",
+      "3d",
+      "webgl",
+      "shiny",
+      "sticker"
+    ],
+    "engine": "webgl",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 900
   },
   {
     "slug": "rating-input",
@@ -4283,6 +4427,29 @@
     "tile": 520
   },
   {
+    "slug": "take-it-back",
+    "title": "Take It Back",
+    "kind": "undo send button",
+    "description": "A button for what cannot be undone later. One press and it turns into Undo right under your finger, while its color runs out like sand. Nothing is sent before the last second is gone, and a double click does not take it back by accident.",
+    "category": "buttons",
+    "tags": [
+      "undo",
+      "send",
+      "delay",
+      "countdown",
+      "delete",
+      "publish",
+      "email",
+      "regret",
+      "timer"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 560
+  },
+  {
     "slug": "tall-grass",
     "title": "Tall Grass",
     "kind": "grass field background",
@@ -4342,6 +4509,32 @@
     "addedAt": "2026-12-22",
     "batch": 8,
     "tile": 640
+  },
+  {
+    "slug": "then-what",
+    "title": "Then What",
+    "kind": "workflow builder",
+    "description": "An automation, built by answering one question over and over. Press the plus on any line and say what happens next; the whole thing lays itself out, so there is nothing to line up and nothing to untangle. Paths fork and come back together, turn into an outline on a phone, and light up as a run goes through them.",
+    "category": "ai",
+    "tags": [
+      "workflow",
+      "automation",
+      "flowchart",
+      "builder",
+      "agent",
+      "steps",
+      "branches",
+      "conditions",
+      "diagram",
+      "drag and drop",
+      "undo",
+      "keyboard"
+    ],
+    "engine": "css",
+    "status": "stable",
+    "addedAt": "2026-12-28",
+    "batch": 31,
+    "tile": 1200
   },
   {
     "slug": "think-twice",

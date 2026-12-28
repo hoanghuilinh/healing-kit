@@ -1,0 +1,19 @@
+{
+  "slug": "page-turner",
+  "title": "Page Turner",
+  "kind": "page flip book",
+  "description": "A book whose pages you take by the corner. The paper folds where your hand pulls it, with light and shade along the crease, and it falls back if you change your mind. What is printed on it stays real: text to select, links to click. On a phone it shows one page at a time.",
+  "category": "media",
+  "tags": ["flipbook", "book", "page turn", "magazine", "catalog", "lookbook", "menu", "brochure", "page curl", "reader"],
+  "dependencies": ["@healing-icons/react"],
+  "engine": "css",
+  "status": "stable",
+  "addedAt": "2026-12-28",
+  "batch": 31,
+  "tile": 900,
+  "controls": [
+    { "prop": "pace", "type": "range", "min": 0.4, "max": 2, "step": 0.1, "default": 0.9, "unit": "s" },
+    { "prop": "ratio", "type": "range", "min": 0.6, "max": 1.2, "step": 0.02, "default": 0.72 }
+  ],
+  "source": { "id": "original" }
+}
