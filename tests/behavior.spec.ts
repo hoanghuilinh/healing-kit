@@ -6918,6 +6918,31 @@ test("every-other-tuesday: một ngày hiểu được nhiều cách thì đưa 
   await expect(page.getByText("Point at the first day")).toBeVisible();
 });
 
+test("every-other-tuesday: câu dài phải xuống dòng thì mũi tên vẫn theo chữ cuối, chạm chữ nào cũng trúng danh sách", async ({ page }) => {
+  await open(page, "every-other-tuesday", 335);
+  const pick = page.getByRole("combobox", { name: "How often" });
+  for (const width of [280, 335, 780]) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen: string[] = [];
+    // Danh sách đổi theo quy tắc đang chọn, nên mỗi lần lấy một câu chưa thử.
+    for (let next: string | undefined = await pick.inputValue(); next; next = (await pick.locator("option").allTextContents()).find((one) => !seen.includes(one))) {
+      seen.push(next);
+      await pick.selectOption(next);
+      await expect(page.getByRole("status")).toHaveText(next);
+      const wrong = await pick.evaluate((select) => {
+        const words = document.createRange();
+        words.selectNodeContents(select.parentElement!.firstChild!);
+        const lines = [...words.getClientRects()];
+        const arrow = select.parentElement!.querySelector("svg")!.getBoundingClientRect();
+        const miss = lines.filter((line) => [line.left + 3, line.right - 3].some((x) => document.elementFromPoint(x, (line.top + line.bottom) / 2) !== select)).length;
+        return [arrow.top > lines.at(-1)!.bottom - 2 && "mũi tên rớt xuống dòng riêng", arrow.right > innerWidth && "mũi tên tràn ra ngoài", miss && `chạm hụt ở ${miss} dòng`].filter(Boolean);
+      });
+      expect(wrong, `"${next}" ở khung ${width}px`).toEqual([]);
+    }
+    expect(seen.length, "thử hết các câu trong danh sách").toBeGreaterThan(12);
+  }
+});
+
 test("page-turner: nút và phím lật trang, kéo quá nửa thì sang trang, buông sớm thì giấy nằm lại", async ({ page }) => {
   await open(page, "page-turner", 1000);
   const at = (text: string) => page.getByText(text, { exact: true }).filter({ visible: true });

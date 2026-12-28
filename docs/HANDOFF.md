@@ -39,7 +39,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Website: lưới ghi loại component dưới tên, lọc "Just added", trang 404 gợi ý món gần nhất.
 - Website: ô tìm nhanh và trang danh sách tìm ra cả bộ ("shop", "restaurant"; chữ hay gõ nằm ở `also` trong `data/sets.json`). Ô tìm kiếm và danh mục chỉ tải khi trang đã rảnh, mỗi trang bớt khoảng 20 KB JavaScript.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
-- Đã soát trên địa chỉ thật: sau PR 13 (25/12) 2.378 địa chỉ và file đều sống, 216 trong 216 trang shader chạy không lỗi console, cài sáu món bằng lệnh thật vào dự án trống mất 14 giây, build đạt. Sau PR 14 (28/12) soát lại trang chính, kéo điểm trên hình, nút sửa giúp, lưu PNG.
+- Đã soát trên địa chỉ thật: sau PR 13 (25/12) 2.378 địa chỉ và file đều sống, 216 trong 216 trang shader chạy không lỗi console, cài sáu món bằng lệnh thật vào dự án trống mất 14 giây, build đạt. Sau PR 14 (28/12) soát lại trang chính, kéo điểm trên hình, nút sửa giúp, lưu PNG. Sau PR 15 (29/12) mở tám trang mới ở hai khổ, chạy 19 bài test hành vi của lô 31 thẳng vào địa chỉ thật, cài cả tám món vào dự án trống mất 20 giây, build đạt. Nhìn ảnh khổ điện thoại thì lộ ra câu lớn của Every Other Tuesday chỉ bấm được một ô 23px: đã sửa và thêm test ngay sau đó.
 - Mỗi component có test chung (axe sáng tối, không tràn ở 375 và 320px, chuyển động) và 209 component có test hành vi riêng ở `tests/behavior.spec.ts`; `SLOW=1` chạy các bài đó ở 4 khung hình mỗi giây, như máy yếu.
 - Chưa thử trên Safari và Firefox thật.
 
