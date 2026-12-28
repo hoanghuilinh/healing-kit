@@ -423,7 +423,7 @@ export function PageTurner({ ref, pages, ratio = 0.72, page: given, defaultPage 
                 key={by}
                 aria-hidden
                 data-edge={by}
-                className={cn("absolute inset-y-0 z-3 w-[7%] min-w-8 cursor-grab touch-pan-y active:cursor-grabbing motion-reduce:cursor-pointer", by < 0 ? "left-0 @max-2xl/book:hidden" : "right-0")}
+                className={cn("absolute inset-y-0 z-3 w-[5%] min-w-8 cursor-grab touch-pan-y active:cursor-grabbing motion-reduce:cursor-pointer", by < 0 ? "left-0 @max-2xl/book:hidden" : "right-0")}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== "mouse" || event.buttons || calm()) return;
                   const box = book.current!.getBoundingClientRect();

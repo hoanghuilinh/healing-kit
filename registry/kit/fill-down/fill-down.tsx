@@ -454,16 +454,17 @@ export function FillDown({
     return () => names.forEach((name) => document.removeEventListener(name, listen));
   }, []);
 
-  const follow = React.useEffectEvent((box: HTMLElement) => {
+  /** Looks where the hand is. Says how far it reaches when it holds the corner. */
+  const follow = React.useEffectEvent((box: HTMLElement): Reach | null => {
     const { kind, x, y, copy, moved } = drag.current;
-    if (!moved) return;
+    if (!moved) return null;
     const { left, top, right, bottom } = box.getBoundingClientRect();
     // Past the edge, the table comes along.
     const pull = (at: number, from: number, to: number) => (at < from ? at - from : at > to ? at - to : 0) * 0.25;
     box.scrollBy(kind === "rows" ? 0 : pull(x, left + SIDE, right - 12), kind === "columns" ? 0 : pull(y, top + HEAD, bottom - 12));
     const hit = document.elementFromPoint(between(x, left + 2, left + box.clientWidth - 2), between(y, top + HEAD + 2, top + box.clientHeight - 2));
     const at = hit?.closest<HTMLElement>("[data-cell]")?.dataset.cell!.split(",");
-    if (!at) return;
+    if (!at) return reach;
     const [r, c] = at.map((n) => Math.max(0, Number(n)));
     if (kind === "corner") {
       const down = r > area.bottom ? r - area.bottom : Math.min(0, r - area.top);
@@ -471,16 +472,20 @@ export function FillDown({
       // One way at a time: the way it has gone further.
       const next = !down && !across ? null : Math.abs(down) >= Math.abs(across) ? { row: r, column: area.right, copy } : { row: area.bottom, column: c, copy };
       setReach((was) => (was?.row === next?.row && was?.column === next?.column && was?.copy === next?.copy ? was : next));
-    } else
-      setPicked((was) => {
-        const next: Block = kind === "rows" ? [was[0], 0, r, last] : kind === "columns" ? [0, was[1], rows.length - 1, c] : [was[0], was[1], r, c];
-        return next.every((n, i) => n === was[i]) ? was : next;
-      });
+      return next;
+    }
+    setPicked((was) => {
+      const next: Block = kind === "rows" ? [was[0], 0, r, last] : kind === "columns" ? [0, was[1], rows.length - 1, c] : [was[0], was[1], r, c];
+      return next.every((n, i) => n === was[i]) ? was : next;
+    });
+    return null;
   });
-  const release = React.useEffectEvent((keep: boolean) => {
+  const release = React.useEffectEvent((box: HTMLElement, keep: boolean) => {
+    // A quick hand lets go before the next frame, so it looks once more.
+    const to = keep && follow(box);
     setHeld("");
     setReach(null);
-    if (reach && keep) drop(reach);
+    if (to) drop(to);
   });
   React.useEffect(() => {
     if (!held) return;
@@ -496,10 +501,13 @@ export function FillDown({
     const key = (event: KeyboardEvent) => {
       if (event.key === "Alt") event.preventDefault();
       if (event.key === "Alt") drag.current.copy = event.type === "keydown";
-      if (event.key === "Escape") release(false);
+      if (event.key === "Escape") release(box, false);
     };
-    const up = () => release(true);
-    const cancel = () => release(false);
+    const up = (event: PointerEvent) => {
+      move(event);
+      release(box, true);
+    };
+    const cancel = () => release(box, false);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);

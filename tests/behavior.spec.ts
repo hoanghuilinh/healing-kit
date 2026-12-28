@@ -6833,3 +6833,616 @@ test("by-candlelight: phím mũi tên cầm nến đi, nến không ra khỏi kh
   // Chữ xám xanh trên tường tối: phải sáng hơn tường nhiều.
   await expect.poll(() => page.locator("[data-front] [data-letter]").first().evaluate((one) => Math.min(...getComputedStyle(one).color.match(/\d+/g)!.map(Number)))).toBeGreaterThan(140);
 });
+
+test("take-it-back: bấm rồi vẫn còn vài giây để rút lại, hết giờ mới gửi thật", async ({ page }) => {
+  await open(page, "take-it-back", 800);
+  const send = page.locator("button[data-state]");
+  const press = () =>
+    expect(async () => {
+      if ((await send.getAttribute("data-state")) === "idle") await send.click();
+      await expect(send).toHaveAttribute("data-state", "waiting", { timeout: 500 });
+    }).toPass();
+  const wide = (await send.boundingBox())!.width;
+  await press();
+  await expect(page.getByRole("status")).toHaveText("Goes out in 5 seconds. Press again to undo.");
+  // Bấm lần nữa ngay lập tức là lỡ tay bấm đúp, chưa phải đổi ý. Chờ qua khoảng đó.
+  await page.waitForTimeout(700);
+  await send.click();
+  await expect(send).toHaveAttribute("data-state", "idle");
+  await press();
+  await page.keyboard.press("Control+z");
+  await expect(send).toHaveAttribute("data-state", "idle");
+  await send.dblclick();
+  await expect(send, "bấm đúp không được tự rút lại").toHaveAttribute("data-state", "waiting");
+  await page.keyboard.press("Escape");
+  await expect(send).toHaveAttribute("data-state", "idle");
+  const again = page.getByRole("button", { name: "Start over" });
+  await expect(again, "chưa lần nào được gửi đi").toHaveCount(0);
+
+  await tune(page, { seconds: 2 });
+  await press();
+  await expect(again).toBeVisible();
+  await expect(send).toHaveAttribute("data-state", "done");
+  expect(Math.abs((await send.boundingBox())!.width - wide), "chữ đổi mà nút không đổi cỡ").toBeLessThan(1);
+});
+
+test("every-other-tuesday: chỉ vào một hai ngày là ra quy tắc, bỏ bớt được từng ngày, lịch xuất ra đếm đúng số lần", async ({ page }) => {
+  await open(page, "every-other-tuesday", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const day = (iso: string) => page.locator(`[data-day="${iso}"]`);
+  const [says, sent] = [page.getByRole("status"), page.locator("input[name=bins]")];
+  await expect(says).toHaveText("Every other Tuesday");
+  await expect(sent).toHaveValue("DTSTART;VALUE=DATE:20270105\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU;WKST=MO");
+  await expect(async () => {
+    if ((await day("2027-01-12").getAttribute("aria-pressed")) === "false") await day("2027-01-12").click();
+    await expect(says).toHaveText("Every Tuesday", { timeout: 500 });
+  }).toPass();
+  await page.getByRole("combobox", { name: "When it ends" }).selectOption("a number of times");
+  await day("2027-02-16").click();
+  await expect(says).toHaveText("Every Tuesday, but not February 16");
+  const times = page.getByRole("spinbutton", { name: "How many times" });
+  await expect(times).toHaveValue("10");
+  // Lịch đếm cả ngày đã bỏ, nên phải cộng thêm. Ngày bỏ nằm sau lần cuối thì không.
+  await expect(sent).toHaveValue(/COUNT=11\nEXDATE;VALUE=DATE:20270216$/);
+  await times.fill("3");
+  await expect(sent).toHaveValue(/COUNT=3\n/);
+  await expect(day("2027-01-19")).toHaveAttribute("aria-pressed", "true");
+  await expect(day("2027-01-26")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("every-other-tuesday: một ngày hiểu được nhiều cách thì đưa ra để chọn, phím mũi tên sang được tháng chưa hiện", async ({ page }) => {
+  await open(page, "every-other-tuesday", 780);
+  await page.setViewportSize({ width: 780, height: 900 });
+  const day = (iso: string) => page.locator(`[data-day="${iso}"]`);
+  const says = page.getByRole("status");
+  const other = page.getByRole("button", { name: "The first Tuesday of every month" });
+  await expect(async () => {
+    await other.click({ timeout: 500 });
+    await expect(says).toHaveText("The first Tuesday of every month", { timeout: 500 });
+  }).toPass();
+  await expect(page.locator("input[name=bins]")).toHaveValue(/FREQ=MONTHLY;INTERVAL=1;BYDAY=1TU$/);
+  await expect(day("2027-02-02")).toHaveAttribute("aria-pressed", "true");
+  await day("2027-01-05").focus();
+  await page.keyboard.press("PageDown");
+  await expect(day("2027-02-05")).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(day("2027-02-07")).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect(day("2027-03-07")).toBeFocused();
+  await expect(page.getByRole("group", { name: "March 2027" })).toBeVisible();
+  await page.getByRole("combobox", { name: "How often" }).selectOption("Every day");
+  await expect(says).toHaveText("Every day");
+  await page.getByRole("button", { name: "Month before" }).click();
+  await page.getByRole("button", { name: "Month before" }).click();
+  await day("2027-01-05").click();
+  await expect(page.getByText("Point at the first day")).toBeVisible();
+});
+
+test("page-turner: nút và phím lật trang, kéo quá nửa thì sang trang, buông sớm thì giấy nằm lại", async ({ page }) => {
+  await open(page, "page-turner", 1000);
+  const at = (text: string) => page.getByText(text, { exact: true }).filter({ visible: true });
+  await expect(at("Pages 4 and 5 of 12")).toBeVisible();
+  await expect(async () => {
+    await page.getByRole("button", { name: "Page after" }).focus();
+    if (await at("Pages 4 and 5 of 12").isVisible()) await page.keyboard.press("ArrowRight");
+    await expect(at("Pages 6 and 7 of 12")).toBeVisible({ timeout: 2500 });
+  }).toPass();
+  const edge = (await page.locator("[data-edge='1']").boundingBox())!;
+  const [x, y] = [edge.x + edge.width / 2, edge.y + edge.height * 0.85];
+  const pull = async (far: number, back: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - far, y - 20, { steps: 10 });
+    await page.mouse.move(x - far + back, y - 20, { steps: 5 });
+    await page.mouse.up();
+    // Hai trang nằm phẳng, không còn tờ nào trên không.
+    await page.mouse.move(500, 5);
+    await expect(page.locator("[data-page]")).toHaveCount(2);
+  };
+  await pull(160, 40);
+  await expect(at("Pages 6 and 7 of 12")).toBeVisible();
+  await pull(560, 0);
+  await expect(at("Pages 8 and 9 of 12")).toBeVisible();
+  await page.getByRole("button", { name: "Page before" }).focus();
+  await page.keyboard.press("Home");
+  await expect(at("Page 1 of 12")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Page before" })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("End");
+  await expect(at("Page 12 of 12")).toBeVisible();
+});
+
+test("page-turner: chữ trên trang bôi được, số trang nghe theo bên ngoài, điện thoại vuốt từng trang mà vẫn cuộn được", async ({ page, browser }) => {
+  await open(page, "page-turner", 1000);
+  const word = (await page.getByText("One row at a time").boundingBox())!;
+  await page.mouse.dblclick(word.x + 8, word.y + 8);
+  expect(await page.evaluate(() => getSelection()!.toString().trim())).toBe("One");
+  await expect(async () => {
+    await tune(page, { page: 7 });
+    await expect(page.getByText("Pages 8 and 9 of 12")).toBeVisible({ timeout: 2500 });
+  }).toPass();
+  await page.getByRole("button", { name: "Page after" }).click();
+  await page.waitForTimeout(400);
+  await expect(page.getByText("Pages 8 and 9 of 12"), "bên ngoài chưa đổi số thì đứng yên").toBeVisible();
+
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 480 }, baseURL: test.info().project.use.baseURL });
+  const phone = await context.newPage();
+  await phone.goto("/preview/page-turner");
+  const cdp = await context.newCDPSession(phone);
+  const swipe = async (by: [number, number]) => {
+    const box = (await phone.locator("[data-page]").filter({ visible: true }).first().boundingBox())!;
+    const [x, y] = [box.x + box.width * 0.75, box.y + 200];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (by[0] * i) / 8, y: y + (by[1] * i) / 8 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await expect(phone.getByText("Page 4 of 12", { exact: true })).toBeVisible();
+  await expect(async () => {
+    if (await phone.getByText("Page 4 of 12", { exact: true }).isVisible()) await swipe([-200, 4]);
+    await expect(phone.getByText("Page 5 of 12", { exact: true })).toBeVisible({ timeout: 2500 });
+  }).toPass();
+  await swipe([6, -150]);
+  await expect.poll(() => phone.evaluate(() => scrollY)).toBeGreaterThan(40);
+  await expect(phone.getByText("Page 5 of 12", { exact: true })).toBeVisible();
+  await context.close();
+});
+
+test("in-the-room: trỏ vào món nào ở khung này thì khung kia thấy con trỏ ở đúng món đó, dù hai bố cục khác nhau", async ({ page }) => {
+  await open(page, "in-the-room", 1000);
+  const torch = page.locator("[data-room=torch]");
+  const me = page.locator('div:has(> [title="Go to You"])');
+  const here = (await torch.first().boundingBox())!;
+  await expect(async () => {
+    await page.mouse.move(here.x + here.width * 0.6, here.y + here.height * 0.4);
+    await page.mouse.move(here.x + here.width * 0.25, here.y + here.height * 0.5, { steps: 3 });
+    await expect(me).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  /** Con trỏ nằm ở phần nào của món đồ, từ 0 tới 1. */
+  const place = () =>
+    me.evaluate((node) => {
+      const box = document.querySelectorAll("[data-room=torch]")[1].getBoundingClientRect();
+      const { x, y } = node.getBoundingClientRect();
+      return [(x - box.x) / box.width, (y - box.y) / box.height].map((one) => Math.round(one * 20) / 20);
+    });
+  await expect.poll(place).toEqual([0.25, 0.5]);
+  await page.mouse.move(500, 716);
+  await expect(me).toHaveCount(0);
+});
+
+test("in-the-room: gõ / để nói, nói xong lời còn đó vài giây cho người kia đọc, Escape thì thôi ngay", async ({ page }) => {
+  await open(page, "in-the-room", 1000);
+  const soup = (await page.locator("[data-room=soup]").first().boundingBox())!;
+  const box = page.getByRole("textbox", { name: "Say something" });
+  const call = () =>
+    expect(async () => {
+      await page.mouse.move(soup.x + 30, soup.y + 12);
+      await page.mouse.move(soup.x + 60, soup.y + 20, { steps: 3 });
+      if (!(await box.isVisible())) await page.keyboard.press("/");
+      await expect(box).toBeFocused({ timeout: 500 });
+    }).toPass();
+  await call();
+  await page.keyboard.type("Bring a towel");
+  await expect(box).toHaveValue("Bring a towel");
+  const seen = page.locator('div:has(> [title="Go to You"])').getByText("Bring a towel");
+  await expect(seen).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1500);
+  await expect(seen).toHaveCount(1);
+  await expect(seen).toHaveCount(0);
+  await expect(box).toHaveCount(0);
+  await call();
+  await page.keyboard.type("Never mind");
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0, { timeout: 1500 });
+});
+
+test("rare-find: thẻ nghiêng theo tay rồi tự thẳng lại, mỗi loại foil một hình, đứng yên khi giảm chuyển động", async ({ page }) => {
+  await open(page, "rare-find", 1000);
+  const card = page.locator("[style*=perspective]").nth(1);
+  const lean = () => card.evaluate((node: HTMLElement) => ["--x", "--y"].map((name) => Number(node.style.getPropertyValue(name))));
+  const box = (await card.boundingBox())!;
+  await expect(async () => {
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.15, { steps: 4 });
+    const [x, y] = await lean();
+    expect(x).toBeGreaterThan(0.5);
+    expect(y).toBeLessThan(-0.4);
+  }).toPass();
+  await page.mouse.move(500, 716);
+  await expect.poll(async () => Math.max(...(await lean()).map(Math.abs))).toBeLessThan(0.01);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator("canvas")).toHaveCount(3);
+  await page.waitForTimeout(700);
+  const look = async () => (await page.screenshot({ clip: { x: box.x + 30, y: box.y + 30, width: box.width - 60, height: box.height - 120 } })).toString("base64");
+  const first = await look();
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 40);
+  await page.waitForTimeout(400);
+  expect(await lean(), "không nghiêng theo chuột").toEqual([0, 0]);
+  await page.mouse.move(500, 716);
+  await expect.poll(look).toBe(first);
+  await tune(page, { foil: "scales" });
+  await expect.poll(look).not.toBe(first);
+});
+
+/** Đọc bảng của Fill Down: chữ trong từng ô, ô đang đứng và câu vừa được nói. */
+const sheet = (page: Page) => {
+  const cell = (row: number, column: number) => page.locator(`[data-cell="${row},${column}"]`);
+  return {
+    cell,
+    text: (row: number, column: number) =>
+      cell(row, column).evaluate((node) => node.querySelector("input")?.value ?? (node.querySelector("button") ? (node.querySelector("button")!.getAttribute("aria-checked") === "true" ? "Yes" : "No") : node.textContent)),
+    active: () => page.evaluate(() => document.activeElement?.closest<HTMLElement>("[data-cell]")?.dataset.cell ?? document.activeElement?.tagName),
+    said: page.locator("[role=status]"),
+    keys: async (...list: string[]) => {
+      for (const one of list) await page.keyboard.press(one);
+    },
+  };
+};
+
+test("fill-down: gõ như bảng tính, tính được phép nhân, sai thì nói lý do, lùi lại được", async ({ page }) => {
+  await open(page, "fill-down", 1000);
+  const { cell, text, active, said, keys } = sheet(page);
+  await expect(async () => {
+    await cell(2, 4).click();
+    expect(await active()).toBe("2,4");
+    await page.keyboard.type("12*4");
+    await keys("Enter");
+    expect(await text(2, 4)).toBe("48");
+  }).toPass();
+  expect(await active()).toBe("3,4");
+  await page.keyboard.type("7");
+  await keys("Tab");
+  await page.keyboard.type("9");
+  await keys("Enter");
+  // Gõ hết một dòng thì xuống dòng dưới, về đúng cột đã bắt đầu.
+  await expect.poll(active).toBe("4,4");
+  await expect.poll(() => text(3, 6)).toBe("63");
+  await expect(said).toHaveText("Rows needs a number.");
+  await keys("ArrowLeft");
+  await page.keyboard.type("win");
+  await keys("Enter");
+  await expect.poll(() => text(4, 3)).toBe("Windowsill");
+  await keys("Control+z");
+  await expect.poll(() => text(4, 3)).toBe("Greenhouse");
+  await keys("Control+Shift+z");
+  await expect.poll(() => text(4, 3)).toBe("Windowsill");
+  await cell(2, 6).click();
+  await page.keyboard.type("5");
+  await expect(said).toHaveText("Seeds is worked out from the rest of the row.");
+  await page.getByRole("button", { name: "to fix" }).click();
+  await expect.poll(active).toBe("4,4");
+  // Một lần Escape là đi tiếp được bằng Tab, không kẹt trong bảng.
+  await keys("Escape", "Tab");
+  expect(await page.evaluate(() => document.activeElement?.closest("[role=grid]") === null)).toBe(true);
+});
+
+test("fill-down: kéo góc thì dãy tự nối tiếp, giữ Alt thì chép y nguyên, Escape thì thôi, bấm đúp là điền hết", async ({ page }) => {
+  await open(page, "fill-down", 1000);
+  const { cell, text, said, keys } = sheet(page);
+  const column = (n: number, from: number, to: number) => Promise.all(Array.from({ length: to - from + 1 }, (_, i) => text(from + i, n)));
+  const corner = page.locator("[data-corner]");
+  const pull = async (row: number, column: number, during?: () => Promise<void>) => {
+    const [a, b] = [(await corner.boundingBox())!, (await cell(row, column).boundingBox())!];
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 20, b.y + 15, { steps: 5 });
+    await during?.();
+    await page.mouse.up();
+  };
+  await expect(async () => {
+    await cell(0, 1).click();
+    await keys("Shift+ArrowDown");
+    await pull(4, 1);
+    expect(await column(1, 0, 4)).toEqual(["Mon, Mar 1", "Mon, Mar 8", "Mon, Mar 15", "Mon, Mar 22", "Mon, Mar 29"]);
+  }).toPass();
+  await keys("Control+z");
+  await expect.poll(() => column(1, 0, 3)).toEqual(["Mon, Mar 1", "Mon, Mar 8", "", ""]);
+  await cell(0, 1).click();
+  await pull(3, 1, () => page.keyboard.down("Alt"));
+  await page.keyboard.up("Alt");
+  await expect.poll(() => column(1, 0, 3)).toEqual(Array(4).fill("Mon, Mar 1"));
+  await keys("Control+z");
+  await cell(0, 1).click();
+  await pull(3, 1, () => keys("Escape"));
+  await expect.poll(() => column(1, 0, 3)).toEqual(["Mon, Mar 1", "Mon, Mar 8", "", ""]);
+  await cell(0, 1).click();
+  await keys("Shift+ArrowDown");
+  await corner.dblclick();
+  await expect(said).toHaveText("Filled 6 cells.");
+  await expect.poll(() => column(1, 6, 7)).toEqual(["Mon, Apr 12", "Mon, Apr 19"]);
+  await cell(7, 0).click();
+  await pull(5, 0);
+  await expect.poll(() => column(0, 5, 7)).toEqual(["Bed 6", "Bed 7", "Bed 8"]);
+});
+
+test("fill-down: chép qua lại với bảng tính khác, dán dư dòng thì tự thêm, điện thoại chạm để chọn rồi chạm nữa để gõ", async ({ page, context, browser }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "fill-down", 1000);
+  const { cell, text, active, said, keys } = sheet(page);
+  await expect(async () => {
+    await cell(0, 0).click();
+    await keys("Shift+ArrowDown", "Control+c");
+    await expect(said).toHaveText("Copied 2 cells.", { timeout: 500 });
+  }).toPass();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Bed 1\nBed 2");
+  await page.evaluate(() => navigator.clipboard.writeText('Bed 9\t2027-04-05\tChard\tOutside\t"1,200"\t3\nBed 10\tMay 3\t"Two\nlines"\toutside\t(50)\t$4\n'));
+  await keys("Control+End", "ArrowDown", "Home");
+  await expect.poll(active).toBe("8,0");
+  await keys("Control+v");
+  await expect(said).toHaveText("Pasted 12 cells.");
+  expect(await Promise.all([text(8, 0), text(8, 4), text(9, 2), text(9, 3), text(9, 4), text(9, 5)])).toEqual(["Bed 9", "1,200", "Two\nlines", "Outside", "-50", "4"]);
+  await cell(8, -1).click();
+  await keys("Delete");
+  await expect(said).toHaveText("Emptied. Delete again takes the row out.");
+  await keys("Delete");
+  await expect(said).toHaveText("Took out 1 row.");
+  await expect.poll(() => text(8, 0)).toBe("Bed 10");
+
+  const pocket = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 }, baseURL: test.info().project.use.baseURL });
+  const phone = await pocket.newPage();
+  await phone.goto("/preview/fill-down");
+  const [small, input] = [sheet(phone), phone.locator("[role=gridcell] input")];
+  await expect(async () => {
+    await small.cell(2, 0).tap();
+    expect(await small.active()).toBe("2,0");
+  }).toPass();
+  // Mới chọn thì bàn phím ảo chưa bật lên che mất bảng.
+  await expect(input).toHaveAttribute("inputmode", "none");
+  await small.cell(2, 0).tap();
+  await expect(input).toHaveAttribute("inputmode", "text");
+  await phone.keyboard.type("Luống 3");
+  await phone.keyboard.press("Enter");
+  await expect.poll(() => small.text(2, 0)).toBe("Luống 3");
+  expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await pocket.close();
+});
+
+/** Đầu phích của một app đang ở đâu trên trang. */
+const plugAt = (page: Page, n: number) =>
+  page
+    .locator("[data-plug]")
+    .nth(n)
+    .evaluate((node) => {
+      const { e, f } = new DOMMatrix(getComputedStyle(node).transform);
+      const box = node.parentElement!.getBoundingClientRect();
+      return { x: e + box.left, y: f + box.top };
+    });
+
+test("plugged-in: bấm vào app là phích tự bay tới, kéo phích ra thì rút, kéo vào lại thì cắm", async ({ page }) => {
+  await open(page, "plugged-in", 1160);
+  const app = (name: string) => page.getByRole("switch", { name });
+  const count = page.getByText(/^\d$/);
+  await expect(count).toHaveText("4");
+  await expect(async () => {
+    if ((await app("Rota").getAttribute("aria-checked")) === "false") await app("Rota").click();
+    await expect(app("Rota")).toHaveAttribute("aria-checked", "true", { timeout: 500 });
+  }).toPass();
+  await expect(count).toHaveText("5");
+  await expect(page.locator("[data-app]").nth(5)).toHaveAttribute("data-live", "");
+  await app("Rota").click();
+  await expect(count).toHaveText("4");
+  await expect(page.locator("[data-app]").nth(5)).not.toHaveAttribute("data-live");
+
+  /** Cầm phích thứ n rồi thả ở một chỗ cách đó. */
+  const drag = async (n: number, to: { x: number; y: number }) => {
+    const from = await plugAt(page, n);
+    const grip = from.x + (n < 4 ? -14 : 14);
+    await page.mouse.move(grip, from.y);
+    await page.mouse.down();
+    await page.mouse.move((grip + to.x) / 2, (from.y + to.y) / 2 + 30, { steps: 6 });
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await page.mouse.up();
+  };
+  await drag(4, { x: 700, y: 640 });
+  await expect(app("Email")).toHaveAttribute("aria-checked", "false");
+  const jack = (await page.locator("[data-jack]").nth(1).boundingBox())!;
+  await drag(1, { x: jack.x + jack.width / 2 + 16, y: jack.y + jack.height / 2 });
+  await expect(app("Kitchen")).toHaveAttribute("aria-checked", "true");
+  await expect(count).toHaveText("4");
+});
+
+test("plugged-in: bàn phím bật tắt từng app, đứng yên thì thôi vẽ, giảm chuyển động thì tới ngay chỗ", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.requestAnimationFrame;
+    Object.assign(window, { drawn: 0 });
+    window.requestAnimationFrame = (run) => real.call(window, (now) => ((window as unknown as { drawn: number }).drawn++, run(now)));
+  });
+  await open(page, "plugged-in", 1160);
+  const kitchen = page.getByRole("switch", { name: "Kitchen" });
+  await expect(async () => {
+    await kitchen.focus();
+    if ((await kitchen.getAttribute("aria-checked")) === "false") await page.keyboard.press("Space");
+    await expect(kitchen).toHaveAttribute("aria-checked", "true", { timeout: 500 });
+  }).toPass();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("switch", { name: "Stock room" })).toBeFocused();
+  await page.mouse.move(5, 5);
+  const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
+  await expect
+    .poll(async () => {
+      const before = await drawn();
+      await page.waitForTimeout(500);
+      return (await drawn()) - before;
+    }, { timeout: 20_000 })
+    .toBe(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  const books = page.getByRole("switch", { name: "The books" });
+  await expect(async () => {
+    if ((await books.getAttribute("aria-checked")) === "false") await books.click();
+    await expect(books).toHaveAttribute("aria-checked", "true", { timeout: 500 });
+  }).toPass();
+  // Vị trí đo ở cổ phích, còn đầu phích dài khoảng 30px thì nằm trong lỗ cắm.
+  const jack = (await page.locator("[data-jack]").nth(3).boundingBox())!;
+  await expect.poll(async () => Math.hypot((await plugAt(page, 3)).x - (jack.x + jack.width / 2), (await plugAt(page, 3)).y - (jack.y + jack.height / 2))).toBeLessThan(34);
+  const there = await plugAt(page, 3);
+  await page.waitForTimeout(300);
+  expect(await plugAt(page, 3)).toEqual(there);
+});
+
+/** Cả sơ đồ của Then What viết thành một dòng: bước, bước[nhánh(bước) | nhánh(bước)]. */
+const flow = (page: Page) =>
+  page.evaluate(() => {
+    const read = (list: Element): string =>
+      [...list.children]
+        .map((one) => {
+          const paths = [...one.querySelectorAll(":scope > [role=group]")].map((path) => {
+            const inside = path.querySelector(":scope > ol");
+            return `${path.getAttribute("aria-label")}(${inside ? read(inside) : ""})`;
+          });
+          return one.querySelector(":scope > [data-spot] [data-face] .truncate")?.textContent + (paths.length ? `[${paths.join(" | ")}]` : "");
+        })
+        .join(", ");
+    return read(document.querySelector("ol")!);
+  });
+const FLOW = "A parcel comes back, Read the note inside, What went wrong?[It broke(Send a new one) | Wrong size(Ask which size fits, Send that one) | Not for me(Give the money back)], Put it in the book";
+
+test("then-what: dấu cộng trên dây mở danh sách, thêm xong đặt tên ngay, một lần undo là bỏ cả bước", async ({ page }) => {
+  await open(page, "then-what", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  expect(await flow(page)).toBe(FLOW);
+  const item = (name: RegExp) => page.getByRole("menuitem", { name });
+  const more = (id: string, name: RegExp) =>
+    expect(async () => {
+      if (!(await item(name).isVisible())) await page.locator(`[data-plus="${id}"]`).click();
+      await expect(item(name)).toBeVisible({ timeout: 800 });
+    }).toPass();
+  await more("again", /Send an email/);
+  await item(/Send an email/).click();
+  await expect(page.getByRole("textbox", { name: "Name of “Send an email”" })).toBeFocused();
+  await page.keyboard.type("Say sorry");
+  await page.keyboard.press("Enter");
+  const added = FLOW.replace("Send a new one", "Send a new one, Say sorry");
+  await expect.poll(() => flow(page)).toBe(added);
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => flow(page)).toBe(FLOW);
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect.poll(() => flow(page)).toBe(added);
+  await page.getByRole("button", { name: "Undo" }).click();
+  // Bước kết thúc chỉ có ở cuối đường, và sau nó thì không thêm được gì.
+  await more("slip", /Send an email/);
+  await expect(item(/Stop here/)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-plus="slip"]')).toBeFocused();
+  await more("again", /Stop here/);
+  await item(/Stop here/).click();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => flow(page)).toBe(FLOW.replace("Send a new one", "Send a new one, Stop here"));
+  await expect(page.locator('[data-plus="step-10"], [data-plus="step-9"]')).toHaveCount(0);
+});
+
+test("then-what: chỉ dùng bàn phím cũng đi, thêm, dời, đổi tên và bỏ được mọi bước", async ({ page }) => {
+  await open(page, "then-what", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const face = (id: string) => page.locator(`[data-face="${id}"]`);
+  const keys = async (...list: string[]) => {
+    for (const one of list) await page.keyboard.press(one);
+  };
+  await expect(async () => {
+    await face("back").focus();
+    await keys("ArrowDown");
+    await expect(face("slip")).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await keys("ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown");
+  await expect(face("swap")).toBeFocused();
+  await keys("F2");
+  await page.keyboard.type("Gửi đúng cỡ, kèm một lời xin lỗi thật dài");
+  await keys("Enter");
+  await expect(face("swap")).toBeFocused();
+  const named = FLOW.replace("Send that one", "Gửi đúng cỡ, kèm một lời xin lỗi thật dài");
+  await expect.poll(() => flow(page)).toBe(named);
+  await keys("Alt+ArrowUp");
+  await expect.poll(() => flow(page)).toBe(named.replace(/(Ask which size fits), (.*dài)\)/, "$2, $1)"));
+  await expect(face("swap")).toBeFocused();
+  await keys("+");
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest("[role=menu]"))).toBe(true);
+  await page.keyboard.type("wa");
+  await keys("Enter");
+  await expect(page.getByRole("textbox", { name: "Name of “Wait a while”" })).toBeFocused();
+  await keys("Escape", "Delete");
+  await expect(face("swap")).toBeFocused();
+  // Bỏ một chỗ rẽ là bỏ cả những gì ở dưới nó, nên phải nói ra.
+  await face("why").focus();
+  await keys("Delete");
+  await expect(page.getByRole("status")).toHaveText("Took out “What went wrong?” and 4 more under it");
+  await expect.poll(() => flow(page)).toBe("A parcel comes back, Read the note inside, Put it in the book");
+  await face("back").focus();
+  await keys("Delete");
+  await expect.poll(() => flow(page), "bước đầu không bỏ được").toBe("A parcel comes back, Read the note inside, Put it in the book");
+});
+
+test("then-what: kéo một bước sang nhánh khác thì mọi thứ dạt ra, Escape giữa chừng thì về chỗ cũ", async ({ page }) => {
+  await open(page, "then-what", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const box = async (id: string) => (await page.locator(`[data-spot="${id}"]`).boundingBox())!;
+  const hold = async (id: string, to: { x: number; y: number }) => {
+    const from = await box(id);
+    await page.mouse.move(from.x + 120, from.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 90, from.y + 50, { steps: 4 });
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+  };
+  const [home, again] = [await box("size"), await box("again")];
+  const under = { x: again.x + 130, y: again.y + 140 };
+  await expect(async () => {
+    await hold("size", under);
+    await expect(page.locator('[data-spot="landing"]')).toBeVisible({ timeout: 800 });
+  }).toPass();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect.poll(() => flow(page)).toBe(FLOW);
+  await expect.poll(() => box("size")).toEqual(home);
+  await hold("size", under);
+  await expect(page.locator('[data-spot="landing"]')).toBeVisible();
+  await page.mouse.up();
+  await expect.poll(() => flow(page)).toBe(FLOW.replace("Send a new one", "Send a new one, Ask which size fits").replace("Wrong size(Ask which size fits, ", "Wrong size("));
+});
+
+test("then-what: chạy thử thì đường đi sáng dần và khoá sửa, chạy xong lại sửa được", async ({ page }) => {
+  await open(page, "then-what", 1000);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const go = page.getByRole("button", { name: "Send one through" });
+  await expect(async () => {
+    await go.click({ timeout: 500 });
+    await expect(page.getByText("On its way")).toBeVisible({ timeout: 800 });
+  }).toPass();
+  await expect(page.locator("[data-plus]")).toHaveCount(0);
+  await expect(go).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-plus="slip"]')).toBeVisible();
+});
+
+test("then-what: điện thoại xếp thành dàn ý, kéo bằng ô icon để đổi chỗ, vuốt trên thẻ vẫn cuộn trang", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 }, baseURL: test.info().project.use.baseURL });
+  const page = await context.newPage();
+  await page.goto("/preview/then-what");
+  const cdp = await context.newCDPSession(page);
+  const swipe = async (from: { x: number; y: number }, by: number) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    for (let i = 1; i <= 12; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from.x, y: from.y + (by * i) / 12 }] });
+    await page.waitForTimeout(300);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const middle = async (selector: string, part = 0.5) => {
+    const box = (await page.locator(selector).first().boundingBox())!;
+    return { x: box.x + box.width * part, y: box.y + box.height / 2 };
+  };
+  // Hai nhánh nằm trên dưới, không cạnh nhau.
+  expect((await middle('[data-spot="size"]')).x).toBe((await middle('[data-spot="again"]')).x);
+  const moved = FLOW.replace("Ask which size fits, Send that one", "Send that one, Ask which size fits");
+  // Sát mép dưới màn hình thì trang tự cuộn theo tay, nên đưa chỗ cần kéo lên trên trước.
+  await page.locator('[data-spot="why"]').evaluate((node) => node.scrollIntoView({ block: "start" }));
+  await expect(async () => {
+    if ((await flow(page)) === FLOW) {
+      const from = await middle('[data-spot="size"] [data-grip]');
+      await swipe(from, (await middle('[data-spot="swap"]')).y - from.y + 14);
+    }
+    await expect.poll(() => flow(page), { timeout: 800 }).toBe(moved);
+  }).toPass();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await swipe(await middle('[data-spot="why"]', 0.7), -140);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
+  await expect.poll(() => flow(page)).toBe(moved);
+  await context.close();
+});

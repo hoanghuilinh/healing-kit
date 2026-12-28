@@ -153,12 +153,13 @@ export function RareFind({ ref, foil = "ice", scale = 1, shine = 1, lean = 12, d
       body.style.setProperty("--y", at[1].toFixed(4));
     };
     const step = (now: number) => {
-      const past = Math.min(now - last, 50) / 1000;
+      const past = Math.min(Math.max(now - last, 0), 250) / 1000;
       last = now;
-      for (let i = 0; i < 4; i++)
+      const parts = Math.ceil(past * 240);
+      for (let i = 0; i < parts; i++)
         for (const way of [0, 1]) {
-          speed[way] += ((goal[way] - at[way]) * 120 - speed[way] * 13) * (past / 4);
-          at[way] += speed[way] * (past / 4);
+          speed[way] += ((goal[way] - at[way]) * 120 - speed[way] * 13) * (past / parts);
+          at[way] += speed[way] * (past / parts);
         }
       const holding = body.hasAttribute("data-held") ? 1 : 0;
       held += (holding - held) * (1 - Math.exp(-7 * past));

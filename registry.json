@@ -2234,6 +2234,21 @@
       ]
     },
     {
+      "name": "plugged-in",
+      "type": "registry:ui",
+      "title": "Plugged In",
+      "description": "Everything your product works with, as cables. Flip an app on and its plug flies over and goes in; pull it out and it drops, swings and is reeled back. They hang and sway like real cables, move when you brush past them, and every one is a plain switch for a keyboard or a screen reader.",
+      "files": [
+        {
+          "path": "registry/kit/plugged-in/plugged-in.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "blocks"
+      ]
+    },
+    {
       "name": "point-here",
       "type": "registry:ui",
       "title": "Point Here",
@@ -3633,6 +3648,25 @@
       ],
       "categories": [
         "buttons"
+      ]
+    },
+    {
+      "name": "then-what",
+      "type": "registry:ui",
+      "title": "Then What",
+      "description": "An automation, built by answering one question over and over. Press the plus on any line and say what happens next; the whole thing lays itself out, so there is nothing to line up and nothing to untangle. Paths fork and come back together, turn into an outline on a phone, and light up as a run goes through them.",
+      "dependencies": [
+        "@base-ui/react",
+        "@healing-icons/react"
+      ],
+      "files": [
+        {
+          "path": "registry/kit/then-what/then-what.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ai"
       ]
     },
     {

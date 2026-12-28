@@ -81,17 +81,22 @@ function fall(repeat: Repeat, to: number, weekStart: number) {
   return all;
 }
 
+/** Far enough ahead to find that many days, and the ones that are left out in between. */
+const reach = ({ start, unit, every, except = [] }: Repeat, count: number) => toDay(start) + { day: 1, week: 7, month: 31 }[unit] * every * (count + except.length + 1);
+
 /** The first days it falls on, as YYYY-MM-DD. Handy for reminders and invoices. */
 export function datesOf(repeat: Repeat, count = 10, weekStart = 1) {
-  const span = { day: 1, week: 7, month: 31 }[repeat.unit] * repeat.every * (count + (repeat.except?.length ?? 0) + 1);
-  return fall(repeat, toDay(repeat.start) + span, weekStart)
+  return fall(repeat, reach(repeat, count), weekStart)
     .filter((one) => !one.out)
     .slice(0, count)
     .map((one) => toIso(one.day));
 }
 
 const CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-/** The rule as calendars write it: DTSTART, RRULE and, if any, EXDATE. */
+/**
+ * The rule as calendars write it: DTSTART, RRULE and, if any, EXDATE. The days are whole days.
+ * The rrule package only knows days with a time: take out every ";VALUE=DATE" before it reads this.
+ */
 export function toRRule(repeat: Repeat, weekStart = 1) {
   const bare = (iso: string) => iso.replaceAll("-", "");
   const { unit, every, days, date = 0, nth, day = 0, until, times, except = [] } = repeat;
@@ -101,8 +106,8 @@ export function toRRule(repeat: Repeat, weekStart = 1) {
   // "The 31st, or the last day there is" takes a small detour in this language.
   else if (unit === "month") rule.push(date > 28 ? `BYMONTHDAY=${[28, 29, 30, 31].filter((one) => one <= date)};BYSETPOS=-1` : `BYMONTHDAY=${date}`);
   if (until) rule.push(`UNTIL=${bare(until)}`);
-  // Calendars count the days that are left out as well.
-  else if (times) rule.push(`COUNT=${times + except.filter((one) => due(repeat, toDay(one), weekStart)).length}`);
+  // Calendars count the days that are left out as well, up to the last one.
+  else if (times) rule.push(`COUNT=${fall(repeat, reach(repeat, times), weekStart).length}`);
   const lines = [`DTSTART;VALUE=DATE:${bare(repeat.start)}`, `RRULE:${rule.join(";")}`];
   if (except.length) lines.push(`EXDATE;VALUE=DATE:${except.map(bare)}`);
   return lines.join("\n");

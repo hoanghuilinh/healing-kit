@@ -110,8 +110,7 @@ export function InTheRoom({ ref, people, onMove, onPress, onSay, color = "#1b1a1
         const on = thing.getBoundingClientRect();
         return { id, node, says, x: on.left - box.left + spot.x * on.width, y: on.top - box.top + spot.y * on.height };
       });
-      const step = calm.matches ? 1 : 1 - Math.exp((-pace * Math.min(50, time - last)) / 400);
-      last = time;
+      const step = calm.matches ? 1 : 1 - Math.exp((-pace * (last ? time - last : 16)) / 400);
       let busy = false;
       for (const { id, node, says, x, y } of goals) {
         const was = drawn.current.get(id);
@@ -136,6 +135,8 @@ export function InTheRoom({ ref, people, onMove, onPress, onSay, color = "#1b1a1
         node.style.setProperty("--room", `${Math.round((flip ? px - left : right - px) - 22)}px`);
       }
       if (busy) next = requestAnimationFrame(draw);
+      // The time in which nobody moved does not count.
+      last = busy ? time : 0;
     };
     const look = () => {
       next ||= requestAnimationFrame(draw);
