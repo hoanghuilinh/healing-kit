@@ -46,6 +46,39 @@ for (const { slug, engine } of catalog) {
       });
     }
 
+    test("điện thoại: không có gì vô hình chắn trên một nút, chữ của câu có danh sách bên dưới chạm được hết", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 335, height: 700 });
+      await page.goto(`/preview/${slug}`);
+      await expect(page.locator(".stage")).not.toBeEmpty();
+      await page.waitForTimeout(400);
+      const blocked = await page.evaluate(async () => {
+        const wrong = new Set<string>();
+        const clear = (node: Element) => { for (let one: Element | null = node; one; one = one.parentElement) if (Number(getComputedStyle(one).opacity) < 0.05) return true; return false; };
+        for (const el of [...document.querySelectorAll<HTMLElement>("a[href], button, select, [role=button], [role=tab], [role=switch]")].slice(0, 60)) {
+          if (!el.isConnected || !el.checkVisibility({ visibilityProperty: true }) || el.closest("[inert], [aria-hidden=true], :disabled")) continue;
+          el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+          await new Promise((next) => requestAnimationFrame(next));
+          const name = (el.ariaLabel || el.textContent || el.tagName).trim().slice(0, 40);
+          for (const box of el.getClientRects()) for (const part of [0.08, 0.5, 0.92]) {
+            const hit = document.elementFromPoint(box.left + box.width * part, box.top + box.height / 2);
+            // Một ô nhập hay danh sách trong suốt phủ lên là cố ý: chính nó nhận cái chạm.
+            if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest("a, button, select, input, label, [role], svg") && clear(hit)) wrong.add(`${name}: bị che ở ${part}`);
+          }
+          // Danh sách thật nằm trong suốt trên một câu: mọi dòng chữ đều phải mở được nó.
+          if (el.tagName !== "SELECT" || !clear(el)) continue;
+          for (const node of el.parentElement!.childNodes) {
+            if (node === el || !node.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNode(node);
+            for (const line of range.getClientRects()) for (const x of [line.left + 2, line.right - 2]) if (line.width > 4 && document.elementFromPoint(x, (line.top + line.bottom) / 2) !== el) wrong.add(`${name}: chữ không mở được danh sách`);
+          }
+        }
+        return [...wrong];
+      });
+      expect(blocked).toEqual([]);
+    });
+
     test("không tràn ở 375 và 320px, gỡ và chạy lại không lỗi", async ({ page }) => {
       const list = errors(page);
       await page.setViewportSize({ width: 375, height: 700 });

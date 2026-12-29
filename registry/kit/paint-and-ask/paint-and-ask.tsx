@@ -351,7 +351,7 @@ export function PaintAndAsk({ src, alt, onAsk, ideas = [], color = "#00b86b", br
   const release = () => setBefore(false);
   return (
     <div className={cn("@container w-full", className)} {...props}>
-      <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_20rem] @3xl:gap-6">
+      <div className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:gap-6">
         <div
           role="group"
           tabIndex={0}
@@ -485,7 +485,7 @@ export function PaintAndAsk({ src, alt, onAsk, ideas = [], color = "#00b86b", br
           <p role="status" className={cn("text-sm", state === "failed" ? "text-destructive" : "sr-only")}>
             {working ? "Working on it" : state === "failed" ? "That did not work. What you painted is still there, so you can ask again." : at > 0 && `Done: ${now.prompt}`}
           </p>
-          <ul aria-label="Versions" className="-mx-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] @3xl:mt-3 @3xl:max-h-72 @3xl:flex-col @3xl:gap-0.5 @3xl:overflow-y-auto">
+          <ul aria-label="Versions" className="-mx-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] @2xl:mt-3 @2xl:max-h-72 @2xl:flex-col @2xl:gap-0.5 @2xl:overflow-y-auto">
             {takes.map((take, i) => (
               <li key={i} ref={(node) => void (i === at && i && node?.scrollIntoView({ block: "nearest", inline: "nearest" }))}>
                 <button
@@ -496,10 +496,10 @@ export function PaintAndAsk({ src, alt, onAsk, ideas = [], color = "#00b86b", br
                     setAt(i);
                     setStrokes([]);
                   }}
-                  className="group flex items-center gap-3 rounded-2xl text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 @3xl:w-full @3xl:p-1.5 @3xl:hover:bg-accent @3xl:aria-current:bg-accent"
+                  className="group flex items-center gap-3 rounded-2xl text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 @2xl:w-full @2xl:p-1.5 @2xl:hover:bg-accent @2xl:aria-current:bg-accent"
                 >
-                  <img src={take.src} alt="" className="size-14 rounded-xl object-cover group-aria-current:ring-2 group-aria-current:ring-foreground group-aria-current:ring-offset-2 group-aria-current:ring-offset-background @3xl:size-12 @3xl:group-aria-current:ring-0 @3xl:group-aria-current:ring-offset-0" />
-                  <span className="sr-only min-w-0 @3xl:not-sr-only @3xl:truncate @3xl:pr-2">{take.prompt || "How it began"}</span>
+                  <img src={take.src} alt="" className="size-14 rounded-xl object-cover group-aria-current:ring-2 group-aria-current:ring-foreground group-aria-current:ring-offset-2 group-aria-current:ring-offset-background @2xl:size-12 @2xl:group-aria-current:ring-0 @2xl:group-aria-current:ring-offset-0" />
+                  <span className="sr-only min-w-0 @2xl:not-sr-only @2xl:truncate @2xl:pr-2">{take.prompt || "How it began"}</span>
                 </button>
               </li>
             ))}

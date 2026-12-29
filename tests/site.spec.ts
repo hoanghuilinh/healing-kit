@@ -630,6 +630,30 @@ test("mixer: chỉnh từng lớp, đổi lớp khác, nhân đôi; code copy đ
   expect(shown.replace(/\s+/g, "")).toBe(code.replace(/\s+/g, ""));
 });
 
+test("mixer: đặt tên thì component, tên file và đoạn dùng đều theo tên đó; đổi chồng khác thì tên cũ không theo", async ({ page }) => {
+  await page.goto("/shaders/mix?mix=aurora.film-grain");
+  const name = page.getByRole("textbox", { name: "Name of your mix" });
+  const code = page.locator("pre").first();
+  await expect(code).toContainText("export function ShaderMix(");
+  await name.fill("Đêm hero glow");
+  await expect(code).toContainText("export function DemHeroGlow(");
+  await expect(code).toContainText("export default DemHeroGlow;");
+  await expect(page.getByText("components/ui/dem-hero-glow.tsx")).toBeVisible();
+  await expect(page).toHaveURL(/name=/);
+  await page.getByRole("tab", { name: "Usage" }).click();
+  await expect(page.locator("pre:visible").first()).toContainText('const DemHeroGlow = lazy(() => import("@/components/ui/dem-hero-glow"));');
+  await page.reload();
+  await expect(name).toHaveValue("Đêm hero glow");
+  // Trùng tên với một lớp trong chồng thì code có hai Aurora, nên phải khác đi. Tên không thể bắt đầu bằng số.
+  await name.fill("Aurora");
+  await expect(page.getByText("<AuroraMix>", { exact: true })).toBeVisible();
+  await name.fill("3D wave");
+  await expect(page.getByText("<Mix3DWave>", { exact: true })).toBeVisible();
+  await page.getByRole("region", { name: "Start from" }).getByRole("button").nth(1).click();
+  await expect(name).toHaveValue("");
+  await expect(page.getByText("<ShaderMix>", { exact: true })).toBeVisible();
+});
+
 test("mixer: mask đi theo lớp của nó khi đổi chỗ, nhân đôi, bỏ lớp; làm lại được", async ({ page, context }) => {
   await page.goto("/shaders/mix?mix=image-texture.circle.pixelate");
   const row = (name: string) => page.locator("[data-row]").filter({ hasText: new RegExp(`^${name}`) });

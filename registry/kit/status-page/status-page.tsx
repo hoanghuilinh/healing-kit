@@ -323,7 +323,7 @@ export function StatusPage({ brand, home = "/", services, incidents, checked, as
           <p className="font-semibold tracking-tight">
             {brand} <span className="font-normal text-muted-foreground">status</span>
           </p>
-          <a href={home} className={cn("rounded-md text-muted-foreground hover:text-foreground", ring)}>
+          <a href={home} className={cn("-mr-2 flex h-11 items-center rounded-md px-2 text-muted-foreground hover:text-foreground", ring)}>
             Back to {brand}
           </a>
         </header>
