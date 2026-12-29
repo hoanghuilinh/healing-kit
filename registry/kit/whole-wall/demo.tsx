@@ -20,7 +20,7 @@ export default function WholeWallDemo(props: Partial<WholeWallProps>) {
         >
           <p className="flex flex-wrap gap-x-8 gap-y-1">
             <span>12 Dune Road, North Pier</span>
-            <a href="#call" className="underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white/60">
+            <a href="#call" className="-my-3 inline-block py-3 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white/60">
               Call the kitchen, someone is always there
             </a>
           </p>
