@@ -41,6 +41,7 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 - Tường trang chủ thêm Stay Picker và Lane Board; "New on the wall" xếp theo số lô (`batch` trong `meta.json`).
 - Đã soát trên địa chỉ thật: sau PR 13 (25/12) 2.378 địa chỉ và file đều sống, 216 trong 216 trang shader chạy không lỗi console, cài sáu món bằng lệnh thật vào dự án trống mất 14 giây, build đạt. Sau PR 14 (28/12) soát lại trang chính, kéo điểm trên hình, nút sửa giúp, lưu PNG. Sau PR 15 (29/12) mở tám trang mới ở hai khổ, chạy 19 bài test hành vi của lô 31 thẳng vào địa chỉ thật, cài cả tám món vào dự án trống mất 20 giây, build đạt. Nhìn ảnh khổ điện thoại thì lộ ra câu lớn của Every Other Tuesday chỉ bấm được một ô 23px: đã sửa và thêm test ngay sau đó.
 - Mỗi component có test chung (axe sáng tối, không tràn ở 375 và 320px, chuyển động) và 209 component có test hành vi riêng ở `tests/behavior.spec.ts`; `SLOW=1` chạy các bài đó ở 4 khung hình mỗi giây, như máy yếu.
+- Ngày 29/12 quét vùng chạm cả 242 component ở khổ điện thoại: By Heart có nhãn vô hình chắn mép trái nút chính (đã sửa), link nhỏ của Status Page và nhãn thấp của River Delta đã nới. Giờ mỗi component có một bài test chung cho việc này ở `tests/components.spec.ts`. Good Seats, Paint and Ask chia hai cột từ 42rem, Keep the Receipt ngắn lại, nên khung laptop thấy phần chính ngay. Mixer có ô đặt tên (`name` trong địa chỉ).
 - Chưa thử trên Safari và Firefox thật.
 
 ## Việc tiếp theo
@@ -215,3 +216,4 @@ Cập nhật cuối mỗi phiên, giữ ngắn.
 | 29/12/2026 | Fill Down giữ nguyên giá trị sai và nói vì sao, không chặn khi dán | Dán 200 dòng mà bị từ chối vì một ô thì không ai biết ô nào. Đánh đổi: phía nhận dữ liệu phải xem ô nào còn lỗi |
 | 29/12/2026 | Then What tự xếp sơ đồ, không cho đặt bước tuỳ ý | Không có gì để canh hàng hay gỡ rối, và điện thoại đổi thành dàn ý được. Đánh đổi: không vẽ được vòng lặp hay hai nhánh nối chéo |
 | 29/12/2026 | Plugged In tính dây bằng một đoạn mô phỏng nhỏ, không thêm thư viện vật lý | Khoảng 250 dòng, đứng yên là ngừng vẽ hẳn. Mỗi ứng dụng vẫn là một công tắc thật nên bàn phím và trình đọc màn hình dùng được mà không cần thấy dây |
+| 29/12/2026 | Tên chồng của Mixer nằm trong địa chỉ trang nhưng ngoài chồng lớp (`nameMix` trong `lib/mix.ts`); trùng tên với một shader thì tự thêm chữ Mix; đổi sang chồng mẫu khác thì bỏ tên | Tên component, tên file và đoạn dùng luôn khớp nhau, hai chồng nằm chung một dự án được. Đánh đổi: nút undo không trả lại tên |

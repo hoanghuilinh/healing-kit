@@ -55,11 +55,11 @@ writeFileSync(
 );
 
 // Code mà Shader Mixer viết ra.
-const { mixCode, MIX_USAGE, readMix } = await import("../lib/mix.ts");
-const mixes = JSON.parse(readFileSync(path.join(ROOT, "data/mixes.json"), "utf8")).start.map(({ mix }) => mixCode(readMix(new URLSearchParams(mix))).map(({ text }) => text).join(""));
+const { mixCode, mixUsage, nameMix, readMix } = await import("../lib/mix.ts");
+const mixes = JSON.parse(readFileSync(path.join(ROOT, "data/mixes.json"), "utf8")).start.map(({ mix }, i) => mixCode(readMix(new URLSearchParams(mix)), undefined, nameMix(i ? `Mix ${i}` : "")).map(({ text }) => text).join(""));
 mkdirSync(path.join(app, "app/try/mix/all"), { recursive: true });
 writeFileSync(path.join(app, "components/ui/shader-mix.tsx"), mixes[0]);
-writeFileSync(path.join(app, "app/try/mix/all/usage.tsx"), `"use client";\n${MIX_USAGE}`);
+writeFileSync(path.join(app, "app/try/mix/all/usage.tsx"), `"use client";\n${mixUsage()}`);
 mixes.forEach((code, i) => writeFileSync(path.join(app, `app/try/mix/all/mix-${i}.tsx`), code));
 writeFileSync(
   path.join(app, "app/try/mix/page.tsx"),

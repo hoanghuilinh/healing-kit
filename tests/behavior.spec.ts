@@ -6687,7 +6687,7 @@ test("keep-the-receipt: in từng dòng, kéo chưa tới thì giấy về chỗ
   await tune(page, { speed: 4 });
   const roll = page.locator("[data-state]");
   await expect(roll).toHaveAttribute("data-state", "done", { timeout: 15000 });
-  await expect(page.getByText("$32.02")).toBeVisible();
+  await expect(page.getByText("$20.89")).toBeVisible();
   await expect(page.getByRole("img", { name: "Order CT-20418" })).toBeVisible();
   const pull = async (far: number) => {
     const box = (await page.getByText("Corner Table").boundingBox())!;

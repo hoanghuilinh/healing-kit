@@ -180,7 +180,17 @@ export const describeMix = (stack: Layer[]) =>
   );
 
 /** Cả chồng thành một file component, chỉ gồm những lớp được vẽ ra. */
-export function mixCode({ layers: stack, bg, tone, p3 }: Mix, poster?: string): Piece[] {
+/** Tên người ta gõ thành tên component và tên file. Trùng với thứ mà đoạn code mang vào thì thêm chữ Mix, để không có hai thứ cùng tên. */
+export function nameMix(typed = "") {
+  const words = typed.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").match(/[a-z0-9]+/gi) ?? ["shader", "mix"];
+  const plain = words.map((word) => word[0].toUpperCase() + word.slice(1)).join("").replace(/^(?=\d)/, "Mix");
+  const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").toLowerCase();
+  const taken = ["ShaderStage", "ShaderStageProps", "Suspense", "Example"].includes(plain) || Object.entries(layerKinds).some(([id, kind]) => kind.name === plain || id === kebab(plain));
+  const name = taken ? `${plain}Mix` : plain;
+  return { name, file: kebab(name) };
+}
+
+export function mixCode({ layers: stack, bg, tone, p3 }: Mix, poster?: string, { name } = nameMix()): Piece[] {
   const shown = drawn(stack);
   const every = flat(shown);
   const files = filesOf(stack);
@@ -217,7 +227,7 @@ export function mixCode({ layers: stack, bg, tone, p3 }: Mix, poster?: string): 
 ${names.length ? `import { ${names.join(", ")} } from "shaders/react";\n\n` : ""}${brought.join("")}import { ShaderStage, type ShaderStageProps } from "@/components/ui/shader-stage";
 ${filled ? 'import { cn } from "@/lib/utils";\n' : ""}
 ${poster ? `/** What is there before the shader is. */\nconst poster = "${poster}";\n\n` : ""}/** ${describeMix(stack) || "Nothing yet"}, mixed in Healing Kit. */
-export function ShaderMix({ ${[...(filled ? ["className"] : []), ...(words.length ? ["children"] : []), "...props"].join(", ")} }: Omit<ShaderStageProps, "layers">) {
+export function ${name}({ ${[...(filled ? ["className"] : []), ...(words.length ? ["children"] : []), "...props"].join(", ")} }: Omit<ShaderStageProps, "layers">) {
   return (
     <ShaderStage
 ${filled ? `      className={cn("bg-[${bg}]", className)}\n` : ""}${poster ? "      poster={poster}\n" : ""}${warmup ? `      warmup={${warmup}}\n` : ""}${tone ? `      toneMapping="${tone}"\n` : ""}${p3 ? '      colorSpace="p3-linear"\n' : ""}      {...props}
@@ -243,21 +253,21 @@ ${words.map((text) => `      <span className="sr-only">${/^[^{}<>&\n]*$/.test(te
 }
 `,
     },
-    { text: `\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ShaderMix;\n` },
+    { text: `\n// For React.lazy and next/dynamic, which load the shader engine after the page.\nexport default ${name};\n` },
   ];
 }
 
-export const MIX_USAGE = `import { lazy, Suspense } from "react";
+export const mixUsage = ({ name, file } = nameMix()) => `import { lazy, Suspense } from "react";
 
 // The shader engine is about 300 KB, so it loads after the rest of the page.
-const ShaderMix = lazy(() => import("@/components/ui/shader-mix"));
+const ${name} = lazy(() => import("@/components/ui/${file}"));
 
 export default function Example() {
   return (
     <Suspense fallback={<div className="h-svh" />}>
-      <ShaderMix className="grid h-svh place-items-center">
+      <${name} className="grid h-svh place-items-center">
         <h1 className="text-5xl font-medium text-white">Your words here</h1>
-      </ShaderMix>
+      </${name}>
     </Suspense>
   );
 }

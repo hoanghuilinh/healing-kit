@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { Control, Shape } from "@/lib/controls";
 import { remeasured } from "@/lib/layer-box";
 import { LAID, layerKinds, layerValues } from "@/lib/layer-kinds";
-import { describeMix, drawn, filesOf, flat, layerProps, MIX_USAGE, mixCode, mixFrom, MOST, readMix, type Shown } from "@/lib/mix";
+import { describeMix, drawn, filesOf, flat, layerProps, mixCode, mixFrom, mixUsage, MOST, nameMix, readMix, type Shown } from "@/lib/mix";
 import { writeMix, type Layer, type Mix } from "@/lib/mix-link";
 import { mixImage, MIXES, SURPRISES } from "@/lib/mixes";
 import { carry, deepOf, floorOf, hold, holdersOf, isGroup, kidsOf, lift } from "@/lib/nest";
@@ -23,6 +23,7 @@ import { CopyBar, CopyCode } from "./bench";
 import { CodeTabs, CodeView } from "./code-view";
 import { CopyButton } from "./copy-button";
 import { InstallLine } from "./install-line";
+import { field } from "./knob-parts";
 import { Knob } from "./knobs";
 import { LayerBox } from "./layer-box";
 import { LayerList } from "./layer-list";
@@ -45,6 +46,7 @@ const small = "grid size-11 shrink-0 place-items-center rounded-full text-muted-
 export function Mixer({ children }: { children: React.ReactNode }) {
   const { params, patch, mix, put, undo, redo } = useMix();
   const stack = mix.layers;
+  const called = nameMix(params.get("name") ?? "");
   /** The open layer. Until somebody picks one it is the lowest, and a new one goes on top of them all. */
   const [picked, pick] = React.useState(-1);
   const [picking, setPicking] = React.useState<"add" | "swap" | null>(null);
@@ -157,6 +159,8 @@ export function Mixer({ children }: { children: React.ReactNode }) {
     choose(at + block.length);
   };
   const load = (next: string) => {
+    // Another mix, so not the name of the last one.
+    patch({ name: null });
     put(readMix(new URLSearchParams(next)));
     closePicker();
     pick(-1);
@@ -216,7 +220,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
       reader.readAsDataURL(report.file);
       return;
     }
-    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(report.file), download: "shader-mix.png" });
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(report.file), download: `${called.file}.png` });
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
@@ -225,7 +229,8 @@ export function Mixer({ children }: { children: React.ReactNode }) {
   const lined = layer && [at, ...holdersOf(stack, at)].some((i) => lineOf(stack, i) >= 0 && stack[i].set.loose !== "true");
   const seen = kind && tuning && !picking && !dropping && !still && !asks && !lined && flat(visible).some((one) => one.at === at);
   const preset = presets.get(text);
-  const pieces = mixCode(mix, poster);
+  const pieces = mixCode(mix, poster, called);
+  const usage = mixUsage(called);
   const files = filesOf(stack);
   const code = () => pieces.map((piece) => piece.text).join("");
 
@@ -311,7 +316,7 @@ export function Mixer({ children }: { children: React.ReactNode }) {
                   {picture === "failed" && "The picture did not come out. Try again."}
                 </span>
               </button>
-              <CopyButton iconOnly icon={LinkIcon} size={19} text={() => `${location.origin}/shaders/mix?${writeMix(mix)}`} label="Copy link to this mix" title="Copy link to this mix" done="Link copied" className={tool} />
+              <CopyButton iconOnly icon={LinkIcon} size={19} text={() => `${location.origin}/shaders/mix?${writeMix(mix)}${params.get("name") ? `&${new URLSearchParams({ name: params.get("name")! })}` : ""}`} label="Copy link to this mix" title="Copy link to this mix" done="Link copied" className={tool} />
             </>
           }
           left={
@@ -400,13 +405,17 @@ export function Mixer({ children }: { children: React.ReactNode }) {
               <InstallLine slug={files} />
             </li>
             <li>
-              <h3 className="font-medium">2. Paste your mix</h3>
-              <p className="mt-1 text-label text-muted-foreground">One file, with {describeMix(stack) || "no layers yet"}.</p>
+              <h3 className="font-medium">2. Name it, and paste it</h3>
+              <label className="mt-2 block">
+                <span className="sr-only">Name of your mix</span>
+                <input value={params.get("name") ?? ""} placeholder="Shader Mix" maxLength={40} autoComplete="off" spellCheck={false} onChange={(event) => patch({ name: event.target.value || null })} className={cn(field, "w-full px-3")} />
+              </label>
+              <p className="mt-2 text-label text-muted-foreground"><span className="break-words text-foreground">{`<${called.name}>`}</span>, one file with {describeMix(stack) || "no layers yet"}. Give each mix its own name, and a project can hold as many as you like.</p>
               <div className="mt-3 max-lg:hidden"><CopyCode text={code} tuned={false} onCopy={() => {}} /></div>
             </li>
           </ol>
           <div className="min-w-0 *:mt-0">
-            <CodeTabs tuned={false} code={<CodeView html={paint(pieces)} file="components/ui/shader-mix.tsx" copy={code} />} usage={<CodeView html={paint([{ text: MIX_USAGE }])} file="On your page" copy={() => MIX_USAGE} />} />
+            <CodeTabs tuned={false} code={<CodeView html={paint(pieces)} file={`components/ui/${called.file}.tsx`} copy={code} />} usage={<CodeView html={paint([{ text: usage }])} file="On your page" copy={() => usage} />} />
           </div>
         </div>
       </section>

@@ -212,7 +212,7 @@ export function RiverDelta({ ref, streams, label, colors = COLORS, format = (val
               onBlur={() => setNear(null)}
               onClick={() => setKept(kept === place.name ? null : place.name)}
               onKeyDown={(event) => move(event, place)}
-              className={cn("group/place absolute flex items-center gap-2 text-left text-sm leading-tight whitespace-nowrap outline-none", end && "flex-row-reverse text-right")}
+              className={cn("group/place absolute flex items-center gap-2 before:absolute before:inset-x-0 before:top-1/2 before:h-full before:min-h-8 before:-translate-y-1/2 text-left text-sm leading-tight whitespace-nowrap outline-none", end && "flex-row-reverse text-right")}
               style={{ top: place.y, height: place.high, ...(end ? { right: 0 } : { left: `calc(${x * 100}% - ${x * BAR}px)` }) }}
             >
               <span className="h-full rounded-[3px] transition-opacity duration-300 group-focus-visible/place:ring-3 group-focus-visible/place:ring-ring/60 motion-reduce:transition-none" style={{ width: BAR, background: css(place.color), opacity: part ? 1 : 0.25 }} />

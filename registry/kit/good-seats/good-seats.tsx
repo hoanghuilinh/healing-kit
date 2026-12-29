@@ -261,8 +261,8 @@ export function GoodSeats({ hall, zones, scene, people = 2, most = 6, format = (
 
   return (
     <div className={cn("@container w-full", className)} {...props}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @3xl:grid-cols-[minmax(0,1fr)_19rem] @3xl:gap-8">
-        <div className="grid content-start gap-5 @max-3xl:order-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 @2xl:grid-cols-[minmax(0,1fr)_16rem] @4xl:grid-cols-[minmax(0,1fr)_19rem] @4xl:gap-8">
+        <div className="grid content-start gap-5 @max-2xl:order-2">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div role="group" aria-label="How many people" className="flex items-center gap-1.5">
               {Array.from({ length: most }, (_, i) => (
@@ -344,12 +344,12 @@ export function GoodSeats({ hall, zones, scene, people = 2, most = 6, format = (
           </div>
         </div>
 
-        <div className="content-start @max-3xl:order-1 @max-3xl:contents @3xl:grid @3xl:gap-5">
-          <div className="relative aspect-16/10 overflow-hidden rounded-3xl border @max-3xl:order-1">
+        <div className="content-start @max-2xl:order-1 @max-2xl:contents @2xl:grid @2xl:gap-5">
+          <div className="relative aspect-16/10 overflow-hidden rounded-3xl border @max-2xl:order-1">
             <Outlook from={shown ?? middle} rows={hall.length} scene={scene} />
             <p className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm">{shown ? `From row ${hall[shown.row].name}, ${Math.round(eyes(shown).back)} m away` : "From the middle"}</p>
           </div>
-          <div className="@max-3xl:order-3">
+          <div className="@max-2xl:order-3">
             <div aria-live="polite" className="min-h-19">
               {shown && zone ? (
                 <>

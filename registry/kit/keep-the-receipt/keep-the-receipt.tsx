@@ -146,7 +146,7 @@ export function KeepTheReceipt({ shop, details = [], items, extras = [], currenc
   return (
     <section className={cn("flex w-full max-w-96 flex-col items-center", className)} {...props}>
       {/* Cut off at the slot, and nowhere else. */}
-      <div className="relative z-1 -mb-4 w-76 max-w-[calc(100%-3rem)] pt-16 [clip-path:inset(-10rem_-10rem_0)] [perspective:44rem]">
+      <div className="relative z-1 -mb-4 w-76 max-w-[calc(100%-3rem)] pt-10 [clip-path:inset(-10rem_-10rem_0)] [perspective:44rem]">
         <div
           key={run}
           ref={sheet}

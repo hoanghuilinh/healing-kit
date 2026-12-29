@@ -15,7 +15,7 @@ export default function FineTuneDemo(props: Partial<FineTuneProps>) {
     <div className="grid min-h-svh grid-cols-[minmax(0,1fr)] content-center gap-8 p-5 sm:mx-auto sm:max-w-3xl sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center sm:gap-12">
       <div className="grid h-80 place-items-start justify-items-center overflow-hidden pt-4 sm:h-110 sm:pt-10">
         {/* It hangs from a nail, so that is what it turns around. */}
-        <div className="relative w-76 max-w-full origin-top pt-14 sm:w-88" style={{ rotate: `${tilt}deg` }}>
+        <div className="relative w-64 max-w-full origin-top pt-14 sm:w-88" style={{ rotate: `${tilt}deg` }}>
           <svg aria-hidden viewBox="0 0 100 26" className="absolute inset-x-[14%] top-0 h-14 w-[72%] overflow-visible" preserveAspectRatio="none">
             <path d="M2 26 L50 1 L98 26" fill="none" stroke="#a08b6c" strokeWidth={2} vectorEffect="non-scaling-stroke" />
           </svg>

@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-29", "href": "/shaders/mix", "name": "A name for every mix", "text": "Name your mix, and the component, its file and the code for your page all take that name. Two mixes in one project no longer get in each other's way." },
   { "date": "2026-12-28", "href": "/shaders/multi-point-gradient", "name": "Drag it on the picture", "text": "On the 88 shaders that have a place of their own, such as a center, a light or the two ends of a gradient, you can now drag that place right on the picture. Arrow keys move it too." },
   { "date": "2026-12-28", "href": "/shaders/curtain?edit=1", "name": "Fix it", "text": "When a change to the shader code does not compile, the page now says it in plain words. If there is only one way to put it right, such as a missing bracket or a misspelled name, one press does it." },
   { "date": "2026-12-28", "text": "Every settings panel can now be undone with Ctrl + Z, one step for each knob you turned. Pressed Reset by mistake? The same button brings your settings back." },

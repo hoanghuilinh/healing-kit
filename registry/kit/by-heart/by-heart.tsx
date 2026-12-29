@@ -223,9 +223,10 @@ export function ByHeart({ cards, gap = 3, lang, onAnswer, onDone, className, onK
                   : { translate: `${isTop ? pull : 0}px ${deep * EDGE}px`, rotate: `${isTop ? pull / 28 : 0}deg`, scale: 1 - deep * SMALLER, zIndex: 40 - at }
               }
             >
-              {/* The tab of a card that was missed. It counts down until the card is back on top. */}
+              {/* The tab of a card that was missed. It counts down until the card is back on top.
+                  Nobody presses it, and while it is hidden it must not catch a tap meant for the button below. */}
               <span
-                className={cn("absolute right-[calc(100%-0.75rem)] flex h-9 items-center rounded-l-lg bg-[#eda63a] pl-2.5 text-sm font-semibold text-[#2b1d05] shadow-sm motion-safe:transition-[translate,top,opacity,width] motion-safe:duration-500", !again && "translate-x-1/2 opacity-0")}
+                className={cn("pointer-events-none absolute right-[calc(100%-0.75rem)] flex h-9 items-center rounded-l-lg bg-[#eda63a] pl-2.5 text-sm font-semibold text-[#2b1d05] shadow-sm motion-safe:transition-[translate,top,opacity,width] motion-safe:duration-500", !again && "translate-x-1/2 opacity-0")}
                 // Those further down are narrower, so their tab is longer. That way they all stick out as far.
                 style={{ top: `${9 + Math.max(0, at - 1) * 15}%`, width: `calc(2.35rem + ${(deep * SMALLER * 50).toFixed(2)}%)` }}
               >
